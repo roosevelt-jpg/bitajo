@@ -1,5 +1,10 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
-import { FEATURE_FLAGS, type FeatureFlagKey, type LaunchCountry } from "@bitajo/shared";
+import {
+  FEATURE_FLAGS,
+  isFeatureFlagDefaultOff,
+  type FeatureFlagKey,
+  type LaunchCountry,
+} from "@bitajo/shared";
 import { PrismaService } from "../../prisma/prisma.service";
 
 @Injectable()
@@ -27,6 +32,7 @@ export class FeatureFlagsService {
         },
       });
       if (rows.length === 0) {
+        if (isFeatureFlagDefaultOff(key)) return false;
         return (FEATURE_FLAGS as readonly string[]).includes(key);
       }
       const countrySpecific = countryCode
@@ -34,6 +40,8 @@ export class FeatureFlagsService {
         : undefined;
       return (countrySpecific ?? rows[0])!.enabled;
     } catch {
+      // Fail closed for default-off flags (expansion corridors / advanced fraud)
+      if (isFeatureFlagDefaultOff(key)) return false;
       return true;
     }
   }

@@ -21,6 +21,8 @@ import { SavingsModule } from "./savings/savings.module";
 import { CheckoutModule } from "./checkout/checkout.module";
 import { ReferralsModule } from "./referrals/referrals.module";
 import { BusinessModule } from "./business/business.module";
+import { CorridorsModule } from "./corridors/corridors.module";
+import { FraudModule } from "./fraud/fraud.module";
 
 @Module({
   imports: [
@@ -29,12 +31,17 @@ import { BusinessModule } from "./business/business.module";
       {
         name: "default",
         ttl: 60_000,
-        limit: 120,
+        limit: 90,
       },
       {
         name: "auth",
         ttl: 60_000,
-        limit: 20,
+        limit: 12,
+      },
+      {
+        name: "money",
+        ttl: 60_000,
+        limit: 40,
       },
     ]),
     PrismaModule,
@@ -55,6 +62,8 @@ import { BusinessModule } from "./business/business.module";
     CheckoutModule,
     ReferralsModule,
     BusinessModule,
+    CorridorsModule,
+    FraudModule,
     HealthModule,
   ],
   providers: [

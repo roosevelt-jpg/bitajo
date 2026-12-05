@@ -44,7 +44,34 @@ jobs:
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
 
-      - name: Ledger tests
+      - name: Unit tests (ledger + rails + corridors)
         run: pnpm --filter @bitajo/api test
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+
+      - name: Build packages + API
+        run: pnpm --filter @bitajo/shared --filter @bitajo/partners --filter @bitajo/db --filter @bitajo/api run build
+        env:
+          DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+
+      - name: Secret scan (placeholders must not look like live keys)
+        run: |
+          if grep -RInE 'sk_live_|pk_live_|BEGIN RSA PRIVATE KEY|AKIA[0-9A-Z]{16}' \
+            --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git \
+            --exclude='*.lock' . ; then
+            echo "Possible live secret material detected" >&2
+            exit 1
+          fi
+          echo "Secret scan clean"
+
+      - name: Corridor flags default-off sanity
+        run: |
+          node -e "
+            const s = require('./packages/shared/dist/index.js');
+            for (const f of s.FEATURE_FLAGS_DEFAULT_OFF) {
+              if (!s.isFeatureFlagDefaultOff(f)) process.exit(1);
+            }
+            if (s.isLaunchCountry('KE')) process.exit(1);
+            if (!s.isLaunchCountry('NG')) process.exit(1);
+            console.log('corridor flag sanity ok');
+          "

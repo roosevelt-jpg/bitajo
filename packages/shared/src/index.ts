@@ -1,29 +1,58 @@
-/** Launch markets — Phase 1 allowlist only */
+/** Launch markets — live allowlist (NG + GH) */
 export const LAUNCH_COUNTRIES = ["NG", "GH"] as const;
 export type LaunchCountry = (typeof LAUNCH_COUNTRIES)[number];
+
+/**
+ * Phase 4 expansion corridors — scaffolded only.
+ * Signup / rails stay off until the matching `corridor.*` flag is enabled.
+ */
+export const EXPANSION_COUNTRIES = ["KE", "ZA", "UG", "RW"] as const;
+export type ExpansionCountry = (typeof EXPANSION_COUNTRIES)[number];
+
+export const CORRIDOR_COUNTRIES = [...LAUNCH_COUNTRIES, ...EXPANSION_COUNTRIES] as const;
+export type CorridorCountry = (typeof CORRIDOR_COUNTRIES)[number];
 
 export const PHONE_PREFIX: Record<LaunchCountry, string> = {
   NG: "+234",
   GH: "+233",
 };
 
-/** Home fiat by country (MVP home-currency liability only) */
+/** Expansion dial codes (scaffolded — not used for signup until corridor live) */
+export const EXPANSION_PHONE_PREFIX: Record<ExpansionCountry, string> = {
+  KE: "+254",
+  ZA: "+27",
+  UG: "+256",
+  RW: "+250",
+};
+
+/** Home fiat by launch country (MVP home-currency liability only) */
 export const HOME_FIAT: Record<LaunchCountry, "NGN" | "GHS"> = {
   NG: "NGN",
   GH: "GHS",
 };
 
+/** Expansion home fiat (scaffolded) */
+export const EXPANSION_HOME_FIAT: Record<ExpansionCountry, "KES" | "ZAR" | "UGX" | "RWF"> = {
+  KE: "KES",
+  ZA: "ZAR",
+  UG: "UGX",
+  RW: "RWF",
+};
+
 export const FIAT_ASSETS = ["NGN", "GHS"] as const;
 export type FiatAsset = (typeof FIAT_ASSETS)[number];
 
-/** Phase 1 crypto assets (gift cards deferred) */
+export const EXPANSION_FIAT_ASSETS = ["KES", "ZAR", "UGX", "RWF"] as const;
+export type ExpansionFiatAsset = (typeof EXPANSION_FIAT_ASSETS)[number];
+
+/** Phase 1 crypto assets */
 export const CRYPTO_ASSETS = ["BTC", "USDT", "USDC"] as const;
 export type CryptoAsset = (typeof CRYPTO_ASSETS)[number];
 
 export const ASSETS = [...FIAT_ASSETS, "USD", ...CRYPTO_ASSETS] as const;
 export type AssetCode = (typeof ASSETS)[number];
 
-/** Minor-unit scale per asset (integer ledger amounts) */
+/** Minor-unit scale per live asset (integer ledger amounts) */
 export const ASSET_SCALE: Record<AssetCode, number> = {
   NGN: 2,
   GHS: 2,
@@ -31,6 +60,14 @@ export const ASSET_SCALE: Record<AssetCode, number> = {
   USDT: 6,
   USDC: 6,
   BTC: 8,
+};
+
+/** Expansion fiat scales (scaffolded — not in live ledger AssetCode yet) */
+export const EXPANSION_ASSET_SCALE: Record<ExpansionFiatAsset, number> = {
+  KES: 2,
+  ZAR: 2,
+  UGX: 0,
+  RWF: 0,
 };
 
 export function toMinorUnits(major: number, asset: AssetCode): bigint {
@@ -47,8 +84,20 @@ export function isLaunchCountry(value: string): value is LaunchCountry {
   return (LAUNCH_COUNTRIES as readonly string[]).includes(value);
 }
 
+export function isExpansionCountry(value: string): value is ExpansionCountry {
+  return (EXPANSION_COUNTRIES as readonly string[]).includes(value);
+}
+
+export function isCorridorCountry(value: string): value is CorridorCountry {
+  return (CORRIDOR_COUNTRIES as readonly string[]).includes(value);
+}
+
 export function homeFiatFor(country: LaunchCountry): FiatAsset {
   return HOME_FIAT[country];
+}
+
+export function expansionHomeFiatFor(country: ExpansionCountry): ExpansionFiatAsset {
+  return EXPANSION_HOME_FIAT[country];
 }
 
 export const KYC_TIERS = ["L0", "L1", "L2"] as const;
@@ -76,8 +125,54 @@ export const FEATURE_FLAGS = [
   "referrals",
   "b2b.api",
   "b2b.kyb",
+  /** Phase 4 — expansion corridors (default OFF) */
+  "corridor.kes",
+  "corridor.zar",
+  "corridor.ugx",
+  "corridor.rwf",
+  "deposits.kes",
+  "deposits.zar",
+  "deposits.ugx",
+  "deposits.rwf",
+  "payouts.kes",
+  "payouts.zar",
+  "payouts.ugx",
+  "payouts.rwf",
+  "fraud.advanced",
 ] as const;
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[number];
+
+/**
+ * Flags that stay disabled until explicitly enabled in DB / FEATURE_FLAG_OVERRIDES.
+ * NG+GH rails are NOT in this list — they default on for local/dev.
+ */
+export const FEATURE_FLAGS_DEFAULT_OFF = [
+  "corridor.kes",
+  "corridor.zar",
+  "corridor.ugx",
+  "corridor.rwf",
+  "deposits.kes",
+  "deposits.zar",
+  "deposits.ugx",
+  "deposits.rwf",
+  "payouts.kes",
+  "payouts.zar",
+  "payouts.ugx",
+  "payouts.rwf",
+  "fraud.advanced",
+] as const satisfies readonly FeatureFlagKey[];
+
+export function isFeatureFlagDefaultOff(key: FeatureFlagKey): boolean {
+  return (FEATURE_FLAGS_DEFAULT_OFF as readonly string[]).includes(key);
+}
+
+/** Map expansion country → corridor feature flag */
+export const CORRIDOR_FLAG: Record<ExpansionCountry, FeatureFlagKey> = {
+  KE: "corridor.kes",
+  ZA: "corridor.zar",
+  UG: "corridor.ugx",
+  RW: "corridor.rwf",
+};
 
 export const SAVINGS_ASSETS = ["USD", "BTC"] as const;
 export type SavingsAsset = (typeof SAVINGS_ASSETS)[number];
@@ -116,5 +211,17 @@ export const CONVERT_PAIRS = [
   "USDC/GHS",
 ] as const;
 export type ConvertPair = (typeof CONVERT_PAIRS)[number];
+
+/** Scaffolded convert pairs — not live until corridor flag on */
+export const EXPANSION_CONVERT_PAIRS = [
+  "BTC/KES",
+  "USDT/KES",
+  "BTC/ZAR",
+  "USDT/ZAR",
+  "BTC/UGX",
+  "USDT/UGX",
+  "BTC/RWF",
+  "USDT/RWF",
+] as const;
 
 export const QUOTE_TTL_SECONDS = 20;

@@ -1,6 +1,7 @@
 import { Controller, Get } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
 import { PrismaService } from "../prisma/prisma.service";
+import { snapshotMetrics } from "../common/observability/observability";
 
 @Controller("health")
 export class HealthController {
@@ -19,8 +20,20 @@ export class HealthController {
     return {
       status: db === "up" ? "ok" : "degraded",
       service: "bitajo-api",
+      brand: "Bitajo",
       db,
       timestamp: new Date().toISOString(),
+    };
+  }
+
+  /** In-process metrics snapshot (Phase 4 observability hook) */
+  @Get("metrics")
+  @SkipThrottle()
+  metrics() {
+    return {
+      service: "bitajo-api",
+      ...snapshotMetrics(),
+      note: "Stub counters/histograms — wire OTEL exporter via OTEL_* in staging",
     };
   }
 }

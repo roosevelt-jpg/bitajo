@@ -79,6 +79,20 @@ export {
 export { MockBillerAdapter } from "./mocks/mock-billers.js";
 export { MockCardProgramAdapter } from "./mocks/mock-card-program.js";
 
+export type {
+  CreateExpansionVaInput,
+  ExpansionCorridorAdapter,
+  ExpansionNameEnquiryInput,
+  ExpansionNameEnquiryResult,
+  ExpansionPayoutInput,
+  ExpansionPayoutResult,
+  ExpansionVaResult,
+} from "./corridors/types.js";
+export {
+  MockExpansionCorridorAdapter,
+  createExpansionCorridorAdapter,
+} from "./mocks/mock-expansion-corridors.js";
+
 import type { LaunchCountry } from "@bitajo/shared";
 import type { FiatRailAdapter } from "./fiat/types.js";
 import type { CustodianAdapter } from "./custodian/types.js";
