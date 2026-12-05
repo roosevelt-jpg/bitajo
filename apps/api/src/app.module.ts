@@ -1,0 +1,49 @@
+import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { APP_GUARD } from "@nestjs/core";
+import { PrismaModule } from "./prisma/prisma.module";
+import { AuthModule } from "./auth/auth.module";
+import { KycModule } from "./kyc/kyc.module";
+import { LedgerModule } from "./ledger/ledger.module";
+import { WalletsModule } from "./wallets/wallets.module";
+import { ConvertModule } from "./convert/convert.module";
+import { WebhooksModule } from "./webhooks/webhooks.module";
+import { HealthModule } from "./health/health.module";
+import { FeatureFlagsModule } from "./common/feature-flags/feature-flags.module";
+import { AuditModule } from "./common/audit/audit.module";
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([
+      {
+        name: "default",
+        ttl: 60_000,
+        limit: 120,
+      },
+      {
+        name: "auth",
+        ttl: 60_000,
+        limit: 20,
+      },
+    ]),
+    PrismaModule,
+    AuditModule,
+    FeatureFlagsModule,
+    AuthModule,
+    KycModule,
+    LedgerModule,
+    WalletsModule,
+    ConvertModule,
+    WebhooksModule,
+    HealthModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
+})
+export class AppModule {}

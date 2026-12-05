@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bitajo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bitajo
+      POSTGRES_PASSWORD: bitajo
+      POSTGRES_DB: bitajo
+    ports:
+      - "5432:5432"
+    volumes:
+      - bitajo_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bitajo -d bitajo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: bitajo-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - bitajo_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: bitajo-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql://bitajo:bitajo@postgres:5432/bitajo?schema=public
+      REDIS_URL: redis://redis:6379
+      API_PORT: 3001
+      CORS_ORIGIN: http://localhost:3000
+    ports:
+      - "3001:3001"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: bitajo-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      NEXT_PUBLIC_APP_NAME: Bitajo
+    ports:
+      - "3000:3000"
+
+volumes:
+  bitajo_pg_data:
+  bitajo_redis_data:

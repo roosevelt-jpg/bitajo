@@ -1,0 +1,431 @@
+// Bitajo Phase 1 — double-entry ledger source of truth
+// All money amounts are integer minor units (see @bitajo/shared ASSET_SCALE)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CountryCode {
+  NG
+  GH
+}
+
+enum KycTier {
+  L0
+  L1
+  L2
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  APPROVED
+  REJECTED
+  NEEDS_REVIEW
+}
+
+enum AssetCode {
+  NGN
+  GHS
+  USD
+  BTC
+  USDT
+  USDC
+}
+
+enum LedgerAccountType {
+  USER_LIABILITY
+  HOUSE_INVENTORY
+  FEES_REVENUE
+  CLEARING
+  SUSPENSE
+  SYSTEM
+}
+
+enum JournalStatus {
+  POSTED
+  VOIDED
+}
+
+enum QuoteStatus {
+  OPEN
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum DepositStatus {
+  PENDING
+  CREDITED
+  FAILED
+  REVERSED
+}
+
+enum PayoutStatus {
+  PENDING
+  SUBMITTED
+  SETTLED
+  FAILED
+  CANCELLED
+}
+
+enum WebhookProcessStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  DUPLICATE
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  phone        String      @unique
+  passwordHash String
+  countryCode  CountryCode
+  kycTier      KycTier     @default(L0)
+  pinHash      String?
+  totpSecret   String? // encrypted at rest in prod (KMS)
+  totpEnabled  Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  devices         Device[]
+  sessions        Session[]
+  kycCases        KycCase[]
+  wallets         Wallet[]
+  ledgerAccounts  LedgerAccount[]
+  quotes          Quote[]
+  deposits        Deposit[]
+  payouts         Payout[]
+  bankAccounts    BankAccount[]
+  virtualAccounts VirtualAccount[]
+  cryptoAddresses CryptoAddress[]
+  auditEvents     AuditEvent[]    @relation("AuditActor")
+
+  @@index([countryCode])
+}
+
+model Device {
+  id           String    @id @default(cuid())
+  userId       String
+  fingerprint  String
+  platform     String?
+  label        String?
+  lastSeenAt   DateTime  @default(now())
+  boundAt      DateTime  @default(now())
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id])
+  sessions Session[]
+
+  @@unique([userId, fingerprint])
+  @@index([userId])
+}
+
+model Session {
+  id               String    @id @default(cuid())
+  userId           String
+  deviceId         String?
+  refreshTokenHash String
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  ip               String?
+  userAgent        String?
+
+  user   User    @relation(fields: [userId], references: [id])
+  device Device? @relation(fields: [deviceId], references: [id])
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model KycCase {
+  id          String      @id @default(cuid())
+  userId      String
+  countryCode CountryCode
+  tierTarget  KycTier
+  status      KycStatus   @default(NOT_STARTED)
+  vendorRef   String?
+  decisionNote String?
+  decidedAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user      User          @relation(fields: [userId], references: [id])
+  documents KycDocument[]
+  hits      ScreeningHit[]
+
+  @@index([userId, status])
+  @@index([countryCode, status])
+}
+
+model KycDocument {
+  id          String   @id @default(cuid())
+  kycCaseId   String
+  docType     String
+  storageKey  String // encrypted object key
+  contentHash String?
+  createdAt   DateTime @default(now())
+
+  kycCase KycCase @relation(fields: [kycCaseId], references: [id])
+
+  @@index([kycCaseId])
+}
+
+model ScreeningHit {
+  id        String   @id @default(cuid())
+  userId    String?
+  kycCaseId String?
+  listName  String
+  matchData Json
+  cleared   Boolean  @default(false)
+  clearedBy String?
+  clearedAt DateTime?
+  createdAt DateTime @default(now())
+
+  kycCase KycCase? @relation(fields: [kycCaseId], references: [id])
+
+  @@index([userId, listName, createdAt])
+  @@index([kycCaseId])
+}
+
+/// User-facing wallet projection (balances derived from ledger, cached for reads)
+model Wallet {
+  id        String    @id @default(cuid())
+  userId    String
+  assetCode AssetCode
+  /// Cached available balance in minor units — written only via ledger service
+  availableMinor BigInt @default(0)
+  heldMinor      BigInt @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, assetCode])
+  @@index([userId])
+}
+
+model LedgerAccount {
+  id          String            @id @default(cuid())
+  userId      String?
+  code        String            @unique
+  name        String
+  assetCode   AssetCode
+  accountType LedgerAccountType
+  createdAt   DateTime          @default(now())
+
+  user  User?         @relation(fields: [userId], references: [id])
+  lines JournalLine[]
+
+  @@index([userId, assetCode])
+  @@index([accountType, assetCode])
+}
+
+model JournalEntry {
+  id             String        @id @default(cuid())
+  idempotencyKey String        @unique
+  status         JournalStatus @default(POSTED)
+  memo           String?
+  referenceType  String?
+  referenceId    String?
+  postedAt       DateTime      @default(now())
+  createdAt      DateTime      @default(now())
+
+  lines     JournalLine[]
+  deposits  Deposit[]
+  payouts   Payout[]
+  quotes    Quote[]
+
+  @@index([referenceType, referenceId])
+  @@index([postedAt])
+}
+
+model JournalLine {
+  id              String   @id @default(cuid())
+  journalEntryId  String
+  ledgerAccountId String
+  /// Signed minor units: debit positive / credit negative convention per account type
+  /// Enforce Σ(lines.amountMinor) == 0 in application ledger writer
+  amountMinor     BigInt
+  assetCode       AssetCode
+  createdAt       DateTime @default(now())
+
+  journalEntry  JournalEntry  @relation(fields: [journalEntryId], references: [id])
+  ledgerAccount LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+
+  @@index([ledgerAccountId, createdAt])
+  @@index([journalEntryId])
+}
+
+model Quote {
+  id             String      @id @default(cuid())
+  userId         String
+  pair           String
+  side           String // buy | sell
+  fromAsset      AssetCode
+  toAsset        AssetCode
+  fromAmountMinor BigInt
+  toAmountMinor   BigInt
+  rateScaled     BigInt // rate * 1e8
+  feeMinor       BigInt      @default(0)
+  status         QuoteStatus @default(OPEN)
+  expiresAt      DateTime
+  signature      String
+  journalEntryId String?
+  createdAt      DateTime    @default(now())
+
+  user         User          @relation(fields: [userId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+}
+
+model Deposit {
+  id             String        @id @default(cuid())
+  userId         String
+  assetCode      AssetCode
+  amountMinor    BigInt
+  status         DepositStatus @default(PENDING)
+  provider       String
+  providerRef    String
+  countryCode    CountryCode?
+  journalEntryId String?
+  rawPayload     Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@unique([provider, providerRef])
+  @@index([userId, createdAt])
+}
+
+model Payout {
+  id             String       @id @default(cuid())
+  userId         String
+  assetCode      AssetCode
+  amountMinor    BigInt
+  feeMinor       BigInt       @default(0)
+  status         PayoutStatus @default(PENDING)
+  provider       String
+  providerRef    String?
+  bankAccountId  String?
+  countryCode    CountryCode
+  idempotencyKey String       @unique
+  journalEntryId String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+  bankAccount  BankAccount?  @relation(fields: [bankAccountId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([provider, providerRef])
+}
+
+model BankAccount {
+  id            String      @id @default(cuid())
+  userId        String
+  countryCode   CountryCode
+  bankCode      String
+  accountNumber String
+  accountName   String
+  verified      Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  payouts Payout[]
+
+  @@unique([userId, countryCode, bankCode, accountNumber])
+  @@index([userId])
+}
+
+model VirtualAccount {
+  id            String      @id @default(cuid())
+  userId        String
+  countryCode   CountryCode
+  assetCode     AssetCode
+  provider      String
+  accountNumber String
+  bankName      String?
+  accountName   String?
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, accountNumber])
+  @@index([userId, countryCode])
+}
+
+model CryptoAddress {
+  id        String    @id @default(cuid())
+  userId    String
+  assetCode AssetCode
+  network   String
+  address   String
+  memo      String?
+  provider  String
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([address, network])
+  @@index([userId, assetCode])
+}
+
+model WebhookEvent {
+  id              String               @id @default(cuid())
+  provider        String
+  providerEventId String
+  countryCode     CountryCode?
+  payload         Json
+  signatureValid  Boolean              @default(false)
+  status          WebhookProcessStatus @default(RECEIVED)
+  errorMessage    String?
+  processedAt     DateTime?
+  createdAt       DateTime             @default(now())
+
+  @@unique([provider, providerEventId])
+  @@index([status, createdAt])
+}
+
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  enabled     Boolean  @default(true)
+  countryCode CountryCode?
+  description String?
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  @@index([key, countryCode])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

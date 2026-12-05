@@ -1,0 +1,129 @@
+import { BadRequestException, Injectable } from "@nestjs/common";
+import type { AssetCode, LedgerAccountType } from "@bitajo/db";
+import { PrismaService } from "../prisma/prisma.service";
+import { AuditService } from "../common/audit/audit.service";
+
+export interface JournalLineInput {
+  ledgerAccountId: string;
+  amountMinor: bigint;
+  assetCode: AssetCode;
+}
+
+/**
+ * Sole writer of balances. Double-entry: sum of line amounts must be 0.
+ * Amounts are integer minor units. Idempotent via idempotencyKey.
+ */
+@Injectable()
+export class LedgerService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  /** Pure validation used by unit tests without DB */
+  static assertBalanced(lines: { amountMinor: bigint }[]) {
+    if (lines.length < 2) {
+      throw new BadRequestException("Journal requires at least 2 lines");
+    }
+    const sum = lines.reduce((acc, l) => acc + l.amountMinor, 0n);
+    if (sum !== 0n) {
+      throw new BadRequestException(`Unbalanced journal: sum=${sum.toString()}`);
+    }
+  }
+
+  async ensureSystemAccounts() {
+    const defs: Array<{
+      code: string;
+      name: string;
+      assetCode: AssetCode;
+      accountType: LedgerAccountType;
+    }> = [
+      { code: "house:inventory:BTC", name: "House BTC inventory", assetCode: "BTC", accountType: "HOUSE_INVENTORY" },
+      { code: "house:inventory:USDT", name: "House USDT inventory", assetCode: "USDT", accountType: "HOUSE_INVENTORY" },
+      { code: "house:inventory:USDC", name: "House USDC inventory", assetCode: "USDC", accountType: "HOUSE_INVENTORY" },
+      { code: "house:clearing:NGN", name: "NGN clearing", assetCode: "NGN", accountType: "CLEARING" },
+      { code: "house:clearing:GHS", name: "GHS clearing", assetCode: "GHS", accountType: "CLEARING" },
+      { code: "house:fees:NGN", name: "NGN fees revenue", assetCode: "NGN", accountType: "FEES_REVENUE" },
+      { code: "house:fees:GHS", name: "GHS fees revenue", assetCode: "GHS", accountType: "FEES_REVENUE" },
+    ];
+    for (const d of defs) {
+      await this.prisma.ledgerAccount.upsert({
+        where: { code: d.code },
+        create: d,
+        update: {},
+      });
+    }
+  }
+
+  async postJournal(input: {
+    idempotencyKey: string;
+    memo?: string;
+    referenceType?: string;
+    referenceId?: string;
+    lines: JournalLineInput[];
+    actorId?: string;
+    /** Optional wallet balance projection updates: userId + asset + deltaAvailable */
+    walletDeltas?: Array<{ userId: string; assetCode: AssetCode; deltaAvailable: bigint }>;
+  }) {
+    LedgerService.assertBalanced(input.lines);
+
+    const existing = await this.prisma.journalEntry.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+      include: { lines: true },
+    });
+    if (existing) return existing;
+
+    const entry = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.journalEntry.create({
+        data: {
+          idempotencyKey: input.idempotencyKey,
+          memo: input.memo,
+          referenceType: input.referenceType,
+          referenceId: input.referenceId,
+          lines: {
+            create: input.lines.map((l) => ({
+              ledgerAccountId: l.ledgerAccountId,
+              amountMinor: l.amountMinor,
+              assetCode: l.assetCode,
+            })),
+          },
+        },
+        include: { lines: true },
+      });
+
+      for (const delta of input.walletDeltas ?? []) {
+        await tx.wallet.update({
+          where: {
+            userId_assetCode: { userId: delta.userId, assetCode: delta.assetCode },
+          },
+          data: {
+            availableMinor: { increment: delta.deltaAvailable },
+          },
+        });
+      }
+
+      return created;
+    });
+
+    await this.audit.record({
+      actorId: input.actorId,
+      action: "ledger.post",
+      entityType: "journal_entry",
+      entityId: entry.id,
+      metadata: {
+        idempotencyKey: input.idempotencyKey,
+        lineCount: input.lines.length,
+      },
+    });
+
+    return entry;
+  }
+
+  async getAccountBalance(ledgerAccountId: string): Promise<bigint> {
+    const agg = await this.prisma.journalLine.aggregate({
+      where: { ledgerAccountId },
+      _sum: { amountMinor: true },
+    });
+    return agg._sum.amountMinor ?? 0n;
+  }
+}

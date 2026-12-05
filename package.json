@@ -1,0 +1,26 @@
+{
+  "name": "bitajo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bitajo — Ghana + Nigeria crypto-fintech wallet (Phase 1 foundation)",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter @bitajo/shared --filter @bitajo/partners --filter @bitajo/db --filter @bitajo/api --filter @bitajo/web run build",
+    "dev": "pnpm -r --parallel --filter @bitajo/api --filter @bitajo/web run dev",
+    "dev:api": "pnpm --filter @bitajo/api dev",
+    "dev:web": "pnpm --filter @bitajo/web dev",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "test:ledger": "pnpm --filter @bitajo/api test -- ledger",
+    "db:generate": "pnpm --filter @bitajo/db generate",
+    "db:migrate": "pnpm --filter @bitajo/db migrate:dev",
+    "db:push": "pnpm --filter @bitajo/db push"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
