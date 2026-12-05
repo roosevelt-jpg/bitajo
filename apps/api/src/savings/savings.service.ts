@@ -104,7 +104,37 @@ export class SavingsService {
     return { plan: this.serializePlan(updated) };
   }
 
-  /** Execute one due savings debit (mock scheduler / manual run) */
+  /** Sweep all ACTIVE plans whose nextRunAt is due (scheduler entrypoint). */
+  async runAllDue(now = new Date()) {
+    const due = await this.prisma.savingsPlan.findMany({
+      where: { status: "ACTIVE", nextRunAt: { lte: now } },
+      take: 100,
+      orderBy: { nextRunAt: "asc" },
+    });
+    const results: Array<{ planId: string; status: string; error?: string }> = [];
+    for (const plan of due) {
+      try {
+        const res = await this.runDue({
+          userId: plan.userId,
+          planId: plan.id,
+          idempotencyKey: `sched-${plan.id}-${plan.nextRunAt.toISOString()}`,
+        });
+        results.push({
+          planId: plan.id,
+          status: res.execution.status,
+        });
+      } catch (err) {
+        results.push({
+          planId: plan.id,
+          status: "error",
+          error: err instanceof Error ? err.message : "failed",
+        });
+      }
+    }
+    return { ran: results.length, results };
+  }
+
+  /** Execute one due savings debit (scheduler / manual run) */
   async runDue(input: { userId: string; planId: string; idempotencyKey: string }) {
     const user = await this.requireUser(input.userId);
     await this.flags.assertEnabled("savings.auto", user.countryCode as "NG" | "GH");

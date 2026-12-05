@@ -15,6 +15,8 @@ import {
   resourceDedupeStatus,
 } from "../domain/money-rails";
 import type { AssetCode } from "@bitajo/shared";
+import { assertKycAtLeast } from "../common/kyc-gate";
+import { assertFraudAllow, scoreFraudStub } from "../domain/fraud";
 
 @Injectable()
 export class GiftCardsService {
@@ -34,10 +36,28 @@ export class GiftCardsService {
   }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
+    assertKycAtLeast(user.kycTier, "L1", "gift card sell");
     await this.flags.assertEnabled("giftcards.sell", country);
 
     const faceValueMinor = BigInt(input.faceValueMinor);
     if (faceValueMinor <= 0n) throw new BadRequestException("Invalid face value");
+
+    const fraudAdvanced = await this.flags.isEnabled("fraud.advanced", country);
+    const fraud = scoreFraudStub(
+      {
+        userId: input.userId,
+        action: "giftcard_sell",
+        amountMinor: faceValueMinor,
+        assetCode: "USD",
+        userCountry: country,
+      },
+      fraudAdvanced,
+    );
+    try {
+      assertFraudAllow(fraud);
+    } catch {
+      throw new BadRequestException(`Blocked by fraud controls: ${fraud.reason}`);
+    }
 
     const existing = await this.prisma.giftCardOrder.findUnique({
       where: { idempotencyKey: input.idempotencyKey },
@@ -201,6 +221,7 @@ export class GiftCardsService {
   }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
+    assertKycAtLeast(user.kycTier, "L1", "gift card buy");
     await this.flags.assertEnabled("giftcards.buy", country);
 
     const existing = await this.prisma.giftCardOrder.findUnique({

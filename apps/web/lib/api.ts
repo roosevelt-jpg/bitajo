@@ -49,6 +49,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (token && !headers.Authorization) {
     headers.Authorization = `Bearer ${token}`;
   }
+  if (typeof window !== "undefined" && path.startsWith("/ops")) {
+    const opsKey = window.localStorage.getItem("bitajo_ops_key");
+    if (opsKey) headers["x-ops-key"] = opsKey;
+  }
   try {
     res = await fetch(`${API_URL}/v1${path}`, {
       ...init,

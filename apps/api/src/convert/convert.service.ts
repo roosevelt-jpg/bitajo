@@ -21,6 +21,7 @@ import {
   isQuoteExpired,
 } from "../domain/money-rails";
 import { AuditService } from "../common/audit/audit.service";
+import { assertKycAtLeast } from "../common/kyc-gate";
 
 @Injectable()
 export class ConvertService {
@@ -58,6 +59,7 @@ export class ConvertService {
     }
     const user = await this.prisma.user.findUnique({ where: { id: input.userId } });
     if (!user) throw new NotFoundException("User not found");
+    assertKycAtLeast(user.kycTier, "L1", "convert");
 
     const pair = input.pair as ConvertPair;
     const [base, quote] = pair.split("/") as [AssetCode, AssetCode];

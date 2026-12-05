@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { getUserId, mobileApi } from "@/lib/api";
+// deposit / convert / withdraw screens linked below
 
 export default function HomeScreen() {
   const [balances, setBalances] = useState<
@@ -55,6 +56,17 @@ export default function HomeScreen() {
       <Pressable style={styles.btn} onPress={() => void refresh()}>
         <Text style={styles.btnText}>Refresh</Text>
       </Pressable>
+      <View style={styles.rowNav}>
+        <Pressable onPress={() => router.push("/deposit")}>
+          <Text style={styles.link}>Deposit</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push("/convert")}>
+          <Text style={styles.link}>Convert</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push("/withdraw")}>
+          <Text style={styles.link}>Withdraw</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -81,4 +93,6 @@ const styles = StyleSheet.create({
   },
   btnText: { color: "#0B1C1F", fontWeight: "700" },
   error: { color: "#ff8f8f" },
+  rowNav: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
+  link: { color: "#3DDC97", fontWeight: "600" },
 });

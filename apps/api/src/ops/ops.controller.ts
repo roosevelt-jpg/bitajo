@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { IsBoolean, IsString } from "class-validator";
 import { OpsService } from "./ops.service";
+import { OpsAuthGuard } from "./ops-auth.guard";
 
 class SetFlagDto {
   @IsString()
@@ -10,6 +11,7 @@ class SetFlagDto {
   enabled!: boolean;
 }
 
+@UseGuards(OpsAuthGuard)
 @Controller("ops")
 export class OpsController {
   constructor(private readonly ops: OpsService) {}

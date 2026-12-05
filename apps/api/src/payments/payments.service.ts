@@ -16,6 +16,9 @@ import { FeatureFlagsService } from "../common/feature-flags/feature-flags.servi
 import { AuditService } from "../common/audit/audit.service";
 import { PinService } from "../auth/pin.service";
 import { buildDepositLegs, buildPayoutLegs } from "../domain/money-rails";
+import { assertKycAtLeast } from "../common/kyc-gate";
+import { assertFraudAllow, scoreFraudStub } from "../domain/fraud";
+import { ReferralsService } from "../referrals/referrals.service";
 
 @Injectable()
 export class PaymentsService {
@@ -25,6 +28,7 @@ export class PaymentsService {
     private readonly flags: FeatureFlagsService,
     private readonly audit: AuditService,
     private readonly pin: PinService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   async nameEnquiry(input: {
@@ -160,6 +164,16 @@ export class PaymentsService {
       },
     });
 
+    // First successful fiat deposit qualifies referral reward (best-effort)
+    try {
+      await this.referrals.qualifyAndPay({
+        refereeUserId: input.userId,
+        idempotencyKey: `ref-auto:${credited.id}`,
+      });
+    } catch {
+      // No attribution or already paid — ignore
+    }
+
     return { deposit: credited, duplicate: false, journalEntryId: journal.id };
   }
 
@@ -254,6 +268,8 @@ export class PaymentsService {
   }) {
     await this.pin.assertPin(input.userId, input.pin);
     const user = await this.requireUser(input.userId);
+    assertKycAtLeast(user.kycTier, "L1", "bank payout");
+    await this.assertNoNewDeviceCoolDown(input.userId);
     const country = user.countryCode as LaunchCountry;
     const assetCode = HOME_FIAT[country];
     await this.flags.assertEnabled(
@@ -263,6 +279,31 @@ export class PaymentsService {
 
     const amountMinor = BigInt(input.amountMinor);
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
+
+    const fraudAdvanced = await this.flags.isEnabled("fraud.advanced", country);
+    const fraud = scoreFraudStub(
+      {
+        userId: input.userId,
+        action: "payout",
+        amountMinor,
+        assetCode,
+        userCountry: country,
+      },
+      fraudAdvanced,
+    );
+    if (fraud.disposition === "review") {
+      await this.audit.record({
+        actorId: input.userId,
+        action: "fraud.review",
+        entityType: "payout",
+        metadata: { score: fraud.score, signals: fraud.signals },
+      });
+    }
+    try {
+      assertFraudAllow(fraud);
+    } catch {
+      throw new BadRequestException(`Blocked by fraud controls: ${fraud.reason}`);
+    }
 
     const existing = await this.prisma.payout.findUnique({
       where: { idempotencyKey: input.idempotencyKey },
@@ -431,7 +472,9 @@ export class PaymentsService {
   }) {
     await this.pin.assertPin(input.userId, input.pin);
     await this.flags.assertEnabled("crypto.withdraw");
-    await this.requireUser(input.userId);
+    const user = await this.requireUser(input.userId);
+    assertKycAtLeast(user.kycTier, "L1", "crypto withdraw");
+    await this.assertNoNewDeviceCoolDown(input.userId);
 
     const amountMinor = BigInt(input.amountMinor);
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
@@ -665,5 +708,22 @@ export class PaymentsService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException("User not found");
     return user;
+  }
+
+  /** 24h cool-down after new-device login before high-risk withdraws. */
+  private async assertNoNewDeviceCoolDown(userId: string) {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const hit = await this.prisma.auditEvent.findFirst({
+      where: {
+        actorId: userId,
+        action: "auth.new_device",
+        createdAt: { gte: since },
+      },
+    });
+    if (hit) {
+      throw new BadRequestException(
+        "New device cool-down: withdrawals locked for 24 hours after first login on this device",
+      );
+    }
   }
 }

@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, Header, Param, Post } from "@nestjs/common";
 import { IsIn, IsOptional, IsString, MinLength } from "class-validator";
 import { CheckoutService } from "./checkout.service";
+import { Public } from "../auth/decorators/public.decorator";
 
 class CreateCheckoutDto {
   @IsString()
@@ -50,9 +51,19 @@ export class CheckoutController {
     return this.checkout.createSession(body);
   }
 
+  /** Public read for embeddable widget (no auth — session id is the capability). */
+  @Public()
   @Get("sessions/:sessionId")
   get(@Param("sessionId") sessionId: string) {
     return this.checkout.getSession(sessionId);
+  }
+
+  @Public()
+  @Get("embed.js")
+  @Header("Content-Type", "application/javascript; charset=utf-8")
+  @Header("Cache-Control", "public, max-age=300")
+  embedScript() {
+    return this.checkout.embedScript();
   }
 
   @Post("pay")

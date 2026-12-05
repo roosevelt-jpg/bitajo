@@ -12,6 +12,7 @@ import {
   buildInternalTransferLegs,
   resourceDedupeStatus,
 } from "../domain/money-rails";
+import { assertKycAtLeast } from "../common/kyc-gate";
 
 const TRANSFER_ASSETS = new Set(["NGN", "GHS", "USD", "USDT", "USDC", "BTC"]);
 
@@ -75,6 +76,7 @@ export class TransfersService {
       this.prisma.user.findUnique({ where: { id: toUserId } }),
     ]);
     if (!fromUser || !toUser) throw new NotFoundException("User not found");
+    assertKycAtLeast(fromUser.kycTier, "L1", "internal transfer");
 
     const existing = await this.prisma.transfer.findUnique({
       where: { idempotencyKey: input.idempotencyKey },

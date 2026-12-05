@@ -13,6 +13,7 @@ import {
   buildBillPaymentLegs,
   resourceDedupeStatus,
 } from "../domain/money-rails";
+import { assertKycAtLeast } from "../common/kyc-gate";
 
 @Injectable()
 export class BillsService {
@@ -55,6 +56,7 @@ export class BillsService {
   }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
+    assertKycAtLeast(user.kycTier, "L1", "bill payment");
     const assetCode = HOME_FIAT[country];
     await this.flags.assertEnabled(
       country === "NG" ? "bills.ng" : "bills.gh",

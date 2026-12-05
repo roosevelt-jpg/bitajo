@@ -132,7 +132,25 @@ export class AuthService {
     const ok = await bcrypt.compare(input.password, user.passwordHash);
     if (!ok) throw new UnauthorizedException("Invalid credentials");
 
-    if (user.totpEnabled) {
+    let device = user.devices.find(
+      (d) => d.fingerprint === input.deviceFingerprint && !d.revokedAt,
+    );
+    const isNewDevice = !device;
+
+    // New device always requires TOTP step-up when MFA enrolled; otherwise reject until MFA set.
+    if (isNewDevice) {
+      if (!user.totpEnabled || !user.totpSecret) {
+        throw new UnauthorizedException(
+          "New device detected — enable TOTP MFA before signing in from a new device",
+        );
+      }
+      if (!input.totpCode) {
+        throw new UnauthorizedException("New device — TOTP step-up required");
+      }
+      if (!authenticator.check(input.totpCode, user.totpSecret)) {
+        throw new UnauthorizedException("Invalid TOTP");
+      }
+    } else if (user.totpEnabled) {
       if (!input.totpCode || !user.totpSecret) {
         throw new UnauthorizedException("TOTP required");
       }
@@ -140,15 +158,12 @@ export class AuthService {
       if (!valid) throw new UnauthorizedException("Invalid TOTP");
     }
 
-    let device = user.devices.find(
-      (d) => d.fingerprint === input.deviceFingerprint && !d.revokedAt,
-    );
     if (!device) {
       device = await this.prisma.device.create({
         data: {
           userId: user.id,
           fingerprint: input.deviceFingerprint,
-          label: "New device (step-up required)",
+          label: "New device (step-up verified)",
         },
       });
       await this.audit.record({
@@ -156,6 +171,7 @@ export class AuthService {
         action: "auth.new_device",
         entityType: "device",
         entityId: device.id,
+        metadata: { stepUp: "totp" },
       });
     } else {
       await this.prisma.device.update({
@@ -169,9 +185,15 @@ export class AuthService {
       action: "auth.login",
       entityType: "user",
       entityId: user.id,
+      metadata: { newDevice: isNewDevice },
     });
 
-    return this.issueSession(user.id, device.id);
+    const session = await this.issueSession(user.id, device.id);
+    return {
+      ...session,
+      newDevice: isNewDevice,
+      withdrawCoolDownHours: isNewDevice ? 24 : 0,
+    };
   }
 
   /** Placeholder MFA enroll — stores plaintext secret only in local/dev; encrypt via KMS in prod. */

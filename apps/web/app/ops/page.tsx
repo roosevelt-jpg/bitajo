@@ -31,6 +31,7 @@ export default function OpsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [trNote, setTrNote] = useState<string | null>(null);
+  const [opsKey, setOpsKey] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -55,6 +56,9 @@ export default function OpsPage() {
 
   useEffect(() => {
     setCountry(loadCountry() ?? "NG");
+    if (typeof window !== "undefined") {
+      setOpsKey(window.localStorage.getItem("bitajo_ops_key") ?? "");
+    }
     void refresh();
   }, [refresh]);
 
@@ -116,6 +120,25 @@ export default function OpsPage() {
           subtitle="Bitajo console — flags, fraud queue, corridors, Travel Rule stub."
           country={country}
         />
+
+        <div className="panel stack">
+          <strong>Staff ops key</strong>
+          <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
+            Required when API has OPS_API_KEY set. Stored only in this browser.
+          </p>
+          <input
+            type="password"
+            placeholder="x-ops-key"
+            value={opsKey}
+            onChange={(e) => {
+              setOpsKey(e.target.value);
+              window.localStorage.setItem("bitajo_ops_key", e.target.value);
+            }}
+          />
+          <button type="button" className="btn btn-ghost" onClick={() => void refresh()}>
+            Reload with key
+          </button>
+        </div>
 
         {loading ? <LoadingBlock label="Loading ops…" /> : null}
 

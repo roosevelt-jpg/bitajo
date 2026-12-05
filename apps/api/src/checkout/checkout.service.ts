@@ -226,6 +226,48 @@ export class CheckoutService {
     });
   }
 
+  /** Minimal embeddable widget — merchants include via script tag. */
+  embedScript(): string {
+    const webOrigin =
+      process.env.CORS_ORIGIN?.split(",")[0]?.trim() || "http://localhost:3000";
+    const apiOrigin =
+      process.env.PUBLIC_API_URL?.trim() ||
+      `http://localhost:${process.env.API_PORT ?? 3001}`;
+    return `/*! Bitajo checkout embed */
+(function (w, d) {
+  function mount(el, sessionId) {
+    el.innerHTML = '<div style="font-family:system-ui;padding:1rem;border:1px solid #1f3336;border-radius:12px;background:#0B1C1F;color:#f2f7f7">Loading Bitajo checkout…</div>';
+    fetch(${JSON.stringify(apiOrigin)} + '/v1/checkout/sessions/' + encodeURIComponent(sessionId))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var s = data.session || data;
+        var amt = Number(s.amountMinor || 0) / 100;
+        el.innerHTML = '<div style="font-family:system-ui;padding:1.1rem;border:1px solid #1f3336;border-radius:12px;background:#0B1C1F;color:#f2f7f7">'
+          + '<div style="color:#D2B48C;font-weight:700;margin-bottom:.35rem">Bitajo</div>'
+          + '<div style="font-size:1.35rem;font-weight:700">' + amt.toLocaleString(undefined,{minimumFractionDigits:2}) + ' ' + (s.assetCode||'') + '</div>'
+          + '<div style="color:#9bb0b3;margin:.5rem 0">' + (s.description || 'Checkout') + ' · ' + (s.status||'') + '</div>'
+          + '<a href="' + ${JSON.stringify(webOrigin)} + '/checkout/' + encodeURIComponent(sessionId) + '" style="display:inline-block;background:#3DDC97;color:#0B1C1F;text-decoration:none;padding:.65rem 1rem;border-radius:8px;font-weight:700">Pay with Bitajo</a>'
+          + '</div>';
+      })
+      .catch(function (e) {
+        el.innerHTML = '<div style="color:#ff8f8f;font-family:system-ui">Checkout failed to load</div>';
+      });
+  }
+  w.BitajoCheckout = {
+    mount: function (selector, sessionId) {
+      var el = typeof selector === 'string' ? d.querySelector(selector) : selector;
+      if (!el || !sessionId) throw new Error('BitajoCheckout.mount(el, sessionId) required');
+      mount(el, sessionId);
+    }
+  };
+  d.querySelectorAll('[data-bitajo-checkout]').forEach(function (node) {
+    var sid = node.getAttribute('data-bitajo-checkout');
+    if (sid) mount(node, sid);
+  });
+})(window, document);
+`;
+  }
+
   private serialize(s: {
     id: string;
     organizationId: string | null;

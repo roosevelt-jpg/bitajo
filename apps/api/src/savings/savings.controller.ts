@@ -84,6 +84,12 @@ export class SavingsController {
     return this.savings.runDue(body);
   }
 
+  /** Manual scheduler kick (also runs on interval via SavingsScheduler). */
+  @Post("run-all-due")
+  runAllDue() {
+    return this.savings.runAllDue();
+  }
+
   @Post("unlock")
   unlock(@Body() body: UnlockDto) {
     return this.savings.unlock(body);
