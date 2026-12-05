@@ -86,6 +86,7 @@ describe("CRY-21 — observability export flag", () => {
     const snap = snapshotMetrics();
     assert.ok(Object.keys(snap.counters).length >= 1);
     assert.equal(typeof snap.otelExport, "boolean");
-    assert.equal(snap.otelExport, otelEnabled());
+    assert.ok(["sdk", "lightweight", "off"].includes(snap.otelMode));
+    if (snap.otelMode === "off") assert.equal(snap.otelExport, otelEnabled());
   });
 });

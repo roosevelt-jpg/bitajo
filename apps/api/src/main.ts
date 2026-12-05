@@ -6,9 +6,13 @@ import {
   otelEnabled,
   shutdownOtelExporter,
 } from "./common/observability/observability";
+import { nodeSdkStarted } from "./instrumentation";
 
 async function bootstrap() {
-  initOtelExporter();
+  // Prefer Node SDK auto-instrumentation when endpoint set; keep lightweight exporter as fallback.
+  if (!nodeSdkStarted()) {
+    initOtelExporter();
+  }
   const app = await NestFactory.create(AppModule, {
     logger: ["error", "warn", "log", "debug"],
     rawBody: true,
@@ -32,12 +36,16 @@ async function bootstrap() {
   await app.listen(port, host);
   Logger.log(
     `Bitajo API listening on http://${host}:${port}/v1` +
-      (otelEnabled() ? " (OTLP export on)" : ""),
+      (nodeSdkStarted()
+        ? " (OTEL Node SDK on)"
+        : otelEnabled()
+          ? " (OTLP lightweight export on)"
+          : ""),
     "Bootstrap",
   );
 
   const shutdown = async () => {
-    shutdownOtelExporter();
+    if (!nodeSdkStarted()) shutdownOtelExporter();
     await app.close();
   };
   process.once("SIGTERM", () => void shutdown());

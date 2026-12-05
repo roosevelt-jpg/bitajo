@@ -36,9 +36,12 @@ export class HealthController {
     return {
       service: "bitajo-api",
       ...snap,
-      note: snap.otelExport
-        ? "In-process snapshot + OTLP/HTTP export active"
-        : "In-process snapshot — set OTEL_EXPORTER_OTLP_ENDPOINT to export",
+      note:
+        snap.otelMode === "sdk"
+          ? "In-process snapshot + OTEL Node SDK (HTTP/Nest/Prisma)"
+          : snap.otelMode === "lightweight"
+            ? "In-process snapshot + lightweight OTLP/HTTP export"
+            : "In-process snapshot — set OTEL_EXPORTER_OTLP_ENDPOINT to enable SDK",
     };
   }
 }

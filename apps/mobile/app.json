@@ -6,13 +6,66 @@
     "orientation": "portrait",
     "scheme": "bitajo",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1C1F"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.bitajo.mobile"
+      "bundleIdentifier": "app.bitajo.mobile",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Bitajo uses Face ID to unlock your wallet session.",
+        "UIBackgroundModes": ["remote-notification"]
+      }
     },
     "android": {
-      "package": "app.bitajo.mobile"
+      "package": "app.bitajo.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B1C1F"
+      },
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ],
+      "googleServicesFile": "./google-services.json"
     },
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Bitajo to use Face ID to unlock your wallet."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#3DDC97",
+          "sounds": []
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "00000000-0000-0000-0000-000000000000"
+      },
+      "router": {
+        "origin": false
+      }
+    },
+    "owner": "bitajo",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/00000000-0000-0000-0000-000000000000"
+    }
   }
 }

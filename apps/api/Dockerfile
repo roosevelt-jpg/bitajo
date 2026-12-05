@@ -14,4 +14,4 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app /app
 EXPOSE 3001
-CMD ["node", "apps/api/dist/main.js"]
+CMD ["node", "-r", "./apps/api/dist/instrumentation.js", "apps/api/dist/main.js"]

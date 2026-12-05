@@ -62,6 +62,7 @@ export function snapshotMetrics(): {
   counters: Record<string, number>;
   histograms: Record<string, { count: number; p50?: number; p99?: number }>;
   otelExport: boolean;
+  otelMode: "sdk" | "lightweight" | "off";
 } {
   const counterOut: Record<string, number> = {};
   for (const [k, v] of counters) counterOut[k] = v;
@@ -75,7 +76,24 @@ export function snapshotMetrics(): {
       p99: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))],
     };
   }
-  return { counters: counterOut, histograms: histOut, otelExport: otelEnabled() };
+  let sdkOn = false;
+  try {
+    // Avoid hard cycle at module load — resolve lazily
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const inst = require("../../instrumentation") as {
+      nodeSdkStarted?: () => boolean;
+    };
+    sdkOn = Boolean(inst.nodeSdkStarted?.());
+  } catch {
+    sdkOn = false;
+  }
+  const light = otelEnabled();
+  return {
+    counters: counterOut,
+    histograms: histOut,
+    otelExport: sdkOn || light,
+    otelMode: sdkOn ? "sdk" : light ? "lightweight" : "off",
+  };
 }
 
 export function resetMetricsForTests() {

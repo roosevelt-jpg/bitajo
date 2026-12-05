@@ -54,10 +54,11 @@ Hosting target is **AWS**. Use ECS Fargate task definitions under [`/workspace/d
 
 - ALB + ACM TLS in front of `bitajo-staging-api` / `bitajo-staging-web`
 - RDS Postgres in private subnets; Secrets Manager for `DATABASE_URL`, JWT, `OPS_STAFF_KEYS`
-- Optional `OTEL_EXPORTER_OTLP_ENDPOINT` → ADOT / collector (`:4318`)
+- Optional `OTEL_EXPORTER_OTLP_ENDPOINT` → ADOT / collector (`:4318`) — API boots Node SDK auto-instrumentation (HTTP/Nest/Prisma) via `node -r ./dist/instrumentation.js`
 - Keep `PARTNERS_MODE=mock` until partner secrets exist
+- **CI/CD:** `.github/workflows/deploy-staging.yml` builds ECR images and deploys ECS when `AWS_ACCOUNT_ID` + `AWS_DEPLOY_ROLE_ARN` repo variables are set (OIDC)
 
-Replace `ACCOUNT_ID` / `REGION` placeholders in the JSON skeletons before `aws ecs register-task-definition`.
+Replace `ACCOUNT_ID` / `REGION` placeholders in the JSON skeletons before `aws ecs register-task-definition` (or let the workflow render them).
 
 ## Ops RBAC on staging
 

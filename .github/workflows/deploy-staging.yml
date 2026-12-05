@@ -1,0 +1,127 @@
+name: Deploy staging (AWS ECS)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'eu-west-1' }}
+  ECR_API_REPO: bitajo-api
+  ECR_WEB_REPO: bitajo-web
+  ECS_CLUSTER: bitajo-staging
+  ECS_SERVICE_API: bitajo-staging-api
+  ECS_SERVICE_WEB: bitajo-staging-web
+  ECS_CONTAINER_API: api
+  ECS_CONTAINER_WEB: web
+
+jobs:
+  ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+        env:
+          DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+      - run: pnpm --filter @bitajo/api --filter @bitajo/web typecheck
+        env:
+          DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+      - run: pnpm --filter @bitajo/api test
+        env:
+          DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+
+  build-and-deploy:
+    needs: ci-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Skip quietly when AWS OIDC / account vars are not configured (local forks).
+    if: ${{ vars.AWS_ACCOUNT_ID != '' && vars.AWS_DEPLOY_ROLE_ARN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & push API image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -f apps/api/Dockerfile -t "$REGISTRY/$ECR_API_REPO:$IMAGE_TAG" -t "$REGISTRY/$ECR_API_REPO:staging" .
+          docker push "$REGISTRY/$ECR_API_REPO:$IMAGE_TAG"
+          docker push "$REGISTRY/$ECR_API_REPO:staging"
+
+      - name: Build & push Web image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+          NEXT_PUBLIC_API_URL: ${{ vars.STAGING_API_URL }}
+        run: |
+          docker build -f apps/web/Dockerfile \
+            --build-arg "NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}" \
+            --build-arg "NEXT_PUBLIC_APP_NAME=Bitajo" \
+            -t "$REGISTRY/$ECR_WEB_REPO:$IMAGE_TAG" -t "$REGISTRY/$ECR_WEB_REPO:staging" .
+          docker push "$REGISTRY/$ECR_WEB_REPO:$IMAGE_TAG"
+          docker push "$REGISTRY/$ECR_WEB_REPO:staging"
+
+      - name: Render ECS task defs from skeletons
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+          ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          REGION: ${{ env.AWS_REGION }}
+        run: |
+          python3 deploy/aws/render-task-defs.py \
+            --account "$ACCOUNT_ID" \
+            --region "$REGION" \
+            --api-image "$REGISTRY/$ECR_API_REPO:$IMAGE_TAG" \
+            --web-image "$REGISTRY/$ECR_WEB_REPO:$IMAGE_TAG" \
+            --out-dir /tmp/ecs
+
+      - name: Deploy API service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: /tmp/ecs/ecs-task-api.json
+          service: ${{ env.ECS_SERVICE_API }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Deploy Web service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: /tmp/ecs/ecs-task-web.json
+          service: ${{ env.ECS_SERVICE_WEB }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+  skip-notice:
+    needs: ci-gate
+    if: ${{ vars.AWS_ACCOUNT_ID == '' || vars.AWS_DEPLOY_ROLE_ARN == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "CI gate passed. AWS deploy skipped — set repository variables AWS_ACCOUNT_ID and AWS_DEPLOY_ROLE_ARN (OIDC) to enable ECS staging deploys."
