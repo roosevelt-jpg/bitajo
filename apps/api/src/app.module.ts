@@ -10,6 +10,7 @@ import { WalletsModule } from "./wallets/wallets.module";
 import { ConvertModule } from "./convert/convert.module";
 import { WebhooksModule } from "./webhooks/webhooks.module";
 import { HealthModule } from "./health/health.module";
+import { PaymentsModule } from "./payments/payments.module";
 import { FeatureFlagsModule } from "./common/feature-flags/feature-flags.module";
 import { AuditModule } from "./common/audit/audit.module";
 
@@ -35,6 +36,7 @@ import { AuditModule } from "./common/audit/audit.module";
     KycModule,
     LedgerModule,
     WalletsModule,
+    PaymentsModule,
     ConvertModule,
     WebhooksModule,
     HealthModule,

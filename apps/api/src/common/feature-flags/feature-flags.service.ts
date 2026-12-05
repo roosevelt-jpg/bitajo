@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable } from "@nestjs/common";
 import { FEATURE_FLAGS, type FeatureFlagKey, type LaunchCountry } from "@bitajo/shared";
 import { PrismaService } from "../../prisma/prisma.service";
 
@@ -41,7 +41,33 @@ export class FeatureFlagsService {
   async assertEnabled(key: FeatureFlagKey, countryCode?: LaunchCountry) {
     const ok = await this.isEnabled(key, countryCode);
     if (!ok) {
-      throw new Error(`Feature disabled: ${key}`);
+      throw new ForbiddenException(`Feature disabled: ${key}`);
+    }
+  }
+
+  /** Kill switch helper for rails — persists override in DB when available */
+  async setFlag(key: FeatureFlagKey, enabled: boolean, countryCode?: LaunchCountry) {
+    this.overrides.set(key, enabled);
+    try {
+      const existing = await this.prisma.featureFlag.findFirst({
+        where: { key, countryCode: countryCode ?? null },
+      });
+      if (existing) {
+        return this.prisma.featureFlag.update({
+          where: { id: existing.id },
+          data: { enabled },
+        });
+      }
+      return this.prisma.featureFlag.create({
+        data: {
+          key,
+          enabled,
+          countryCode: countryCode ?? null,
+          description: `Rail kill switch ${key}`,
+        },
+      });
+    } catch {
+      return { key, enabled, inMemoryOnly: true };
     }
   }
 }

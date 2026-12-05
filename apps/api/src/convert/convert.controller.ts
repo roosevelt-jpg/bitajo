@@ -16,6 +16,14 @@ class QuoteDto {
   fromAmountMinor!: string;
 }
 
+class AcceptQuoteDto {
+  @IsString()
+  userId!: string;
+
+  @IsString()
+  quoteId!: string;
+}
+
 @Controller("convert")
 export class ConvertController {
   constructor(private readonly convert: ConvertService) {}
@@ -23,5 +31,10 @@ export class ConvertController {
   @Post("quote")
   quote(@Body() body: QuoteDto) {
     return this.convert.createQuote(body);
+  }
+
+  @Post("accept")
+  accept(@Body() body: AcceptQuoteDto) {
+    return this.convert.acceptQuote(body);
   }
 }

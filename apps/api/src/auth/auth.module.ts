@@ -8,7 +8,7 @@ import { AuthService } from "./auth.service";
     JwtModule.register({
       global: true,
       secret: process.env.JWT_ACCESS_SECRET ?? "dev-access-secret-change-me-32chars",
-      signOptions: { expiresIn: process.env.JWT_ACCESS_TTL ?? "15m" },
+      signOptions: { expiresIn: "15m" },
     }),
   ],
   controllers: [AuthController],

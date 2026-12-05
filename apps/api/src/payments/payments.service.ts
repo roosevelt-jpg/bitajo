@@ -1,0 +1,492 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { createFiatAdapter, createCustodianAdapter } from "@bitajo/partners";
+import {
+  HOME_FIAT,
+  type AssetCode,
+  type LaunchCountry,
+} from "@bitajo/shared";
+import { Prisma, type CountryCode } from "@bitajo/db";
+import { PrismaService } from "../prisma/prisma.service";
+import { LedgerService } from "../ledger/ledger.service";
+import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
+import { AuditService } from "../common/audit/audit.service";
+import { buildDepositLegs, buildPayoutLegs } from "../domain/money-rails";
+
+@Injectable()
+export class PaymentsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ledger: LedgerService,
+    private readonly flags: FeatureFlagsService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async nameEnquiry(input: {
+    userId: string;
+    bankCode: string;
+    accountNumber: string;
+  }) {
+    const user = await this.requireUser(input.userId);
+    const country = user.countryCode as LaunchCountry;
+    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE ?? "mock");
+    return adapter.nameEnquiry({
+      countryCode: country,
+      bankCode: input.bankCode,
+      accountNumber: input.accountNumber,
+    });
+  }
+
+  async upsertBankAccount(input: {
+    userId: string;
+    bankCode: string;
+    accountNumber: string;
+    accountName?: string;
+  }) {
+    const user = await this.requireUser(input.userId);
+    const country = user.countryCode as LaunchCountry;
+    const enquiry = await this.nameEnquiry(input);
+    const accountName = input.accountName ?? enquiry.accountName;
+
+    return this.prisma.bankAccount.upsert({
+      where: {
+        userId_countryCode_bankCode_accountNumber: {
+          userId: input.userId,
+          countryCode: country,
+          bankCode: input.bankCode,
+          accountNumber: input.accountNumber,
+        },
+      },
+      create: {
+        userId: input.userId,
+        countryCode: country,
+        bankCode: input.bankCode,
+        accountNumber: input.accountNumber,
+        accountName,
+        verified: enquiry.matched,
+      },
+      update: {
+        accountName,
+        verified: enquiry.matched,
+      },
+    });
+  }
+
+  /** Credit user from VA deposit (called by webhook or ops). Idempotent on provider+ref. */
+  async creditFiatDeposit(input: {
+    userId: string;
+    amountMinor: bigint;
+    provider: string;
+    providerRef: string;
+    countryCode: CountryCode;
+    rawPayload?: Record<string, unknown>;
+  }) {
+    const user = await this.requireUser(input.userId);
+    if (user.countryCode !== input.countryCode) {
+      throw new BadRequestException("Deposit country mismatch");
+    }
+    const country = input.countryCode as LaunchCountry;
+    const assetCode = HOME_FIAT[country];
+    await this.flags.assertEnabled(
+      country === "NG" ? "deposits.ngn" : "deposits.ghs",
+      country,
+    );
+
+    const existing = await this.prisma.deposit.findUnique({
+      where: {
+        provider_providerRef: {
+          provider: input.provider,
+          providerRef: input.providerRef,
+        },
+      },
+    });
+    if (existing) return { deposit: existing, duplicate: true };
+
+    await this.ledger.ensureSystemAccounts();
+    const userAccount = await this.ledger.requireUserLiability(input.userId, assetCode);
+    const clearing = await this.ledger.requireSystemAccount(`house:clearing:${assetCode}`);
+
+    const lines = buildDepositLegs({
+      clearingAccountId: clearing.id,
+      userLiabilityAccountId: userAccount.id,
+      amountMinor: input.amountMinor,
+      assetCode,
+    });
+
+    const deposit = await this.prisma.deposit.create({
+      data: {
+        userId: input.userId,
+        assetCode,
+        amountMinor: input.amountMinor,
+        status: "PENDING",
+        provider: input.provider,
+        providerRef: input.providerRef,
+        countryCode: input.countryCode,
+        rawPayload: (input.rawPayload as Prisma.InputJsonValue) ?? undefined,
+      },
+    });
+
+    const journal = await this.ledger.postJournal({
+      idempotencyKey: `deposit:${input.provider}:${input.providerRef}`,
+      memo: `Fiat deposit ${assetCode}`,
+      referenceType: "deposit",
+      referenceId: deposit.id,
+      actorId: input.userId,
+      lines,
+      walletDeltas: [
+        { userId: input.userId, assetCode, deltaAvailable: input.amountMinor },
+      ],
+    });
+
+    const credited = await this.prisma.deposit.update({
+      where: { id: deposit.id },
+      data: { status: "CREDITED", journalEntryId: journal.id },
+    });
+
+    await this.audit.record({
+      actorId: input.userId,
+      action: "deposit.credited",
+      entityType: "deposit",
+      entityId: credited.id,
+      metadata: {
+        amountMinor: input.amountMinor.toString(),
+        assetCode,
+        providerRef: input.providerRef,
+      },
+    });
+
+    return { deposit: credited, duplicate: false, journalEntryId: journal.id };
+  }
+
+  /** Credit crypto deposit after custodian webhook. */
+  async creditCryptoDeposit(input: {
+    userId: string;
+    assetCode: "BTC" | "USDT" | "USDC";
+    amountMinor: bigint;
+    provider: string;
+    providerRef: string;
+    rawPayload?: Record<string, unknown>;
+  }) {
+    await this.flags.assertEnabled("crypto.deposit");
+    await this.requireUser(input.userId);
+
+    const existing = await this.prisma.deposit.findUnique({
+      where: {
+        provider_providerRef: {
+          provider: input.provider,
+          providerRef: input.providerRef,
+        },
+      },
+    });
+    if (existing) return { deposit: existing, duplicate: true };
+
+    await this.ledger.ensureSystemAccounts();
+    const userAccount = await this.ledger.requireUserLiability(
+      input.userId,
+      input.assetCode,
+    );
+    const inventory = await this.ledger.requireSystemAccount(
+      `house:inventory:${input.assetCode}`,
+    );
+
+    // Inventory ↑ (debit), user liability ↑ (credit)
+    const lines = [
+      {
+        ledgerAccountId: inventory.id,
+        amountMinor: input.amountMinor,
+        assetCode: input.assetCode as AssetCode,
+      },
+      {
+        ledgerAccountId: userAccount.id,
+        amountMinor: -input.amountMinor,
+        assetCode: input.assetCode as AssetCode,
+      },
+    ];
+
+    const deposit = await this.prisma.deposit.create({
+      data: {
+        userId: input.userId,
+        assetCode: input.assetCode,
+        amountMinor: input.amountMinor,
+        status: "PENDING",
+        provider: input.provider,
+        providerRef: input.providerRef,
+        rawPayload: (input.rawPayload as Prisma.InputJsonValue) ?? undefined,
+      },
+    });
+
+    const journal = await this.ledger.postJournal({
+      idempotencyKey: `deposit:${input.provider}:${input.providerRef}`,
+      memo: `Crypto deposit ${input.assetCode}`,
+      referenceType: "deposit",
+      referenceId: deposit.id,
+      actorId: input.userId,
+      lines,
+      walletDeltas: [
+        {
+          userId: input.userId,
+          assetCode: input.assetCode,
+          deltaAvailable: input.amountMinor,
+        },
+      ],
+    });
+
+    const credited = await this.prisma.deposit.update({
+      where: { id: deposit.id },
+      data: { status: "CREDITED", journalEntryId: journal.id },
+    });
+
+    return { deposit: credited, duplicate: false, journalEntryId: journal.id };
+  }
+
+  async initiatePayout(input: {
+    userId: string;
+    amountMinor: string;
+    bankCode: string;
+    accountNumber: string;
+    idempotencyKey: string;
+  }) {
+    const user = await this.requireUser(input.userId);
+    const country = user.countryCode as LaunchCountry;
+    const assetCode = HOME_FIAT[country];
+    await this.flags.assertEnabled(
+      country === "NG" ? "payouts.ngn" : "payouts.ghs",
+      country,
+    );
+
+    const amountMinor = BigInt(input.amountMinor);
+    if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
+
+    const existing = await this.prisma.payout.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+    });
+    if (existing) return { payout: this.serializePayout(existing), duplicate: true };
+
+    const wallet = await this.prisma.wallet.findUnique({
+      where: {
+        userId_assetCode: { userId: input.userId, assetCode },
+      },
+    });
+    if (!wallet || wallet.availableMinor < amountMinor) {
+      throw new BadRequestException("Insufficient balance");
+    }
+
+    const bank = await this.upsertBankAccount({
+      userId: input.userId,
+      bankCode: input.bankCode,
+      accountNumber: input.accountNumber,
+    });
+
+    const feeMinor = 0n;
+    await this.ledger.ensureSystemAccounts();
+    const userAccount = await this.ledger.requireUserLiability(input.userId, assetCode);
+    const clearing = await this.ledger.requireSystemAccount(`house:clearing:${assetCode}`);
+    const fees = await this.ledger.requireSystemAccount(`house:fees:${assetCode}`);
+
+    const lines = buildPayoutLegs({
+      clearingAccountId: clearing.id,
+      userLiabilityAccountId: userAccount.id,
+      feeRevenueAccountId: fees.id,
+      amountMinor,
+      feeMinor,
+      assetCode,
+    });
+
+    const payout = await this.prisma.payout.create({
+      data: {
+        userId: input.userId,
+        assetCode,
+        amountMinor,
+        feeMinor,
+        status: "PENDING",
+        provider: "pending",
+        countryCode: country,
+        idempotencyKey: input.idempotencyKey,
+        bankAccountId: bank.id,
+      },
+    });
+
+    const journal = await this.ledger.postJournal({
+      idempotencyKey: `payout:${input.idempotencyKey}`,
+      memo: `Bank payout ${assetCode}`,
+      referenceType: "payout",
+      referenceId: payout.id,
+      actorId: input.userId,
+      lines,
+      walletDeltas: [
+        { userId: input.userId, assetCode, deltaAvailable: -(amountMinor + feeMinor) },
+      ],
+    });
+
+    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE ?? "mock");
+    const result = await adapter.initiatePayout({
+      idempotencyKey: input.idempotencyKey,
+      countryCode: country,
+      assetCode,
+      amountMinor,
+      bankCode: bank.bankCode,
+      accountNumber: bank.accountNumber,
+      accountName: bank.accountName,
+      narration: `Bitajo payout ${payout.id}`,
+    });
+
+    const updated = await this.prisma.payout.update({
+      where: { id: payout.id },
+      data: {
+        provider: result.provider,
+        providerRef: result.providerRef,
+        status: result.status === "submitted" ? "SUBMITTED" : "FAILED",
+        journalEntryId: journal.id,
+      },
+    });
+
+    await this.audit.record({
+      actorId: input.userId,
+      action: "payout.initiated",
+      entityType: "payout",
+      entityId: updated.id,
+      metadata: {
+        amountMinor: amountMinor.toString(),
+        assetCode,
+        status: updated.status,
+      },
+    });
+
+    return { payout: this.serializePayout(updated), duplicate: false };
+  }
+
+  async issueCryptoAddress(input: {
+    userId: string;
+    assetCode: "BTC" | "USDT" | "USDC";
+    network?: string;
+  }) {
+    await this.flags.assertEnabled("crypto.deposit");
+    await this.requireUser(input.userId);
+    const network =
+      input.network ??
+      (input.assetCode === "BTC" ? "bitcoin" : "ethereum");
+
+    const existing = await this.prisma.cryptoAddress.findFirst({
+      where: {
+        userId: input.userId,
+        assetCode: input.assetCode,
+        network,
+      },
+    });
+    if (existing) return existing;
+
+    const custodian = createCustodianAdapter(
+      process.env.CUSTODIAN_ADAPTER_MODE ?? "mock",
+    );
+    const addr = await custodian.createDepositAddress({
+      userId: input.userId,
+      assetCode: input.assetCode,
+      network,
+    });
+
+    return this.prisma.cryptoAddress.create({
+      data: {
+        userId: input.userId,
+        assetCode: input.assetCode,
+        network: addr.network,
+        address: addr.address,
+        memo: addr.memo,
+        provider: addr.provider,
+      },
+    });
+  }
+
+  async simulateFiatDeposit(input: {
+    userId: string;
+    amountMinor: string;
+    providerRef: string;
+  }) {
+    const user = await this.requireUser(input.userId);
+    return this.creditFiatDeposit({
+      userId: input.userId,
+      amountMinor: BigInt(input.amountMinor),
+      provider: user.countryCode === "NG" ? "mock-ng-fiat" : "mock-gh-fiat",
+      providerRef: input.providerRef,
+      countryCode: user.countryCode,
+      rawPayload: { simulated: true },
+    });
+  }
+
+  async listHistory(userId: string) {
+    await this.requireUser(userId);
+    const [deposits, payouts, quotes] = await Promise.all([
+      this.prisma.deposit.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      }),
+      this.prisma.payout.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      }),
+      this.prisma.quote.findMany({
+        where: { userId, status: "ACCEPTED" },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      }),
+    ]);
+
+    const items = [
+      ...deposits.map((d) => ({
+        type: "deposit" as const,
+        id: d.id,
+        assetCode: d.assetCode,
+        amountMinor: d.amountMinor.toString(),
+        status: d.status,
+        createdAt: d.createdAt,
+      })),
+      ...payouts.map((p) => ({
+        type: "payout" as const,
+        id: p.id,
+        assetCode: p.assetCode,
+        amountMinor: p.amountMinor.toString(),
+        status: p.status,
+        createdAt: p.createdAt,
+      })),
+      ...quotes.map((q) => ({
+        type: "convert" as const,
+        id: q.id,
+        assetCode: q.toAsset,
+        amountMinor: q.toAmountMinor.toString(),
+        status: q.status,
+        createdAt: q.createdAt,
+        pair: q.pair,
+      })),
+    ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    return { items };
+  }
+
+  private serializePayout(p: {
+    id: string;
+    amountMinor: bigint;
+    feeMinor: bigint;
+    status: string;
+    assetCode: string;
+    provider: string;
+    providerRef: string | null;
+    idempotencyKey: string;
+    createdAt: Date;
+  }) {
+    return {
+      ...p,
+      amountMinor: p.amountMinor.toString(),
+      feeMinor: p.feeMinor.toString(),
+    };
+  }
+
+  private async requireUser(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException("User not found");
+    return user;
+  }
+}

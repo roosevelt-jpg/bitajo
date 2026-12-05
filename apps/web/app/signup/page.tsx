@@ -4,6 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loadCountry } from "@/lib/country";
+import {
+  api,
+  deviceFingerprint,
+  saveUserId,
+  userIdFromAccessToken,
+} from "@/lib/api";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -11,6 +17,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     const c = loadCountry();
@@ -22,14 +30,28 @@ export default function SignupPage() {
     setPhone(c === "NG" ? "+234" : "+233");
   }, [router]);
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // Shell: wire to API auth/signup in rails phase
-    window.localStorage.setItem(
-      "bitajo_session_stub",
-      JSON.stringify({ email, country, at: Date.now() }),
-    );
-    router.push("/home");
+    if (!country) return;
+    setPending(true);
+    setError(null);
+    try {
+      const session = await api.signup({
+        email,
+        phone,
+        password,
+        countryCode: country,
+        deviceFingerprint: deviceFingerprint(),
+      });
+      const userId = userIdFromAccessToken(session.accessToken);
+      if (userId) saveUserId(userId);
+      window.localStorage.setItem("bitajo_access_token", session.accessToken);
+      router.push("/home");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Signup failed");
+    } finally {
+      setPending(false);
+    }
   }
 
   if (!country) return null;
@@ -39,14 +61,24 @@ export default function SignupPage() {
       <p className="brand" style={{ fontSize: "1.5rem" }}>
         Bitajo
       </p>
-      <form className="rise panel" onSubmit={onSubmit} style={{ marginTop: "2rem", maxWidth: 440, display: "grid", gap: "1rem" }}>
+      <form
+        className="rise panel"
+        onSubmit={onSubmit}
+        style={{ marginTop: "2rem", maxWidth: 440, display: "grid", gap: "1rem" }}
+      >
         <h1 style={{ margin: 0, fontSize: "1.45rem" }}>Create your account</h1>
         <p className="muted" style={{ margin: 0 }}>
           Country locked to {country}. MFA (TOTP) enrolls after signup.
         </p>
         <div className="field">
           <label htmlFor="email">Email</label>
-          <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
         <div className="field">
           <label htmlFor="phone">Phone</label>
@@ -63,8 +95,9 @@ export default function SignupPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        <button className="btn" type="submit">
-          Continue
+        {error ? <p style={{ color: "var(--danger)", margin: 0 }}>{error}</p> : null}
+        <button className="btn" type="submit" disabled={pending}>
+          {pending ? "Creating…" : "Continue"}
         </button>
         <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
           Already on Bitajo? <Link href="/login">Sign in</Link>

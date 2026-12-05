@@ -3,20 +3,41 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  api,
+  deviceFingerprint,
+  saveUserId,
+  userIdFromAccessToken,
+} from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totp, setTotp] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    window.localStorage.setItem(
-      "bitajo_session_stub",
-      JSON.stringify({ email, at: Date.now() }),
-    );
-    router.push("/home");
+    setPending(true);
+    setError(null);
+    try {
+      const session = await api.login({
+        email,
+        password,
+        deviceFingerprint: deviceFingerprint(),
+        totpCode: totp || undefined,
+      });
+      const userId = userIdFromAccessToken(session.accessToken);
+      if (userId) saveUserId(userId);
+      window.localStorage.setItem("bitajo_access_token", session.accessToken);
+      router.push("/home");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -35,7 +56,13 @@ export default function LoginPage() {
         </p>
         <div className="field">
           <label htmlFor="email">Email</label>
-          <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
         <div className="field">
           <label htmlFor="password">Password</label>
@@ -49,10 +76,16 @@ export default function LoginPage() {
         </div>
         <div className="field">
           <label htmlFor="totp">Authenticator code (if enabled)</label>
-          <input id="totp" inputMode="numeric" value={totp} onChange={(e) => setTotp(e.target.value)} />
+          <input
+            id="totp"
+            inputMode="numeric"
+            value={totp}
+            onChange={(e) => setTotp(e.target.value)}
+          />
         </div>
-        <button className="btn" type="submit">
-          Sign in
+        {error ? <p style={{ color: "var(--danger)", margin: 0 }}>{error}</p> : null}
+        <button className="btn" type="submit" disabled={pending}>
+          {pending ? "Signing in…" : "Sign in"}
         </button>
         <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
           New to Bitajo? <Link href="/country">Create an account</Link>

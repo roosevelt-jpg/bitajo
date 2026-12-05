@@ -126,4 +126,26 @@ export class LedgerService {
     });
     return agg._sum.amountMinor ?? 0n;
   }
+
+  async requireSystemAccount(code: string) {
+    const account = await this.prisma.ledgerAccount.findUnique({ where: { code } });
+    if (!account) {
+      await this.ensureSystemAccounts();
+    }
+    const again = await this.prisma.ledgerAccount.findUnique({ where: { code } });
+    if (!again) throw new BadRequestException(`Missing system account ${code}`);
+    return again;
+  }
+
+  async requireUserLiability(userId: string, assetCode: AssetCode) {
+    const account = await this.prisma.ledgerAccount.findFirst({
+      where: { userId, assetCode, accountType: "USER_LIABILITY" },
+    });
+    if (!account) {
+      throw new BadRequestException(
+        `Missing user liability account for ${assetCode}`,
+      );
+    }
+    return account;
+  }
 }
