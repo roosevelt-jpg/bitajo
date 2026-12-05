@@ -162,17 +162,64 @@ export class GiftCardsService {
     return { items: orders.map((o) => this.serialize(o)) };
   }
 
-  async buyStub(input: {
+  async listCatalog(userId: string, query?: { countryCode?: string; productName?: string }) {
+    const user = await this.requireUser(userId);
+    await this.flags.assertEnabled("giftcards.buy", user.countryCode as LaunchCountry);
+    const processor = createGiftCardProcessor(process.env.GIFTCARD_ADAPTER_MODE);
+    const items = await processor.listCatalog({
+      countryCode: query?.countryCode,
+      productName: query?.productName,
+    });
+    return {
+      provider: processor.provider,
+      items: items.map((p) => ({
+        productId: p.productId,
+        brand: p.brand,
+        productName: p.productName,
+        countryCode: p.countryCode,
+        currencyCode: p.currencyCode,
+        denominationType: p.denominationType,
+        minAmount: p.minAmount ?? null,
+        maxAmount: p.maxAmount ?? null,
+        fixedDenominations: p.fixedDenominations ?? [],
+        discountPercentage: p.discountPercentage ?? null,
+      })),
+    };
+  }
+
+  async buy(input: {
     userId: string;
-    brand: string;
-    faceValueMinor: string;
+    productId?: string;
+    brand?: string;
+    faceValueMinor?: string;
+    unitPrice?: string;
+    quantity?: number;
+    recipientEmail?: string;
     idempotencyKey: string;
   }) {
     const user = await this.requireUser(input.userId);
     await this.flags.assertEnabled("giftcards.buy", user.countryCode as LaunchCountry);
-    const processor = createGiftCardProcessor(
-      process.env.GIFTCARD_ADAPTER_MODE,
-    );
+    const processor = createGiftCardProcessor(process.env.GIFTCARD_ADAPTER_MODE);
+
+    if (input.productId) {
+      const unitPrice = Number(input.unitPrice ?? 0);
+      if (!(unitPrice > 0)) {
+        throw new BadRequestException("unitPrice required for catalog purchase");
+      }
+      return processor.purchase({
+        userId: input.userId,
+        productId: input.productId,
+        quantity: input.quantity ?? 1,
+        unitPrice,
+        countryCode: user.countryCode as LaunchCountry,
+        recipientEmail: input.recipientEmail,
+        idempotencyKey: input.idempotencyKey,
+      });
+    }
+
+    if (!input.brand || !input.faceValueMinor) {
+      throw new BadRequestException("Provide productId+unitPrice or brand+faceValueMinor");
+    }
     return processor.buyStub({
       userId: input.userId,
       brand: input.brand,
@@ -180,6 +227,16 @@ export class GiftCardsService {
       countryCode: user.countryCode as LaunchCountry,
       idempotencyKey: input.idempotencyKey,
     });
+  }
+
+  /** @deprecated prefer buy() */
+  async buyStub(input: {
+    userId: string;
+    brand: string;
+    faceValueMinor: string;
+    idempotencyKey: string;
+  }) {
+    return this.buy(input);
   }
 
   private async settleOrder(orderId: string) {

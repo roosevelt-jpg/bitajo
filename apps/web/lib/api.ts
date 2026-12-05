@@ -281,13 +281,68 @@ export const api = {
       }>;
     }>(`/gift-cards/orders/${userId}`),
 
+  giftCardCatalog: (
+    userId: string,
+    query?: { countryCode?: string; productName?: string },
+  ) => {
+    const qs = new URLSearchParams();
+    if (query?.countryCode) qs.set("countryCode", query.countryCode);
+    if (query?.productName) qs.set("productName", query.productName);
+    const suffix = qs.toString() ? `?${qs}` : "";
+    return request<{
+      provider: string;
+      items: Array<{
+        productId: string;
+        brand: string;
+        productName: string;
+        countryCode: string;
+        currencyCode: string;
+        denominationType: string;
+        minAmount: number | null;
+        maxAmount: number | null;
+        fixedDenominations: number[];
+        discountPercentage: number | null;
+      }>;
+    }>(`/gift-cards/catalog/${userId}${suffix}`);
+  },
+
+  giftCardBuy: (input: {
+    userId: string;
+    productId?: string;
+    brand?: string;
+    faceValueMinor?: string;
+    unitPrice?: string;
+    quantity?: number;
+    recipientEmail?: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      supported: boolean;
+      provider?: string;
+      providerRef?: string;
+      productId?: string;
+      status?: string;
+      totalAmount?: number;
+      currencyCode?: string;
+      message?: string;
+    }>("/gift-cards/buy", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  /** @deprecated use giftCardBuy */
   giftCardBuyStub: (input: {
     userId: string;
     brand: string;
     faceValueMinor: string;
     idempotencyKey: string;
   }) =>
-    request<{ supported: false; message: string }>("/gift-cards/buy", {
+    request<{
+      supported: boolean;
+      message?: string;
+      status?: string;
+      provider?: string;
+    }>("/gift-cards/buy", {
       method: "POST",
       body: JSON.stringify(input),
     }),

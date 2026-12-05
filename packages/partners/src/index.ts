@@ -31,8 +31,12 @@ export type {
 export { UsdRailBaseAdapter } from "./usd/adapter.js";
 
 export type {
+  GiftCardBuyInput,
+  GiftCardBuyResult,
   GiftCardBuyStubInput,
   GiftCardBuyStubResult,
+  GiftCardCatalogItem,
+  GiftCardCatalogQuery,
   GiftCardFraudDecision,
   GiftCardProcessorAdapter,
   GiftCardSellSubmissionResult,
@@ -96,6 +100,8 @@ export {
 export { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
 export { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
 export { HttpCardProgramAdapter } from "./live/http-card-program.js";
+export { ReloadlyGiftCardAdapter } from "./live/reloadly-giftcards.js";
+export { LithicCardProgramAdapter } from "./live/lithic-cards.js";
 export { resolvePartnerMode, type PartnerMode } from "./mode.js";
 export { PartnerHttpError } from "./live/http.js";
 
@@ -115,7 +121,8 @@ import { MockBillerAdapter } from "./mocks/mock-billers.js";
 import { MockCardProgramAdapter } from "./mocks/mock-card-program.js";
 import { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
 import { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
-import { HttpCardProgramAdapter } from "./live/http-card-program.js";
+import { ReloadlyGiftCardAdapter } from "./live/reloadly-giftcards.js";
+import { LithicCardProgramAdapter } from "./live/lithic-cards.js";
 import { resolvePartnerMode } from "./mode.js";
 
 export function createFiatAdapter(
@@ -156,9 +163,7 @@ export function createGiftCardProcessor(
 ): GiftCardProcessorAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
-    throw new Error(
-      "Gift-card live processor not configured — use PARTNERS_MODE=mock until wired",
-    );
+    return new ReloadlyGiftCardAdapter();
   }
   return new MockGiftCardProcessor();
 }
@@ -183,6 +188,12 @@ export function createCardProgramAdapter(
   }
   cardProgramMode = resolved;
   cardProgramSingleton =
-    resolved === "live" ? new HttpCardProgramAdapter() : new MockCardProgramAdapter();
+    resolved === "live" ? new LithicCardProgramAdapter() : new MockCardProgramAdapter();
   return cardProgramSingleton;
+}
+
+/** Test helper — clears card adapter singleton between mode flips */
+export function resetCardProgramAdapterForTests(): void {
+  cardProgramSingleton = null;
+  cardProgramMode = null;
 }

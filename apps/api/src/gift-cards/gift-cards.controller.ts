@@ -1,5 +1,13 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
-import { IsOptional, IsString, MinLength } from "class-validator";
+import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import {
+  IsEmail,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  MinLength,
+} from "class-validator";
+import { Type } from "class-transformer";
 import { GiftCardsService } from "./gift-cards.service";
 
 class SellDto {
@@ -21,15 +29,35 @@ class SellDto {
   idempotencyKey!: string;
 }
 
-class BuyStubDto {
+class BuyDto {
   @IsString()
   userId!: string;
 
+  @IsOptional()
   @IsString()
-  brand!: string;
+  productId?: string;
 
+  @IsOptional()
   @IsString()
-  faceValueMinor!: string;
+  brand?: string;
+
+  @IsOptional()
+  @IsString()
+  faceValueMinor?: string;
+
+  @IsOptional()
+  @IsString()
+  unitPrice?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  quantity?: number;
+
+  @IsOptional()
+  @IsEmail()
+  recipientEmail?: string;
 
   @IsString()
   @MinLength(8)
@@ -54,9 +82,18 @@ export class GiftCardsController {
     return this.giftCards.submitSell(body);
   }
 
+  @Get("catalog/:userId")
+  catalog(
+    @Param("userId") userId: string,
+    @Query("countryCode") countryCode?: string,
+    @Query("productName") productName?: string,
+  ) {
+    return this.giftCards.listCatalog(userId, { countryCode, productName });
+  }
+
   @Post("buy")
-  buy(@Body() body: BuyStubDto) {
-    return this.giftCards.buyStub(body);
+  buy(@Body() body: BuyDto) {
+    return this.giftCards.buy(body);
   }
 
   @Get("orders/:userId")

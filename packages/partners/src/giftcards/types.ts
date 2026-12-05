@@ -24,6 +24,52 @@ export interface GiftCardSellSubmissionResult {
   message?: string;
 }
 
+export interface GiftCardCatalogQuery {
+  /** ISO country for product catalog (e.g. US) — not Bitajo launch country */
+  countryCode?: string;
+  productName?: string;
+  page?: number;
+  size?: number;
+}
+
+export interface GiftCardCatalogItem {
+  productId: string;
+  brand: string;
+  productName: string;
+  countryCode: string;
+  currencyCode: string;
+  denominationType: "FIXED" | "RANGE";
+  /** Major units (Reloadly-style), e.g. 25 = $25 */
+  minAmount?: number;
+  maxAmount?: number;
+  fixedDenominations?: number[];
+  discountPercentage?: number;
+}
+
+export interface GiftCardBuyInput {
+  userId: string;
+  productId: string;
+  quantity: number;
+  /** Major units matching catalog denominations */
+  unitPrice: number;
+  countryCode: LaunchCountry;
+  recipientEmail?: string;
+  senderName?: string;
+  idempotencyKey: string;
+}
+
+export interface GiftCardBuyResult {
+  supported: true;
+  provider: string;
+  providerRef: string;
+  productId: string;
+  status: "pending" | "completed" | "failed";
+  totalAmount: number;
+  currencyCode: string;
+  message?: string;
+}
+
+/** Legacy brand+face stub input (still accepted by API) */
 export interface GiftCardBuyStubInput {
   userId: string;
   brand: GiftCardBrand | string;
@@ -32,14 +78,15 @@ export interface GiftCardBuyStubInput {
   idempotencyKey: string;
 }
 
-export interface GiftCardBuyStubResult {
-  supported: false;
-  message: string;
-}
+export type GiftCardBuyStubResult =
+  | { supported: false; message: string }
+  | GiftCardBuyResult;
 
 export interface GiftCardProcessorAdapter {
   readonly provider: string;
   submitSell(input: SubmitGiftCardSellInput): Promise<GiftCardSellSubmissionResult>;
-  /** Buy is optional Phase 2 stub — not revenue path */
+  listCatalog(query?: GiftCardCatalogQuery): Promise<GiftCardCatalogItem[]>;
+  purchase(input: GiftCardBuyInput): Promise<GiftCardBuyResult>;
+  /** Brand-based buy path — mock maps to catalog; live may stub */
   buyStub(input: GiftCardBuyStubInput): Promise<GiftCardBuyStubResult>;
 }
