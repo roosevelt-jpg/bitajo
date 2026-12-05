@@ -39,6 +39,9 @@ export default function LandingPage() {
           <Link className="btn btn-ghost" href="/login">
             I already have an account
           </Link>
+          <Link className="btn btn-ghost" href="/business">
+            Business portal
+          </Link>
         </div>
       </section>
     </main>

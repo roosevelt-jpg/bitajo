@@ -436,6 +436,201 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+
+  // —— Phase 3 ——
+  createSavingsPlan: (input: {
+    userId: string;
+    assetCode: "USD" | "BTC";
+    amountMinor: string;
+    interval: "daily" | "weekly" | "monthly";
+    label?: string;
+  }) =>
+    request<{
+      plan: {
+        id: string;
+        assetCode: string;
+        amountMinor: string;
+        interval: string;
+        status: string;
+        nextRunAt: string;
+      };
+    }>("/savings/plans", { method: "POST", body: JSON.stringify(input) }),
+
+  listSavingsPlans: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        assetCode: string;
+        amountMinor: string;
+        interval: string;
+        status: string;
+        nextRunAt: string;
+      }>;
+    }>(`/savings/plans/${userId}`),
+
+  runSavings: (input: {
+    userId: string;
+    planId: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      execution: { id: string; status: string; amountMinor: string; assetCode: string };
+      duplicate: boolean;
+    }>("/savings/run", { method: "POST", body: JSON.stringify(input) }),
+
+  unlockSavings: (input: {
+    userId: string;
+    assetCode: "USD" | "BTC";
+    amountMinor: string;
+    idempotencyKey: string;
+  }) =>
+    request<{ amountMinor: string; assetCode: string }>("/savings/unlock", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  createCheckout: (input: {
+    merchantUserId: string;
+    organizationId?: string;
+    assetCode: string;
+    amountMinor: string;
+    description?: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      session: {
+        id: string;
+        status: string;
+        amountMinor: string;
+        assetCode: string;
+        expiresAt: string;
+      };
+      widgetUrl: string;
+      duplicate: boolean;
+    }>("/checkout/sessions", { method: "POST", body: JSON.stringify(input) }),
+
+  getCheckout: (sessionId: string) =>
+    request<{
+      session: {
+        id: string;
+        status: string;
+        amountMinor: string;
+        assetCode: string;
+        description: string | null;
+        merchantUserId: string | null;
+        expiresAt: string;
+      };
+    }>(`/checkout/sessions/${sessionId}`),
+
+  payCheckout: (input: { sessionId: string; payerUserId: string }) =>
+    request<{
+      session: { id: string; status: string; amountMinor: string; assetCode: string };
+    }>("/checkout/pay", { method: "POST", body: JSON.stringify(input) }),
+
+  ensureReferralCode: (userId: string) =>
+    request<{ code: { code: string } }>("/referrals/code", {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+    }),
+
+  applyReferral: (input: { refereeUserId: string; code: string }) =>
+    request<{ duplicate: boolean }>("/referrals/apply", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  qualifyReferral: (refereeUserId: string) =>
+    request<{
+      reward: { id: string; status: string; amountMinor: string };
+      duplicate: boolean;
+    }>("/referrals/qualify", {
+      method: "POST",
+      body: JSON.stringify({ refereeUserId }),
+    }),
+
+  referralSummary: (userId: string) =>
+    request<{
+      code: string | null;
+      invited: number;
+      rewards: Array<{ id: string; status: string; amountMinor: string; assetCode: string }>;
+    }>(`/referrals/summary/${userId}`),
+
+  createOrg: (input: {
+    userId: string;
+    name: string;
+    countryCode: "NG" | "GH";
+    sandbox?: boolean;
+  }) =>
+    request<{
+      organization: {
+        id: string;
+        name: string;
+        countryCode: string;
+        sandbox: boolean;
+        kybStatus?: string;
+      };
+    }>("/business/organizations", { method: "POST", body: JSON.stringify(input) }),
+
+  listOrgs: (userId: string) =>
+    request<{
+      items: Array<{
+        role: string;
+        organization: {
+          id: string;
+          name: string;
+          countryCode: string;
+          sandbox: boolean;
+          kybStatus?: string;
+        };
+      }>;
+    }>(`/business/organizations/${userId}`),
+
+  submitKyb: (input: {
+    userId: string;
+    organizationId: string;
+    companyName: string;
+    registrationNo: string;
+  }) =>
+    request<{ kyb: { id: string; status: string } }>("/business/kyb", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  createApiKey: (input: {
+    userId: string;
+    organizationId: string;
+    name: string;
+  }) =>
+    request<{
+      apiKey: { id: string; keyPrefix: string; name: string };
+      secret: string;
+    }>("/business/api-keys", { method: "POST", body: JSON.stringify(input) }),
+
+  registerWebhook: (input: {
+    userId: string;
+    organizationId: string;
+    url: string;
+    events: string[];
+  }) =>
+    request<{
+      endpoint: { id: string; url: string };
+      secret: string;
+    }>("/business/webhooks", { method: "POST", body: JSON.stringify(input) }),
+
+  businessPortal: (userId: string, organizationId: string) =>
+    request<{
+      organization: { id: string; name: string; sandbox: boolean; countryCode: string };
+      apiKeyCount: number;
+      webhookCount: number;
+      kybStatus: string;
+      corridors: string[];
+    }>(`/business/portal/${userId}/${organizationId}`),
+
+  deliverWebhooks: (organizationId: string) =>
+    request<{ delivered: Array<{ deliveryId: string; status: string }> }>(
+      `/business/webhooks/deliver/${organizationId}`,
+      { method: "POST" },
+    ),
 };
 
 const USER_KEY = "bitajo_user_id";

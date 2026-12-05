@@ -65,8 +65,13 @@ export class LedgerService {
     referenceId?: string;
     lines: JournalLineInput[];
     actorId?: string;
-    /** Optional wallet balance projection updates: userId + asset + deltaAvailable */
-    walletDeltas?: Array<{ userId: string; assetCode: AssetCode; deltaAvailable: bigint }>;
+    /** Optional wallet balance projection updates */
+    walletDeltas?: Array<{
+      userId: string;
+      assetCode: AssetCode;
+      deltaAvailable?: bigint;
+      deltaHeld?: bigint;
+    }>;
   }) {
     LedgerService.assertBalanced(input.lines);
 
@@ -95,13 +100,20 @@ export class LedgerService {
       });
 
       for (const delta of input.walletDeltas ?? []) {
+        const data: { availableMinor?: { increment: bigint }; heldMinor?: { increment: bigint } } =
+          {};
+        if (delta.deltaAvailable !== undefined && delta.deltaAvailable !== 0n) {
+          data.availableMinor = { increment: delta.deltaAvailable };
+        }
+        if (delta.deltaHeld !== undefined && delta.deltaHeld !== 0n) {
+          data.heldMinor = { increment: delta.deltaHeld };
+        }
+        if (Object.keys(data).length === 0) continue;
         await tx.wallet.update({
           where: {
             userId_assetCode: { userId: delta.userId, assetCode: delta.assetCode },
           },
-          data: {
-            availableMinor: { increment: delta.deltaAvailable },
-          },
+          data,
         });
       }
 

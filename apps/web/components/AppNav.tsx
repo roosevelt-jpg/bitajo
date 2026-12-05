@@ -5,20 +5,20 @@ import { usePathname } from "next/navigation";
 
 const topLinks = [
   { href: "/home", label: "Home" },
-  { href: "/usd", label: "USD" },
-  { href: "/gift-cards", label: "Gifts" },
-  { href: "/bills", label: "Bills" },
+  { href: "/savings", label: "Save" },
+  { href: "/checkout", label: "Checkout" },
+  { href: "/referrals", label: "Refer" },
+  { href: "/business", label: "Business" },
   { href: "/cards", label: "Cards" },
-  { href: "/kyc", label: "KYC" },
   { href: "/support", label: "Support" },
 ];
 
 const bottomLinks = [
   { href: "/home", label: "Home" },
+  { href: "/savings", label: "Save" },
   { href: "/bills", label: "Pay" },
   { href: "/cards", label: "Cards" },
-  { href: "/convert", label: "Convert" },
-  { href: "/history", label: "History" },
+  { href: "/business", label: "Biz" },
 ];
 
 export function AppNav({ country }: { country?: string }) {
@@ -68,13 +68,13 @@ export function AppNav({ country }: { country?: string }) {
               <span aria-hidden style={{ fontSize: "1rem" }}>
                 {l.label === "Home"
                   ? "⌂"
-                  : l.label === "Pay"
-                    ? "⚡"
-                    : l.label === "Cards"
-                      ? "◇"
-                      : l.label === "Convert"
-                        ? "⇄"
-                        : "☰"}
+                  : l.label === "Save"
+                    ? "◎"
+                    : l.label === "Pay"
+                      ? "⚡"
+                      : l.label === "Cards"
+                        ? "◇"
+                        : "▣"}
               </span>
               {l.label}
             </Link>

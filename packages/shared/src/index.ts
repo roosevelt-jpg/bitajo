@@ -71,8 +71,22 @@ export const FEATURE_FLAGS = [
   "bills.gh",
   "cards.issue",
   "cards.topup",
+  "savings.auto",
+  "checkout.merchant",
+  "referrals",
+  "b2b.api",
+  "b2b.kyb",
 ] as const;
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[number];
+
+export const SAVINGS_ASSETS = ["USD", "BTC"] as const;
+export type SavingsAsset = (typeof SAVINGS_ASSETS)[number];
+
+export const SAVINGS_INTERVALS = ["daily", "weekly", "monthly"] as const;
+export type SavingsInterval = (typeof SAVINGS_INTERVALS)[number];
+
+/** Referral reward paid after first qualified deposit (Phase 3) */
+export const REFERRAL_REWARD_USD_MINOR = 500n; // $5.00
 
 /** Gift-card sell brands (Phase 2) */
 export const GIFT_CARD_BRANDS = [

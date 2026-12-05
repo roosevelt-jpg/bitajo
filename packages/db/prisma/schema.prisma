@@ -109,6 +109,60 @@ enum ThreeDsStatus {
   DENIED
 }
 
+enum SavingsInterval {
+  daily
+  weekly
+  monthly
+}
+
+enum SavingsPlanStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum SavingsExecutionStatus {
+  PENDING
+  POSTED
+  FAILED
+  SKIPPED
+}
+
+enum CheckoutStatus {
+  OPEN
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+enum ReferralRewardStatus {
+  PENDING
+  QUALIFIED
+  PAID
+  CANCELLED
+}
+
+enum OrgMemberRole {
+  OWNER
+  ADMIN
+  DEVELOPER
+  VIEWER
+}
+
+enum KybStatus {
+  NOT_STARTED
+  PENDING
+  APPROVED
+  REJECTED
+  NEEDS_REVIEW
+}
+
+enum OutboundWebhookStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
 model User {
   id           String      @id @default(cuid())
   email        String      @unique
@@ -137,6 +191,13 @@ model User {
   giftCardOrders    GiftCardOrder[]
   billPayments      BillPayment[]
   virtualCards      VirtualCard[]
+  savingsPlans      SavingsPlan[]
+  checkoutSessions  CheckoutSession[] @relation("CheckoutPayer")
+  referralCode      ReferralCode?
+  referredBy        ReferralAttribution? @relation("Referee")
+  referralsMade     ReferralAttribution[] @relation("Referrer")
+  referralRewards   ReferralReward[]
+  orgMemberships    OrgMember[]
   auditEvents       AuditEvent[]    @relation("AuditActor")
 
   @@index([countryCode])
@@ -275,9 +336,12 @@ model JournalEntry {
   deposits       Deposit[]
   payouts        Payout[]
   quotes         Quote[]
-  giftCardOrders GiftCardOrder[]
-  billPayments   BillPayment[]
-  cardTopUps     CardTopUp[]
+  giftCardOrders     GiftCardOrder[]
+  billPayments       BillPayment[]
+  cardTopUps         CardTopUp[]
+  savingsExecutions  SavingsExecution[]
+  checkoutSessions   CheckoutSession[]
+  referralRewards    ReferralReward[]
 
   @@index([referenceType, referenceId])
   @@index([postedAt])
@@ -605,4 +669,210 @@ model CardThreeDsChallenge {
   card VirtualCard @relation(fields: [cardId], references: [id])
 
   @@index([cardId, createdAt])
+}
+
+/// Phase 3 — auto savings schedule (USD / BTC)
+model SavingsPlan {
+  id              String            @id @default(cuid())
+  userId          String
+  assetCode       AssetCode
+  amountMinor     BigInt
+  interval        SavingsInterval
+  status          SavingsPlanStatus @default(ACTIVE)
+  nextRunAt       DateTime
+  label           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user       User               @relation(fields: [userId], references: [id])
+  executions SavingsExecution[]
+
+  @@index([userId, status])
+  @@index([status, nextRunAt])
+}
+
+model SavingsExecution {
+  id             String                  @id @default(cuid())
+  planId         String
+  amountMinor    BigInt
+  assetCode      AssetCode
+  status         SavingsExecutionStatus  @default(PENDING)
+  idempotencyKey String                  @unique
+  journalEntryId String?
+  errorMessage   String?
+  createdAt      DateTime                @default(now())
+
+  plan         SavingsPlan   @relation(fields: [planId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([planId, createdAt])
+}
+
+/// Phase 3 — merchant checkout session (widget)
+model CheckoutSession {
+  id             String         @id @default(cuid())
+  organizationId String?
+  merchantUserId String?
+  payerUserId    String?
+  assetCode      AssetCode
+  amountMinor    BigInt
+  status         CheckoutStatus @default(OPEN)
+  description    String?
+  successUrl     String?
+  cancelUrl      String?
+  idempotencyKey String         @unique
+  journalEntryId String?
+  expiresAt      DateTime
+  paidAt         DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  payer        User?         @relation("CheckoutPayer", fields: [payerUserId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([status, expiresAt])
+  @@index([organizationId, createdAt])
+  @@index([payerUserId, createdAt])
+}
+
+model ReferralCode {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  code      String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user         User                  @relation(fields: [userId], references: [id])
+  attributions ReferralAttribution[]
+}
+
+model ReferralAttribution {
+  id           String   @id @default(cuid())
+  referrerId   String
+  refereeId    String   @unique
+  codeId       String
+  createdAt    DateTime @default(now())
+
+  referrer User         @relation("Referrer", fields: [referrerId], references: [id])
+  referee  User         @relation("Referee", fields: [refereeId], references: [id])
+  code     ReferralCode @relation(fields: [codeId], references: [id])
+
+  @@index([referrerId])
+}
+
+model ReferralReward {
+  id             String                @id @default(cuid())
+  userId         String
+  refereeId      String?
+  amountMinor    BigInt
+  assetCode      AssetCode             @default(USD)
+  status         ReferralRewardStatus  @default(PENDING)
+  idempotencyKey String                @unique
+  journalEntryId String?
+  createdAt      DateTime              @default(now())
+  paidAt         DateTime?
+
+  user         User          @relation(fields: [userId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([userId, status])
+}
+
+/// Phase 3 — B2B organization + KYB + API keys + webhooks
+model Organization {
+  id          String      @id @default(cuid())
+  name        String
+  countryCode CountryCode
+  sandbox     Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  members          OrgMember[]
+  kybCases         KybCase[]
+  apiKeys          ApiKey[]
+  webhookEndpoints WebhookEndpoint[]
+  checkoutSessions CheckoutSession[]
+
+  @@index([countryCode])
+}
+
+model OrgMember {
+  id             String        @id @default(cuid())
+  organizationId String
+  userId         String
+  role           OrgMemberRole @default(DEVELOPER)
+  createdAt      DateTime      @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model KybCase {
+  id             String    @id @default(cuid())
+  organizationId String
+  countryCode    CountryCode
+  status         KybStatus @default(NOT_STARTED)
+  companyName    String?
+  registrationNo String?
+  decisionNote   String?
+  decidedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, status])
+}
+
+model ApiKey {
+  id             String    @id @default(cuid())
+  organizationId String
+  name           String
+  keyPrefix      String
+  keyHash        String
+  sandbox        Boolean   @default(true)
+  lastUsedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([keyPrefix])
+  @@index([organizationId])
+}
+
+model WebhookEndpoint {
+  id             String   @id @default(cuid())
+  organizationId String
+  url            String
+  secret         String
+  events         String[]
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  organization Organization              @relation(fields: [organizationId], references: [id])
+  deliveries   OutboundWebhookDelivery[]
+
+  @@index([organizationId])
+}
+
+model OutboundWebhookDelivery {
+  id         String                @id @default(cuid())
+  endpointId String
+  eventType  String
+  payload    Json
+  status     OutboundWebhookStatus @default(PENDING)
+  attempts   Int                   @default(0)
+  lastError  String?
+  deliveredAt DateTime?
+  createdAt  DateTime              @default(now())
+
+  endpoint WebhookEndpoint @relation(fields: [endpointId], references: [id])
+
+  @@index([endpointId, createdAt])
+  @@index([status, createdAt])
 }

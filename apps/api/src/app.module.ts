@@ -17,6 +17,10 @@ import { UsdModule } from "./usd/usd.module";
 import { GiftCardsModule } from "./gift-cards/gift-cards.module";
 import { BillsModule } from "./bills/bills.module";
 import { CardsModule } from "./cards/cards.module";
+import { SavingsModule } from "./savings/savings.module";
+import { CheckoutModule } from "./checkout/checkout.module";
+import { ReferralsModule } from "./referrals/referrals.module";
+import { BusinessModule } from "./business/business.module";
 
 @Module({
   imports: [
@@ -47,6 +51,10 @@ import { CardsModule } from "./cards/cards.module";
     GiftCardsModule,
     BillsModule,
     CardsModule,
+    SavingsModule,
+    CheckoutModule,
+    ReferralsModule,
+    BusinessModule,
     HealthModule,
   ],
   providers: [

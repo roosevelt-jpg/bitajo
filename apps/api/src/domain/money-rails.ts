@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { BadRequestException } from "@nestjs/common";
 import type { AssetCode } from "@bitajo/shared";
 
@@ -247,4 +248,118 @@ export function giftCardFraudDisposition(riskScore: number): {
   if (riskScore >= 85) return { decision: "reject", status: "REJECTED" };
   if (riskScore >= 50) return { decision: "manual_review", status: "FRAUD_REVIEW" };
   return { decision: "auto_approve", status: "APPROVED" };
+}
+
+/**
+ * Auto-savings lock: move from spendable liability → savings hold liability.
+ * Same asset book; Σ == 0. Wallet projection: available ↓, held ↑.
+ */
+export function buildSavingsLockLegs(input: {
+  userLiabilityAccountId: string;
+  savingsHoldAccountId: string;
+  amountMinor: bigint;
+  assetCode: AssetCode;
+}) {
+  if (input.amountMinor <= 0n) {
+    throw new BadRequestException("Savings amount must be positive");
+  }
+  const lines = [
+    {
+      ledgerAccountId: input.userLiabilityAccountId,
+      amountMinor: input.amountMinor,
+      assetCode: input.assetCode,
+    },
+    {
+      ledgerAccountId: input.savingsHoldAccountId,
+      amountMinor: -input.amountMinor,
+      assetCode: input.assetCode,
+    },
+  ];
+  assertLinesBalanced(lines);
+  return lines;
+}
+
+/** Unlock savings hold back to spendable */
+export function buildSavingsUnlockLegs(input: {
+  userLiabilityAccountId: string;
+  savingsHoldAccountId: string;
+  amountMinor: bigint;
+  assetCode: AssetCode;
+}) {
+  if (input.amountMinor <= 0n) {
+    throw new BadRequestException("Unlock amount must be positive");
+  }
+  const lines = [
+    {
+      ledgerAccountId: input.savingsHoldAccountId,
+      amountMinor: input.amountMinor,
+      assetCode: input.assetCode,
+    },
+    {
+      ledgerAccountId: input.userLiabilityAccountId,
+      amountMinor: -input.amountMinor,
+      assetCode: input.assetCode,
+    },
+  ];
+  assertLinesBalanced(lines);
+  return lines;
+}
+
+/**
+ * Merchant checkout: payer liability ↓, merchant liability ↑ (internal transfer).
+ */
+export function buildCheckoutLegs(input: {
+  payerLiabilityAccountId: string;
+  merchantLiabilityAccountId: string;
+  amountMinor: bigint;
+  assetCode: AssetCode;
+}) {
+  if (input.amountMinor <= 0n) {
+    throw new BadRequestException("Checkout amount must be positive");
+  }
+  const lines = [
+    {
+      ledgerAccountId: input.payerLiabilityAccountId,
+      amountMinor: input.amountMinor,
+      assetCode: input.assetCode,
+    },
+    {
+      ledgerAccountId: input.merchantLiabilityAccountId,
+      amountMinor: -input.amountMinor,
+      assetCode: input.assetCode,
+    },
+  ];
+  assertLinesBalanced(lines);
+  return lines;
+}
+
+/** Next run time for savings schedule (pure) */
+export function nextSavingsRunAt(
+  interval: "daily" | "weekly" | "monthly",
+  from = new Date(),
+): Date {
+  const d = new Date(from.getTime());
+  if (interval === "daily") {
+    d.setUTCDate(d.getUTCDate() + 1);
+  } else if (interval === "weekly") {
+    d.setUTCDate(d.getUTCDate() + 7);
+  } else {
+    d.setUTCMonth(d.getUTCMonth() + 1);
+  }
+  return d;
+}
+
+/** Sign outbound B2B webhook body (HMAC-SHA256 hex) */
+export function signOutboundWebhook(rawBody: string, secret: string): string {
+  return createHmac("sha256", secret).update(rawBody).digest("hex");
+}
+
+export function verifyOutboundWebhook(
+  rawBody: string,
+  secret: string,
+  signatureHeader: string,
+): boolean {
+  const expected = signOutboundWebhook(rawBody, secret);
+  const provided = signatureHeader.replace(/^sha256=/, "");
+  return expected === provided;
 }
