@@ -2,7 +2,7 @@
   "name": "bitajo",
   "private": true,
   "version": "0.1.0",
-  "description": "Bitajo — Ghana + Nigeria crypto-fintech wallet (Phase 1–4)",
+  "description": "Bitajo — Ghana + Nigeria crypto-fintech wallet (Phase 1–5)",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=20"
@@ -18,7 +18,9 @@
     "test:ledger": "pnpm --filter @bitajo/api test -- ledger",
     "db:generate": "pnpm --filter @bitajo/db generate",
     "db:migrate": "pnpm --filter @bitajo/db migrate:dev",
-    "db:push": "pnpm --filter @bitajo/db push"
+    "db:push": "pnpm --filter @bitajo/db push",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "smoke:api": "node scripts/smoke-api.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.3"

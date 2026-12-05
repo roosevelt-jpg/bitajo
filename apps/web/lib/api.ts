@@ -631,6 +631,90 @@ export const api = {
       `/business/webhooks/deliver/${organizationId}`,
       { method: "POST" },
     ),
+
+  // —— Phase 5 ——
+  opsDashboard: () =>
+    request<{
+      brand: string;
+      counts: {
+        users: number;
+        creditedDeposits: number;
+        giftCardFraudQueue: number;
+        organizations: number;
+      };
+      corridors: {
+        live: Array<{ countryCode: string; enabled: boolean }>;
+        expansion: Array<{
+          countryCode: string;
+          enabled: boolean;
+          status: string;
+          corridorFlag: string;
+        }>;
+      };
+    }>("/ops/dashboard"),
+
+  opsFlags: () =>
+    request<{
+      items: Array<{ key: string; enabled: boolean; defaultOff: boolean }>;
+    }>("/ops/flags"),
+
+  opsSetFlag: (input: { key: string; enabled: boolean }) =>
+    request<{ key: string; enabled: boolean }>("/ops/flags", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  opsFraudQueue: () =>
+    request<{
+      items: Array<{
+        id: string;
+        brand: string;
+        riskScore: number | null;
+        countryCode: string;
+        settlementAsset: string;
+        settlementMinor: string;
+      }>;
+    }>("/ops/gift-card-fraud-queue"),
+
+  opsAudit: () =>
+    request<{
+      items: Array<{
+        id: string;
+        action: string;
+        entityType: string;
+        createdAt: string;
+      }>;
+    }>("/ops/audit"),
+
+  travelRuleEvaluate: (input: {
+    transferId: string;
+    assetCode: "BTC" | "USDT" | "USDC";
+    amountMinor: string;
+    amountUsdMinor: string;
+    originatorName: string;
+    originatorAccountRef: string;
+    beneficiaryName: string;
+    beneficiaryAccountRef: string;
+  }) =>
+    request<{
+      enabled: boolean;
+      message: { status: string; note: string; id: string };
+    }>("/travel-rule/evaluate", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  giftCardApprove: (orderId: string) =>
+    request<{ order: { id: string; status: string } }>("/gift-cards/fraud-queue/approve", {
+      method: "POST",
+      body: JSON.stringify({ orderId }),
+    }),
+
+  giftCardReject: (orderId: string) =>
+    request<{ order: { id: string; status: string } }>("/gift-cards/fraud-queue/reject", {
+      method: "POST",
+      body: JSON.stringify({ orderId }),
+    }),
 };
 
 const USER_KEY = "bitajo_user_id";

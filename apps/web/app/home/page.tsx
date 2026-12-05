@@ -90,6 +90,7 @@ export default function HomePage() {
               <Link href="/checkout">Checkout</Link>
               <Link href="/referrals">Refer</Link>
               <Link href="/business">Business</Link>
+              <Link href="/ops">Ops</Link>
               <Link href="/convert">Convert</Link>
             </nav>
 

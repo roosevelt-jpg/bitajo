@@ -23,6 +23,8 @@ import { ReferralsModule } from "./referrals/referrals.module";
 import { BusinessModule } from "./business/business.module";
 import { CorridorsModule } from "./corridors/corridors.module";
 import { FraudModule } from "./fraud/fraud.module";
+import { OpsModule } from "./ops/ops.module";
+import { TravelRuleModule } from "./travel-rule/travel-rule.module";
 
 @Module({
   imports: [
@@ -64,6 +66,8 @@ import { FraudModule } from "./fraud/fraud.module";
     BusinessModule,
     CorridorsModule,
     FraudModule,
+    OpsModule,
+    TravelRuleModule,
     HealthModule,
   ],
   providers: [

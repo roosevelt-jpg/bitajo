@@ -6,9 +6,8 @@ import { usePathname } from "next/navigation";
 const topLinks = [
   { href: "/home", label: "Home" },
   { href: "/savings", label: "Save" },
-  { href: "/checkout", label: "Checkout" },
-  { href: "/referrals", label: "Refer" },
   { href: "/business", label: "Business" },
+  { href: "/ops", label: "Ops" },
   { href: "/cards", label: "Cards" },
   { href: "/support", label: "Support" },
 ];

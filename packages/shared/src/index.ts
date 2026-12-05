@@ -139,6 +139,8 @@ export const FEATURE_FLAGS = [
   "payouts.ugx",
   "payouts.rwf",
   "fraud.advanced",
+  "travel.rule",
+  "ops.console",
 ] as const;
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[number];
 
@@ -160,6 +162,7 @@ export const FEATURE_FLAGS_DEFAULT_OFF = [
   "payouts.ugx",
   "payouts.rwf",
   "fraud.advanced",
+  "travel.rule",
 ] as const satisfies readonly FeatureFlagKey[];
 
 export function isFeatureFlagDefaultOff(key: FeatureFlagKey): boolean {
