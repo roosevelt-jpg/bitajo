@@ -46,13 +46,17 @@ Android produces an **AAB**; iOS an **IPA** via EAS.
 - [ ] Review notes: demo account + `PARTNERS_MODE=mock` staging API if reviewers need it
 - [ ] `eas submit --platform ios --profile production`
 
-## In-app surface (shipped)
+## In-app surface (shipped — web feature parity)
 
 Tabs: Home · Move · Spend · More  
-Flows: signup/login, deposit/VA, withdraw, convert, P2P send, crypto in/out, history, cards, bills, gift cards, USD receive, KYC, PIN/TOTP/biometrics, savings, referrals, support, settings.
+
+- **Auth:** signup NG/GH, login+TOTP, SecureStore, device fingerprint, biometrics, push  
+- **Move:** deposit/VA, withdraw, convert, P2P send, crypto out, history  
+- **Spend:** cards (issue/freeze/limits/PIN/3DS/top-up), bills, gift buy+sell+orders, USD receive+simulate, checkout  
+- **More:** KYC, security, savings (pause/resume/run/unlock), referrals (apply), business (orgs/KYB/keys/webhooks), ops staff, support, settings (country)
 
 ## Honest limits
 
 - Store **submission** requires Apple/Google developer accounts and real EAS/Firebase credentials.
 - Live partner keys remain optional (`PARTNERS_MODE=mock` until secrets exist).
-- Gift-card **sell** / Lithic full ACS / NGN↔GHS cross-hold are intentionally deferred.
+- Lithic ACS is mock-capable until live keys; NGN↔GHS cross-hold remains out of MVP.

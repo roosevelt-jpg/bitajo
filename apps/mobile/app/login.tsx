@@ -5,6 +5,7 @@ import { mobileApi } from "@/lib/api";
 import { establishSession, userIdFromToken } from "@/lib/session";
 import { enableBiometricUnlock, biometricsAvailable } from "@/lib/biometrics";
 import { registerForPushNotificationsAsync } from "@/lib/push";
+import { getDeviceFingerprint } from "@/lib/device";
 import {
   BrandTitle,
   ErrorText,
@@ -27,9 +28,11 @@ export default function LoginScreen() {
     setBusy(true);
     setError(null);
     try {
+      const deviceFingerprint = await getDeviceFingerprint();
       const session = await mobileApi.login(
         email.trim(),
         password,
+        deviceFingerprint,
         totp.trim() || undefined,
       );
       const id = userIdFromToken(session.accessToken);

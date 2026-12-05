@@ -4,10 +4,11 @@ import { Title, Muted } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 
 const LINKS = [
-  { href: "/cards", title: "Virtual cards", sub: "Issue, freeze, top up USD cards" },
+  { href: "/cards", title: "Virtual cards", sub: "Issue, freeze, limits, PIN, 3DS, top up" },
   { href: "/bills", title: "Bills", sub: "NG + GH utilities" },
-  { href: "/gift-cards", title: "Gift cards", sub: "Buy with wallet (Reloadly when live)" },
-  { href: "/usd", title: "USD account", sub: "Receive account details" },
+  { href: "/gift-cards", title: "Gift cards", sub: "Buy, sell, and order history" },
+  { href: "/usd", title: "USD account", sub: "Receive account + simulate inbound" },
+  { href: "/checkout", title: "Checkout", sub: "Merchant payment sessions" },
 ] as const;
 
 export default function SpendTab() {

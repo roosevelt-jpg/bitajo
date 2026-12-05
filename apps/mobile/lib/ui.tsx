@@ -2,20 +2,26 @@ import type { ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
   type TextInputProps,
-  type ViewProps,
+  type ScrollViewProps,
 } from "react-native";
 import { colors, spacing } from "./theme";
 
-export function Screen({ children, style, ...rest }: ViewProps) {
+export function Screen({ children, style, ...rest }: ScrollViewProps) {
   return (
-    <View style={[styles.screen, style]} {...rest}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      contentContainerStyle={[styles.screen, style]}
+      keyboardShouldPersistTaps="handled"
+      {...rest}
+    >
       {children}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -108,10 +114,9 @@ export function OkText({ children }: { children: string | null }) {
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
-    backgroundColor: colors.bg,
     padding: spacing.lg,
     gap: spacing.sm,
+    paddingBottom: 48,
   },
   brand: { color: colors.sand, fontSize: 34, fontWeight: "700" },
   title: { color: colors.sand, fontSize: 24, fontWeight: "700", marginTop: 8 },

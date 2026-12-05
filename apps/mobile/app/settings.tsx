@@ -1,8 +1,10 @@
-import { Linking, Text } from "react-native";
+import { useEffect, useState } from "react";
+import { Linking, Pressable, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { getUserId, endSession } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
+import { loadCountry, saveCountry, type LaunchCountry } from "@/lib/country";
 import { Muted, Panel, PrimaryButton, Screen, Title } from "@/lib/ui";
 import { colors } from "@/lib/theme";
 
@@ -15,6 +17,16 @@ export default function SettingsScreen() {
     (typeof process !== "undefined" && process.env?.EXPO_PUBLIC_API_URL) ||
     "http://localhost:3001";
   const version = Constants.expoConfig?.version ?? "1.0.0";
+  const [country, setCountry] = useState<LaunchCountry>("NG");
+
+  useEffect(() => {
+    void loadCountry().then(setCountry);
+  }, []);
+
+  async function pickCountry(code: LaunchCountry) {
+    setCountry(code);
+    await saveCountry(code);
+  }
 
   async function logout() {
     try {
@@ -35,6 +47,24 @@ export default function SettingsScreen() {
         <Muted>{`User ${getUserId() ?? "—"}`}</Muted>
         <Muted>{`API ${apiUrl}`}</Muted>
       </Panel>
+
+      <Muted>Preferred launch market (catalog / helpers)</Muted>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        {(["NG", "GH"] as LaunchCountry[]).map((c) => (
+          <Pressable key={c} onPress={() => void pickCountry(c)}>
+            <Text
+              style={{
+                color: country === c ? colors.mint : colors.muted,
+                fontWeight: "700",
+                paddingVertical: 8,
+              }}
+            >
+              {c === "NG" ? "Nigeria" : "Ghana"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
       <PrimaryButton label="Privacy policy" onPress={() => void Linking.openURL(PRIVACY_URL)} />
       <PrimaryButton label="Terms of use" onPress={() => void Linking.openURL(TERMS_URL)} />
       <PrimaryButton label="Email support" onPress={() => void Linking.openURL(SUPPORT_EMAIL)} />

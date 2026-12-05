@@ -8,10 +8,12 @@ import { getRefreshToken, mobileApi } from "@/lib/api";
 const LINKS = [
   { href: "/kyc", title: "KYC", sub: "Verify identity for higher limits" },
   { href: "/security", title: "Security", sub: "PIN, TOTP, biometrics" },
-  { href: "/savings", title: "Savings", sub: "Auto USD / BTC plans" },
-  { href: "/referrals", title: "Referrals", sub: "Invite & rewards" },
+  { href: "/savings", title: "Savings", sub: "Pause, run, unlock auto plans" },
+  { href: "/referrals", title: "Referrals", sub: "Invite, apply codes & rewards" },
+  { href: "/business", title: "Business", sub: "Orgs, KYB, API keys, webhooks" },
+  { href: "/ops", title: "Ops", sub: "Staff flags, fraud queue, screening" },
   { href: "/support", title: "Support", sub: "Tickets & help" },
-  { href: "/settings", title: "Settings", sub: "App & session" },
+  { href: "/settings", title: "Settings", sub: "Country, app & session" },
 ] as const;
 
 export default function MoreTab() {

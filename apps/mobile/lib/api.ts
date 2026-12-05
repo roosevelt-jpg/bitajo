@@ -26,12 +26,19 @@ export function getRefreshToken() {
   return refreshToken;
 }
 
+let opsKey = "";
+
+export function setOpsKey(key: string) {
+  opsKey = key;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init?.headers as Record<string, string> | undefined),
   };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  if (path.startsWith("/ops") && opsKey) headers["x-ops-key"] = opsKey;
   const res = await fetch(`${API_URL}/v1${path}`, { ...init, headers });
   const body = await res.json().catch(() => null);
   if (!res.ok) {
@@ -46,27 +53,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-function deviceId() {
-  return "expo-bitajo-device";
-}
-
 export const mobileApi = {
   signup: (input: {
     email: string;
     phone: string;
     password: string;
     countryCode: "NG" | "GH";
+    deviceFingerprint: string;
   }) =>
     request<{ accessToken: string; refreshToken: string }>("/auth/signup", {
       method: "POST",
       body: JSON.stringify({
         ...input,
-        deviceFingerprint: deviceId(),
         platform: "expo",
       }),
     }),
 
-  login: (email: string, password: string, totpCode?: string) =>
+  login: (
+    email: string,
+    password: string,
+    deviceFingerprint: string,
+    totpCode?: string,
+  ) =>
     request<{
       accessToken: string;
       refreshToken: string;
@@ -77,7 +85,7 @@ export const mobileApi = {
       body: JSON.stringify({
         email,
         password,
-        deviceFingerprint: deviceId(),
+        deviceFingerprint,
         totpCode,
       }),
     }),
@@ -237,7 +245,19 @@ export const mobileApi = {
 
   listCards: (userId: string) =>
     request<{
-      items: Array<{ id: string; last4: string; status: string; currency?: string }>;
+      items: Array<{
+        id: string;
+        last4: string;
+        status: string;
+        currency?: string;
+        expMonth?: number;
+        expYear?: number;
+        dailyLimitMinor?: string;
+        monthlyLimitMinor?: string;
+        pinSet?: boolean;
+        onlineEnabled?: boolean;
+        atmEnabled?: boolean;
+      }>;
     }>(`/cards/${userId}`),
 
   issueCard: (userId: string) =>
@@ -259,7 +279,54 @@ export const mobileApi = {
     pin: string;
     idempotencyKey: string;
   }) =>
-    request<{ topUp: { id: string; amountMinor: string } }>("/cards/top-up", {
+    request<{ topUp: { id: string; amountMinor: string; cardBalanceMinor?: string } }>(
+      "/cards/top-up",
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
+
+  setCardControls: (input: {
+    userId: string;
+    cardId: string;
+    dailyLimitMinor?: string;
+    monthlyLimitMinor?: string;
+    onlineEnabled?: boolean;
+    atmEnabled?: boolean;
+  }) =>
+    request<{
+      card: {
+        id: string;
+        dailyLimitMinor: string;
+        monthlyLimitMinor: string;
+        onlineEnabled: boolean;
+        atmEnabled: boolean;
+      };
+    }>("/cards/controls", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  setCardPin: (input: { userId: string; cardId: string; pinBlock: string }) =>
+    request<{ card: { id: string; pinSet: boolean } }>("/cards/pin", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  create3ds: (input: {
+    userId: string;
+    cardId: string;
+    amountMinor: string;
+    merchantName: string;
+  }) =>
+    request<{ challengeId: string; status: string; acsUrl: string | null }>(
+      "/cards/3ds/create",
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+
+  resolve3ds: (input: { userId: string; challengeId: string; approve: boolean }) =>
+    request<{ challengeId: string; status: string }>("/cards/3ds/resolve", {
       method: "POST",
       body: JSON.stringify(input),
     }),
@@ -281,11 +348,20 @@ export const mobileApi = {
       body: JSON.stringify(input),
     }),
 
-  giftCardCatalog: (userId: string) =>
-    request<{
-      products?: Array<{ productId: string; brand?: string; productName?: string }>;
-      items?: Array<{ productId: string; brand?: string; productName?: string }>;
-    }>(`/gift-cards/catalog/${userId}`),
+  giftCardCatalog: (userId: string, countryCode?: string) => {
+    const qs = countryCode ? `?countryCode=${countryCode}` : "";
+    return request<{
+      provider: string;
+      items: Array<{
+        productId: string;
+        brand: string;
+        productName: string;
+        minAmount: number | null;
+        maxAmount: number | null;
+        fixedDenominations: number[];
+      }>;
+    }>(`/gift-cards/catalog/${userId}${qs}`);
+  },
 
   giftCardBuy: (input: {
     userId: string;
@@ -293,12 +369,50 @@ export const mobileApi = {
     brand?: string;
     faceValueMinor?: string;
     unitPrice?: string;
+    quantity?: number;
     idempotencyKey: string;
   }) =>
-    request<{ order: { id: string; status: string } }>("/gift-cards/buy", {
+    request<{
+      order?: { id: string; status: string };
+      status?: string;
+      message?: string;
+    }>("/gift-cards/buy", {
       method: "POST",
       body: JSON.stringify(input),
     }),
+
+  giftCardSell: (input: {
+    userId: string;
+    brand: string;
+    faceValueMinor: string;
+    codeOrImageRef: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      order: {
+        id: string;
+        brand: string;
+        status: string;
+        settlementAsset: string;
+        settlementMinor: string;
+        fraudDecision: string | null;
+      };
+    }>("/gift-cards/sell", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  giftCardOrders: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        brand: string;
+        status: string;
+        settlementAsset: string;
+        settlementMinor: string;
+        createdAt: string;
+      }>;
+    }>(`/gift-cards/orders/${userId}`),
 
   ensureUsdAccount: (userId: string) =>
     request<{
@@ -306,9 +420,20 @@ export const mobileApi = {
       routingNumber: string;
       bankName: string;
       accountName: string;
+      swiftCode?: string | null;
     }>("/usd/receive-account", {
       method: "POST",
       body: JSON.stringify({ userId }),
+    }),
+
+  simulateUsdInbound: (input: {
+    userId: string;
+    amountMinor: string;
+    providerRef: string;
+  }) =>
+    request<{ deposit: { id: string; status: string } }>("/usd/simulate-inbound", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 
   kycStatus: (userId: string) =>
@@ -368,8 +493,14 @@ export const mobileApi = {
 
   listSavingsPlans: (userId: string) =>
     request<{
-      items?: Array<{ id: string; assetCode: string; amountMinor: string; status: string }>;
-      plans?: Array<{ id: string; assetCode: string; amountMinor: string; status: string }>;
+      items: Array<{
+        id: string;
+        assetCode: string;
+        amountMinor: string;
+        interval: string;
+        status: string;
+        nextRunAt?: string;
+      }>;
     }>(`/savings/plans/${userId}`),
 
   createSavingsPlan: (input: {
@@ -384,17 +515,226 @@ export const mobileApi = {
       body: JSON.stringify(input),
     }),
 
+  pauseSavings: (userId: string, planId: string) =>
+    request<{ plan: { id: string; status: string } }>("/savings/plans/pause", {
+      method: "POST",
+      body: JSON.stringify({ userId, planId }),
+    }),
+
+  resumeSavings: (userId: string, planId: string) =>
+    request<{ plan: { id: string; status: string } }>("/savings/plans/resume", {
+      method: "POST",
+      body: JSON.stringify({ userId, planId }),
+    }),
+
+  runSavings: (input: { userId: string; planId: string; idempotencyKey: string }) =>
+    request<{ execution: { id: string; status: string } }>("/savings/run", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  unlockSavings: (input: {
+    userId: string;
+    assetCode: "USD" | "BTC";
+    amountMinor: string;
+    idempotencyKey: string;
+  }) =>
+    request<{ amountMinor: string; assetCode: string }>("/savings/unlock", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   ensureReferralCode: (userId: string) =>
-    request<{ code: { code: string } | string }>("/referrals/code", {
+    request<{ code: { code: string } }>("/referrals/code", {
       method: "POST",
       body: JSON.stringify({ userId }),
     }),
 
+  applyReferral: (input: { refereeUserId: string; code: string }) =>
+    request<{ duplicate: boolean }>("/referrals/apply", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   referralSummary: (userId: string) =>
     request<{
-      code?: string | null;
-      attributed?: number;
-      rewardsPaid?: number;
-      [key: string]: unknown;
+      code: string | null;
+      invited: number;
+      rewards: Array<{ id: string; status: string; amountMinor: string; assetCode: string }>;
     }>(`/referrals/summary/${userId}`),
+
+  createCheckout: (input: {
+    merchantUserId: string;
+    organizationId?: string;
+    assetCode: string;
+    amountMinor: string;
+    description?: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      session: { id: string; status: string; amountMinor: string; assetCode: string };
+      widgetUrl: string;
+    }>("/checkout/sessions", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  getCheckout: (sessionId: string) =>
+    request<{
+      session: {
+        id: string;
+        status: string;
+        amountMinor: string;
+        assetCode: string;
+        description: string | null;
+      };
+    }>(`/checkout/sessions/${sessionId}`),
+
+  payCheckout: (input: { sessionId: string; payerUserId: string }) =>
+    request<{ session: { id: string; status: string } }>("/checkout/pay", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  createOrg: (input: {
+    userId: string;
+    name: string;
+    countryCode: "NG" | "GH";
+    sandbox?: boolean;
+  }) =>
+    request<{
+      organization: {
+        id: string;
+        name: string;
+        countryCode: string;
+        sandbox: boolean;
+        kybStatus?: string;
+      };
+    }>("/business/organizations", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  listOrgs: (userId: string) =>
+    request<{
+      items: Array<{
+        role: string;
+        organization: {
+          id: string;
+          name: string;
+          countryCode: string;
+          sandbox: boolean;
+          kybStatus?: string;
+        };
+      }>;
+    }>(`/business/organizations/${userId}`),
+
+  submitKyb: (input: {
+    userId: string;
+    organizationId: string;
+    companyName: string;
+    registrationNo: string;
+  }) =>
+    request<{ kyb: { id: string; status: string } }>("/business/kyb", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  createApiKey: (input: {
+    userId: string;
+    organizationId: string;
+    name: string;
+  }) =>
+    request<{
+      apiKey: { id: string; keyPrefix: string; name: string };
+      secret: string;
+    }>("/business/api-keys", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  registerWebhook: (input: {
+    userId: string;
+    organizationId: string;
+    url: string;
+    events: string[];
+  }) =>
+    request<{ endpoint: { id: string; url: string }; secret: string }>(
+      "/business/webhooks",
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+
+  businessPortal: (userId: string, organizationId: string) =>
+    request<{
+      organization: { id: string; name: string; sandbox: boolean; countryCode: string };
+      apiKeyCount: number;
+      webhookCount: number;
+      kybStatus: string;
+      corridors: string[];
+    }>(`/business/portal/${userId}/${organizationId}`),
+
+  deliverWebhooks: (organizationId: string) =>
+    request<{ delivered: Array<{ deliveryId: string; status: string }> }>(
+      `/business/webhooks/deliver/${organizationId}`,
+      { method: "POST" },
+    ),
+
+  opsMe: () =>
+    request<{ role: string | null; via: string | null; userId: string | null }>("/ops/me"),
+
+  opsDashboard: () =>
+    request<{
+      counts: {
+        users: number;
+        creditedDeposits: number;
+        giftCardFraudQueue: number;
+        organizations: number;
+      };
+    }>("/ops/dashboard"),
+
+  opsFlags: () =>
+    request<{ items: Array<{ key: string; enabled: boolean; defaultOff: boolean }> }>(
+      "/ops/flags",
+    ),
+
+  opsSetFlag: (input: { key: string; enabled: boolean }) =>
+    request<{ key: string; enabled: boolean }>("/ops/flags", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  opsFraudQueue: () =>
+    request<{
+      items: Array<{
+        id: string;
+        brand: string;
+        riskScore: number | null;
+        countryCode: string;
+        settlementAsset: string;
+        settlementMinor: string;
+      }>;
+    }>("/ops/gift-card-fraud-queue"),
+
+  opsScreeningHits: () =>
+    request<{
+      items: Array<{ id: string; listName: string; userId: string | null; createdAt: string }>;
+    }>("/ops/screening-hits"),
+
+  opsClearScreeningHit: (input: { hitId: string; note?: string }) =>
+    request<{ hit: { id: string; cleared: boolean } }>("/ops/screening-hits/clear", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  giftCardApprove: (orderId: string) =>
+    request<{ order: { id: string; status: string } }>("/gift-cards/fraud-queue/approve", {
+      method: "POST",
+      body: JSON.stringify({ orderId }),
+    }),
+
+  giftCardReject: (orderId: string) =>
+    request<{ order: { id: string; status: string } }>("/gift-cards/fraud-queue/reject", {
+      method: "POST",
+      body: JSON.stringify({ orderId }),
+    }),
 };

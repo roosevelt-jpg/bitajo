@@ -3,6 +3,8 @@ import { Pressable, Text } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { establishSession, userIdFromToken } from "@/lib/session";
+import { getDeviceFingerprint } from "@/lib/device";
+import { saveCountry, type LaunchCountry } from "@/lib/country";
 import {
   BrandTitle,
   ErrorText,
@@ -17,7 +19,7 @@ export default function SignupScreen() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<LaunchCountry>("NG");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,11 +27,14 @@ export default function SignupScreen() {
     setBusy(true);
     setError(null);
     try {
+      const deviceFingerprint = await getDeviceFingerprint();
+      await saveCountry(country);
       const session = await mobileApi.signup({
         email: email.trim(),
         phone: phone.trim(),
         password,
         countryCode: country,
+        deviceFingerprint,
       });
       const id = userIdFromToken(session.accessToken);
       if (!id) throw new Error("Invalid token");
@@ -51,13 +56,23 @@ export default function SignupScreen() {
       <BrandTitle subtitle="Launch markets: Nigeria & Ghana" />
       <Pressable
         onPress={() => setCountry("NG")}
-        style={{ padding: 10, borderColor: country === "NG" ? colors.mint : colors.border, borderWidth: 1, borderRadius: 8 }}
+        style={{
+          padding: 10,
+          borderColor: country === "NG" ? colors.mint : colors.border,
+          borderWidth: 1,
+          borderRadius: 8,
+        }}
       >
         <Text style={{ color: colors.text }}>Nigeria (NGN · +234)</Text>
       </Pressable>
       <Pressable
         onPress={() => setCountry("GH")}
-        style={{ padding: 10, borderColor: country === "GH" ? colors.mint : colors.border, borderWidth: 1, borderRadius: 8 }}
+        style={{
+          padding: 10,
+          borderColor: country === "GH" ? colors.mint : colors.border,
+          borderWidth: 1,
+          borderRadius: 8,
+        }}
       >
         <Text style={{ color: colors.text }}>Ghana (GHS · +233)</Text>
       </Pressable>

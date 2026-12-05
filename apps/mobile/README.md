@@ -1,14 +1,14 @@
-# Bitajo mobile (Expo) — store-ready
+# Bitajo mobile (Expo) — full feature parity
 
-Production-oriented Expo Router app for Ghana + Nigeria.
+Production-oriented Expo Router app for Ghana + Nigeria, aligned with Bitajo web.
 
 ## Features
 
-- **Auth:** signup (NG/GH), login + TOTP, SecureStore session, biometric unlock, push registration
+- **Auth:** signup (NG/GH), login + TOTP, SecureStore session, stable device fingerprint, biometric unlock, push registration
 - **Home:** balances
 - **Move:** deposit/VA, withdraw, convert, P2P send, crypto withdraw, history
-- **Spend:** virtual cards, bills, gift-card buy, USD receive account
-- **More:** KYC, security (PIN/TOTP/biometrics), savings, referrals, support, settings
+- **Spend:** virtual cards (issue/freeze/limits/PIN/3DS/top-up), bills, gift-card buy+sell+orders, USD receive + simulate inbound, checkout sessions
+- **More:** KYC, security (PIN/TOTP/biometrics), savings (pause/resume/run/unlock), referrals (ensure/apply/rewards), business (orgs/KYB/API keys/webhooks), ops staff console, support, settings (country)
 
 ## Install (local)
 
@@ -16,11 +16,17 @@ Mobile stays **outside** the pnpm workspace.
 
 ```bash
 cd apps/mobile
-npx expo install
+npm install --no-workspaces
 npx expo start
 ```
 
 Set `EXPO_PUBLIC_API_URL` (default `http://localhost:3001`).
+
+## Partners
+
+- `PARTNERS_MODE=mock` until live keys
+- Gift-card buy → Reloadly when live; sell/fraud queue available in mock
+- Cards → Lithic when live (controls/PIN/3DS UI ready)
 
 ## Store builds
 
