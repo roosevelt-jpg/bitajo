@@ -7,6 +7,7 @@ import { loadCountry } from "@/lib/country";
 import {
   api,
   deviceFingerprint,
+  saveTokens,
   saveUserId,
   userIdFromAccessToken,
 } from "@/lib/api";
@@ -47,7 +48,7 @@ export default function SignupPage() {
       });
       const userId = userIdFromAccessToken(session.accessToken);
       if (userId) saveUserId(userId);
-      window.localStorage.setItem("bitajo_access_token", session.accessToken);
+      saveTokens(session.accessToken, session.refreshToken);
       router.push("/security?onboard=1");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");

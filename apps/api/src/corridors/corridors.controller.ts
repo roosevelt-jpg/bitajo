@@ -1,10 +1,12 @@
 import { BadRequestException, Controller, Get, Param } from "@nestjs/common";
 import { CorridorsService } from "./corridors.service";
+import { Public } from "../auth/decorators/public.decorator";
 
 @Controller("corridors")
 export class CorridorsController {
   constructor(private readonly corridors: CorridorsService) {}
 
+  @Public()
   @Get()
   list() {
     return this.corridors.list();

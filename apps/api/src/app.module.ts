@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
 import { PrismaModule } from "./prisma/prisma.module";
 import { AuthModule } from "./auth/auth.module";
+import { JwtAuthGuard } from "./auth/guards/jwt-auth.guard";
 import { KycModule } from "./kyc/kyc.module";
 import { LedgerModule } from "./ledger/ledger.module";
 import { WalletsModule } from "./wallets/wallets.module";
@@ -25,6 +26,8 @@ import { CorridorsModule } from "./corridors/corridors.module";
 import { FraudModule } from "./fraud/fraud.module";
 import { OpsModule } from "./ops/ops.module";
 import { TravelRuleModule } from "./travel-rule/travel-rule.module";
+import { SupportModule } from "./support/support.module";
+import { TransfersModule } from "./transfers/transfers.module";
 
 @Module({
   imports: [
@@ -68,12 +71,18 @@ import { TravelRuleModule } from "./travel-rule/travel-rule.module";
     FraudModule,
     OpsModule,
     TravelRuleModule,
+    SupportModule,
+    TransfersModule,
     HealthModule,
   ],
   providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
     },
   ],
 })

@@ -14,6 +14,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { LedgerService } from "../ledger/ledger.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { AuditService } from "../common/audit/audit.service";
+import { PinService } from "../auth/pin.service";
 import { buildDepositLegs, buildPayoutLegs } from "../domain/money-rails";
 
 @Injectable()
@@ -23,6 +24,7 @@ export class PaymentsService {
     private readonly ledger: LedgerService,
     private readonly flags: FeatureFlagsService,
     private readonly audit: AuditService,
+    private readonly pin: PinService,
   ) {}
 
   async nameEnquiry(input: {
@@ -248,7 +250,9 @@ export class PaymentsService {
     bankCode: string;
     accountNumber: string;
     idempotencyKey: string;
+    pin: string;
   }) {
+    await this.pin.assertPin(input.userId, input.pin);
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
     const assetCode = HOME_FIAT[country];
@@ -415,25 +419,164 @@ export class PaymentsService {
     });
   }
 
+  async initiateCryptoWithdraw(input: {
+    userId: string;
+    assetCode: "BTC" | "USDT" | "USDC";
+    network?: string;
+    amountMinor: string;
+    destinationAddress: string;
+    memo?: string;
+    pin: string;
+    idempotencyKey: string;
+  }) {
+    await this.pin.assertPin(input.userId, input.pin);
+    await this.flags.assertEnabled("crypto.withdraw");
+    await this.requireUser(input.userId);
+
+    const amountMinor = BigInt(input.amountMinor);
+    if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
+    if (!input.destinationAddress.trim()) {
+      throw new BadRequestException("Destination address required");
+    }
+
+    const existing = await this.prisma.cryptoWithdrawal.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+    });
+    if (existing) {
+      return { withdrawal: this.serializeCryptoWithdraw(existing), duplicate: true };
+    }
+
+    const network =
+      input.network ??
+      (input.assetCode === "BTC" ? "bitcoin" : "ethereum");
+
+    const wallet = await this.prisma.wallet.findUnique({
+      where: {
+        userId_assetCode: { userId: input.userId, assetCode: input.assetCode },
+      },
+    });
+    if (!wallet || wallet.availableMinor < amountMinor) {
+      throw new BadRequestException("Insufficient balance");
+    }
+
+    await this.ledger.ensureSystemAccounts();
+    const userAccount = await this.ledger.requireUserLiability(
+      input.userId,
+      input.assetCode,
+    );
+    const inventory = await this.ledger.requireSystemAccount(
+      `house:inventory:${input.assetCode}`,
+    );
+
+    // User liability ↓, inventory ↓ (mirror of deposit)
+    const lines = [
+      {
+        ledgerAccountId: userAccount.id,
+        amountMinor,
+        assetCode: input.assetCode as AssetCode,
+      },
+      {
+        ledgerAccountId: inventory.id,
+        amountMinor: -amountMinor,
+        assetCode: input.assetCode as AssetCode,
+      },
+    ];
+
+    const withdrawal = await this.prisma.cryptoWithdrawal.create({
+      data: {
+        userId: input.userId,
+        assetCode: input.assetCode,
+        network,
+        amountMinor,
+        destinationAddress: input.destinationAddress.trim(),
+        memo: input.memo,
+        status: "PENDING",
+        provider: "pending",
+        idempotencyKey: input.idempotencyKey,
+      },
+    });
+
+    const journal = await this.ledger.postJournal({
+      idempotencyKey: `crypto-withdraw:${input.idempotencyKey}`,
+      memo: `Crypto withdraw ${input.assetCode}`,
+      referenceType: "crypto_withdrawal",
+      referenceId: withdrawal.id,
+      actorId: input.userId,
+      lines,
+      walletDeltas: [
+        {
+          userId: input.userId,
+          assetCode: input.assetCode,
+          deltaAvailable: -amountMinor,
+        },
+      ],
+    });
+
+    const custodian = createCustodianAdapter(process.env.CUSTODIAN_ADAPTER_MODE);
+    const result = await custodian.initiateWithdraw({
+      idempotencyKey: input.idempotencyKey,
+      assetCode: input.assetCode,
+      network,
+      amountMinor,
+      destinationAddress: input.destinationAddress.trim(),
+      memo: input.memo,
+    });
+
+    const updated = await this.prisma.cryptoWithdrawal.update({
+      where: { id: withdrawal.id },
+      data: {
+        provider: result.provider,
+        providerRef: result.providerRef,
+        status: result.status === "failed" ? "FAILED" : "SUBMITTED",
+        journalEntryId: journal.id,
+      },
+    });
+
+    await this.audit.record({
+      actorId: input.userId,
+      action: "crypto.withdraw.initiated",
+      entityType: "crypto_withdrawal",
+      entityId: updated.id,
+      metadata: {
+        assetCode: input.assetCode,
+        amountMinor: amountMinor.toString(),
+        status: updated.status,
+      },
+    });
+
+    return { withdrawal: this.serializeCryptoWithdraw(updated), duplicate: false };
+  }
+
   async listHistory(userId: string) {
     await this.requireUser(userId);
-    const [deposits, payouts, quotes] = await Promise.all([
-      this.prisma.deposit.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-      }),
-      this.prisma.payout.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-      }),
-      this.prisma.quote.findMany({
-        where: { userId, status: "ACCEPTED" },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-      }),
-    ]);
+    const [deposits, payouts, quotes, cryptoWithdrawals, transfers] =
+      await Promise.all([
+        this.prisma.deposit.findMany({
+          where: { userId },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        }),
+        this.prisma.payout.findMany({
+          where: { userId },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        }),
+        this.prisma.quote.findMany({
+          where: { userId, status: "ACCEPTED" },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        }),
+        this.prisma.cryptoWithdrawal.findMany({
+          where: { userId },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        }),
+        this.prisma.transfer.findMany({
+          where: { OR: [{ fromUserId: userId }, { toUserId: userId }] },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        }),
+      ]);
 
     const items = [
       ...deposits.map((d) => ({
@@ -461,9 +604,43 @@ export class PaymentsService {
         createdAt: q.createdAt,
         pair: q.pair,
       })),
+      ...cryptoWithdrawals.map((w) => ({
+        type: "crypto_withdraw" as const,
+        id: w.id,
+        assetCode: w.assetCode,
+        amountMinor: w.amountMinor.toString(),
+        status: w.status,
+        createdAt: w.createdAt,
+      })),
+      ...transfers.map((t) => ({
+        type: "transfer" as const,
+        id: t.id,
+        assetCode: t.assetCode,
+        amountMinor: t.amountMinor.toString(),
+        status: t.status,
+        createdAt: t.createdAt,
+      })),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     return { items };
+  }
+
+  private serializeCryptoWithdraw(w: {
+    id: string;
+    assetCode: string;
+    network: string;
+    amountMinor: bigint;
+    destinationAddress: string;
+    status: string;
+    provider: string;
+    providerRef: string | null;
+    idempotencyKey: string;
+    createdAt: Date;
+  }) {
+    return {
+      ...w,
+      amountMinor: w.amountMinor.toString(),
+    };
   }
 
   private serializePayout(p: {

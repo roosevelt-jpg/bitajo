@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Bitajo",
+    "slug": "bitajo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "bitajo",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.bitajo.mobile"
+    },
+    "android": {
+      "package": "app.bitajo.mobile"
+    },
+    "plugins": ["expo-router"]
+  }
+}

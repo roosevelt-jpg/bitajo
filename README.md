@@ -22,9 +22,10 @@ Production-ready monorepo. **Partner HTTP stays mock by default** (`PARTNERS_MOD
 ### Layout
 
 ```
-apps/api          NestJS API
+apps/api          NestJS API (JWT AuthZ, PIN step-up, KYC mock vendor, support, P2P)
 apps/web          Next.js App Router + PWA manifest
-packages/*        shared, db, partners
+apps/mobile       Expo scaffold (install inside folder; not in pnpm workspace)
+packages/*        shared, db, partners (Paystack/Reloadly/Lithic + HTTP USD/biller/expansion)
 scripts/          seed-demo.mjs, smoke-api.mjs
 docs/             partners, staging, DR, pen-test, SOC2
 ```

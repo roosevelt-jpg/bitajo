@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post } from "@nestjs/common";
-import { IsIn, IsOptional, IsString, MinLength } from "class-validator";
+import { IsIn, IsOptional, IsString, Length, MinLength } from "class-validator";
 import { PaymentsService } from "./payments.service";
 
 class NameEnquiryDto {
@@ -27,6 +27,10 @@ class PayoutDto {
   accountNumber!: string;
 
   @IsString()
+  @Length(6, 6)
+  pin!: string;
+
+  @IsString()
   @MinLength(8)
   idempotencyKey!: string;
 }
@@ -41,6 +45,36 @@ class CryptoAddressDto {
   @IsOptional()
   @IsString()
   network?: string;
+}
+
+class CryptoWithdrawDto {
+  @IsString()
+  userId!: string;
+
+  @IsIn(["BTC", "USDT", "USDC"])
+  assetCode!: "BTC" | "USDT" | "USDC";
+
+  @IsOptional()
+  @IsString()
+  network?: string;
+
+  @IsString()
+  amountMinor!: string;
+
+  @IsString()
+  destinationAddress!: string;
+
+  @IsOptional()
+  @IsString()
+  memo?: string;
+
+  @IsString()
+  @Length(6, 6)
+  pin!: string;
+
+  @IsString()
+  @MinLength(8)
+  idempotencyKey!: string;
 }
 
 class SimulateDepositDto {
@@ -71,6 +105,11 @@ export class PaymentsController {
   @Post("crypto-address")
   cryptoAddress(@Body() body: CryptoAddressDto) {
     return this.payments.issueCryptoAddress(body);
+  }
+
+  @Post("crypto-withdraw")
+  cryptoWithdraw(@Body() body: CryptoWithdrawDto) {
+    return this.payments.initiateCryptoWithdraw(body);
   }
 
   /** Dev/mock helper — credits home fiat as if VA webhook fired */

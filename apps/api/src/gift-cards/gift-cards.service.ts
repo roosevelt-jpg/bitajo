@@ -10,9 +10,11 @@ import { LedgerService } from "../ledger/ledger.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { AuditService } from "../common/audit/audit.service";
 import {
+  buildGiftCardPurchaseLegs,
   buildGiftCardSettlementLegs,
   resourceDedupeStatus,
 } from "../domain/money-rails";
+import type { AssetCode } from "@bitajo/shared";
 
 @Injectable()
 export class GiftCardsService {
@@ -198,34 +200,164 @@ export class GiftCardsService {
     idempotencyKey: string;
   }) {
     const user = await this.requireUser(input.userId);
-    await this.flags.assertEnabled("giftcards.buy", user.countryCode as LaunchCountry);
+    const country = user.countryCode as LaunchCountry;
+    await this.flags.assertEnabled("giftcards.buy", country);
+
+    const existing = await this.prisma.giftCardOrder.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+    });
+    const dedupe = resourceDedupeStatus(existing);
+    if (dedupe.duplicate && existing) {
+      return { order: this.serialize(existing), purchase: null, duplicate: true };
+    }
+
     const processor = createGiftCardProcessor(process.env.GIFTCARD_ADAPTER_MODE);
+    const qty = Math.max(1, Math.floor(input.quantity ?? 1));
+
+    let brand: string;
+    let faceValueMinor: bigint;
+    let costMinor: bigint;
+    let purchaseResult: Awaited<ReturnType<typeof processor.purchase>> | null = null;
 
     if (input.productId) {
       const unitPrice = Number(input.unitPrice ?? 0);
       if (!(unitPrice > 0)) {
         throw new BadRequestException("unitPrice required for catalog purchase");
       }
-      return processor.purchase({
+      // unitPrice is major units (USD); ledger uses minor
+      costMinor = BigInt(Math.round(unitPrice * 100)) * BigInt(qty);
+      faceValueMinor = costMinor;
+      brand = `product:${input.productId}`;
+
+      purchaseResult = await processor.purchase({
         userId: input.userId,
         productId: input.productId,
-        quantity: input.quantity ?? 1,
+        quantity: qty,
         unitPrice,
-        countryCode: user.countryCode as LaunchCountry,
+        countryCode: country,
         recipientEmail: input.recipientEmail,
         idempotencyKey: input.idempotencyKey,
       });
+
+      if (purchaseResult.status === "failed") {
+        throw new BadRequestException(
+          purchaseResult.message ?? "Gift card purchase failed",
+        );
+      }
+    } else {
+      if (!input.brand || !input.faceValueMinor) {
+        throw new BadRequestException(
+          "Provide productId+unitPrice or brand+faceValueMinor",
+        );
+      }
+      brand = input.brand;
+      faceValueMinor = BigInt(input.faceValueMinor);
+      costMinor = faceValueMinor;
+      const stub = await processor.buyStub({
+        userId: input.userId,
+        brand: input.brand,
+        faceValueMinor,
+        countryCode: country,
+        idempotencyKey: input.idempotencyKey,
+      });
+      if (!stub.supported) {
+        throw new BadRequestException(stub.message);
+      }
+      purchaseResult = stub;
     }
 
-    if (!input.brand || !input.faceValueMinor) {
-      throw new BadRequestException("Provide productId+unitPrice or brand+faceValueMinor");
-    }
-    return processor.buyStub({
+    const journal = await this.debitForPurchase({
       userId: input.userId,
-      brand: input.brand,
-      faceValueMinor: BigInt(input.faceValueMinor),
-      countryCode: user.countryCode as LaunchCountry,
+      amountMinor: costMinor,
+      assetCode: "USD",
       idempotencyKey: input.idempotencyKey,
+    });
+
+    const order = await this.prisma.giftCardOrder.create({
+      data: {
+        userId: input.userId,
+        countryCode: country,
+        brand,
+        faceValueMinor,
+        faceCurrency: "USD",
+        settlementAsset: "USD",
+        settlementMinor: costMinor,
+        status: "SETTLED",
+        fraudDecision: "buy",
+        riskScore: 0,
+        provider: purchaseResult?.provider ?? processor.provider,
+        providerRef:
+          purchaseResult?.providerRef ?? `buy-${input.idempotencyKey}`,
+        codeOrImageRef: input.productId ?? brand,
+        idempotencyKey: input.idempotencyKey,
+        journalEntryId: journal.id,
+      },
+    });
+
+    await this.audit.record({
+      actorId: input.userId,
+      action: "giftcard.buy.completed",
+      entityType: "gift_card_order",
+      entityId: order.id,
+      metadata: {
+        brand,
+        costMinor: costMinor.toString(),
+        provider: purchaseResult?.provider,
+        status: purchaseResult?.status,
+      },
+    });
+
+    return {
+      order: this.serialize(order),
+      purchase: purchaseResult,
+      duplicate: false,
+    };
+  }
+
+  private async debitForPurchase(input: {
+    userId: string;
+    amountMinor: bigint;
+    assetCode: AssetCode;
+    idempotencyKey: string;
+  }) {
+    const wallet = await this.prisma.wallet.findUnique({
+      where: {
+        userId_assetCode: { userId: input.userId, assetCode: input.assetCode },
+      },
+    });
+    if (!wallet || wallet.availableMinor < input.amountMinor) {
+      throw new BadRequestException(`Insufficient ${input.assetCode} balance`);
+    }
+
+    await this.ledger.ensureSystemAccounts();
+    const userAccount = await this.ledger.requireUserLiability(
+      input.userId,
+      input.assetCode,
+    );
+    const clearing = await this.ledger.requireSystemAccount(
+      `house:clearing:${input.assetCode}`,
+    );
+    const lines = buildGiftCardPurchaseLegs({
+      clearingAccountId: clearing.id,
+      userLiabilityAccountId: userAccount.id,
+      amountMinor: input.amountMinor,
+      assetCode: input.assetCode,
+    });
+
+    return this.ledger.postJournal({
+      idempotencyKey: `giftcard-buy:${input.idempotencyKey}`,
+      memo: `Gift card buy ${input.assetCode}`,
+      referenceType: "gift_card_buy",
+      referenceId: input.idempotencyKey,
+      actorId: input.userId,
+      lines,
+      walletDeltas: [
+        {
+          userId: input.userId,
+          assetCode: input.assetCode,
+          deltaAvailable: -input.amountMinor,
+        },
+      ],
     });
   }
 

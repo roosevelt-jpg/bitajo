@@ -11,10 +11,10 @@ Bitajo talks to banks, custodians, and card programs through `@bitajo/partners`.
 | `FIAT_ADAPTER_MODE` | Override NG/GH fiat only |
 | `CUSTODIAN_ADAPTER_MODE` | Override crypto custodian only |
 | `CARD_ADAPTER_MODE` | Override virtual-card program only |
-| `USD_ADAPTER_MODE` | Override USD rail (live not shipped yet) |
+| `USD_ADAPTER_MODE` | Override USD rail (`HttpUsdRailAdapter` when live) |
 | `GIFTCARD_ADAPTER_MODE` | Override gift cards (Reloadly when live) |
-| `BILLER_ADAPTER_MODE` | Override billers (live not shipped yet) |
-| `EXPANSION_ADAPTER_MODE` | Override KES/ZAR/UGX/RWF (live not shipped yet) |
+| `BILLER_ADAPTER_MODE` | Override billers (`HttpBillerAdapter` when live) |
+| `EXPANSION_ADAPTER_MODE` | Override KES/ZAR/UGX/RWF (`HttpExpansionCorridorAdapter` when live) |
 
 Resolution: **per-rail override → `PARTNERS_MODE` → `mock`**.
 
@@ -55,9 +55,26 @@ Keep `PARTNERS_MODE=mock` in `.env` / staging until keys are ready. Flipping to 
 - PAN: only `last4` + tokenized handle stored — never full PAN in Bitajo DB
 - Alternate generic BaaS client `HttpCardProgramAdapter` remains exported but is not the live factory default
 
-### Not live yet
+### USD receive — HTTP sponsor bank
 
-USD receive, billers, and expansion corridors throw if mode is `live`. Stay on mock for those rails.
+- Class: `HttpUsdRailAdapter`
+- Env (required for live): `USD_RAIL_BASE_URL`, `USD_RAIL_API_KEY`
+- Optional: `USD_RAIL_PROVIDER_NAME`
+- Covers: create receive account (`POST /v1/receive-accounts`), optional simulate inbound (`POST /v1/inbound`), webhook HMAC (`sha256`)
+
+### Billers — HTTP aggregator
+
+- Class: `HttpBillerAdapter`
+- Env (required for live): `BILLER_BASE_URL`, `BILLER_API_KEY`
+- Optional: `BILLER_PROVIDER_NAME`
+- Covers: list billers (`GET /v1/billers?country=`), pay bill (`POST /v1/payments`)
+
+### Expansion corridors — HTTP fiat (KES/ZAR/UGX/RWF)
+
+- Class: `HttpExpansionCorridorAdapter`
+- Env (required for live): `EXPANSION_BASE_URL`, `EXPANSION_API_KEY`
+- Optional: `EXPANSION_PROVIDER_NAME`
+- Covers: VA create, name enquiry, payout (same surface as the mock corridor adapter)
 
 ## Enabling live (when keys arrive)
 
@@ -68,7 +85,7 @@ USD receive, billers, and expansion corridors throw if mode is `live`. Stay on m
 5. Run `pnpm smoke:api` — still safe; smoke does not call partners.
 6. Exercise one VA create / one gift-card catalog / one card issue in staging before production.
 
-### Required vars for Reloadly + Lithic
+### Required vars for Reloadly + Lithic + USD/biller/expansion
 
 ```bash
 # Gift cards (buy)
@@ -80,9 +97,22 @@ RELOADLY_CLIENT_SECRET=
 # Virtual cards
 LITHIC_API_KEY=
 # LITHIC_BASE_URL=https://sandbox.lithic.com
+
+# USD receive rail
+USD_RAIL_BASE_URL=
+USD_RAIL_API_KEY=
+# USD_RAIL_PROVIDER_NAME=sponsor-bank
+
+# Billers
+BILLER_BASE_URL=
+BILLER_API_KEY=
+
+# Expansion corridors
+EXPANSION_BASE_URL=
+EXPANSION_API_KEY=
 ```
 
-If these are missing, keep `PARTNERS_MODE=mock` — mock catalog/purchase/cards continue to work.
+If these are missing, keep `PARTNERS_MODE=mock` — mock catalog/purchase/cards/USD/billers continue to work.
 
 ## Local / CI
 

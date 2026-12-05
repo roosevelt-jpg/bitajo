@@ -1,7 +1,9 @@
 import { Body, Controller, Headers, Param, Post, Req } from "@nestjs/common";
 import type { Request } from "express";
 import { WebhooksService } from "./webhooks.service";
+import { Public } from "../auth/decorators/public.decorator";
 
+@Public()
 @Controller("webhooks")
 export class WebhooksController {
   constructor(private readonly webhooks: WebhooksService) {}

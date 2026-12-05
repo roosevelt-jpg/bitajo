@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppNav } from "@/components/AppNav";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
-import { EmptyState, LoadingBlock, PageHeader, StatusMessage } from "@/components/ui";
+import { EmptyState, LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
 
 export default function KycPage() {
   const router = useRouter();
@@ -13,7 +13,9 @@ export default function KycPage() {
   const [loading, setLoading] = useState(true);
   const [tier, setTier] = useState("L0");
   const [docs, setDocs] = useState<string[]>([]);
+  const [caseId, setCaseId] = useState<string | null>(null);
   const [caseStatus, setCaseStatus] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<string[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -32,6 +34,8 @@ export default function KycPage() {
       setTier(res.kycTier);
       setDocs(res.requiredDocs);
       setCaseStatus(res.latestCase?.status ?? null);
+      setCaseId(res.latestCase?.id ?? null);
+      setSubmitted((res.latestCase?.documents ?? []).map((d) => d.docType));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load KYC");
     } finally {
@@ -52,9 +56,45 @@ export default function KycPage() {
       const res = await api.startKyc(userId, tierTarget);
       setDocs(res.requiredDocs);
       setCaseStatus(res.case.status);
+      setCaseId(res.case.id);
       setNote(res.note);
+      setSubmitted([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start KYC");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function uploadAll() {
+    const userId = loadUserId();
+    if (!userId || !caseId) return;
+    setPending(true);
+    setError(null);
+    try {
+      for (const docType of docs) {
+        if (docType === "SELFIE_LIVENESS") {
+          await api.submitKycLiveness({
+            userId,
+            caseId,
+            selfieStorageKey: `mock://liveness/${userId}/${Date.now()}`,
+          });
+        } else {
+          await api.submitKycDoc({
+            userId,
+            caseId,
+            docType,
+            storageKey: `mock://docs/${docType}/${userId}/${Date.now()}`,
+          });
+        }
+      }
+      const decided = await api.decideKyc(userId, caseId);
+      setTier(decided.kycTier);
+      setCaseStatus(decided.case.status);
+      setNote(`Approved to ${decided.kycTier}`);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "KYC submit failed");
     } finally {
       setPending(false);
     }
@@ -82,6 +122,7 @@ export default function KycPage() {
               <strong>Current tier</strong>
               <span className="badge">{tier}</span>
             </div>
+            {tier !== "L0" ? <SuccessMark label={`Verified ${tier}`} /> : null}
             {caseStatus ? (
               <div className="row">
                 <span className="muted">Latest case</span>
@@ -90,7 +131,7 @@ export default function KycPage() {
             ) : (
               <EmptyState
                 title="No KYC case yet"
-                detail="Start L1 to unlock fund, convert, and withdraw within base limits."
+                detail="Start L1 to unlock cards and higher limits."
               />
             )}
             {docs.length > 0 ? (
@@ -100,7 +141,10 @@ export default function KycPage() {
                 </p>
                 <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
                   {docs.map((d) => (
-                    <li key={d}>{d.replaceAll("_", " ")}</li>
+                    <li key={d}>
+                      {d.replaceAll("_", " ")}
+                      {submitted.includes(d) ? " ✓" : ""}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -118,9 +162,19 @@ export default function KycPage() {
               >
                 Start L2
               </button>
+              {caseId && caseStatus === "PENDING" ? (
+                <button
+                  className="btn"
+                  type="button"
+                  disabled={pending}
+                  onClick={() => void uploadAll()}
+                >
+                  {pending ? "Submitting…" : "Upload docs + auto-approve"}
+                </button>
+              ) : null}
             </div>
             <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-              Upload + vendor liveness wiring is stubbed — never send IDs over social DMs.
+              Mock vendor stores encrypted object keys only — never send IDs over social DMs.
             </p>
           </div>
         ) : null}

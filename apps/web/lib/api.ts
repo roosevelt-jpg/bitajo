@@ -18,15 +18,41 @@ function messageFromBody(body: unknown, fallback: string): string {
   return fallback;
 }
 
+const ACCESS_TOKEN_KEY = "bitajo_access_token";
+const REFRESH_TOKEN_KEY = "bitajo_refresh_token";
+
+export function saveTokens(accessToken: string, refreshToken?: string) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  if (refreshToken) window.localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+}
+
+export function loadAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+}
+
+export function clearSession() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+  window.localStorage.removeItem("bitajo_user_id");
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
+  const token = loadAccessToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers as Record<string, string> | undefined),
+  };
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   try {
     res = await fetch(`${API_URL}/v1${path}`, {
       ...init,
-      headers: {
-        "Content-Type": "application/json",
-        ...(init?.headers ?? {}),
-      },
+      headers,
     });
   } catch {
     throw new ApiError(
@@ -94,12 +120,30 @@ export const api = {
     amountMinor: string;
     bankCode: string;
     accountNumber: string;
+    pin: string;
     idempotencyKey: string;
   }) =>
     request<{
       payout: { id: string; status: string; amountMinor: string; assetCode: string };
       duplicate: boolean;
     }>("/payments/payout", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  cryptoWithdraw: (input: {
+    userId: string;
+    assetCode: "BTC" | "USDT" | "USDC";
+    amountMinor: string;
+    destinationAddress: string;
+    network?: string;
+    pin: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      withdrawal: { id: string; status: string; amountMinor: string; assetCode: string };
+      duplicate: boolean;
+    }>("/payments/crypto-withdraw", {
       method: "POST",
       body: JSON.stringify(input),
     }),
@@ -183,6 +227,18 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  refresh: (refreshToken: string) =>
+    request<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken }),
+    }),
+
+  logout: (refreshToken: string) =>
+    request<{ revoked: boolean }>("/auth/logout", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken }),
+    }),
+
   enrollTotp: (userId: string) =>
     request<{ secret: string; otpauth: string; note: string }>("/auth/totp/enroll", {
       method: "POST",
@@ -195,6 +251,14 @@ export const api = {
       body: JSON.stringify({ userId, code }),
     }),
 
+  setPin: (userId: string, pin: string) =>
+    request<{ set: boolean }>("/auth/pin/set", {
+      method: "POST",
+      body: JSON.stringify({ userId, pin }),
+    }),
+
+  pinStatus: () => request<{ set: boolean }>("/auth/pin/status"),
+
   kycStatus: (userId: string) =>
     request<{
       kycTier: string;
@@ -205,6 +269,7 @@ export const api = {
         status: string;
         tierTarget: string;
         createdAt: string;
+        documents?: Array<{ docType: string }>;
       } | null;
     }>(`/kyc/${userId}`),
 
@@ -216,6 +281,33 @@ export const api = {
     }>("/kyc/start", {
       method: "POST",
       body: JSON.stringify({ userId, tierTarget }),
+    }),
+
+  submitKycDoc: (input: {
+    userId: string;
+    caseId: string;
+    docType: string;
+    storageKey: string;
+  }) =>
+    request<{ document: { id: string; docType: string } }>("/kyc/documents", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  submitKycLiveness: (input: {
+    userId: string;
+    caseId: string;
+    selfieStorageKey: string;
+  }) =>
+    request<{ document: { id: string } }>("/kyc/liveness", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  decideKyc: (userId: string, caseId: string) =>
+    request<{ case: { status: string }; kycTier: string }>("/kyc/decide", {
+      method: "POST",
+      body: JSON.stringify({ userId, caseId }),
     }),
 
   // —— Phase 2 ——
@@ -430,6 +522,7 @@ export const api = {
     userId: string;
     cardId: string;
     amountMinor: string;
+    pin: string;
     idempotencyKey: string;
   }) =>
     request<{
@@ -439,6 +532,41 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+
+  transferLookup: (handle: string) =>
+    request<{ userId: string; email: string; phone: string; countryCode: string }>(
+      "/transfers/lookup",
+      { method: "POST", body: JSON.stringify({ handle }) },
+    ),
+
+  transferSend: (input: {
+    userId: string;
+    toHandle?: string;
+    toUserId?: string;
+    assetCode: string;
+    amountMinor: string;
+    pin: string;
+    memo?: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      transfer: { id: string; status: string; amountMinor: string };
+      duplicate: boolean;
+    }>("/transfers/send", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  createSupportTicket: (input: { userId: string; subject: string; body: string }) =>
+    request<{ ticket: { id: string; status: string; subject: string } }>(
+      "/support/tickets",
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+
+  listSupportTickets: (userId: string) =>
+    request<{ items: Array<{ id: string; subject: string; status: string; createdAt: string }> }>(
+      `/support/tickets/${userId}`,
+    ),
 
   setCardControls: (input: {
     userId: string;

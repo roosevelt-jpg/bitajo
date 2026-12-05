@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 
 const topLinks = [
   { href: "/home", label: "Home" },
+  { href: "/send", label: "Send" },
+  { href: "/crypto-withdraw", label: "Crypto out" },
   { href: "/savings", label: "Save" },
   { href: "/business", label: "Business" },
   { href: "/ops", label: "Ops" },
@@ -14,7 +16,7 @@ const topLinks = [
 
 const bottomLinks = [
   { href: "/home", label: "Home" },
-  { href: "/savings", label: "Save" },
+  { href: "/send", label: "Send" },
   { href: "/bills", label: "Pay" },
   { href: "/cards", label: "Cards" },
   { href: "/business", label: "Biz" },

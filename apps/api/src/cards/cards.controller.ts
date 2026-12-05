@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsOptional,
   IsString,
+  Length,
   MinLength,
 } from "class-validator";
 import { CardsService } from "./cards.service";
@@ -37,6 +38,10 @@ class TopUpDto {
 
   @IsString()
   amountMinor!: string;
+
+  @IsString()
+  @Length(6, 6)
+  pin!: string;
 
   @IsString()
   @MinLength(8)

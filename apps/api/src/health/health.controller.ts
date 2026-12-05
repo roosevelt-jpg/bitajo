@@ -2,7 +2,9 @@ import { Controller, Get } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
 import { PrismaService } from "../prisma/prisma.service";
 import { snapshotMetrics } from "../common/observability/observability";
+import { Public } from "../auth/decorators/public.decorator";
 
+@Public()
 @Controller("health")
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}

@@ -28,6 +28,7 @@ export default function CardsPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [pin, setPin] = useState("");
+  const [txnPin, setTxnPin] = useState("");
   const [topUpUsd, setTopUpUsd] = useState("25");
   const [dailyLimit, setDailyLimit] = useState("500");
   const [message, setMessage] = useState<string | null>(null);
@@ -104,6 +105,7 @@ export default function CardsPage() {
         userId,
         cardId: card.id,
         amountMinor: String(Math.round(Number(topUpUsd) * 100)),
+        pin: txnPin,
         idempotencyKey: `ctu-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       });
       setMessage(
@@ -293,7 +295,20 @@ export default function CardsPage() {
                 value={topUpUsd}
                 onChange={(e) => setTopUpUsd(e.target.value)}
               />
-              <button type="button" className="btn" disabled={busy} onClick={() => void topUp()}>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Transaction PIN"
+                value={txnPin}
+                onChange={(e) => setTxnPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              />
+              <button
+                type="button"
+                className="btn"
+                disabled={busy || txnPin.length !== 6}
+                onClick={() => void topUp()}
+              >
                 Top up
               </button>
             </div>

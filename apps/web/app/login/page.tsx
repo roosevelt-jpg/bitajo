@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   api,
   deviceFingerprint,
+  saveTokens,
   saveUserId,
   userIdFromAccessToken,
 } from "@/lib/api";
@@ -32,7 +33,7 @@ export default function LoginPage() {
       });
       const userId = userIdFromAccessToken(session.accessToken);
       if (userId) saveUserId(userId);
-      window.localStorage.setItem("bitajo_access_token", session.accessToken);
+      saveTokens(session.accessToken, session.refreshToken);
       router.push("/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");

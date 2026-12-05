@@ -8,6 +8,7 @@ import {
   MinLength,
 } from "class-validator";
 import { BusinessService } from "./business.service";
+import { Public } from "../auth/decorators/public.decorator";
 
 class CreateOrgDto {
   @IsString()
@@ -140,6 +141,7 @@ export class BusinessController {
   }
 
   /** Public sandbox payout — Authorization: Bearer bj_test_… */
+  @Public()
   @Post("sandbox/payouts")
   sandboxPayout(
     @Headers("authorization") authorization: string | undefined,
@@ -147,5 +149,38 @@ export class BusinessController {
   ) {
     const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
     return this.business.sandboxPayout({ ...body, apiKey });
+  }
+
+  @Public()
+  @Get("sandbox/wallet")
+  sandboxWallet(@Headers("authorization") authorization: string | undefined) {
+    const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
+    return this.business.sandboxWallet(apiKey);
+  }
+
+  @Public()
+  @Get("sandbox/cards")
+  sandboxCards(@Headers("authorization") authorization: string | undefined) {
+    const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
+    return this.business.sandboxCards(apiKey);
+  }
+
+  @Public()
+  @Get("sandbox/bills/catalog")
+  sandboxBills(
+    @Headers("authorization") authorization: string | undefined,
+  ) {
+    const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
+    return this.business.sandboxBillsCatalog(apiKey);
+  }
+
+  @Public()
+  @Post("sandbox/crypto/quote")
+  sandboxCryptoQuote(
+    @Headers("authorization") authorization: string | undefined,
+    @Body() body: { pair: string; side: "buy" | "sell"; amountMinor: string },
+  ) {
+    const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
+    return this.business.sandboxCryptoQuote({ ...body, apiKey });
   }
 }

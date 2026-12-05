@@ -84,14 +84,14 @@ export default function HomePage() {
 
             <nav className="quick-actions" aria-label="Quick actions">
               <Link href="/deposit">Add money</Link>
-              <Link href="/savings">Save</Link>
+              <Link href="/send">Send</Link>
+              <Link href="/withdraw">Withdraw</Link>
+              <Link href="/crypto-withdraw">Crypto out</Link>
+              <Link href="/convert">Convert</Link>
               <Link href="/bills">Bills</Link>
               <Link href="/cards">Cards</Link>
-              <Link href="/checkout">Checkout</Link>
-              <Link href="/referrals">Refer</Link>
-              <Link href="/business">Business</Link>
-              <Link href="/ops">Ops</Link>
-              <Link href="/convert">Convert</Link>
+              <Link href="/savings">Save</Link>
+              <Link href="/security">Security</Link>
             </nav>
 
             {balances.length === 0 ? (

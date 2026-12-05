@@ -204,6 +204,50 @@ export class AuthService {
     return { enabled: true };
   }
 
+  async refresh(refreshToken: string) {
+    const sessions = await this.prisma.session.findMany({
+      where: { revokedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+    let matched: (typeof sessions)[number] | null = null;
+    for (const s of sessions) {
+      if (await bcrypt.compare(refreshToken, s.refreshTokenHash)) {
+        matched = s;
+        break;
+      }
+    }
+    if (!matched) throw new UnauthorizedException("Invalid refresh token");
+
+    await this.prisma.session.update({
+      where: { id: matched.id },
+      data: { revokedAt: new Date() },
+    });
+    return this.issueSession(matched.userId, matched.deviceId ?? undefined);
+  }
+
+  async revoke(userId: string, refreshToken: string) {
+    const sessions = await this.prisma.session.findMany({
+      where: { userId, revokedAt: null },
+    });
+    for (const s of sessions) {
+      if (await bcrypt.compare(refreshToken, s.refreshTokenHash)) {
+        await this.prisma.session.update({
+          where: { id: s.id },
+          data: { revokedAt: new Date() },
+        });
+        await this.audit.record({
+          actorId: userId,
+          action: "auth.logout",
+          entityType: "session",
+          entityId: s.id,
+        });
+        return { revoked: true };
+      }
+    }
+    return { revoked: false };
+  }
+
   private async issueSession(userId: string, deviceId?: string) {
     const accessToken = await this.jwt.signAsync({ sub: userId, deviceId });
     const refreshRaw = `${userId}.${Date.now()}.${Math.random().toString(36).slice(2)}`;

@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import {
+  createBillerAdapter,
   createCardProgramAdapter,
+  createExpansionCorridorAdapter,
   createGiftCardProcessor,
+  createUsdRailAdapter,
   MockGiftCardProcessor,
   MockCardProgramAdapter,
   resetCardProgramAdapterForTests,
@@ -17,9 +20,18 @@ describe("partner adapter selection", () => {
       "PARTNERS_MODE",
       "GIFTCARD_ADAPTER_MODE",
       "CARD_ADAPTER_MODE",
+      "USD_ADAPTER_MODE",
+      "BILLER_ADAPTER_MODE",
+      "EXPANSION_ADAPTER_MODE",
       "RELOADLY_CLIENT_ID",
       "RELOADLY_CLIENT_SECRET",
       "LITHIC_API_KEY",
+      "USD_RAIL_BASE_URL",
+      "USD_RAIL_API_KEY",
+      "BILLER_BASE_URL",
+      "BILLER_API_KEY",
+      "EXPANSION_BASE_URL",
+      "EXPANSION_API_KEY",
     ]) {
       saved[k] = process.env[k];
       delete process.env[k];
@@ -53,6 +65,24 @@ describe("partner adapter selection", () => {
   it("live card without Lithic secret fail-closes at construct", () => {
     process.env.CARD_ADAPTER_MODE = "live";
     assert.throws(() => createCardProgramAdapter("live"), /LITHIC_API_KEY/);
+  });
+
+  it("live USD rail without keys fail-closes at construct", () => {
+    process.env.USD_ADAPTER_MODE = "live";
+    assert.throws(() => createUsdRailAdapter("live"), /USD_RAIL_BASE_URL/);
+  });
+
+  it("live biller without keys fail-closes at construct", () => {
+    process.env.BILLER_ADAPTER_MODE = "live";
+    assert.throws(() => createBillerAdapter("live"), /BILLER_BASE_URL/);
+  });
+
+  it("live expansion corridor without keys fail-closes at construct", () => {
+    process.env.EXPANSION_ADAPTER_MODE = "live";
+    assert.throws(
+      () => createExpansionCorridorAdapter("KE", "live"),
+      /EXPANSION_BASE_URL/,
+    );
   });
 });
 

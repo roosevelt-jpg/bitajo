@@ -92,26 +92,27 @@ export type {
   ExpansionPayoutResult,
   ExpansionVaResult,
 } from "./corridors/types.js";
-export {
-  MockExpansionCorridorAdapter,
-  createExpansionCorridorAdapter,
-} from "./mocks/mock-expansion-corridors.js";
+export { MockExpansionCorridorAdapter } from "./mocks/mock-expansion-corridors.js";
 
 export { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
 export { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
 export { HttpCardProgramAdapter } from "./live/http-card-program.js";
 export { ReloadlyGiftCardAdapter } from "./live/reloadly-giftcards.js";
 export { LithicCardProgramAdapter } from "./live/lithic-cards.js";
+export { HttpUsdRailAdapter } from "./live/http-usd-rail.js";
+export { HttpBillerAdapter } from "./live/http-billers.js";
+export { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
 export { resolvePartnerMode, type PartnerMode } from "./mode.js";
 export { PartnerHttpError } from "./live/http.js";
 
-import type { LaunchCountry } from "@bitajo/shared";
+import type { ExpansionCountry, LaunchCountry } from "@bitajo/shared";
 import type { FiatRailAdapter } from "./fiat/types.js";
 import type { CustodianAdapter } from "./custodian/types.js";
 import type { UsdRailAdapter } from "./usd/types.js";
 import type { GiftCardProcessorAdapter } from "./giftcards/types.js";
 import type { BillerAdapter } from "./billers/types.js";
 import type { CardProgramAdapter } from "./cards/types.js";
+import type { ExpansionCorridorAdapter } from "./corridors/types.js";
 import { MockNigeriaFiatAdapter } from "./mocks/mock-ng-fiat.js";
 import { MockGhanaFiatAdapter } from "./mocks/mock-gh-fiat.js";
 import { MockCustodianAdapter } from "./mocks/mock-custodian.js";
@@ -119,10 +120,14 @@ import { MockUsdRailAdapter } from "./mocks/mock-usd-rail.js";
 import { MockGiftCardProcessor } from "./mocks/mock-giftcards.js";
 import { MockBillerAdapter } from "./mocks/mock-billers.js";
 import { MockCardProgramAdapter } from "./mocks/mock-card-program.js";
+import { MockExpansionCorridorAdapter } from "./mocks/mock-expansion-corridors.js";
 import { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
 import { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
 import { ReloadlyGiftCardAdapter } from "./live/reloadly-giftcards.js";
 import { LithicCardProgramAdapter } from "./live/lithic-cards.js";
+import { HttpUsdRailAdapter } from "./live/http-usd-rail.js";
+import { HttpBillerAdapter } from "./live/http-billers.js";
+import { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
 import { resolvePartnerMode } from "./mode.js";
 
 export function createFiatAdapter(
@@ -151,9 +156,7 @@ export function createCustodianAdapter(
 export function createUsdRailAdapter(mode = process.env.USD_ADAPTER_MODE): UsdRailAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
-    throw new Error(
-      "USD live rail not configured — set USD partner later; use PARTNERS_MODE=mock",
-    );
+    return new HttpUsdRailAdapter();
   }
   return new MockUsdRailAdapter();
 }
@@ -171,9 +174,20 @@ export function createGiftCardProcessor(
 export function createBillerAdapter(mode = process.env.BILLER_ADAPTER_MODE): BillerAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
-    throw new Error("Biller live aggregator not configured — use PARTNERS_MODE=mock");
+    return new HttpBillerAdapter();
   }
   return new MockBillerAdapter();
+}
+
+export function createExpansionCorridorAdapter(
+  country: ExpansionCountry,
+  mode = process.env.EXPANSION_ADAPTER_MODE,
+): ExpansionCorridorAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    return new HttpExpansionCorridorAdapter(country);
+  }
+  return new MockExpansionCorridorAdapter(country);
 }
 
 let cardProgramSingleton: CardProgramAdapter | null = null;

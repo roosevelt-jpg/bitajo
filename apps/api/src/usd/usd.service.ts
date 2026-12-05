@@ -85,7 +85,8 @@ export class UsdService {
     const amountMinor = BigInt(input.amountMinor);
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
-    const provider = "mock-usd-rail";
+    const adapter = createUsdRailAdapter(process.env.USD_ADAPTER_MODE);
+    const provider = adapter.provider;
     const existing = await this.prisma.deposit.findUnique({
       where: {
         provider_providerRef: { provider, providerRef: input.providerRef },

@@ -13,6 +13,7 @@ import {
   buildCardTopUpLegs,
   resourceDedupeStatus,
 } from "../domain/money-rails";
+import { PinService } from "../auth/pin.service";
 
 const DEFAULT_DAILY_LIMIT = 500_00n; // $500
 const DEFAULT_MONTHLY_LIMIT = 5_000_00n; // $5,000
@@ -24,6 +25,7 @@ export class CardsService {
     private readonly ledger: LedgerService,
     private readonly flags: FeatureFlagsService,
     private readonly audit: AuditService,
+    private readonly pin: PinService,
   ) {}
 
   async issue(input: { userId: string; displayName?: string }) {
@@ -122,7 +124,9 @@ export class CardsService {
     cardId: string;
     amountMinor: string;
     idempotencyKey: string;
+    pin: string;
   }) {
+    await this.pin.assertPin(input.userId, input.pin);
     const user = await this.requireUser(input.userId);
     await this.flags.assertEnabled("cards.topup", user.countryCode as LaunchCountry);
     const card = await this.requireOwnedCard(input.userId, input.cardId);

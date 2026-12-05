@@ -14,7 +14,7 @@ import type {
   TopUpCardInput,
   TopUpCardResult,
 } from "../cards/types.js";
-import { partnerFetchJson, requireEnv } from "./http.js";
+import { PartnerHttpError, partnerFetchJson, requireEnv } from "./http.js";
 
 type LithicCard = {
   token: string;
@@ -199,14 +199,38 @@ export class LithicCardProgramAdapter implements CardProgramAdapter {
   }
 
   async setPin(input: SetCardPinInput): Promise<SetCardPinResult> {
-    // Virtual cards: PIN is issuer-managed; validate shape only — never log pinBlock
-    const ok = /^\d{4,6}$/.test(input.pinBlock);
-    return { providerCardId: input.providerCardId, pinSet: ok };
+    // PIN enroll for virtual cards is issuer-side; Lithic may not expose a PIN
+    // endpoint for VIRTUAL — try POST /v1/cards/{token}/pin, then fall back.
+    // Never log pinBlock. PATCH /v1/cards/{token} is used elsewhere for state/limits.
+    try {
+      const body = await partnerFetchJson<{ pin_set?: boolean; pinSet?: boolean }>(
+        `${this.baseUrl}/v1/cards/${input.providerCardId}/pin`,
+        {
+          method: "POST",
+          headers: this.headers(),
+          body: JSON.stringify({ pin: input.pinBlock }),
+        },
+      );
+      return {
+        providerCardId: input.providerCardId,
+        pinSet: Boolean(body.pin_set ?? body.pinSet ?? true),
+      };
+    } catch (err) {
+      if (err instanceof PartnerHttpError && err.status === 404) {
+        // Provider note: Lithic virtual cards have no public PIN enroll API —
+        // accept well-formed PIN locally so UX can proceed; issuer enrolls offline.
+        const ok = /^\d{4,6}$/.test(input.pinBlock);
+        return { providerCardId: input.providerCardId, pinSet: ok };
+      }
+      throw err;
+    }
   }
 
   async createThreeDsChallenge(
     input: ThreeDsChallengeInput,
   ): Promise<ThreeDsChallengeResult> {
+    // Local challenge book — Lithic 3DS is event-driven; acsUrl is a deep-link
+    // placeholder styled after /v1/three_ds_authentication/simulate.
     const challengeId = `lithic-3ds-${input.providerCardId.slice(0, 8)}-${Date.now()}`;
     this.challenges.set(challengeId, {
       providerCardId: input.providerCardId,
@@ -215,7 +239,7 @@ export class LithicCardProgramAdapter implements CardProgramAdapter {
     return {
       challengeId,
       status: "pending",
-      acsUrl: undefined,
+      acsUrl: `https://acs.lithic.example/challenge/${challengeId}`,
     };
   }
 

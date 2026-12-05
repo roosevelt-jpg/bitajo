@@ -200,6 +200,47 @@ export function buildGiftCardSettlementLegs(input: {
   });
 }
 
+/** Gift-card buy — debit user wallet (USD or home fiat) into clearing. */
+export function buildGiftCardPurchaseLegs(input: {
+  clearingAccountId: string;
+  userLiabilityAccountId: string;
+  amountMinor: bigint;
+  assetCode: AssetCode;
+}) {
+  if (input.amountMinor <= 0n) {
+    throw new BadRequestException("Purchase amount must be positive");
+  }
+  const lines = [
+    {
+      ledgerAccountId: input.userLiabilityAccountId,
+      amountMinor: input.amountMinor,
+      assetCode: input.assetCode,
+    },
+    {
+      ledgerAccountId: input.clearingAccountId,
+      amountMinor: -input.amountMinor,
+      assetCode: input.assetCode,
+    },
+  ];
+  assertLinesBalanced(lines);
+  return lines;
+}
+
+/** Internal user-to-user transfer (same asset). */
+export function buildInternalTransferLegs(input: {
+  fromLiabilityAccountId: string;
+  toLiabilityAccountId: string;
+  amountMinor: bigint;
+  assetCode: AssetCode;
+}) {
+  return buildCheckoutLegs({
+    payerLiabilityAccountId: input.fromLiabilityAccountId,
+    merchantLiabilityAccountId: input.toLiabilityAccountId,
+    amountMinor: input.amountMinor,
+    assetCode: input.assetCode,
+  });
+}
+
 /** Bill payment — user liability ↓, clearing ↓ (same shape as payout w/ optional fee) */
 export function buildBillPaymentLegs(input: {
   clearingAccountId: string;

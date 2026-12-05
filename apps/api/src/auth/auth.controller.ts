@@ -1,7 +1,10 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, Get, Post } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
-import { IsEmail, IsOptional, IsString, MinLength } from "class-validator";
+import { IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
 import { AuthService } from "./auth.service";
+import { PinService } from "./pin.service";
+import { Public } from "./decorators/public.decorator";
+import { CurrentUser } from "./decorators/current-user.decorator";
 
 class SignupDto {
   @IsEmail()
@@ -53,20 +56,54 @@ class TotpEnrollDto {
   userId!: string;
 }
 
+class RefreshDto {
+  @IsString()
+  refreshToken!: string;
+}
+
+class SetPinDto {
+  @IsString()
+  userId!: string;
+
+  @IsString()
+  @Length(6, 6)
+  pin!: string;
+}
+
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly pin: PinService,
+  ) {}
 
+  @Public()
   @Post("signup")
   @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   signup(@Body() body: SignupDto) {
     return this.auth.signup(body);
   }
 
+  @Public()
   @Post("login")
   @Throttle({ auth: { limit: 20, ttl: 60_000 } })
   login(@Body() body: LoginDto) {
     return this.auth.login(body);
+  }
+
+  @Public()
+  @Post("refresh")
+  @Throttle({ auth: { limit: 30, ttl: 60_000 } })
+  refresh(@Body() body: RefreshDto) {
+    return this.auth.refresh(body.refreshToken);
+  }
+
+  @Post("logout")
+  logout(
+    @CurrentUser() user: { userId: string },
+    @Body() body: RefreshDto,
+  ) {
+    return this.auth.revoke(user.userId, body.refreshToken);
   }
 
   @Post("totp/enroll")
@@ -77,5 +114,15 @@ export class AuthController {
   @Post("totp/confirm")
   confirm(@Body() body: TotpConfirmDto) {
     return this.auth.confirmTotp(body.userId, body.code);
+  }
+
+  @Post("pin/set")
+  setPin(@Body() body: SetPinDto) {
+    return this.pin.setPin(body.userId, body.pin);
+  }
+
+  @Get("pin/status")
+  async pinStatus(@CurrentUser() user: { userId: string }) {
+    return { set: await this.pin.hasPin(user.userId) };
   }
 }

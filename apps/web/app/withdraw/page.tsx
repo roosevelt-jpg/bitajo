@@ -15,6 +15,7 @@ export default function WithdrawPage() {
   const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [enquiryName, setEnquiryName] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
   const [receipt, setReceipt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -55,6 +56,7 @@ export default function WithdrawPage() {
         amountMinor,
         bankCode,
         accountNumber,
+        pin,
         idempotencyKey: `web-po-${Date.now()}`,
       });
       setReceipt(
@@ -131,7 +133,22 @@ export default function WithdrawPage() {
                 required
               />
             </div>
-            <button className="btn btn-block" type="submit" disabled={pending}>
+            <div className="field">
+              <label htmlFor="pin">Transaction PIN</label>
+              <input
+                id="pin"
+                inputMode="numeric"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                required
+              />
+            </div>
+            <button
+              className="btn btn-block"
+              type="submit"
+              disabled={pending || pin.length !== 6}
+            >
               {pending ? "Submitting…" : "Withdraw"}
             </button>
           </form>

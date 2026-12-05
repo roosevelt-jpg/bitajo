@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import { createHash, randomBytes } from "node:crypto";
 import { HOME_FIAT, type LaunchCountry } from "@bitajo/shared";
-import { createFiatAdapter } from "@bitajo/partners";
+import { createBillerAdapter, createFiatAdapter } from "@bitajo/partners";
 import type { Prisma } from "@bitajo/db";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
@@ -335,14 +335,34 @@ export class BusinessService {
       for (const d of ep.deliveries) {
         const body = JSON.stringify(d.payload);
         const signature = signOutboundWebhook(body, ep.secret);
-        // Mock delivery — mark delivered with signature computed (no live HTTP in Phase 3 mocks)
+        let status: "DELIVERED" | "FAILED" = "DELIVERED";
+        let lastError: string | null = null;
+        try {
+          const res = await fetch(ep.url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Bitajo-Signature": `sha256=${signature}`,
+              "X-Bitajo-Event": d.eventType,
+            },
+            body,
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (!res.ok) {
+            status = "FAILED";
+            lastError = `HTTP ${res.status}`;
+          }
+        } catch (err) {
+          status = "FAILED";
+          lastError = err instanceof Error ? err.message : "delivery failed";
+        }
         const updated = await this.prisma.outboundWebhookDelivery.update({
           where: { id: d.id },
           data: {
-            status: "DELIVERED",
+            status,
             attempts: { increment: 1 },
-            deliveredAt: new Date(),
-            lastError: null,
+            deliveredAt: status === "DELIVERED" ? new Date() : null,
+            lastError,
           },
         });
         results.push({
@@ -352,6 +372,86 @@ export class BusinessService {
       }
     }
     return { delivered: results };
+  }
+
+  async sandboxWallet(apiKey: string) {
+    const org = await this.authenticateApiKey(apiKey);
+    const owner = await this.prisma.orgMember.findFirstOrThrow({
+      where: { organizationId: org.id, role: "OWNER" },
+    });
+    const wallets = await this.prisma.wallet.findMany({
+      where: { userId: owner.userId },
+    });
+    return {
+      organizationId: org.id,
+      sandbox: org.sandbox,
+      wallets: wallets.map((w) => ({
+        assetCode: w.assetCode,
+        availableMinor: w.availableMinor.toString(),
+        heldMinor: w.heldMinor.toString(),
+      })),
+    };
+  }
+
+  async sandboxCards(apiKey: string) {
+    const org = await this.authenticateApiKey(apiKey);
+    const owner = await this.prisma.orgMember.findFirstOrThrow({
+      where: { organizationId: org.id, role: "OWNER" },
+    });
+    const cards = await this.prisma.virtualCard.findMany({
+      where: { userId: owner.userId },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    });
+    return {
+      organizationId: org.id,
+      items: cards.map((c) => ({
+        id: c.id,
+        last4: c.last4,
+        status: c.status,
+        currency: c.currency,
+        provider: c.provider,
+      })),
+    };
+  }
+
+  async sandboxBillsCatalog(apiKey: string) {
+    const org = await this.authenticateApiKey(apiKey);
+    const country = org.countryCode as LaunchCountry;
+    const adapter = createBillerAdapter(process.env.BILLER_ADAPTER_MODE);
+    const billers = await adapter.listBillers(country);
+    return {
+      organizationId: org.id,
+      countryCode: country,
+      billers: billers.map((b) => ({
+        billerId: b.billerId,
+        name: b.name,
+        category: b.category,
+        assetCode: b.assetCode,
+      })),
+    };
+  }
+
+  async sandboxCryptoQuote(input: {
+    apiKey: string;
+    pair: string;
+    side: "buy" | "sell";
+    amountMinor: string;
+  }) {
+    await this.authenticateApiKey(input.apiKey);
+    const amount = BigInt(input.amountMinor);
+    if (amount <= 0n) throw new BadRequestException("Invalid amount");
+    // Sandbox indicative quote — not a firm RFQ
+    const rateScaled = 1_650_00000000n; // mock USDT/NGN-ish
+    return {
+      pair: input.pair,
+      side: input.side,
+      amountMinor: amount.toString(),
+      rateScaled: rateScaled.toString(),
+      expiresAt: new Date(Date.now() + 30_000).toISOString(),
+      sandbox: true,
+      note: "Indicative sandbox quote — execute via consumer convert or live B2B later",
+    };
   }
 
   async portalSnapshot(userId: string, organizationId: string) {

@@ -16,12 +16,15 @@ function SecurityInner() {
   const [otpauth, setOtpauth] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [enabled, setEnabled] = useState(false);
+  const [pin, setPin] = useState("");
+  const [pinSet, setPinSet] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
     setCountry(loadCountry() ?? "NG");
     if (!loadUserId()) router.replace("/login");
+    void api.pinStatus().then((r) => setPinSet(r.set)).catch(() => undefined);
   }, [router]);
 
   async function enroll() {
@@ -64,6 +67,48 @@ function SecurityInner() {
           subtitle="Mandatory TOTP MFA shell — add Bitajo to your authenticator app."
           country={country}
         />
+
+        <div className="panel stack">
+          <h2 style={{ margin: 0, fontSize: "1.1rem" }}>Transaction PIN</h2>
+          {pinSet ? (
+            <SuccessMark label="6-digit PIN set" />
+          ) : (
+            <>
+              <p className="muted" style={{ margin: 0 }}>
+                Required for bank payouts, crypto withdraw, transfers, and card top-ups.
+              </p>
+              <div className="field">
+                <label htmlFor="pin">Create 6-digit PIN</label>
+                <input
+                  id="pin"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                />
+              </div>
+              <button
+                className="btn"
+                type="button"
+                disabled={pending || pin.length !== 6}
+                onClick={() => {
+                  const userId = loadUserId();
+                  if (!userId) return;
+                  setPending(true);
+                  void api
+                    .setPin(userId, pin)
+                    .then(() => setPinSet(true))
+                    .catch((err) =>
+                      setError(err instanceof Error ? err.message : "PIN failed"),
+                    )
+                    .finally(() => setPending(false));
+                }}
+              >
+                Save PIN
+              </button>
+            </>
+          )}
+        </div>
 
         {enabled ? (
           <div className="panel stack">

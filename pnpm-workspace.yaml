@@ -1,3 +1,5 @@
 packages:
-  - "apps/*"
+  - "apps/api"
+  - "apps/web"
   - "packages/*"
+  # apps/mobile is an Expo scaffold — install locally inside apps/mobile (not in monorepo workspace)

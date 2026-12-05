@@ -199,6 +199,10 @@ model User {
   referralRewards   ReferralReward[]
   orgMemberships    OrgMember[]
   auditEvents       AuditEvent[]    @relation("AuditActor")
+  supportTickets    SupportTicket[]
+  transfersOut      Transfer[]      @relation("TransferFrom")
+  transfersIn       Transfer[]      @relation("TransferTo")
+  cryptoWithdrawals CryptoWithdrawal[]
 
   @@index([countryCode])
 }
@@ -342,6 +346,8 @@ model JournalEntry {
   savingsExecutions  SavingsExecution[]
   checkoutSessions   CheckoutSession[]
   referralRewards    ReferralReward[]
+  transfers          Transfer[]
+  cryptoWithdrawals  CryptoWithdrawal[]
 
   @@index([referenceType, referenceId])
   @@index([postedAt])
@@ -875,4 +881,84 @@ model OutboundWebhookDelivery {
 
   @@index([endpointId, createdAt])
   @@index([status, createdAt])
+}
+
+enum SupportTicketStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  CLOSED
+}
+
+model SupportTicket {
+  id        String              @id @default(cuid())
+  userId    String
+  countryCode CountryCode
+  subject   String
+  body      String
+  status    SupportTicketStatus @default(OPEN)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+enum TransferStatus {
+  PENDING
+  POSTED
+  FAILED
+  CANCELLED
+}
+
+model Transfer {
+  id             String         @id @default(cuid())
+  fromUserId     String
+  toUserId       String
+  assetCode      AssetCode
+  amountMinor    BigInt
+  status         TransferStatus @default(PENDING)
+  memo           String?
+  idempotencyKey String         @unique
+  journalEntryId String?
+  createdAt      DateTime       @default(now())
+
+  fromUser     User          @relation("TransferFrom", fields: [fromUserId], references: [id])
+  toUser       User          @relation("TransferTo", fields: [toUserId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([fromUserId, createdAt])
+  @@index([toUserId, createdAt])
+}
+
+enum CryptoWithdrawalStatus {
+  PENDING
+  SUBMITTED
+  FAILED
+  CANCELLED
+}
+
+model CryptoWithdrawal {
+  id                  String                 @id @default(cuid())
+  userId              String
+  assetCode           AssetCode
+  network             String
+  amountMinor         BigInt
+  destinationAddress  String
+  memo                String?
+  status              CryptoWithdrawalStatus @default(PENDING)
+  provider            String
+  providerRef         String?
+  idempotencyKey      String                 @unique
+  journalEntryId      String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([provider, providerRef])
 }
