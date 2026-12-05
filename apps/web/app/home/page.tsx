@@ -84,6 +84,10 @@ export default function HomePage() {
 
             <nav className="quick-actions" aria-label="Quick actions">
               <Link href="/deposit">Add money</Link>
+              <Link href="/usd">USD</Link>
+              <Link href="/bills">Bills</Link>
+              <Link href="/gift-cards">Gifts</Link>
+              <Link href="/cards">Cards</Link>
               <Link href="/convert">Convert</Link>
               <Link href="/withdraw">Withdraw</Link>
             </nav>

@@ -1,4 +1,4 @@
-// Bitajo Phase 1 — double-entry ledger source of truth
+// Bitajo Phase 1+2 — double-entry ledger source of truth
 // All money amounts are integer minor units (see @bitajo/shared ASSET_SCALE)
 
 generator client {
@@ -81,6 +81,34 @@ enum WebhookProcessStatus {
   DUPLICATE
 }
 
+enum GiftCardOrderStatus {
+  SUBMITTED
+  FRAUD_REVIEW
+  APPROVED
+  REJECTED
+  SETTLED
+  CANCELLED
+}
+
+enum BillPaymentStatus {
+  PENDING
+  SUBMITTED
+  FAILED
+  SETTLED
+}
+
+enum VirtualCardStatus {
+  ACTIVE
+  FROZEN
+  CLOSED
+}
+
+enum ThreeDsStatus {
+  PENDING
+  APPROVED
+  DENIED
+}
+
 model User {
   id           String      @id @default(cuid())
   email        String      @unique
@@ -103,9 +131,13 @@ model User {
   deposits        Deposit[]
   payouts         Payout[]
   bankAccounts    BankAccount[]
-  virtualAccounts VirtualAccount[]
-  cryptoAddresses CryptoAddress[]
-  auditEvents     AuditEvent[]    @relation("AuditActor")
+  virtualAccounts   VirtualAccount[]
+  cryptoAddresses   CryptoAddress[]
+  usdReceiveAccounts UsdReceiveAccount[]
+  giftCardOrders    GiftCardOrder[]
+  billPayments      BillPayment[]
+  virtualCards      VirtualCard[]
+  auditEvents       AuditEvent[]    @relation("AuditActor")
 
   @@index([countryCode])
 }
@@ -239,10 +271,13 @@ model JournalEntry {
   postedAt       DateTime      @default(now())
   createdAt      DateTime      @default(now())
 
-  lines     JournalLine[]
-  deposits  Deposit[]
-  payouts   Payout[]
-  quotes    Quote[]
+  lines          JournalLine[]
+  deposits       Deposit[]
+  payouts        Payout[]
+  quotes         Quote[]
+  giftCardOrders GiftCardOrder[]
+  billPayments   BillPayment[]
+  cardTopUps     CardTopUp[]
 
   @@index([referenceType, referenceId])
   @@index([postedAt])
@@ -428,4 +463,146 @@ model AuditEvent {
   @@index([actorId, createdAt])
   @@index([entityType, entityId])
   @@index([createdAt])
+}
+
+/// Phase 2 — USD receive account details via mock sponsor bank
+model UsdReceiveAccount {
+  id             String   @id @default(cuid())
+  userId         String
+  provider       String
+  providerRef    String
+  accountNumber  String
+  routingNumber  String
+  bankName       String
+  accountName    String
+  swiftCode      String?
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerRef])
+  @@unique([provider, accountNumber])
+  @@index([userId])
+}
+
+/// Phase 2 — gift-card sell (buy is stub). Settles to home fiat NGN/GHS.
+model GiftCardOrder {
+  id               String              @id @default(cuid())
+  userId           String
+  countryCode      CountryCode
+  brand            String
+  faceValueMinor   BigInt
+  faceCurrency     AssetCode           @default(USD)
+  settlementAsset  AssetCode
+  settlementMinor  BigInt              @default(0)
+  status           GiftCardOrderStatus @default(SUBMITTED)
+  fraudDecision    String?
+  riskScore        Int?
+  provider         String
+  providerRef      String
+  codeOrImageRef   String
+  idempotencyKey   String              @unique
+  journalEntryId   String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@unique([provider, providerRef])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Phase 2 — bills/utilities (NG + GH catalogs)
+model BillPayment {
+  id             String            @id @default(cuid())
+  userId         String
+  countryCode    CountryCode
+  billerId       String
+  billerName     String
+  category       String
+  customerRef    String
+  assetCode      AssetCode
+  amountMinor    BigInt
+  status         BillPaymentStatus @default(PENDING)
+  provider       String
+  providerRef    String?
+  token          String?
+  idempotencyKey String            @unique
+  journalEntryId String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([provider, providerRef])
+}
+
+/// Phase 2 — virtual USD card (tokenized; no full PAN)
+model VirtualCard {
+  id                 String            @id @default(cuid())
+  userId             String
+  countryCode        CountryCode
+  provider           String
+  providerCardId     String
+  last4              String
+  panToken           String
+  expMonth           Int
+  expYear            Int
+  status             VirtualCardStatus @default(ACTIVE)
+  currency           AssetCode         @default(USD)
+  dailyLimitMinor    BigInt
+  monthlyLimitMinor  BigInt
+  mccBlocks          String[]          @default([])
+  onlineEnabled      Boolean           @default(true)
+  atmEnabled         Boolean           @default(false)
+  pinSet             Boolean           @default(false)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  user         User               @relation(fields: [userId], references: [id])
+  topUps       CardTopUp[]
+  challenges   CardThreeDsChallenge[]
+
+  @@unique([provider, providerCardId])
+  @@index([userId])
+}
+
+model CardTopUp {
+  id             String   @id @default(cuid())
+  cardId         String
+  userId         String
+  amountMinor    BigInt
+  assetCode      AssetCode @default(USD)
+  provider       String
+  providerRef    String
+  idempotencyKey String   @unique
+  journalEntryId String?
+  createdAt      DateTime @default(now())
+
+  card         VirtualCard   @relation(fields: [cardId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@unique([provider, providerRef])
+  @@index([cardId, createdAt])
+}
+
+model CardThreeDsChallenge {
+  id             String       @id @default(cuid())
+  cardId         String
+  challengeId    String       @unique
+  amountMinor    BigInt
+  merchantName   String
+  status         ThreeDsStatus @default(PENDING)
+  acsUrl         String?
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+
+  card VirtualCard @relation(fields: [cardId], references: [id])
+
+  @@index([cardId, createdAt])
 }

@@ -2,7 +2,7 @@
   "name": "bitajo",
   "private": true,
   "version": "0.1.0",
-  "description": "Bitajo — Ghana + Nigeria crypto-fintech wallet (Phase 1 foundation)",
+  "description": "Bitajo — Ghana + Nigeria crypto-fintech wallet (Phase 1–2)",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=20"

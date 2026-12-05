@@ -217,6 +217,225 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ userId, tierTarget }),
     }),
+
+  // —— Phase 2 ——
+  ensureUsdAccount: (userId: string) =>
+    request<{
+      id: string;
+      accountNumber: string;
+      routingNumber: string;
+      bankName: string;
+      accountName: string;
+      swiftCode: string | null;
+      currency: "USD";
+    }>("/usd/receive-account", {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+    }),
+
+  simulateUsdInbound: (input: {
+    userId: string;
+    amountMinor: string;
+    providerRef: string;
+  }) =>
+    request<{
+      deposit: { id: string; status: string; amountMinor: string };
+      duplicate: boolean;
+    }>("/usd/simulate-inbound", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  giftCardSell: (input: {
+    userId: string;
+    brand: string;
+    faceValueMinor: string;
+    codeOrImageRef: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      order: {
+        id: string;
+        brand: string;
+        status: string;
+        settlementAsset: string;
+        settlementMinor: string;
+        fraudDecision: string | null;
+        riskScore: number | null;
+      };
+      duplicate: boolean;
+    }>("/gift-cards/sell", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  giftCardOrders: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        brand: string;
+        status: string;
+        settlementAsset: string;
+        settlementMinor: string;
+        createdAt: string;
+      }>;
+    }>(`/gift-cards/orders/${userId}`),
+
+  giftCardBuyStub: (input: {
+    userId: string;
+    brand: string;
+    faceValueMinor: string;
+    idempotencyKey: string;
+  }) =>
+    request<{ supported: false; message: string }>("/gift-cards/buy", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  billsCatalog: (userId: string) =>
+    request<{
+      countryCode: string;
+      homeFiat: string;
+      billers: Array<{
+        billerId: string;
+        name: string;
+        category: string;
+        assetCode: string;
+        minAmountMinor: string;
+        maxAmountMinor: string;
+      }>;
+    }>(`/bills/catalog/${userId}`),
+
+  payBill: (input: {
+    userId: string;
+    billerId: string;
+    customerRef: string;
+    amountMinor: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      payment: {
+        id: string;
+        status: string;
+        billerName: string;
+        amountMinor: string;
+        token: string | null;
+        assetCode: string;
+      };
+      duplicate: boolean;
+    }>("/bills/pay", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  issueCard: (userId: string, displayName?: string) =>
+    request<{
+      card: {
+        id: string;
+        last4: string;
+        status: string;
+        expMonth: number;
+        expYear: number;
+        dailyLimitMinor: string;
+        monthlyLimitMinor: string;
+        pinSet: boolean;
+        onlineEnabled: boolean;
+        atmEnabled: boolean;
+      };
+      duplicate: boolean;
+    }>("/cards/issue", {
+      method: "POST",
+      body: JSON.stringify({ userId, displayName }),
+    }),
+
+  listCards: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        last4: string;
+        status: string;
+        expMonth: number;
+        expYear: number;
+        dailyLimitMinor: string;
+        monthlyLimitMinor: string;
+        pinSet: boolean;
+        onlineEnabled: boolean;
+        atmEnabled: boolean;
+        mccBlocks: string[];
+      }>;
+    }>(`/cards/${userId}`),
+
+  freezeCard: (input: { userId: string; cardId: string; freeze: boolean }) =>
+    request<{ card: { id: string; status: string; last4: string } }>("/cards/freeze", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  topUpCard: (input: {
+    userId: string;
+    cardId: string;
+    amountMinor: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      topUp: { id: string; amountMinor: string; cardBalanceMinor?: string };
+      duplicate: boolean;
+    }>("/cards/top-up", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  setCardControls: (input: {
+    userId: string;
+    cardId: string;
+    dailyLimitMinor?: string;
+    monthlyLimitMinor?: string;
+    onlineEnabled?: boolean;
+    atmEnabled?: boolean;
+  }) =>
+    request<{
+      card: {
+        id: string;
+        dailyLimitMinor: string;
+        monthlyLimitMinor: string;
+        onlineEnabled: boolean;
+        atmEnabled: boolean;
+      };
+    }>("/cards/controls", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  setCardPin: (input: { userId: string; cardId: string; pinBlock: string }) =>
+    request<{ card: { id: string; pinSet: boolean } }>("/cards/pin", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  create3ds: (input: {
+    userId: string;
+    cardId: string;
+    amountMinor: string;
+    merchantName: string;
+  }) =>
+    request<{
+      challengeId: string;
+      status: string;
+      acsUrl: string | null;
+    }>("/cards/3ds/create", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  resolve3ds: (input: {
+    userId: string;
+    challengeId: string;
+    approve: boolean;
+  }) =>
+    request<{ challengeId: string; status: string }>("/cards/3ds/resolve", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
 };
 
 const USER_KEY = "bitajo_user_id";

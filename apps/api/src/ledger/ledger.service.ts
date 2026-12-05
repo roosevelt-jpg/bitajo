@@ -43,8 +43,11 @@ export class LedgerService {
       { code: "house:inventory:USDC", name: "House USDC inventory", assetCode: "USDC", accountType: "HOUSE_INVENTORY" },
       { code: "house:clearing:NGN", name: "NGN clearing", assetCode: "NGN", accountType: "CLEARING" },
       { code: "house:clearing:GHS", name: "GHS clearing", assetCode: "GHS", accountType: "CLEARING" },
+      { code: "house:clearing:USD", name: "USD clearing", assetCode: "USD", accountType: "CLEARING" },
+      { code: "house:card-clearing:USD", name: "USD card float", assetCode: "USD", accountType: "CLEARING" },
       { code: "house:fees:NGN", name: "NGN fees revenue", assetCode: "NGN", accountType: "FEES_REVENUE" },
       { code: "house:fees:GHS", name: "GHS fees revenue", assetCode: "GHS", accountType: "FEES_REVENUE" },
+      { code: "house:fees:USD", name: "USD fees revenue", assetCode: "USD", accountType: "FEES_REVENUE" },
     ];
     for (const d of defs) {
       await this.prisma.ledgerAccount.upsert({

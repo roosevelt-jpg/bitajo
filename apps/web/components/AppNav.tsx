@@ -5,16 +5,19 @@ import { usePathname } from "next/navigation";
 
 const topLinks = [
   { href: "/home", label: "Home" },
+  { href: "/usd", label: "USD" },
+  { href: "/gift-cards", label: "Gifts" },
+  { href: "/bills", label: "Bills" },
+  { href: "/cards", label: "Cards" },
   { href: "/kyc", label: "KYC" },
-  { href: "/security", label: "Security" },
   { href: "/support", label: "Support" },
 ];
 
 const bottomLinks = [
   { href: "/home", label: "Home" },
-  { href: "/deposit", label: "Deposit" },
+  { href: "/bills", label: "Pay" },
+  { href: "/cards", label: "Cards" },
   { href: "/convert", label: "Convert" },
-  { href: "/withdraw", label: "Withdraw" },
   { href: "/history", label: "History" },
 ];
 
@@ -65,12 +68,12 @@ export function AppNav({ country }: { country?: string }) {
               <span aria-hidden style={{ fontSize: "1rem" }}>
                 {l.label === "Home"
                   ? "⌂"
-                  : l.label === "Deposit"
-                    ? "+"
-                    : l.label === "Convert"
-                      ? "⇄"
-                      : l.label === "Withdraw"
-                        ? "↑"
+                  : l.label === "Pay"
+                    ? "⚡"
+                    : l.label === "Cards"
+                      ? "◇"
+                      : l.label === "Convert"
+                        ? "⇄"
                         : "☰"}
               </span>
               {l.label}

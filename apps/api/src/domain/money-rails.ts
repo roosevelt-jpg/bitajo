@@ -160,3 +160,91 @@ export function webhookDedupeStatus(existing: { id: string } | null): {
   if (existing) return { duplicate: true, existingId: existing.id };
   return { duplicate: false };
 }
+
+/** Idempotency decision for any unique-key resource */
+export function resourceDedupeStatus(existing: { id: string } | null): {
+  duplicate: boolean;
+  existingId?: string;
+} {
+  return webhookDedupeStatus(existing);
+}
+
+/** USD inbound credit — clearing ↑, user USD liability ↑ */
+export function buildUsdDepositLegs(input: {
+  clearingAccountId: string;
+  userLiabilityAccountId: string;
+  amountMinor: bigint;
+}) {
+  return buildDepositLegs({
+    clearingAccountId: input.clearingAccountId,
+    userLiabilityAccountId: input.userLiabilityAccountId,
+    amountMinor: input.amountMinor,
+    assetCode: "USD",
+  });
+}
+
+/**
+ * Gift-card sell settlement to home fiat.
+ * Clearing ↑, user home-fiat liability ↑ (credit).
+ */
+export function buildGiftCardSettlementLegs(input: {
+  clearingAccountId: string;
+  userLiabilityAccountId: string;
+  amountMinor: bigint;
+  assetCode: "NGN" | "GHS";
+}) {
+  return buildDepositLegs({
+    ...input,
+    assetCode: input.assetCode,
+  });
+}
+
+/** Bill payment — user liability ↓, clearing ↓ (same shape as payout w/ optional fee) */
+export function buildBillPaymentLegs(input: {
+  clearingAccountId: string;
+  userLiabilityAccountId: string;
+  feeRevenueAccountId: string;
+  amountMinor: bigint;
+  feeMinor: bigint;
+  assetCode: "NGN" | "GHS";
+}) {
+  return buildPayoutLegs(input);
+}
+
+/**
+ * Card top-up from user USD liability → card clearing.
+ * User USD ↓, card/USD clearing ↓ (funds leave spendable wallet onto card float).
+ */
+export function buildCardTopUpLegs(input: {
+  userLiabilityAccountId: string;
+  cardClearingAccountId: string;
+  amountMinor: bigint;
+}) {
+  if (input.amountMinor <= 0n) {
+    throw new BadRequestException("Card top-up amount must be positive");
+  }
+  const lines = [
+    {
+      ledgerAccountId: input.userLiabilityAccountId,
+      amountMinor: input.amountMinor,
+      assetCode: "USD" as AssetCode,
+    },
+    {
+      ledgerAccountId: input.cardClearingAccountId,
+      amountMinor: -input.amountMinor,
+      assetCode: "USD" as AssetCode,
+    },
+  ];
+  assertLinesBalanced(lines);
+  return lines;
+}
+
+/** Map mock fraud score → queue disposition (mirrors partner mock) */
+export function giftCardFraudDisposition(riskScore: number): {
+  decision: "auto_approve" | "manual_review" | "reject";
+  status: "APPROVED" | "FRAUD_REVIEW" | "REJECTED";
+} {
+  if (riskScore >= 85) return { decision: "reject", status: "REJECTED" };
+  if (riskScore >= 50) return { decision: "manual_review", status: "FRAUD_REVIEW" };
+  return { decision: "auto_approve", status: "APPROVED" };
+}

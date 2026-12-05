@@ -77,6 +77,12 @@ export class AuthService {
               accountType: "USER_LIABILITY",
             },
             {
+              code: `user:${input.email.toLowerCase()}:USD`,
+              name: "User USD liability",
+              assetCode: "USD",
+              accountType: "USER_LIABILITY",
+            },
+            {
               code: `user:${input.email.toLowerCase()}:BTC`,
               name: "User BTC liability",
               assetCode: "BTC",

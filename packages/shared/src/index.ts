@@ -60,12 +60,38 @@ export const FEATURE_FLAGS = [
   "payouts.ghs",
   "deposits.ngn",
   "deposits.ghs",
+  "deposits.usd",
   "crypto.deposit",
   "crypto.withdraw",
   "convert.crypto_ngn",
   "convert.crypto_ghs",
+  "giftcards.sell",
+  "giftcards.buy",
+  "bills.ng",
+  "bills.gh",
+  "cards.issue",
+  "cards.topup",
 ] as const;
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[number];
+
+/** Gift-card sell brands (Phase 2) */
+export const GIFT_CARD_BRANDS = [
+  "Amazon",
+  "Apple",
+  "Google Play",
+  "Steam",
+  "Xbox",
+  "Nike",
+] as const;
+export type GiftCardBrand = (typeof GIFT_CARD_BRANDS)[number];
+
+export const BILLER_CATEGORIES = [
+  "airtime",
+  "data",
+  "electricity",
+  "cable",
+] as const;
+export type BillerCategory = (typeof BILLER_CATEGORIES)[number];
 
 export const CONVERT_PAIRS = [
   "BTC/NGN",
