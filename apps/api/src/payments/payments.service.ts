@@ -32,7 +32,7 @@ export class PaymentsService {
   }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
-    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE ?? "mock");
+    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
     return adapter.nameEnquiry({
       countryCode: country,
       bankCode: input.bankCode,
@@ -321,7 +321,7 @@ export class PaymentsService {
       ],
     });
 
-    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE ?? "mock");
+    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
     const result = await adapter.initiatePayout({
       idempotencyKey: input.idempotencyKey,
       countryCode: country,
@@ -379,7 +379,7 @@ export class PaymentsService {
     if (existing) return existing;
 
     const custodian = createCustodianAdapter(
-      process.env.CUSTODIAN_ADAPTER_MODE ?? "mock",
+      process.env.CUSTODIAN_ADAPTER_MODE,
     );
     const addr = await custodian.createDepositAddress({
       userId: input.userId,

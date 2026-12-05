@@ -31,7 +31,7 @@ export class UsdService {
     });
     if (existing) return this.serializeAccount(existing);
 
-    const adapter = createUsdRailAdapter(process.env.USD_ADAPTER_MODE ?? "mock");
+    const adapter = createUsdRailAdapter(process.env.USD_ADAPTER_MODE);
     const issued = await adapter.createReceiveAccount({
       userId,
       accountName: `Bitajo ${user.email.split("@")[0]}`,

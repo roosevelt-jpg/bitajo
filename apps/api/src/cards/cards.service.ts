@@ -43,7 +43,7 @@ export class CardsService {
     if (existing) return { card: this.serialize(existing), duplicate: true };
 
     const adapter = createCardProgramAdapter(
-      process.env.CARD_ADAPTER_MODE ?? "mock",
+      process.env.CARD_ADAPTER_MODE,
     );
     const issued = await adapter.issueCard({
       userId: input.userId,
@@ -98,7 +98,7 @@ export class CardsService {
   async freeze(input: { userId: string; cardId: string; freeze: boolean }) {
     const card = await this.requireOwnedCard(input.userId, input.cardId);
     const adapter = createCardProgramAdapter(
-      process.env.CARD_ADAPTER_MODE ?? "mock",
+      process.env.CARD_ADAPTER_MODE,
     );
     const result = await adapter.freezeCard({
       providerCardId: card.providerCardId,
@@ -192,7 +192,7 @@ export class CardsService {
     });
 
     const adapter = createCardProgramAdapter(
-      process.env.CARD_ADAPTER_MODE ?? "mock",
+      process.env.CARD_ADAPTER_MODE,
     );
     const result = await adapter.topUp({
       providerCardId: card.providerCardId,
@@ -240,7 +240,7 @@ export class CardsService {
   }) {
     const card = await this.requireOwnedCard(input.userId, input.cardId);
     const adapter = createCardProgramAdapter(
-      process.env.CARD_ADAPTER_MODE ?? "mock",
+      process.env.CARD_ADAPTER_MODE,
     );
     const controls = await adapter.setSpendControls({
       providerCardId: card.providerCardId,
@@ -286,7 +286,7 @@ export class CardsService {
       throw new BadRequestException("PIN must be 4–6 digits (mock pin block)");
     }
     const adapter = createCardProgramAdapter(
-      process.env.CARD_ADAPTER_MODE ?? "mock",
+      process.env.CARD_ADAPTER_MODE,
     );
     const result = await adapter.setPin({
       providerCardId: card.providerCardId,
@@ -317,7 +317,7 @@ export class CardsService {
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
     const adapter = createCardProgramAdapter(
-      process.env.CARD_ADAPTER_MODE ?? "mock",
+      process.env.CARD_ADAPTER_MODE,
     );
     const challenge = await adapter.createThreeDsChallenge({
       providerCardId: card.providerCardId,
@@ -360,7 +360,7 @@ export class CardsService {
     }
 
     const adapter = createCardProgramAdapter(
-      process.env.CARD_ADAPTER_MODE ?? "mock",
+      process.env.CARD_ADAPTER_MODE,
     );
     const result = await adapter.resolveThreeDsChallenge({
       challengeId: input.challengeId,

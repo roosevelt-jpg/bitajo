@@ -36,7 +36,7 @@ export class WebhooksService {
         : process.env.WEBHOOK_SECRET_GHS ?? "";
     const adapter = createFiatAdapter(
       country,
-      process.env.FIAT_ADAPTER_MODE ?? "mock",
+      process.env.FIAT_ADAPTER_MODE,
     );
     const valid = adapter.verifyWebhookSignature({
       rawBody: input.rawBody,
@@ -125,7 +125,7 @@ export class WebhooksService {
     await this.flags.assertEnabled("crypto.deposit");
 
     const custodian = createCustodianAdapter(
-      process.env.CUSTODIAN_ADAPTER_MODE ?? "mock",
+      process.env.CUSTODIAN_ADAPTER_MODE,
     );
     const secret = process.env.WEBHOOK_SECRET_CRYPTO ?? "";
     const valid = custodian.verifyWebhookSignature({

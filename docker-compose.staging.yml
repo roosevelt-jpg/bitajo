@@ -1,0 +1,54 @@
+# Bitajo staging-style stack (compose overlay)
+# Usage:
+#   cp .env.example .env.staging   # edit JWT + CORS; keep PARTNERS_MODE=mock
+#   docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up --build -d
+#
+# Staging URL (local / VM):
+#   Web  http://staging.bitajo.local:3000   (or http://<host>:3000)
+#   API  http://staging.bitajo.local:3001   (or http://<host>:3001)
+#
+# Fly.io: blocked on this agent host (Application Control). Use this compose
+# on a Linux VM / CI runner until flyctl is allowed. See docs/staging-deploy.md.
+
+services:
+  postgres:
+    container_name: bitajo-staging-postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - bitajo_staging_pg_data:/var/lib/postgresql/data
+
+  redis:
+    container_name: bitajo-staging-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - bitajo_staging_redis_data:/data
+
+  api:
+    container_name: bitajo-staging-api
+    env_file:
+      - .env.staging
+    environment:
+      NODE_ENV: staging
+      DATABASE_URL: postgresql://bitajo:bitajo@postgres:5432/bitajo?schema=public
+      REDIS_URL: redis://redis:6379
+      API_PORT: 3001
+      # Keep mock until live keys are injected via secrets
+      PARTNERS_MODE: ${PARTNERS_MODE:-mock}
+      CORS_ORIGIN: ${STAGING_WEB_URL:-http://localhost:3000}
+    ports:
+      - "3001:3001"
+
+  web:
+    container_name: bitajo-staging-web
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${STAGING_API_URL:-http://localhost:3001}
+      NEXT_PUBLIC_APP_NAME: Bitajo
+    ports:
+      - "3000:3000"
+
+volumes:
+  bitajo_staging_pg_data:
+  bitajo_staging_redis_data:

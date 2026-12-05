@@ -47,7 +47,7 @@ export class WalletsService {
     });
     if (existing) return existing;
 
-    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE ?? "mock");
+    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
     const va = await adapter.createVirtualAccount({
       userId,
       countryCode: country,
@@ -75,7 +75,7 @@ export class WalletsService {
     });
     if (existing) return existing;
 
-    const custodian = createCustodianAdapter(process.env.CUSTODIAN_ADAPTER_MODE ?? "mock");
+    const custodian = createCustodianAdapter(process.env.CUSTODIAN_ADAPTER_MODE);
     const addr = await custodian.createDepositAddress({ userId, assetCode, network });
     return this.prisma.cryptoAddress.create({
       data: {

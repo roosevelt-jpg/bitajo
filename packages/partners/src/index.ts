@@ -93,6 +93,12 @@ export {
   createExpansionCorridorAdapter,
 } from "./mocks/mock-expansion-corridors.js";
 
+export { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
+export { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
+export { HttpCardProgramAdapter } from "./live/http-card-program.js";
+export { resolvePartnerMode, type PartnerMode } from "./mode.js";
+export { PartnerHttpError } from "./live/http.js";
+
 import type { LaunchCountry } from "@bitajo/shared";
 import type { FiatRailAdapter } from "./fiat/types.js";
 import type { CustodianAdapter } from "./custodian/types.js";
@@ -107,51 +113,76 @@ import { MockUsdRailAdapter } from "./mocks/mock-usd-rail.js";
 import { MockGiftCardProcessor } from "./mocks/mock-giftcards.js";
 import { MockBillerAdapter } from "./mocks/mock-billers.js";
 import { MockCardProgramAdapter } from "./mocks/mock-card-program.js";
+import { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
+import { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
+import { HttpCardProgramAdapter } from "./live/http-card-program.js";
+import { resolvePartnerMode } from "./mode.js";
 
-export function createFiatAdapter(country: LaunchCountry, mode = "mock"): FiatRailAdapter {
-  if (mode !== "mock") {
-    throw new Error(`Fiat adapter mode "${mode}" is not configured — Phase 1 ships mocks only`);
+export function createFiatAdapter(
+  country: LaunchCountry,
+  mode = process.env.FIAT_ADAPTER_MODE,
+): FiatRailAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    return country === "NG"
+      ? new PaystackNigeriaFiatAdapter()
+      : new PaystackGhanaFiatAdapter();
   }
   return country === "NG" ? new MockNigeriaFiatAdapter() : new MockGhanaFiatAdapter();
 }
 
-export function createCustodianAdapter(mode = "mock"): CustodianAdapter {
-  if (mode !== "mock") {
-    throw new Error(`Custodian mode "${mode}" is not configured — Phase 1 ships mocks only`);
+export function createCustodianAdapter(
+  mode = process.env.CUSTODIAN_ADAPTER_MODE,
+): CustodianAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    return new FireblocksStyleCustodianAdapter();
   }
   return new MockCustodianAdapter();
 }
 
-export function createUsdRailAdapter(mode = "mock"): UsdRailAdapter {
-  if (mode !== "mock") {
-    throw new Error(`USD rail mode "${mode}" is not configured — Phase 2 ships mocks only`);
+export function createUsdRailAdapter(mode = process.env.USD_ADAPTER_MODE): UsdRailAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    throw new Error(
+      "USD live rail not configured — set USD partner later; use PARTNERS_MODE=mock",
+    );
   }
   return new MockUsdRailAdapter();
 }
 
-export function createGiftCardProcessor(mode = "mock"): GiftCardProcessorAdapter {
-  if (mode !== "mock") {
-    throw new Error(`Gift-card mode "${mode}" is not configured — Phase 2 ships mocks only`);
+export function createGiftCardProcessor(
+  mode = process.env.GIFTCARD_ADAPTER_MODE,
+): GiftCardProcessorAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    throw new Error(
+      "Gift-card live processor not configured — use PARTNERS_MODE=mock until wired",
+    );
   }
   return new MockGiftCardProcessor();
 }
 
-export function createBillerAdapter(mode = "mock"): BillerAdapter {
-  if (mode !== "mock") {
-    throw new Error(`Biller mode "${mode}" is not configured — Phase 2 ships mocks only`);
+export function createBillerAdapter(mode = process.env.BILLER_ADAPTER_MODE): BillerAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    throw new Error("Biller live aggregator not configured — use PARTNERS_MODE=mock");
   }
   return new MockBillerAdapter();
 }
 
-/** Singleton-ish mock so card state persists across API calls in-process */
-let cardProgramSingleton: MockCardProgramAdapter | null = null;
+let cardProgramSingleton: CardProgramAdapter | null = null;
+let cardProgramMode: string | null = null;
 
-export function createCardProgramAdapter(mode = "mock"): CardProgramAdapter {
-  if (mode !== "mock") {
-    throw new Error(`Card program mode "${mode}" is not configured — Phase 2 ships mocks only`);
+export function createCardProgramAdapter(
+  mode = process.env.CARD_ADAPTER_MODE,
+): CardProgramAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (cardProgramSingleton && cardProgramMode === resolved) {
+    return cardProgramSingleton;
   }
-  if (!cardProgramSingleton) {
-    cardProgramSingleton = new MockCardProgramAdapter();
-  }
+  cardProgramMode = resolved;
+  cardProgramSingleton =
+    resolved === "live" ? new HttpCardProgramAdapter() : new MockCardProgramAdapter();
   return cardProgramSingleton;
 }

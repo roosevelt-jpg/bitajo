@@ -2,11 +2,11 @@
 
 Secure crypto-fintech wallet for **Ghana** and **Nigeria** (GHS + NGN).
 
-> Repository: [`roosevelt-jpg/cedar-wallet`](https://github.com/roosevelt-jpg/cedar-wallet) (rename pending). Product brand is **Bitajo**.
+> Repository: [`roosevelt-jpg/bitajo`](https://github.com/roosevelt-jpg/bitajo)
 
-## Phase 1–5
+## Phase 1–5 + partner scaffolding
 
-Production-ready monorepo with mocks/adapters (no live secrets):
+Production-ready monorepo. **Partner HTTP stays mock by default** (`PARTNERS_MODE=mock`). Live Paystack / custodian / card adapters are in-tree behind env flags — no live keys required to run.
 
 **Phase 1** — NG+GH foundation: KYC, VA deposits, payouts, crypto, convert, web  
 **Phase 2** — USD receive, gift cards, bills, virtual USD cards  
@@ -17,7 +17,7 @@ Production-ready monorepo with mocks/adapters (no live secrets):
 - Travel Rule VASP messaging stubs (`/v1/travel-rule/evaluate`, flag `travel.rule` default off)
 - Demo seed + API smoke scripts (`pnpm seed:demo`, `pnpm smoke:api`)
 - Installable PWA manifest + icons
-- Docker Compose stack for staging-style runs
+- Docker Compose + staging overlay
 
 ### Layout
 
@@ -26,7 +26,7 @@ apps/api          NestJS API
 apps/web          Next.js App Router + PWA manifest
 packages/*        shared, db, partners
 scripts/          seed-demo.mjs, smoke-api.mjs
-docs/             DR, pen-test, SOC2 checklists
+docs/             partners, staging, DR, pen-test, SOC2
 ```
 
 ### Run locally
@@ -45,6 +45,13 @@ Optional full stack containers:
 docker compose up --build
 ```
 
+Staging-style stack (separate volumes / ports):
+
+```bash
+cp .env.example .env.staging
+docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up --build -d
+```
+
 ### Smoke / seed
 
 ```bash
@@ -57,13 +64,23 @@ Ops console: http://localhost:3000/ops
 Corridors: http://localhost:3001/v1/corridors  
 Health metrics: http://localhost:3001/v1/health/metrics  
 
-### Deploy / staging notes
+### Partners
 
-1. Secrets manager for JWT / webhook secrets — never commit live values.  
-2. `pnpm db:push` (or migrate) before API roll.  
-3. Keep `corridor.*` and `travel.rule` off until counsel/partners ready.  
-4. `pnpm smoke:api` in staging after deploy.  
-5. See `docs/dr-backup.md` and `docs/pen-test-checklist.md` before production.
+Default `PARTNERS_MODE=mock`. Live adapters (Paystack NG/GH, Fireblocks-style custody, HTTP card program) activate only when mode is `live` and required env keys are set. See [`docs/partners.md`](docs/partners.md).
+
+### Deploy / staging
+
+1. Secrets manager for JWT / webhook / partner secrets — never commit live values.  
+2. Keep `PARTNERS_MODE=mock` until keys are injected.  
+3. `pnpm db:push` (or migrate) before API roll.  
+4. Keep `corridor.*` and `travel.rule` off until counsel/partners ready.  
+5. `pnpm smoke:api` in staging after deploy.  
+6. Full runbook: [`docs/staging-deploy.md`](docs/staging-deploy.md)  
+7. See `docs/dr-backup.md` and `docs/pen-test-checklist.md` before production.
+
+**Staging URL (compose / VM):** `http://<host>:3000` (web), `http://<host>:3001` (API).  
+**Planned public staging:** `https://staging.bitajo.app` / `https://api.staging.bitajo.app`.  
+**Fly.io:** blocked on agent host — use compose on a Linux VM; see staging runbook.
 
 ### Feature flags (Phase 5 additions)
 
@@ -77,12 +94,14 @@ Health metrics: http://localhost:3001/v1/health/metrics
 | Script | Purpose |
 |---|---|
 | `pnpm dev` | API + web |
-| `pnpm test` | Unit tests (Phase 1–5) |
+| `pnpm test` | Unit tests (Phase 1–5 + partners mode) |
 | `pnpm smoke:api` | Health + corridor default-off check |
 | `pnpm seed:demo` | Create NG+GH demo users via API |
 
 ### Docs
 
+- [`docs/partners.md`](docs/partners.md)  
+- [`docs/staging-deploy.md`](docs/staging-deploy.md)  
 - [`docs/dr-backup.md`](docs/dr-backup.md)  
 - [`docs/pen-test-checklist.md`](docs/pen-test-checklist.md)  
 - [`docs/soc2-controls-checklist.md`](docs/soc2-controls-checklist.md)  

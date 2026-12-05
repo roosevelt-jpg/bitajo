@@ -267,7 +267,7 @@ export class BusinessService {
     const amountMinor = BigInt(input.amountMinor);
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
-    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE ?? "mock");
+    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
     const result = await adapter.initiatePayout({
       idempotencyKey: input.idempotencyKey,
       countryCode: country,

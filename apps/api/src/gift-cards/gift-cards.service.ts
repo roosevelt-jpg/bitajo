@@ -46,7 +46,7 @@ export class GiftCardsService {
     }
 
     const processor = createGiftCardProcessor(
-      process.env.GIFTCARD_ADAPTER_MODE ?? "mock",
+      process.env.GIFTCARD_ADAPTER_MODE,
     );
     const result = await processor.submitSell({
       userId: input.userId,
@@ -171,7 +171,7 @@ export class GiftCardsService {
     const user = await this.requireUser(input.userId);
     await this.flags.assertEnabled("giftcards.buy", user.countryCode as LaunchCountry);
     const processor = createGiftCardProcessor(
-      process.env.GIFTCARD_ADAPTER_MODE ?? "mock",
+      process.env.GIFTCARD_ADAPTER_MODE,
     );
     return processor.buyStub({
       userId: input.userId,

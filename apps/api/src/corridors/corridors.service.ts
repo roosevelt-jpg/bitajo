@@ -64,7 +64,7 @@ export class CorridorsService {
 
     const adapter = createExpansionCorridorAdapter(
       countryCode,
-      process.env.EXPANSION_ADAPTER_MODE ?? "mock",
+      process.env.EXPANSION_ADAPTER_MODE,
     );
     const va = await adapter.createVirtualAccount({
       userId: "smoke-user",

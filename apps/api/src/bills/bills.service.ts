@@ -30,7 +30,7 @@ export class BillsService {
       country === "NG" ? "bills.ng" : "bills.gh",
       country,
     );
-    const adapter = createBillerAdapter(process.env.BILLER_ADAPTER_MODE ?? "mock");
+    const adapter = createBillerAdapter(process.env.BILLER_ADAPTER_MODE);
     const billers = await adapter.listBillers(country);
     return {
       countryCode: country,
@@ -72,7 +72,7 @@ export class BillsService {
       return { payment: this.serialize(existing), duplicate: true };
     }
 
-    const adapter = createBillerAdapter(process.env.BILLER_ADAPTER_MODE ?? "mock");
+    const adapter = createBillerAdapter(process.env.BILLER_ADAPTER_MODE);
     const catalog = await adapter.listBillers(country);
     const biller = catalog.find((b) => b.billerId === input.billerId);
     if (!biller) throw new BadRequestException("Unknown biller for your country");

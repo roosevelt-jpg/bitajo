@@ -9,6 +9,7 @@ import type {
   ExpansionPayoutResult,
   ExpansionVaResult,
 } from "../corridors/types.js";
+import { resolvePartnerMode } from "../mode.js";
 
 export class MockExpansionCorridorAdapter implements ExpansionCorridorAdapter {
   readonly provider: string;
@@ -56,11 +57,12 @@ export class MockExpansionCorridorAdapter implements ExpansionCorridorAdapter {
 
 export function createExpansionCorridorAdapter(
   country: ExpansionCountry,
-  mode = "mock",
+  mode = process.env.EXPANSION_ADAPTER_MODE,
 ): ExpansionCorridorAdapter {
-  if (mode !== "mock") {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
     throw new Error(
-      `Expansion corridor mode "${mode}" is not configured — Phase 4 ships mocks only`,
+      `Expansion corridor live mode is not configured — keep PARTNERS_MODE=mock or EXPANSION_ADAPTER_MODE=mock`,
     );
   }
   return new MockExpansionCorridorAdapter(country);
