@@ -1,7 +1,13 @@
 /**
- * Observability hooks (Phase 4) — OpenTelemetry-ready stubs.
- * Swap implementations for real OTEL exporters via OTEL_* env in staging/prod.
+ * Observability hooks — in-process stubs + optional OTLP/HTTP export via OTEL_*.
  */
+import {
+  bufferMetric,
+  exportSpan,
+  initOtelExporter,
+  otelEnabled,
+  shutdownOtelExporter,
+} from "./otel-exporter";
 
 export type MetricName =
   | "http.request"
@@ -18,9 +24,12 @@ export interface SpanHandle {
 const counters = new Map<string, number>();
 const histograms = new Map<string, number[]>();
 
+export { initOtelExporter, shutdownOtelExporter, otelEnabled };
+
 export function incr(metric: MetricName, labels: Record<string, string> = {}, by = 1) {
   const key = `${metric}|${stableLabels(labels)}`;
   counters.set(key, (counters.get(key) ?? 0) + by);
+  bufferMetric(metric, by, "counter", labels);
 }
 
 export function observe(metric: MetricName, value: number, labels: Record<string, string> = {}) {
@@ -29,6 +38,7 @@ export function observe(metric: MetricName, value: number, labels: Record<string
   arr.push(value);
   if (arr.length > 500) arr.shift();
   histograms.set(key, arr);
+  bufferMetric(metric, value, "histogram", labels);
 }
 
 export function startSpan(name: string): SpanHandle {
@@ -36,12 +46,14 @@ export function startSpan(name: string): SpanHandle {
   return {
     name,
     end(attrs = {}) {
-      observe("http.request", Date.now() - started, {
+      const ended = Date.now();
+      observe("http.request", ended - started, {
         span: name,
         ...Object.fromEntries(
           Object.entries(attrs).map(([k, v]) => [k, String(v)]),
         ),
       });
+      void exportSpan({ name, startMs: started, endMs: ended, attrs });
     },
   };
 }
@@ -49,6 +61,7 @@ export function startSpan(name: string): SpanHandle {
 export function snapshotMetrics(): {
   counters: Record<string, number>;
   histograms: Record<string, { count: number; p50?: number; p99?: number }>;
+  otelExport: boolean;
 } {
   const counterOut: Record<string, number> = {};
   for (const [k, v] of counters) counterOut[k] = v;
@@ -62,7 +75,7 @@ export function snapshotMetrics(): {
       p99: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))],
     };
   }
-  return { counters: counterOut, histograms: histOut };
+  return { counters: counterOut, histograms: histOut, otelExport: otelEnabled() };
 }
 
 export function resetMetricsForTests() {

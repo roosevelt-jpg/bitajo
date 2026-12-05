@@ -32,10 +32,13 @@ export class HealthController {
   @Get("metrics")
   @SkipThrottle()
   metrics() {
+    const snap = snapshotMetrics();
     return {
       service: "bitajo-api",
-      ...snapshotMetrics(),
-      note: "Stub counters/histograms — wire OTEL exporter via OTEL_* in staging",
+      ...snap,
+      note: snap.otelExport
+        ? "In-process snapshot + OTLP/HTTP export active"
+        : "In-process snapshot — set OTEL_EXPORTER_OTLP_ENDPOINT to export",
     };
   }
 }

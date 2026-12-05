@@ -863,6 +863,42 @@ export const api = {
       }>;
     }>("/ops/gift-card-fraud-queue"),
 
+  opsMe: () =>
+    request<{
+      role: string | null;
+      via: string | null;
+      userId: string | null;
+    }>("/ops/me"),
+
+  opsScreeningHits: () =>
+    request<{
+      items: Array<{
+        id: string;
+        userId: string | null;
+        kycCaseId: string | null;
+        listName: string;
+        createdAt: string;
+      }>;
+    }>("/ops/screening-hits"),
+
+  opsClearScreeningHit: (input: { hitId: string; note?: string }) =>
+    request<{ hit: { id: string; cleared: boolean } }>("/ops/screening-hits/clear", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  opsSetStaffRole: (input: {
+    userId: string;
+    role: "VIEWER" | "ANALYST" | "ADMIN" | "NONE";
+  }) =>
+    request<{ user: { id: string; email: string; staffRole: string | null } }>(
+      "/ops/staff/role",
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
+
   opsAudit: () =>
     request<{
       items: Array<{

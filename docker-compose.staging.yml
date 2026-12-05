@@ -37,6 +37,10 @@ services:
       # Keep mock until live keys are injected via secrets
       PARTNERS_MODE: ${PARTNERS_MODE:-mock}
       CORS_ORIGIN: ${STAGING_WEB_URL:-http://localhost:3000}
+      OTEL_SERVICE_NAME: bitajo-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OPS_API_KEY: ${OPS_API_KEY:-}
+      OPS_STAFF_KEYS: ${OPS_STAFF_KEYS:-}
     ports:
       - "3001:3001"
 

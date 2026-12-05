@@ -32,20 +32,32 @@ export default function OpsPage() {
   const [error, setError] = useState<string | null>(null);
   const [trNote, setTrNote] = useState<string | null>(null);
   const [opsKey, setOpsKey] = useState("");
+  const [opsRole, setOpsRole] = useState<string | null>(null);
+  const [hits, setHits] = useState<
+    Array<{ id: string; listName: string; userId: string | null; createdAt: string }>
+  >([]);
+  const [staffUserId, setStaffUserId] = useState("");
+  const [staffRole, setStaffRole] = useState<"VIEWER" | "ANALYST" | "ADMIN" | "NONE">(
+    "VIEWER",
+  );
 
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [dash, fl, fq, au] = await Promise.all([
+      const [dash, fl, fq, au, me, sc] = await Promise.all([
         api.opsDashboard(),
         api.opsFlags(),
         api.opsFraudQueue(),
         api.opsAudit(),
+        api.opsMe(),
+        api.opsScreeningHits(),
       ]);
       setCounts(dash.counts);
       setFlags(fl.items);
       setQueue(fq.items);
       setAudit(au.items.slice(0, 12));
+      setOpsRole(me.role);
+      setHits(sc.items);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ops load failed");
@@ -93,6 +105,28 @@ export default function OpsPage() {
     }
   }
 
+  async function clearHit(id: string) {
+    try {
+      await api.opsClearScreeningHit({ hitId: id, note: "Cleared from ops console" });
+      setMessage(`Screening hit ${id} cleared`);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Clear failed");
+    }
+  }
+
+  async function assignStaff() {
+    try {
+      const res = await api.opsSetStaffRole({
+        userId: staffUserId,
+        role: staffRole,
+      });
+      setMessage(`${res.user.email} → ${res.user.staffRole ?? "NONE"}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Staff role update failed");
+    }
+  }
+
   async function travelRuleDemo() {
     try {
       const res = await api.travelRuleEvaluate({
@@ -122,9 +156,10 @@ export default function OpsPage() {
         />
 
         <div className="panel stack">
-          <strong>Staff ops key</strong>
+          <strong>Staff auth</strong>
           <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-            Required when API has OPS_API_KEY set. Stored only in this browser.
+            Role keys via <code>OPS_STAFF_KEYS</code> / legacy <code>OPS_API_KEY</code>, or JWT
+            users with <code>staffRole</code>. Current role: {opsRole ?? "—"}.
           </p>
           <input
             type="password"
@@ -158,6 +193,47 @@ export default function OpsPage() {
             Evaluate sample USDT transfer
           </button>
           {trNote ? <StatusMessage kind="info">{trNote}</StatusMessage> : null}
+        </div>
+
+        <div className="panel stack">
+          <strong>Sanctions / PEP hits</strong>
+          {hits.length === 0 ? <p className="muted">No open hits</p> : null}
+          {hits.map((h) => (
+            <div key={h.id} className="row">
+              <span>
+                {h.listName} · {h.userId ?? "—"}
+              </span>
+              <button type="button" className="btn btn-ghost" onClick={() => void clearHit(h.id)}>
+                Clear
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="panel stack">
+          <strong>Assign staff role</strong>
+          <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
+            ADMIN only. Sets <code>User.staffRole</code> for JWT-based ops.
+          </p>
+          <input
+            placeholder="user id"
+            value={staffUserId}
+            onChange={(e) => setStaffUserId(e.target.value)}
+          />
+          <select
+            value={staffRole}
+            onChange={(e) =>
+              setStaffRole(e.target.value as "VIEWER" | "ANALYST" | "ADMIN" | "NONE")
+            }
+          >
+            <option value="VIEWER">VIEWER</option>
+            <option value="ANALYST">ANALYST</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="NONE">NONE</option>
+          </select>
+          <button type="button" className="btn" onClick={() => void assignStaff()}>
+            Save role
+          </button>
         </div>
 
         <div className="panel stack">

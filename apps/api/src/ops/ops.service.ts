@@ -9,6 +9,8 @@ import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { CorridorsService } from "../corridors/corridors.service";
 import { snapshotMetrics } from "../common/observability/observability";
+import { KycService } from "../kyc/kyc.service";
+import { isStaffRole, type StaffRoleName } from "./ops-roles";
 
 @Injectable()
 export class OpsService {
@@ -16,6 +18,7 @@ export class OpsService {
     private readonly prisma: PrismaService,
     private readonly flags: FeatureFlagsService,
     private readonly corridors: CorridorsService,
+    private readonly kyc: KycService,
   ) {}
 
   async dashboard() {
@@ -108,5 +111,39 @@ export class OpsService {
         createdAt: e.createdAt,
       })),
     };
+  }
+
+  async listScreeningHits(limit = 50) {
+    await this.flags.assertEnabled("ops.console");
+    return this.kyc.listOpenScreeningHits(limit);
+  }
+
+  async clearScreeningHit(input: {
+    hitId: string;
+    clearedBy: string;
+    note?: string;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    return this.kyc.clearScreeningHit(input);
+  }
+
+  async setStaffRole(input: {
+    userId: string;
+    role: StaffRoleName | null;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const user = await this.prisma.user.findUnique({
+      where: { id: input.userId },
+    });
+    if (!user) throw new NotFoundException("User not found");
+    if (input.role !== null && !isStaffRole(input.role)) {
+      throw new NotFoundException(`Unknown staff role ${input.role}`);
+    }
+    const updated = await this.prisma.user.update({
+      where: { id: input.userId },
+      data: { staffRole: input.role },
+      select: { id: true, email: true, staffRole: true },
+    });
+    return { user: updated };
   }
 }

@@ -29,6 +29,13 @@ enum KycStatus {
   NEEDS_REVIEW
 }
 
+/// Ops console RBAC — null means non-staff consumer user
+enum StaffRole {
+  VIEWER
+  ANALYST
+  ADMIN
+}
+
 enum AssetCode {
   NGN
   GHS
@@ -170,6 +177,7 @@ model User {
   passwordHash String
   countryCode  CountryCode
   kycTier      KycTier     @default(L0)
+  staffRole    StaffRole?
   pinHash      String?
   totpSecret   String? // encrypted at rest in prod (KMS)
   totpEnabled  Boolean     @default(false)
@@ -205,6 +213,7 @@ model User {
   cryptoWithdrawals CryptoWithdrawal[]
 
   @@index([countryCode])
+  @@index([staffRole])
 }
 
 model Device {

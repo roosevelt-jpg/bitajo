@@ -3,9 +3,10 @@ import { OpsController } from "./ops.controller";
 import { OpsService } from "./ops.service";
 import { OpsAuthGuard } from "./ops-auth.guard";
 import { CorridorsModule } from "../corridors/corridors.module";
+import { KycModule } from "../kyc/kyc.module";
 
 @Module({
-  imports: [CorridorsModule],
+  imports: [CorridorsModule, KycModule],
   controllers: [OpsController],
   providers: [OpsService, OpsAuthGuard],
 })

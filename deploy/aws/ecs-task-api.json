@@ -1,0 +1,45 @@
+{
+  "family": "bitajo-staging-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/bitajo-staging-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/bitajo-staging-ecs-task",
+  "containerDefinitions": [
+    {
+      "name": "api",
+      "image": "ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/bitajo-api:staging",
+      "essential": true,
+      "portMappings": [{ "containerPort": 3001, "protocol": "tcp" }],
+      "environment": [
+        { "name": "NODE_ENV", "value": "staging" },
+        { "name": "API_PORT", "value": "3001" },
+        { "name": "PARTNERS_MODE", "value": "mock" },
+        { "name": "OTEL_SERVICE_NAME", "value": "bitajo-api" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_URL", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/database-url" },
+        { "name": "JWT_ACCESS_SECRET", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/jwt-access" },
+        { "name": "JWT_REFRESH_SECRET", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/jwt-refresh" },
+        { "name": "OPS_STAFF_KEYS", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/ops-staff-keys" },
+        { "name": "OTEL_EXPORTER_OTLP_ENDPOINT", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/otel-endpoint" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/bitajo/staging/api",
+          "awslogs-region": "REGION",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "wget -qO- http://localhost:3001/v1/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 40
+      }
+    }
+  ]
+}

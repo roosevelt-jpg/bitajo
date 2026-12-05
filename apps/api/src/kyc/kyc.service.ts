@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import type { CountryCode, KycTier } from "@bitajo/db";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit/audit.service";
+import { runMockScreening, screeningCleared } from "../domain/screening";
 
 /** Country-aware KYC orchestration — mock vendor auto-decision until Smile/Youverify wired. */
 @Injectable()
@@ -109,24 +110,48 @@ export class KycService {
       where: { id: input.userId },
     });
 
-    // Mock OFAC/local lists — reject only if email/phone contains "sanction"
-    const hay = `${user.email} ${user.phone}`.toLowerCase();
-    const hit = hay.includes("sanction");
+    const matches = runMockScreening({
+      email: user.email,
+      phone: user.phone,
+      countryCode: user.countryCode,
+    });
 
-    if (hit) {
-      const screening = await this.prisma.screeningHit.create({
+    const hits = [];
+    for (const match of matches) {
+      const row = await this.prisma.screeningHit.create({
         data: {
           userId: input.userId,
           kycCaseId: kycCase.id,
-          listName: "MOCK_OFAC",
-          matchData: { reason: "email_or_phone_contains_sanction" },
+          listName: match.listName,
+          matchData: match.matchData as object,
+          cleared: false,
         },
       });
+      hits.push({ ...row, severity: match.severity });
+    }
+
+    if (!screeningCleared(matches)) {
+      const hasBlock = matches.some((m) => m.severity === "block");
       await this.prisma.kycCase.update({
         where: { id: kycCase.id },
-        data: { status: "NEEDS_REVIEW", decisionNote: "Screening hit — manual review" },
+        data: {
+          status: "NEEDS_REVIEW",
+          decisionNote: hasBlock
+            ? "Sanctions hit — manual review"
+            : "PEP hit — analyst review",
+        },
       });
-      return { cleared: false, hit: screening };
+      await this.audit.record({
+        actorId: input.userId,
+        action: "kyc.screening_hit",
+        entityType: "kyc_case",
+        entityId: kycCase.id,
+        metadata: {
+          lists: matches.map((m) => m.listName),
+          count: matches.length,
+        },
+      });
+      return { cleared: false, hits, hit: hits[0] ?? null };
     }
 
     await this.audit.record({
@@ -134,8 +159,60 @@ export class KycService {
       action: "kyc.screening_cleared",
       entityType: "kyc_case",
       entityId: kycCase.id,
+      metadata: { vendor: "mock-sanctions", listsChecked: ["MOCK_OFAC", "MOCK_UN", "MOCK_PEP"] },
     });
-    return { cleared: true, hit: null };
+    return { cleared: true, hits: [], hit: null };
+  }
+
+  async listOpenScreeningHits(limit = 50) {
+    const items = await this.prisma.screeningHit.findMany({
+      where: { cleared: false },
+      orderBy: { createdAt: "asc" },
+      take: Math.min(limit, 100),
+    });
+    return {
+      items: items.map((h) => ({
+        id: h.id,
+        userId: h.userId,
+        kycCaseId: h.kycCaseId,
+        listName: h.listName,
+        matchData: h.matchData,
+        createdAt: h.createdAt,
+      })),
+    };
+  }
+
+  async clearScreeningHit(input: { hitId: string; clearedBy: string; note?: string }) {
+    const hit = await this.prisma.screeningHit.findUnique({
+      where: { id: input.hitId },
+    });
+    if (!hit) throw new NotFoundException("Screening hit not found");
+    if (hit.cleared) return { hit };
+
+    const updated = await this.prisma.screeningHit.update({
+      where: { id: hit.id },
+      data: {
+        cleared: true,
+        clearedBy: input.clearedBy,
+        clearedAt: new Date(),
+        matchData: {
+          ...(typeof hit.matchData === "object" && hit.matchData
+            ? (hit.matchData as object)
+            : {}),
+          clearNote: input.note ?? "Cleared by analyst",
+        },
+      },
+    });
+
+    await this.audit.record({
+      actorId: input.clearedBy,
+      action: "kyc.screening_cleared_manual",
+      entityType: "screening_hit",
+      entityId: updated.id,
+      metadata: { listName: updated.listName, kycCaseId: updated.kycCaseId },
+    });
+
+    return { hit: updated };
   }
 
   /** Mock vendor decision — approve when required docs present and screening clear. */

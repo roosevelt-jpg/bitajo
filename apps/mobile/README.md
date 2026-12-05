@@ -8,4 +8,4 @@ pnpm install   # or npm install
 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm start
 ```
 
-Auth uses `Authorization: Bearer` like web. Screens: login, home balances, deposit (simulate), convert, withdraw (PIN).
+Auth uses `Authorization: Bearer` like web. Screens: login, home balances, deposit (simulate), convert, withdraw (PIN), cards, bills, history.

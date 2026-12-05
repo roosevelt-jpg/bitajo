@@ -48,12 +48,39 @@ Staging compose uses separate volume names and host ports `5433` / `6380` so it 
 
 Do **not** set `PARTNERS_MODE=live` on Fly until Paystack / custodian / card keys are in Fly secrets.
 
+## AWS staging (preferred hosting)
+
+Hosting target is **AWS**. Use ECS Fargate task definitions under [`/workspace/deploy/aws/`](../deploy/aws/README.md):
+
+- ALB + ACM TLS in front of `bitajo-staging-api` / `bitajo-staging-web`
+- RDS Postgres in private subnets; Secrets Manager for `DATABASE_URL`, JWT, `OPS_STAFF_KEYS`
+- Optional `OTEL_EXPORTER_OTLP_ENDPOINT` → ADOT / collector (`:4318`)
+- Keep `PARTNERS_MODE=mock` until partner secrets exist
+
+Replace `ACCOUNT_ID` / `REGION` placeholders in the JSON skeletons before `aws ecs register-task-definition`.
+
+## Ops RBAC on staging
+
+```bash
+# Role map (preferred)
+OPS_STAFF_KEYS=ADMIN:…,ANALYST:…,VIEWER:…
+
+# Or legacy single key (treated as ADMIN)
+OPS_API_KEY=…
+
+# Or assign User.staffRole via POST /v1/ops/staff/role (ADMIN)
+```
+
+Send staff key as `x-ops-key` alongside the staff user's JWT.
+
 ## Checklist before calling staging “up”
 
 - [ ] `PARTNERS_MODE=mock` (default)
 - [ ] JWT secrets rotated from `.env.example` placeholders
 - [ ] `CORS_ORIGIN` matches the web origin
-- [ ] Postgres migrated / pushed
+- [ ] Postgres migrated / pushed (`20261205120000_production_polish` includes `StaffRole`)
+- [ ] `OPS_STAFF_KEYS` or `OPS_API_KEY` set outside local/dev
+- [ ] `OTEL_EXPORTER_OTLP_ENDPOINT` set if collector is available
 - [ ] `pnpm smoke:api` green
 - [ ] Partner keys absent (or present but unused under mock)
 

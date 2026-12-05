@@ -67,6 +67,17 @@ export default function HomeScreen() {
           <Text style={styles.link}>Withdraw</Text>
         </Pressable>
       </View>
+      <View style={styles.rowNav}>
+        <Pressable onPress={() => router.push("/cards")}>
+          <Text style={styles.link}>Cards</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push("/bills")}>
+          <Text style={styles.link}>Bills</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push("/history")}>
+          <Text style={styles.link}>History</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

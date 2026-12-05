@@ -85,4 +85,44 @@ export const mobileApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+  listCards: (userId: string) =>
+    request<{
+      items: Array<{ id: string; last4: string; status: string }>;
+    }>(`/cards/${userId}`),
+  issueCard: (userId: string) =>
+    request<{ card: { id: string; last4: string; status: string } }>("/cards/issue", {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+    }),
+  freezeCard: (userId: string, cardId: string, freeze: boolean) =>
+    request<{ card: { id: string; last4: string; status: string } }>("/cards/freeze", {
+      method: "POST",
+      body: JSON.stringify({ userId, cardId, freeze }),
+    }),
+  billsCatalog: (userId: string) =>
+    request<{
+      billers: Array<{ billerId: string; name: string; category: string }>;
+    }>(`/bills/catalog/${userId}`),
+  payBill: (input: {
+    userId: string;
+    billerId: string;
+    customerRef: string;
+    amountMinor: string;
+    idempotencyKey: string;
+  }) =>
+    request<{ payment: { id: string; status: string } }>("/bills/pay", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  history: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        type: string;
+        status: string;
+        amountMinor?: string;
+        assetCode?: string;
+        createdAt: string;
+      }>;
+    }>(`/payments/history/${userId}`),
 };
