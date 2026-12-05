@@ -1,50 +1,83 @@
-import Link from "next/link";
+"use client";
 
-const links = [
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const topLinks = [
+  { href: "/home", label: "Home" },
+  { href: "/kyc", label: "KYC" },
+  { href: "/security", label: "Security" },
+  { href: "/support", label: "Support" },
+];
+
+const bottomLinks = [
   { href: "/home", label: "Home" },
   { href: "/deposit", label: "Deposit" },
-  { href: "/withdraw", label: "Withdraw" },
   { href: "/convert", label: "Convert" },
+  { href: "/withdraw", label: "Withdraw" },
   { href: "/history", label: "History" },
 ];
 
 export function AppNav({ country }: { country?: string }) {
+  const pathname = usePathname();
+
   return (
-    <header
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        gap: "1rem",
-        padding: "1.25rem 0",
-        flexWrap: "wrap",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "baseline", gap: "0.75rem" }}>
-        <Link href="/home" className="brand" style={{ fontSize: "1.35rem" }}>
-          Bitajo
-        </Link>
-        {country ? (
-          <span
-            className="muted"
-            style={{
-              fontSize: "0.75rem",
-              border: "1px solid var(--border)",
-              borderRadius: 999,
-              padding: "0.2rem 0.55rem",
-            }}
-          >
-            {country}
-          </span>
-        ) : null}
-      </div>
-      <nav style={{ display: "flex", gap: "0.85rem", flexWrap: "wrap" }}>
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className="muted" style={{ fontSize: "0.95rem" }}>
-            {l.label}
+    <>
+      <header
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "1rem",
+          padding: "1rem 0 0.75rem",
+          flexWrap: "wrap",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "baseline", gap: "0.65rem" }}>
+          <Link href="/home" className="brand" style={{ fontSize: "1.4rem" }} aria-label="Bitajo home">
+            Bitajo
           </Link>
-        ))}
+          {country ? <span className="badge">{country}</span> : null}
+        </div>
+        <nav aria-label="Account" style={{ display: "flex", gap: "0.85rem", flexWrap: "wrap" }}>
+          {topLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="muted"
+              style={{ fontSize: "0.92rem" }}
+              aria-current={pathname === l.href ? "page" : undefined}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+
+      <nav className="bottom-nav" aria-label="Primary">
+        <div className="bottom-nav-inner">
+          {bottomLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={pathname === l.href ? "page" : undefined}
+            >
+              <span aria-hidden style={{ fontSize: "1rem" }}>
+                {l.label === "Home"
+                  ? "⌂"
+                  : l.label === "Deposit"
+                    ? "+"
+                    : l.label === "Convert"
+                      ? "⇄"
+                      : l.label === "Withdraw"
+                        ? "↑"
+                        : "☰"}
+              </span>
+              {l.label}
+            </Link>
+          ))}
+        </div>
       </nav>
-    </header>
+    </>
   );
 }

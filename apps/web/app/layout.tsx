@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Outfit } from "next/font/google";
 import "./globals.css";
 
@@ -15,8 +15,18 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Bitajo",
+  title: {
+    default: "Bitajo",
+    template: "%s · Bitajo",
+  },
   description: "Bitajo — secure wallet for Ghana and Nigeria",
+  applicationName: "Bitajo",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0B1C1F",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

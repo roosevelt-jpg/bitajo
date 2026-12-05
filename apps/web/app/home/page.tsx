@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AppNav } from "@/components/AppNav";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
+import { EmptyState, LoadingBlock, PageHeader, StatusMessage } from "@/components/ui";
 
 type Balance = {
   assetCode: string;
@@ -17,6 +19,7 @@ export default function HomePage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("NG");
   const [balances, setBalances] = useState<Balance[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -25,6 +28,7 @@ export default function HomePage() {
       router.replace("/login");
       return;
     }
+    setLoading(true);
     try {
       const data = await api.getBalances(userId);
       setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "NG");
@@ -32,6 +36,8 @@ export default function HomePage() {
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load balances");
+    } finally {
+      setLoading(false);
     }
   }, [router]);
 
@@ -52,65 +58,71 @@ export default function HomePage() {
   return (
     <main className="shell">
       <AppNav country={country} />
-      <section className="rise" style={{ padding: "1rem 0 3rem", display: "grid", gap: "1.5rem" }}>
-        <div>
-          <p className="muted" style={{ marginBottom: "0.35rem" }}>
-            Available balance
-          </p>
-          <p
-            className="balance-hero brand"
-            style={{ fontSize: "clamp(2.4rem, 6vw, 3.6rem)", margin: 0 }}
-          >
-            {primary.available.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 8,
-            })}{" "}
-            <span style={{ fontSize: "0.45em" }}>{primary.assetCode}</span>
-          </p>
-        </div>
+      <section className="rise stack">
+        <PageHeader title="Home" subtitle="Your Bitajo balances" country={country} />
 
-        <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
-          <a className="btn" href="/deposit">
-            Add money
-          </a>
-          <a className="btn btn-ghost" href="/convert">
-            Convert
-          </a>
-          <a className="btn btn-ghost" href="/withdraw">
-            Withdraw
-          </a>
-        </div>
+        {loading ? <LoadingBlock label="Refreshing balances…" /> : null}
 
-        {error ? <p style={{ color: "var(--danger)" }}>{error}</p> : null}
-
-        <div style={{ display: "grid", gap: "0.75rem" }}>
-          {balances.map((b) => (
-            <div
-              key={b.assetCode}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                padding: "0.85rem 0",
-                borderBottom: "1px solid var(--border)",
-              }}
-            >
-              <div>
-                <strong>{b.assetCode}</strong>
-                {b.isHomeFiat ? (
-                  <div className="muted" style={{ fontSize: "0.85rem" }}>
-                    Home currency
-                  </div>
-                ) : null}
-              </div>
-              <strong>
-                {b.available.toLocaleString(undefined, {
+        {!loading ? (
+          <>
+            <div>
+              <p className="muted" style={{ marginBottom: "0.35rem" }}>
+                Available balance
+              </p>
+              <p
+                className="balance-hero brand"
+                style={{ fontSize: "clamp(2.35rem, 8vw, 3.4rem)", margin: 0, lineHeight: 1.1 }}
+                aria-live="polite"
+              >
+                {primary.available.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 8,
-                })}
-              </strong>
+                })}{" "}
+                <span style={{ fontSize: "0.42em" }}>{primary.assetCode}</span>
+              </p>
             </div>
-          ))}
-        </div>
+
+            <nav className="quick-actions" aria-label="Quick actions">
+              <Link href="/deposit">Add money</Link>
+              <Link href="/convert">Convert</Link>
+              <Link href="/withdraw">Withdraw</Link>
+            </nav>
+
+            {balances.length === 0 ? (
+              <EmptyState title="No wallets yet" detail="Sign up again if this persists." />
+            ) : (
+              <div className="stack" style={{ gap: "0" }}>
+                {balances.map((b) => (
+                  <div
+                    key={b.assetCode}
+                    className="row"
+                    style={{
+                      padding: "0.9rem 0",
+                      borderBottom: "1px solid var(--border)",
+                    }}
+                  >
+                    <div>
+                      <strong>{b.assetCode}</strong>
+                      {b.isHomeFiat ? (
+                        <div className="muted" style={{ fontSize: "0.85rem" }}>
+                          Home currency
+                        </div>
+                      ) : null}
+                    </div>
+                    <strong>
+                      {b.available.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 8,
+                      })}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        ) : null}
+
+        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
     </main>
   );

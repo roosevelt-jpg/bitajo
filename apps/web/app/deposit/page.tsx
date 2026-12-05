@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppNav } from "@/components/AppNav";
 import { loadCountry } from "@/lib/country";
-import { api, loadUserId } from "@/lib/api";
+import { api, formatMinor, loadUserId } from "@/lib/api";
+import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
 
 export default function DepositPage() {
   const router = useRouter();
@@ -14,42 +15,49 @@ export default function DepositPage() {
     bankName: string | null;
     accountName: string | null;
   } | null>(null);
+  const [asset, setAsset] = useState<"BTC" | "USDT" | "USDC">("USDT");
   const [cryptoAddr, setCryptoAddr] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [loadingVa, setLoadingVa] = useState(false);
+  const [loadingCrypto, setLoadingCrypto] = useState(false);
+  const [receipt, setReceipt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fiat = country === "NG" ? "NGN" : "GHS";
 
   useEffect(() => {
     setCountry(loadCountry() ?? "NG");
-    const userId = loadUserId();
-    if (!userId) router.replace("/login");
+    if (!loadUserId()) router.replace("/login");
   }, [router]);
 
   async function loadVa() {
     const userId = loadUserId();
     if (!userId) return;
+    setLoadingVa(true);
     setError(null);
     try {
-      const data = await api.ensureVirtualAccount(userId);
-      setVa(data);
+      setVa(await api.ensureVirtualAccount(userId));
     } catch (err) {
       setError(err instanceof Error ? err.message : "VA failed");
+    } finally {
+      setLoadingVa(false);
     }
   }
 
   async function loadCrypto() {
     const userId = loadUserId();
     if (!userId) return;
+    setLoadingCrypto(true);
     setError(null);
     try {
       const data = await api.cryptoAddress({
         userId,
-        assetCode: "USDT",
-        network: "ethereum",
+        assetCode: asset,
+        network: asset === "BTC" ? "bitcoin" : "ethereum",
       });
       setCryptoAddr(data.address);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Address failed");
+    } finally {
+      setLoadingCrypto(false);
     }
   }
 
@@ -57,13 +65,17 @@ export default function DepositPage() {
     const userId = loadUserId();
     if (!userId) return;
     setError(null);
+    setReceipt(null);
     try {
-      await api.simulateDeposit({
+      const amountMinor = country === "NG" ? "1000000" : "10000";
+      const res = await api.simulateDeposit({
         userId,
-        amountMinor: country === "NG" ? "1000000" : "10000",
+        amountMinor,
         providerRef: `sim-${Date.now()}`,
       });
-      setMessage(`Mock ${fiat} deposit credited — check Home`);
+      setReceipt(
+        `Deposit ${res.deposit.id} · ${formatMinor(String(res.deposit.amountMinor), fiat)} ${fiat} · ${res.deposit.status}`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Simulate failed");
     }
@@ -72,29 +84,29 @@ export default function DepositPage() {
   return (
     <main className="shell">
       <AppNav country={country} />
-      <section
-        className="rise"
-        style={{ maxWidth: 560, display: "grid", gap: "1rem", paddingBottom: "3rem" }}
-      >
-        <h1 style={{ marginBottom: 0 }}>Deposit</h1>
-        <p className="muted">
-          Fund your Bitajo {fiat} wallet or receive crypto via omnibus custodian.
-        </p>
+      <section className="rise stack">
+        <PageHeader
+          title="Deposit"
+          subtitle={`Fund Bitajo with ${fiat} or crypto via the omnibus custodian.`}
+          country={country}
+        />
 
-        <div className="panel" style={{ display: "grid", gap: "0.65rem" }}>
+        <div className="panel stack">
           <strong>{fiat} virtual account</strong>
-          {va ? (
+          {loadingVa ? <LoadingBlock label="Issuing VA…" /> : null}
+          {va && !loadingVa ? (
             <>
-              <div>{va.bankName}</div>
-              <code style={{ color: "var(--sand)" }}>{va.accountNumber}</code>
+              <div className="muted">{va.bankName}</div>
+              <code style={{ color: "var(--sand)", fontSize: "1.05rem" }}>{va.accountNumber}</code>
               <div className="muted">{va.accountName}</div>
             </>
-          ) : (
+          ) : null}
+          {!va && !loadingVa ? (
             <p className="muted" style={{ margin: 0 }}>
-              Issue a partner VA for local deposits.
+              Issue a partner virtual account for local bank transfers.
             </p>
-          )}
-          <button className="btn btn-ghost" type="button" onClick={() => void loadVa()}>
+          ) : null}
+          <button className="btn btn-ghost" type="button" onClick={() => void loadVa()} disabled={loadingVa}>
             {va ? "Refresh VA" : "Get virtual account"}
           </button>
           <button className="btn" type="button" onClick={() => void simulate()}>
@@ -102,22 +114,46 @@ export default function DepositPage() {
           </button>
         </div>
 
-        <div className="panel" style={{ display: "grid", gap: "0.65rem" }}>
-          <strong>Crypto address (USDT)</strong>
-          {cryptoAddr ? (
+        <div className="panel stack">
+          <strong>Crypto address</strong>
+          <div className="field">
+            <label htmlFor="asset">Asset</label>
+            <select
+              id="asset"
+              value={asset}
+              onChange={(e) => {
+                setAsset(e.target.value as "BTC" | "USDT" | "USDC");
+                setCryptoAddr(null);
+              }}
+            >
+              <option value="USDT">USDT</option>
+              <option value="USDC">USDC</option>
+              <option value="BTC">BTC</option>
+            </select>
+          </div>
+          {loadingCrypto ? <LoadingBlock label="Requesting address…" /> : null}
+          {cryptoAddr && !loadingCrypto ? (
             <code style={{ color: "var(--sand)", wordBreak: "break-all" }}>{cryptoAddr}</code>
-          ) : (
-            <p className="muted" style={{ margin: 0 }}>
-              BTC / USDT / USDC from the custodian mock.
-            </p>
-          )}
-          <button className="btn btn-ghost" type="button" onClick={() => void loadCrypto()}>
-            Generate address
+          ) : null}
+          <button
+            className="btn btn-ghost"
+            type="button"
+            onClick={() => void loadCrypto()}
+            disabled={loadingCrypto}
+          >
+            Generate {asset} address
           </button>
         </div>
 
-        {message ? <p style={{ color: "var(--mint)" }}>{message}</p> : null}
-        {error ? <p style={{ color: "var(--danger)" }}>{error}</p> : null}
+        {receipt ? (
+          <div className="panel">
+            <SuccessMark label="Deposit credited" />
+            <p className="muted" style={{ textAlign: "center", margin: 0 }}>
+              {receipt}
+            </p>
+          </div>
+        ) : null}
+        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
     </main>
   );

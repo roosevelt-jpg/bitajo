@@ -10,6 +10,7 @@ import {
   saveUserId,
   userIdFromAccessToken,
 } from "@/lib/api";
+import { StatusMessage } from "@/components/ui";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -42,11 +43,12 @@ export default function SignupPage() {
         password,
         countryCode: country,
         deviceFingerprint: deviceFingerprint(),
+        platform: "web",
       });
       const userId = userIdFromAccessToken(session.accessToken);
       if (userId) saveUserId(userId);
       window.localStorage.setItem("bitajo_access_token", session.accessToken);
-      router.push("/home");
+      router.push("/security?onboard=1");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
@@ -54,27 +56,38 @@ export default function SignupPage() {
     }
   }
 
-  if (!country) return null;
+  if (!country) {
+    return (
+      <main className="shell" style={{ padding: "2rem 0" }}>
+        <p className="muted">Preparing signup…</p>
+      </main>
+    );
+  }
 
   return (
-    <main className="shell" style={{ padding: "2.5rem 0" }}>
-      <p className="brand" style={{ fontSize: "1.5rem" }}>
+    <main className="shell" style={{ padding: "1.5rem 0" }}>
+      <p className="brand" style={{ fontSize: "1.45rem" }}>
         Bitajo
       </p>
       <form
-        className="rise panel"
+        className="rise panel stack"
         onSubmit={onSubmit}
-        style={{ marginTop: "2rem", maxWidth: 440, display: "grid", gap: "1rem" }}
+        style={{ marginTop: "1.75rem" }}
+        aria-labelledby="signup-title"
       >
-        <h1 style={{ margin: 0, fontSize: "1.45rem" }}>Create your account</h1>
+        <h1 id="signup-title" style={{ margin: 0, fontSize: "1.4rem" }}>
+          Create your account
+        </h1>
         <p className="muted" style={{ margin: 0 }}>
-          Country locked to {country}. MFA (TOTP) enrolls after signup.
+          Country locked to {country}. Next: enable authenticator MFA.
         </p>
         <div className="field">
           <label htmlFor="email">Email</label>
           <input
             id="email"
+            name="email"
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -82,21 +95,31 @@ export default function SignupPage() {
         </div>
         <div className="field">
           <label htmlFor="phone">Phone</label>
-          <input id="phone" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            required
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
         </div>
         <div className="field">
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">Password (min 10 characters)</label>
           <input
             id="password"
+            name="password"
             type="password"
+            autoComplete="new-password"
             minLength={10}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        {error ? <p style={{ color: "var(--danger)", margin: 0 }}>{error}</p> : null}
-        <button className="btn" type="submit" disabled={pending}>
+        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
+        <button className="btn btn-block" type="submit" disabled={pending}>
           {pending ? "Creating…" : "Continue"}
         </button>
         <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppNav } from "@/components/AppNav";
 import { loadCountry } from "@/lib/country";
-import { api, loadUserId } from "@/lib/api";
+import { api, formatMinor, loadUserId } from "@/lib/api";
+import { EmptyState, LoadingBlock, PageHeader, StatusMessage } from "@/components/ui";
 
 type Item = {
   type: string;
@@ -13,13 +14,16 @@ type Item = {
   amountMinor: string;
   status: string;
   createdAt: string;
+  pair?: string;
 };
 
 export default function HistoryPage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("NG");
   const [items, setItems] = useState<Item[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Item | null>(null);
 
   useEffect(() => {
     setCountry(loadCountry() ?? "NG");
@@ -31,55 +35,97 @@ export default function HistoryPage() {
     void api
       .history(userId)
       .then((res) => setItems(res.items))
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed"));
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed"))
+      .finally(() => setLoading(false));
   }, [router]);
 
   return (
     <main className="shell">
       <AppNav country={country} />
-      <section className="rise" style={{ paddingBottom: "3rem" }}>
-        <h1>History</h1>
-        <p className="muted">Ledger-backed deposits, payouts, and converts.</p>
-        {error ? <p style={{ color: "var(--danger)" }}>{error}</p> : null}
-        {items.length === 0 ? (
-          <div
-            className="panel"
-            style={{
-              marginTop: "1rem",
-              minHeight: 180,
-              display: "grid",
-              placeItems: "center",
-              color: "var(--text-muted)",
-            }}
-          >
-            No activity yet
-          </div>
-        ) : (
-          <div style={{ display: "grid", gap: "0.75rem", marginTop: "1rem" }}>
+      <section className="rise stack">
+        <PageHeader
+          title="History"
+          subtitle="Ledger-backed receipts for deposits, payouts, and converts."
+          country={country}
+        />
+
+        {loading ? <LoadingBlock label="Loading activity…" /> : null}
+
+        {!loading && items.length === 0 ? (
+          <EmptyState
+            title="No activity yet"
+            detail="Fund your wallet or convert to see immutable receipt IDs here."
+          />
+        ) : null}
+
+        {!loading && items.length > 0 ? (
+          <div className="stack" role="list">
             {items.map((item) => (
-              <div
+              <button
                 key={`${item.type}-${item.id}`}
+                type="button"
                 className="panel"
-                style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}
+                role="listitem"
+                onClick={() => setSelected(item)}
+                style={{
+                  textAlign: "left",
+                  color: "inherit",
+                  cursor: "pointer",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: "1rem",
+                }}
               >
                 <div>
-                  <strong>
-                    {item.type} · {item.assetCode}
+                  <strong style={{ textTransform: "capitalize" }}>
+                    {item.type}
+                    {item.pair ? ` · ${item.pair}` : ""} · {item.assetCode}
                   </strong>
                   <div className="muted" style={{ fontSize: "0.85rem" }}>
-                    {item.id} · {new Date(item.createdAt).toLocaleString()}
+                    {new Date(item.createdAt).toLocaleString()}
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <div>{item.amountMinor}</div>
+                  <div>
+                    {formatMinor(item.amountMinor, item.assetCode)} {item.assetCode}
+                  </div>
                   <div className="muted" style={{ fontSize: "0.85rem" }}>
                     {item.status}
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
-        )}
+        ) : null}
+
+        {selected ? (
+          <div className="panel stack" role="dialog" aria-label="Receipt detail">
+            <strong>Receipt</strong>
+            <div className="row">
+              <span className="muted">ID</span>
+              <code style={{ color: "var(--sand)" }}>{selected.id}</code>
+            </div>
+            <div className="row">
+              <span className="muted">Type</span>
+              <span>{selected.type}</span>
+            </div>
+            <div className="row">
+              <span className="muted">Amount</span>
+              <span>
+                {formatMinor(selected.amountMinor, selected.assetCode)} {selected.assetCode}
+              </span>
+            </div>
+            <div className="row">
+              <span className="muted">Status</span>
+              <span>{selected.status}</span>
+            </div>
+            <button className="btn btn-ghost" type="button" onClick={() => setSelected(null)}>
+              Close
+            </button>
+          </div>
+        ) : null}
+
+        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
     </main>
   );

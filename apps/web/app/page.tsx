@@ -2,16 +2,9 @@ import Link from "next/link";
 
 export default function LandingPage() {
   return (
-    <main className="shell" style={{ padding: "2.5rem 0 4rem" }}>
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "4rem",
-        }}
-      >
-        <div className="brand" style={{ fontSize: "1.6rem" }}>
+    <main className="shell shell-wide" style={{ padding: "1.5rem 0 3rem" }}>
+      <header className="row" style={{ marginBottom: "3rem" }}>
+        <div className="brand" style={{ fontSize: "1.55rem" }}>
           Bitajo
         </div>
         <Link className="btn btn-ghost" href="/login">
@@ -22,24 +15,24 @@ export default function LandingPage() {
       <section
         className="rise"
         style={{
-          minHeight: "68vh",
+          minHeight: "70vh",
           display: "grid",
           alignContent: "center",
-          gap: "1.25rem",
-          maxWidth: 720,
+          gap: "1.15rem",
+          maxWidth: 640,
         }}
       >
-        <p className="brand" style={{ fontSize: "clamp(3rem, 8vw, 5.5rem)", margin: 0 }}>
+        <p className="brand" style={{ fontSize: "clamp(3rem, 10vw, 5.2rem)", margin: 0, lineHeight: 1 }}>
           Bitajo
         </p>
-        <h1 style={{ fontSize: "clamp(1.4rem, 3vw, 2rem)", fontWeight: 500, margin: 0 }}>
+        <h1 style={{ fontSize: "clamp(1.25rem, 3.4vw, 1.85rem)", fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
           Local money and crypto, settled with certainty.
         </h1>
-        <p className="muted" style={{ fontSize: "1.05rem", maxWidth: 520, lineHeight: 1.55 }}>
-          Nigeria and Ghana wallets with NGN and GHS rails, BTC, USDT, and USDC — MFA-ready and
+        <p className="muted" style={{ fontSize: "1.05rem", maxWidth: 480, lineHeight: 1.55, margin: 0 }}>
+          Nigeria and Ghana wallets with NGN and GHS rails, plus BTC, USDT, and USDC — MFA-ready and
           ledger-backed.
         </p>
-        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.35rem" }}>
           <Link className="btn cta-pulse" href="/country">
             Get started
           </Link>
