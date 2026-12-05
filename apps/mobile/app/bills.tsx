@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { getUserId, mobileApi } from "@/lib/api";
+import { Pressable, Text } from "react-native";
+import { mobileApi } from "@/lib/api";
+import { getUserId } from "@/lib/session";
+import {
+  ErrorText,
+  Field,
+  Muted,
+  OkText,
+  PrimaryButton,
+  Screen,
+  Title,
+} from "@/lib/ui";
+import { colors } from "@/lib/theme";
 
 export default function BillsScreen() {
   const [catalog, setCatalog] = useState<
@@ -15,10 +26,7 @@ export default function BillsScreen() {
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
-    if (!userId) {
-      setError("Sign in first");
-      return;
-    }
+    if (!userId) return;
     try {
       const res = await mobileApi.billsCatalog(userId);
       setCatalog(res.billers);
@@ -56,65 +64,26 @@ export default function BillsScreen() {
   }
 
   return (
-    <View style={styles.shell}>
-      <Text style={styles.title}>Bills</Text>
-      <Text style={styles.muted}>Pay NG/GH utilities (mock billers by default).</Text>
-      {catalog.slice(0, 6).map((b) => (
+    <Screen>
+      <Title>Bills</Title>
+      <Muted>Pay NG/GH utilities (mock billers by default).</Muted>
+      {catalog.slice(0, 8).map((b) => (
         <Pressable key={b.billerId} onPress={() => setBillerId(b.billerId)}>
-          <Text style={billerId === b.billerId ? styles.selected : styles.row}>
+          <Text style={{ color: billerId === b.billerId ? colors.mint : colors.text, paddingVertical: 6 }}>
             {b.name} · {b.category}
           </Text>
         </Pressable>
       ))}
-      <TextInput
-        style={styles.input}
-        value={accountRef}
-        onChangeText={setAccountRef}
-        placeholder="Account / meter ref"
-        placeholderTextColor="#7a8a8c"
-      />
-      <TextInput
-        style={styles.input}
-        keyboardType="decimal-pad"
-        value={amount}
-        onChangeText={setAmount}
-        placeholder="Amount"
-        placeholderTextColor="#7a8a8c"
-      />
-      <Pressable
-        style={styles.btn}
+      <Field value={accountRef} onChangeText={setAccountRef} placeholder="Account / meter ref" />
+      <Field keyboardType="decimal-pad" value={amount} onChangeText={setAmount} placeholder="Amount" />
+      <PrimaryButton
+        label="Pay bill"
+        busy={busy}
+        disabled={!billerId || !accountRef}
         onPress={() => void pay()}
-        disabled={busy || !billerId || !accountRef}
-      >
-        <Text style={styles.btnText}>{busy ? "…" : "Pay bill"}</Text>
-      </Pressable>
-      {message ? <Text style={styles.ok}>{message}</Text> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-    </View>
+      />
+      <OkText>{message}</OkText>
+      <ErrorText>{error}</ErrorText>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  shell: { flex: 1, padding: 24, gap: 10 },
-  title: { color: "#D2B48C", fontSize: 24, fontWeight: "700", marginTop: 24 },
-  muted: { color: "#9bb0b3", marginBottom: 4 },
-  row: { color: "#f2f7f7", paddingVertical: 6 },
-  selected: { color: "#3DDC97", fontWeight: "700", paddingVertical: 6 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#1f3336",
-    borderRadius: 10,
-    padding: 14,
-    color: "#f2f7f7",
-    backgroundColor: "#122628",
-  },
-  btn: {
-    backgroundColor: "#3DDC97",
-    padding: 14,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  btnText: { color: "#0B1C1F", fontWeight: "700" },
-  ok: { color: "#3DDC97" },
-  error: { color: "#ff8f8f" },
-});

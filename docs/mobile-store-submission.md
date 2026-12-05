@@ -1,0 +1,58 @@
+# Bitajo mobile — App Store & Play Store submission checklist
+
+App code + EAS config live under `/workspace/apps/mobile`. This checklist is what remains **outside the repo** (credentials / console setup).
+
+## Before first build
+
+1. Create an [Expo](https://expo.dev) account / org `bitajo`.
+2. `cd apps/mobile && npx expo install && eas login && eas init`
+3. Replace placeholders:
+   - `app.json` → `extra.eas.projectId`, `updates.url`
+   - `eas.json` → iOS `ascAppId` / Apple ID / Team ID
+   - `google-services.json` → real Firebase/FCM Android file
+   - Play service account JSON at `apps/mobile/secrets/play-service-account.json` (gitignored)
+4. Confirm production API: `https://api.bitajo.app` (or update `eas.json` env).
+5. Host public **Privacy Policy** + **Terms** at the URLs in Settings (`https://bitajo.app/privacy`, `/terms`). Draft copy: [`privacy-policy.md`](./privacy-policy.md).
+
+## Build
+
+```bash
+cd apps/mobile
+eas build --profile production --platform android
+eas build --profile production --platform ios
+```
+
+Android produces an **AAB**; iOS an **IPA** via EAS.
+
+## Play Store
+
+- [ ] Create app `app.bitajo.mobile`
+- [ ] Store listing: title **Bitajo**, short + full description (NG+GH wallet)
+- [ ] Screenshots (phone): Home, Deposit, Cards, KYC, Security
+- [ ] Feature graphic + icon (use `assets/icon.png`)
+- [ ] Content rating questionnaire
+- [ ] Data safety form (account, financial, device IDs, biometrics — see privacy draft)
+- [ ] Target audience 18+
+- [ ] Upload AAB to internal testing → promote to production when ready
+- [ ] `eas submit --platform android --profile production` (needs service account)
+
+## App Store
+
+- [ ] Create App ID `app.bitajo.mobile` + App Store Connect app
+- [ ] Privacy nutrition labels aligned with privacy draft
+- [ ] Export compliance: **uses non-exempt encryption = No** (set in app.json)
+- [ ] Screenshots for 6.7" and 6.1" iPhones
+- [ ] Age rating 17+ / financial
+- [ ] Review notes: demo account + `PARTNERS_MODE=mock` staging API if reviewers need it
+- [ ] `eas submit --platform ios --profile production`
+
+## In-app surface (shipped)
+
+Tabs: Home · Move · Spend · More  
+Flows: signup/login, deposit/VA, withdraw, convert, P2P send, crypto in/out, history, cards, bills, gift cards, USD receive, KYC, PIN/TOTP/biometrics, savings, referrals, support, settings.
+
+## Honest limits
+
+- Store **submission** requires Apple/Google developer accounts and real EAS/Firebase credentials.
+- Live partner keys remain optional (`PARTNERS_MODE=mock` until secrets exist).
+- Gift-card **sell** / Lithic full ACS / NGN↔GHS cross-hold are intentionally deferred.

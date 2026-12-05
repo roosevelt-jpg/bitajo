@@ -16,3 +16,6 @@ packages/db/prisma/*.db-journal
 .vscode/*
 !.vscode/extensions.json
 .idea
+apps/mobile/secrets/
+apps/mobile/.expo/
+# Keep placeholder google-services.json; replace with real FCM before Play submit

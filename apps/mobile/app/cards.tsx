@@ -1,21 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { getUserId, mobileApi } from "@/lib/api";
+import { View } from "react-native";
+import { mobileApi } from "@/lib/api";
+import { getUserId } from "@/lib/session";
+import {
+  ErrorText,
+  Field,
+  Muted,
+  OkText,
+  Panel,
+  PrimaryButton,
+  Screen,
+  Title,
+} from "@/lib/ui";
 
 export default function CardsScreen() {
   const [cards, setCards] = useState<
     Array<{ id: string; last4: string; status: string }>
   >([]);
+  const [pin, setPin] = useState("");
+  const [topUpAmount, setTopUpAmount] = useState("25");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
-    if (!userId) {
-      setError("Sign in first");
-      return;
-    }
+    if (!userId) return;
     try {
       const res = await mobileApi.listCards(userId);
       setCards(res.items);
@@ -33,10 +43,9 @@ export default function CardsScreen() {
     const userId = getUserId();
     if (!userId) return;
     setBusy(true);
-    setError(null);
     try {
       const res = await mobileApi.issueCard(userId);
-      setMessage(`Issued ·••${res.card.last4} (${res.card.status})`);
+      setMessage(`Issued ····${res.card.last4}`);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Issue failed");
@@ -50,9 +59,8 @@ export default function CardsScreen() {
     if (!userId) return;
     setBusy(true);
     try {
-      const shouldFreeze = status !== "FROZEN";
-      const res = await mobileApi.freezeCard(userId, cardId, shouldFreeze);
-      setMessage(`Card ·••${res.card.last4} → ${res.card.status}`);
+      const res = await mobileApi.freezeCard(userId, cardId, status !== "FROZEN");
+      setMessage(`····${res.card.last4} → ${res.card.status}`);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Freeze failed");
@@ -61,52 +69,55 @@ export default function CardsScreen() {
     }
   }
 
+  async function topUp(cardId: string) {
+    const userId = getUserId();
+    if (!userId) return;
+    setBusy(true);
+    try {
+      const amountMinor = String(Math.round(Number(topUpAmount) * 100));
+      const res = await mobileApi.topUpCard({
+        userId,
+        cardId,
+        amountMinor,
+        pin,
+        idempotencyKey: `m-tu-${Date.now()}`,
+      });
+      setMessage(`Top-up ${res.topUp.amountMinor}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Top-up failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <View style={styles.shell}>
-      <Text style={styles.title}>Cards</Text>
-      <Text style={styles.muted}>Virtual USD cards (Lithic when live; mock default).</Text>
-      <Pressable style={styles.btn} onPress={() => void issue()} disabled={busy}>
-        <Text style={styles.btnText}>{busy ? "…" : "Issue card"}</Text>
-      </Pressable>
+    <Screen>
+      <Title>Cards</Title>
+      <Muted>Virtual USD cards — Lithic when live, mock by default.</Muted>
+      <PrimaryButton label="Issue card" busy={busy} onPress={() => void issue()} />
+      <Field keyboardType="decimal-pad" value={topUpAmount} onChangeText={setTopUpAmount} placeholder="Top-up USD" />
+      <Field keyboardType="number-pad" secureTextEntry maxLength={6} value={pin} onChangeText={setPin} placeholder="PIN for top-up" />
       {cards.map((c) => (
-        <View key={c.id} style={styles.card}>
-          <Text style={styles.cardTitle}>···· {c.last4} · USD</Text>
-          <Text style={styles.muted}>{c.status}</Text>
-          <Pressable onPress={() => void freeze(c.id, c.status)} disabled={busy}>
-            <Text style={styles.link}>
-              {c.status === "FROZEN" ? "Unfreeze" : "Freeze"}
-            </Text>
-          </Pressable>
-        </View>
+        <Panel key={c.id}>
+          <Muted>{`···· ${c.last4} · ${c.status}`}</Muted>
+          <View style={{ gap: 8 }}>
+            <PrimaryButton
+              label={c.status === "FROZEN" ? "Unfreeze" : "Freeze"}
+              busy={busy}
+              onPress={() => void freeze(c.id, c.status)}
+            />
+            <PrimaryButton
+              label="Top up"
+              busy={busy}
+              disabled={pin.length !== 6}
+              onPress={() => void topUp(c.id)}
+            />
+          </View>
+        </Panel>
       ))}
-      {cards.length === 0 ? <Text style={styles.muted}>No cards yet</Text> : null}
-      {message ? <Text style={styles.ok}>{message}</Text> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-    </View>
+      {cards.length === 0 ? <Muted>No cards yet</Muted> : null}
+      <OkText>{message}</OkText>
+      <ErrorText>{error}</ErrorText>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  shell: { flex: 1, padding: 24, gap: 12 },
-  title: { color: "#D2B48C", fontSize: 24, fontWeight: "700", marginTop: 24 },
-  muted: { color: "#9bb0b3" },
-  btn: {
-    backgroundColor: "#3DDC97",
-    padding: 14,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  btnText: { color: "#0B1C1F", fontWeight: "700" },
-  card: {
-    borderWidth: 1,
-    borderColor: "#1f3336",
-    borderRadius: 12,
-    padding: 14,
-    gap: 6,
-    backgroundColor: "#122628",
-  },
-  cardTitle: { color: "#f2f7f7", fontWeight: "700", fontSize: 18 },
-  link: { color: "#3DDC97", fontWeight: "600", marginTop: 4 },
-  ok: { color: "#3DDC97" },
-  error: { color: "#ff8f8f" },
-});
