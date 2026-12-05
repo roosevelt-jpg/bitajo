@@ -44,6 +44,33 @@ export default function LandingPage() {
           </Link>
         </div>
       </section>
+
+      <footer
+        style={{
+          marginTop: "3rem",
+          paddingTop: "1.25rem",
+          borderTop: "1px solid var(--border)",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "0.75rem 1.25rem",
+        }}
+      >
+        <Link className="muted" href="/privacy" style={{ fontSize: "0.85rem" }}>
+          Privacy
+        </Link>
+        <Link className="muted" href="/terms" style={{ fontSize: "0.85rem" }}>
+          Terms
+        </Link>
+        <Link className="muted" href="/cookies" style={{ fontSize: "0.85rem" }}>
+          Cookies
+        </Link>
+        <Link className="muted" href="/acceptable-use" style={{ fontSize: "0.85rem" }}>
+          Acceptable use
+        </Link>
+        <Link className="muted" href="/legal" style={{ fontSize: "0.85rem" }}>
+          Legal
+        </Link>
+      </footer>
     </main>
   );
 }

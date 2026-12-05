@@ -79,6 +79,9 @@
       },
       "privacyPolicyUrl": "https://bitajo.app/privacy",
       "termsOfServiceUrl": "https://bitajo.app/terms",
+      "cookiePolicyUrl": "https://bitajo.app/cookies",
+      "acceptableUseUrl": "https://bitajo.app/acceptable-use",
+      "legalHubUrl": "https://bitajo.app/legal",
       "supportEmail": "support@bitajo.app"
     },
     "owner": "bitajo",

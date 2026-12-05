@@ -1,45 +1,21 @@
-# Bitajo Privacy Policy (draft for store hosting)
+# Bitajo legal policies (store hosting)
 
-**Last updated:** 2026-12-05  
+Canonical **HTML** policies ship with the web app and should be served at:
+
+| Page | URL |
+| --- | --- |
+| Privacy Policy | https://bitajo.app/privacy |
+| Terms of Service | https://bitajo.app/terms |
+| Cookie Policy | https://bitajo.app/cookies |
+| Acceptable Use | https://bitajo.app/acceptable-use |
+| Legal hub | https://bitajo.app/legal |
+
+Source routes: `apps/web/app/{privacy,terms,cookies,acceptable-use,legal}/page.tsx`.
+
 **Contact:** support@bitajo.app  
-**Operator:** Bitajo (Ghana + Nigeria crypto-fintech wallet)
+**Last updated:** 5 December 2026  
+**Operator:** Bitajo (Nigeria + Ghana wallet)
 
-This draft is intended to be published at `https://bitajo.app/privacy` before App Store / Play Store review.
+Mobile Settings and `app.json` already link Privacy + Terms; Settings also links Cookies, Acceptable Use, and the legal hub.
 
-## What we collect
-
-- Account data: email, phone, country, password hash, device fingerprint
-- KYC data: identity documents and liveness captures you submit (processed by our KYC vendor when live)
-- Financial activity: balances, deposits, payouts, converts, cards, bills, gift-card purchases
-- Security signals: PIN hash, TOTP enrollment, biometric unlock preference (biometrics stay on-device)
-- Push tokens for notifications
-- Diagnostics / crash and optional OpenTelemetry traces when enabled
-
-## How we use data
-
-- Provide wallet, payments, cards, and support
-- Fraud prevention, sanctions/PEP screening, and regulatory obligations
-- Product communications you opt into (push)
-
-## Sharing
-
-- Payment and card partners (e.g. Paystack, custodians, Reloadly, Lithic) as needed to process transactions
-- Cloud hosting / observability providers under contract
-- Regulators when legally required  
-We do not sell personal data.
-
-## Retention
-
-Account and ledger records are retained as required for financial regulation; you may request account closure via support@bitajo.app.
-
-## Your rights
-
-Depending on NG/GH law and applicable frameworks, you may request access, correction, or deletion subject to legal retention.
-
-## Children
-
-Bitajo is not directed to children under 18.
-
-## Changes
-
-We will update this page and the in-app Settings link when the policy changes.
+These pages are written to support App Store / Play Store review (data categories, 18+, retention, partner sharing, account deletion path, Apple beneficiary language). They are not a substitute for jurisdiction-specific counsel before regulated launch.

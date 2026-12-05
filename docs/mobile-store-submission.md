@@ -12,7 +12,13 @@ App code + EAS config live under `/workspace/apps/mobile`. This checklist is wha
    - `google-services.json` → real Firebase/FCM Android file
    - Play service account JSON at `apps/mobile/secrets/play-service-account.json` (gitignored)
 4. Confirm production API: `https://api.bitajo.app` (or update `eas.json` env).
-5. Host public **Privacy Policy** + **Terms** at the URLs in Settings (`https://bitajo.app/privacy`, `/terms`). Draft copy: [`privacy-policy.md`](./privacy-policy.md).
+5. Public legal pages ship in the web app — confirm they resolve in production:
+   - Privacy: `https://bitajo.app/privacy`
+   - Terms: `https://bitajo.app/terms`
+   - Cookies: `https://bitajo.app/cookies`
+   - Acceptable use: `https://bitajo.app/acceptable-use`
+   - Hub: `https://bitajo.app/legal`  
+   Index: [`privacy-policy.md`](./privacy-policy.md).
 
 ## Build
 
