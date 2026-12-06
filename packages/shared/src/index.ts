@@ -25,10 +25,16 @@ export const EXPANSION_PHONE_PREFIX: Record<ExpansionCountry, string> = {
   RW: "+250",
 };
 
-/** Home fiat by launch country (MVP home-currency liability only) */
+/** Home fiat by launch country (default liability; cross-hold can add the other) */
 export const HOME_FIAT: Record<LaunchCountry, "NGN" | "GHS"> = {
   NG: "NGN",
   GH: "GHS",
+};
+
+/** Foreign launch fiat (the other of NGN/GHS) — provisioned only after cross-hold opt-in */
+export const FOREIGN_FIAT: Record<LaunchCountry, "NGN" | "GHS"> = {
+  NG: "GHS",
+  GH: "NGN",
 };
 
 /** Expansion home fiat (scaffolded) */
@@ -96,6 +102,10 @@ export function homeFiatFor(country: LaunchCountry): FiatAsset {
   return HOME_FIAT[country];
 }
 
+export function foreignFiatFor(country: LaunchCountry): FiatAsset {
+  return FOREIGN_FIAT[country];
+}
+
 export function expansionHomeFiatFor(country: ExpansionCountry): ExpansionFiatAsset {
   return EXPANSION_HOME_FIAT[country];
 }
@@ -114,6 +124,8 @@ export const FEATURE_FLAGS = [
   "crypto.withdraw",
   "convert.crypto_ngn",
   "convert.crypto_ghs",
+  "convert.ngn_ghs",
+  "wallets.cross_hold",
   "giftcards.sell",
   "giftcards.buy",
   "bills.ng",
@@ -205,7 +217,7 @@ export const BILLER_CATEGORIES = [
 ] as const;
 export type BillerCategory = (typeof BILLER_CATEGORIES)[number];
 
-export const CONVERT_PAIRS = [
+export const CRYPTO_CONVERT_PAIRS = [
   "BTC/NGN",
   "USDT/NGN",
   "USDC/NGN",
@@ -213,7 +225,22 @@ export const CONVERT_PAIRS = [
   "USDT/GHS",
   "USDC/GHS",
 ] as const;
+export type CryptoConvertPair = (typeof CRYPTO_CONVERT_PAIRS)[number];
+
+/** NGN↔GHS cross-hold FX pairs (requires wallets.cross_hold opt-in) */
+export const FIAT_FX_PAIRS = ["NGN/GHS", "GHS/NGN"] as const;
+export type FiatFxPair = (typeof FIAT_FX_PAIRS)[number];
+
+export const CONVERT_PAIRS = [...CRYPTO_CONVERT_PAIRS, ...FIAT_FX_PAIRS] as const;
 export type ConvertPair = (typeof CONVERT_PAIRS)[number];
+
+export function isFiatFxPair(pair: string): pair is FiatFxPair {
+  return (FIAT_FX_PAIRS as readonly string[]).includes(pair);
+}
+
+export function isCryptoConvertPair(pair: string): pair is CryptoConvertPair {
+  return (CRYPTO_CONVERT_PAIRS as readonly string[]).includes(pair);
+}
 
 /** Scaffolded convert pairs — not live until corridor flag on */
 export const EXPANSION_CONVERT_PAIRS = [

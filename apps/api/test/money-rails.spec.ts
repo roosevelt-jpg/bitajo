@@ -123,4 +123,30 @@ describe("ledger invariants — convert", () => {
       0n,
     );
   });
+
+  it("balances NGN↔GHS fiat FX sell", () => {
+    const lines = buildConvertLegs({
+      side: "sell",
+      fromAmountMinor: 10_312_50n, // 103.125 NGN
+      toAmountMinor: 100_00n, // 100.00 GHS
+      fromAsset: "NGN",
+      toAsset: "GHS",
+      userFromAccountId: "u-ngn",
+      userToAccountId: "u-ghs",
+      houseFromAccountId: "h-ngn",
+      houseToAccountId: "h-ghs",
+    });
+    assert.equal(
+      lines.reduce((a, l) => a + l.amountMinor, 0n),
+      0n,
+    );
+    const ngn = lines
+      .filter((l) => l.assetCode === "NGN")
+      .reduce((a, l) => a + l.amountMinor, 0n);
+    const ghs = lines
+      .filter((l) => l.assetCode === "GHS")
+      .reduce((a, l) => a + l.amountMinor, 0n);
+    assert.equal(ngn, 0n);
+    assert.equal(ghs, 0n);
+  });
 });

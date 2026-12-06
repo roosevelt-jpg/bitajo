@@ -27,8 +27,18 @@ export class WalletsController {
     return this.wallets.ensureVirtualAccount(userId);
   }
 
+  /** Opt into dual NGN+GHS liability (KYC L1+, feature flag wallets.cross_hold). */
+  @Post(":userId/cross-hold")
+  enableCrossHold(@Param("userId") userId: string) {
+    return this.wallets.enableCrossHold(userId);
+  }
+
   @Post("crypto-address")
   cryptoAddress(@Body() body: CryptoAddressDto) {
-    return this.wallets.ensureCryptoAddress(body.userId, body.assetCode, body.network);
+    return this.wallets.ensureCryptoAddress(
+      body.userId,
+      body.assetCode,
+      body.network,
+    );
   }
 }

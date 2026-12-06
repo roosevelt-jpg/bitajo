@@ -119,8 +119,16 @@ export const mobileApi = {
   balances: (id: string) =>
     request<{
       homeFiat: string;
+      foreignFiat: string;
+      crossHoldEnabled: boolean;
       countryCode: string;
-      balances: Array<{ assetCode: string; available: number; availableMinor: string }>;
+      balances: Array<{
+        assetCode: string;
+        available: number;
+        availableMinor: string;
+        isHomeFiat?: boolean;
+        isForeignFiat?: boolean;
+      }>;
     }>(`/wallets/${id}`),
 
   ensureVirtualAccount: (userId: string) =>
@@ -130,6 +138,15 @@ export const mobileApi = {
       accountName: string | null;
       assetCode: string;
     }>(`/wallets/${userId}/virtual-account`, { method: "POST" }),
+
+  enableCrossHold: (userId: string) =>
+    request<{
+      homeFiat: string;
+      foreignFiat: string;
+      crossHoldEnabled: boolean;
+      countryCode: string;
+      balances: Array<{ assetCode: string; available: number; availableMinor: string }>;
+    }>(`/wallets/${userId}/cross-hold`, { method: "POST" }),
 
   simulateDeposit: (userId: string, amountMinor: string, providerRef: string) =>
     request<{ deposit: { id: string; status: string } }>("/payments/simulate-fiat-deposit", {
@@ -190,23 +207,32 @@ export const mobileApi = {
       id: string;
       toAmountMinor: string;
       fromAmountMinor: string;
+      fromAsset?: string;
+      toAsset?: string;
       status: string;
       pair: string;
+      requiresPin?: boolean;
     }>("/convert/quote", {
       method: "POST",
       body: JSON.stringify(input),
     }),
 
-  acceptQuote: (userId: string, quoteId: string) =>
+  acceptQuote: (
+    userId: string,
+    quoteId: string,
+    opts?: { pin?: string },
+  ) =>
     request<{
       id: string;
       status: string;
       fromAmountMinor: string;
       toAmountMinor: string;
+      fromAsset?: string;
+      toAsset?: string;
       pair: string;
     }>("/convert/accept", {
       method: "POST",
-      body: JSON.stringify({ userId, quoteId }),
+      body: JSON.stringify({ userId, quoteId, pin: opts?.pin }),
     }),
 
   history: (userId: string) =>

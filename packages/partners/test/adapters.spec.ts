@@ -4,10 +4,12 @@ import {
   createBillerAdapter,
   createCardProgramAdapter,
   createExpansionCorridorAdapter,
+  createFxRateAdapter,
   createGiftCardProcessor,
   createUsdRailAdapter,
   MockGiftCardProcessor,
   MockCardProgramAdapter,
+  MockFxRateAdapter,
   resetCardProgramAdapterForTests,
   resolvePartnerMode,
 } from "../src/index.js";
@@ -23,6 +25,7 @@ describe("partner adapter selection", () => {
       "USD_ADAPTER_MODE",
       "BILLER_ADAPTER_MODE",
       "EXPANSION_ADAPTER_MODE",
+      "FX_ADAPTER_MODE",
       "RELOADLY_CLIENT_ID",
       "RELOADLY_CLIENT_SECRET",
       "LITHIC_API_KEY",
@@ -32,6 +35,8 @@ describe("partner adapter selection", () => {
       "BILLER_API_KEY",
       "EXPANSION_BASE_URL",
       "EXPANSION_API_KEY",
+      "FX_BASE_URL",
+      "FX_API_KEY",
     ]) {
       saved[k] = process.env[k];
       delete process.env[k];
@@ -75,6 +80,18 @@ describe("partner adapter selection", () => {
   it("live biller without keys fail-closes at construct", () => {
     process.env.BILLER_ADAPTER_MODE = "live";
     assert.throws(() => createBillerAdapter("live"), /BILLER_BASE_URL/);
+  });
+
+  it("defaults FX factory to mock", async () => {
+    const fx = createFxRateAdapter();
+    assert.ok(fx instanceof MockFxRateAdapter);
+    const q = await fx.getRate("GHS/NGN");
+    assert.ok(q.rateScaled > 0n);
+  });
+
+  it("live FX without keys fail-closes at construct", () => {
+    process.env.FX_ADAPTER_MODE = "live";
+    assert.throws(() => createFxRateAdapter("live"), /FX_BASE_URL/);
   });
 
   it("live expansion corridor without keys fail-closes at construct", () => {

@@ -178,6 +178,8 @@ model User {
   countryCode  CountryCode
   kycTier      KycTier     @default(L0)
   staffRole    StaffRole?
+  /// Opt-in dual NGN+GHS liability (home fiat always; foreign fiat after enable)
+  crossHoldEnabled Boolean  @default(false)
   pinHash      String?
   totpSecret   String? // encrypted at rest in prod (KMS)
   totpEnabled  Boolean     @default(false)

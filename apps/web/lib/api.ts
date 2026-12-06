@@ -77,11 +77,14 @@ export const api = {
     request<{
       countryCode: string;
       homeFiat: string;
+      foreignFiat: string;
+      crossHoldEnabled: boolean;
       balances: Array<{
         assetCode: string;
         availableMinor: string;
         available: number;
         isHomeFiat: boolean;
+        isForeignFiat: boolean;
       }>;
     }>(`/wallets/${userId}`),
 
@@ -93,6 +96,21 @@ export const api = {
       assetCode: string;
       provider: string;
     }>(`/wallets/${userId}/virtual-account`, { method: "POST" }),
+
+  enableCrossHold: (userId: string) =>
+    request<{
+      countryCode: string;
+      homeFiat: string;
+      foreignFiat: string;
+      crossHoldEnabled: boolean;
+      balances: Array<{
+        assetCode: string;
+        availableMinor: string;
+        available: number;
+        isHomeFiat: boolean;
+        isForeignFiat: boolean;
+      }>;
+    }>(`/wallets/${userId}/cross-hold`, { method: "POST" }),
 
   cryptoAddress: (input: {
     userId: string;
@@ -175,19 +193,25 @@ export const api = {
       id: string;
       toAmountMinor: string;
       fromAmountMinor: string;
+      fromAsset: string;
+      toAsset: string;
       expiresAt: string;
       ttlSeconds: number;
       pair: string;
       status: string;
+      requiresPin?: boolean;
+      rateProvider?: string;
     }>("/convert/quote", { method: "POST", body: JSON.stringify(input) }),
 
-  acceptQuote: (input: { userId: string; quoteId: string }) =>
+  acceptQuote: (input: { userId: string; quoteId: string; pin?: string }) =>
     request<{
       id: string;
       status: string;
       journalEntryId: string | null;
       toAmountMinor: string;
       fromAmountMinor: string;
+      fromAsset: string;
+      toAsset: string;
       pair: string;
     }>("/convert/accept", {
       method: "POST",

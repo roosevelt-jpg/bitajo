@@ -8,12 +8,15 @@ import { colors, spacing } from "@/lib/theme";
 
 export default function HomeTab() {
   const [balances, setBalances] = useState<
-    Array<{ assetCode: string; available: number }>
+    Array<{ assetCode: string; available: number; isForeignFiat?: boolean }>
   >([]);
   const [homeFiat, setHomeFiat] = useState("NGN");
+  const [foreignFiat, setForeignFiat] = useState("GHS");
+  const [crossHold, setCrossHold] = useState(false);
   const [country, setCountry] = useState("NG");
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
     const id = getUserId();
@@ -25,12 +28,32 @@ export default function HomeTab() {
       const data = await mobileApi.balances(id);
       setBalances(data.balances);
       setHomeFiat(data.homeFiat);
+      setForeignFiat(data.foreignFiat);
+      setCrossHold(data.crossHoldEnabled);
       setCountry(data.countryCode);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load");
     }
   }, []);
+
+  async function enableCrossHold() {
+    const id = getUserId();
+    if (!id) return;
+    setBusy(true);
+    try {
+      const data = await mobileApi.enableCrossHold(id);
+      setBalances(data.balances);
+      setCrossHold(data.crossHoldEnabled);
+      setHomeFiat(data.homeFiat);
+      setForeignFiat(data.foreignFiat);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Cross-hold failed");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     void refresh();
@@ -53,7 +76,9 @@ export default function HomeTab() {
         />
       }
     >
-      <BrandTitle subtitle={`${country} · home ${homeFiat}`} />
+      <BrandTitle
+        subtitle={`${country} · home ${homeFiat}${crossHold ? ` · hold ${foreignFiat}` : ""}`}
+      />
       <Text style={styles.label}>Available</Text>
       <Text style={styles.balance}>
         {primary
@@ -64,7 +89,10 @@ export default function HomeTab() {
       </Text>
       {balances.map((b) => (
         <View key={b.assetCode} style={styles.row}>
-          <Text style={styles.rowText}>{b.assetCode}</Text>
+          <Text style={styles.rowText}>
+            {b.assetCode}
+            {b.isForeignFiat ? " (cross-hold)" : ""}
+          </Text>
           <Text style={styles.rowText}>
             {b.available.toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </Text>
@@ -72,7 +100,15 @@ export default function HomeTab() {
       ))}
       <ErrorText>{error}</ErrorText>
       <View style={styles.actions}>
+        {!crossHold ? (
+          <PrimaryButton
+            label={`Enable ${foreignFiat} cross-hold`}
+            busy={busy}
+            onPress={() => void enableCrossHold()}
+          />
+        ) : null}
         <PrimaryButton label="Add money" onPress={() => router.push("/deposit")} />
+        <PrimaryButton label="Convert" onPress={() => router.push("/convert")} />
         <Pressable onPress={() => router.push("/history")}>
           <Text style={styles.link}>Transaction history</Text>
         </Pressable>

@@ -105,6 +105,10 @@ export { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
 export { resolvePartnerMode, type PartnerMode } from "./mode.js";
 export { PartnerHttpError } from "./live/http.js";
 
+export type { FxPair, FxRateAdapter, FxRateQuote } from "./fx/types.js";
+export { MockFxRateAdapter } from "./mocks/mock-fx.js";
+export { HttpFxRateAdapter } from "./live/http-fx.js";
+
 import type { ExpansionCountry, LaunchCountry } from "@bitajo/shared";
 import type { FiatRailAdapter } from "./fiat/types.js";
 import type { CustodianAdapter } from "./custodian/types.js";
@@ -113,6 +117,7 @@ import type { GiftCardProcessorAdapter } from "./giftcards/types.js";
 import type { BillerAdapter } from "./billers/types.js";
 import type { CardProgramAdapter } from "./cards/types.js";
 import type { ExpansionCorridorAdapter } from "./corridors/types.js";
+import type { FxRateAdapter } from "./fx/types.js";
 import { MockNigeriaFiatAdapter } from "./mocks/mock-ng-fiat.js";
 import { MockGhanaFiatAdapter } from "./mocks/mock-gh-fiat.js";
 import { MockCustodianAdapter } from "./mocks/mock-custodian.js";
@@ -121,6 +126,7 @@ import { MockGiftCardProcessor } from "./mocks/mock-giftcards.js";
 import { MockBillerAdapter } from "./mocks/mock-billers.js";
 import { MockCardProgramAdapter } from "./mocks/mock-card-program.js";
 import { MockExpansionCorridorAdapter } from "./mocks/mock-expansion-corridors.js";
+import { MockFxRateAdapter } from "./mocks/mock-fx.js";
 import { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
 import { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
 import { ReloadlyGiftCardAdapter } from "./live/reloadly-giftcards.js";
@@ -128,6 +134,7 @@ import { LithicCardProgramAdapter } from "./live/lithic-cards.js";
 import { HttpUsdRailAdapter } from "./live/http-usd-rail.js";
 import { HttpBillerAdapter } from "./live/http-billers.js";
 import { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
+import { HttpFxRateAdapter } from "./live/http-fx.js";
 import { resolvePartnerMode } from "./mode.js";
 
 export function createFiatAdapter(
@@ -210,4 +217,14 @@ export function createCardProgramAdapter(
 export function resetCardProgramAdapterForTests(): void {
   cardProgramSingleton = null;
   cardProgramMode = null;
+}
+
+export function createFxRateAdapter(
+  mode = process.env.FX_ADAPTER_MODE,
+): FxRateAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    return new HttpFxRateAdapter();
+  }
+  return new MockFxRateAdapter();
 }

@@ -1,5 +1,5 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import { IsIn, IsString } from "class-validator";
+import { IsIn, IsOptional, IsString, Length } from "class-validator";
 import { ConvertService } from "./convert.service";
 
 class QuoteDto {
@@ -22,6 +22,12 @@ class AcceptQuoteDto {
 
   @IsString()
   quoteId!: string;
+
+  /** Required for NGN↔GHS fiat FX accepts */
+  @IsOptional()
+  @IsString()
+  @Length(6, 6)
+  pin?: string;
 }
 
 @Controller("convert")

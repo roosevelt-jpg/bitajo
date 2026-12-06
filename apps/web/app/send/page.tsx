@@ -19,10 +19,23 @@ export default function SendPage() {
   const [receipt, setReceipt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [assets, setAssets] = useState<string[]>(["NGN", "USD", "USDT", "USDC", "BTC"]);
 
   useEffect(() => {
     setCountry(loadCountry() ?? "NG");
     if (!loadUserId()) router.replace("/login");
+    const userId = loadUserId();
+    if (!userId) return;
+    void api.getBalances(userId).then((data) => {
+      setCountry((data.countryCode as "NG" | "GH") || "NG");
+      const codes = data.balances.map((b) => b.assetCode);
+      const preferred = data.crossHoldEnabled
+        ? ["NGN", "GHS", "USD", "USDT", "USDC", "BTC"]
+        : data.countryCode === "NG"
+          ? ["NGN", "USD", "USDT", "USDC", "BTC"]
+          : ["GHS", "USD", "USDT", "USDC", "BTC"];
+      setAssets(preferred.filter((a) => codes.includes(a) || a === "USD"));
+    });
   }, [router]);
 
   async function onLookup() {
@@ -101,13 +114,11 @@ export default function SendPage() {
                 value={assetCode}
                 onChange={(e) => setAssetCode(e.target.value)}
               >
-                {(country === "NG" ? ["NGN", "USD", "USDT", "USDC", "BTC"] : ["GHS", "USD", "USDT", "USDC", "BTC"]).map(
-                  (a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ),
-                )}
+                {assets.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="field">

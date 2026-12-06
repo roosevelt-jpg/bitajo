@@ -13,13 +13,17 @@ type Balance = {
   availableMinor: string;
   available: number;
   isHomeFiat: boolean;
+  isForeignFiat?: boolean;
 };
 
 export default function HomePage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("NG");
   const [balances, setBalances] = useState<Balance[]>([]);
+  const [crossHold, setCrossHold] = useState(false);
+  const [foreignFiat, setForeignFiat] = useState("GHS");
   const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -33,6 +37,8 @@ export default function HomePage() {
       const data = await api.getBalances(userId);
       setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "NG");
       setBalances(data.balances);
+      setCrossHold(data.crossHoldEnabled);
+      setForeignFiat(data.foreignFiat);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load balances");
@@ -46,6 +52,23 @@ export default function HomePage() {
     void refresh();
   }, [refresh]);
 
+  async function enableCrossHold() {
+    const userId = loadUserId();
+    if (!userId) return;
+    setPending(true);
+    setError(null);
+    try {
+      const data = await api.enableCrossHold(userId);
+      setBalances(data.balances);
+      setCrossHold(data.crossHoldEnabled);
+      setForeignFiat(data.foreignFiat);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Cross-hold failed");
+    } finally {
+      setPending(false);
+    }
+  }
+
   const primary =
     balances.find((b) => b.isHomeFiat) ??
     balances[0] ?? {
@@ -54,6 +77,10 @@ export default function HomePage() {
       availableMinor: "0",
       isHomeFiat: true,
     };
+
+  const secondary = crossHold
+    ? balances.find((b) => b.isForeignFiat)
+    : undefined;
 
   return (
     <main className="shell">
@@ -80,6 +107,16 @@ export default function HomePage() {
                 })}{" "}
                 <span style={{ fontSize: "0.42em" }}>{primary.assetCode}</span>
               </p>
+              {secondary ? (
+                <p className="muted" style={{ marginTop: "0.45rem", marginBottom: 0 }}>
+                  Also holding{" "}
+                  {secondary.available.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  {secondary.assetCode}
+                </p>
+              ) : null}
             </div>
 
             <nav className="quick-actions" aria-label="Quick actions">
@@ -93,6 +130,23 @@ export default function HomePage() {
               <Link href="/savings">Save</Link>
               <Link href="/security">Security</Link>
             </nav>
+
+            {!crossHold ? (
+              <div className="panel stack" style={{ gap: "0.65rem" }}>
+                <p className="muted" style={{ margin: 0 }}>
+                  Opt in to hold both NGN and GHS. Local deposits and bank payouts stay in your
+                  home currency.
+                </p>
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  disabled={pending}
+                  onClick={() => void enableCrossHold()}
+                >
+                  {pending ? "Enabling…" : `Enable ${foreignFiat} cross-hold`}
+                </button>
+              </div>
+            ) : null}
 
             {balances.length === 0 ? (
               <EmptyState title="No wallets yet" detail="Sign up again if this persists." />
@@ -112,6 +166,11 @@ export default function HomePage() {
                       {b.isHomeFiat ? (
                         <div className="muted" style={{ fontSize: "0.85rem" }}>
                           Home currency
+                        </div>
+                      ) : null}
+                      {b.isForeignFiat ? (
+                        <div className="muted" style={{ fontSize: "0.85rem" }}>
+                          Cross-hold
                         </div>
                       ) : null}
                     </div>

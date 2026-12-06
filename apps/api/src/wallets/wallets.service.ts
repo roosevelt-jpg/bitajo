@@ -1,35 +1,120 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { HOME_FIAT, fromMinorUnits, type LaunchCountry } from "@bitajo/shared";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import {
+  FOREIGN_FIAT,
+  HOME_FIAT,
+  fromMinorUnits,
+  type LaunchCountry,
+} from "@bitajo/shared";
 import {
   createCustodianAdapter,
   createFiatAdapter,
 } from "@bitajo/partners";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
+import { AuditService } from "../common/audit/audit.service";
+import { assertKycAtLeast } from "../common/kyc-gate";
 
 @Injectable()
 export class WalletsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly flags: FeatureFlagsService,
+    private readonly audit: AuditService,
   ) {}
 
   async listBalances(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException("User not found");
     const wallets = await this.prisma.wallet.findMany({ where: { userId } });
-    const homeFiat = HOME_FIAT[user.countryCode as LaunchCountry];
+    const country = user.countryCode as LaunchCountry;
+    const homeFiat = HOME_FIAT[country];
+    const foreignFiat = FOREIGN_FIAT[country];
     return {
       countryCode: user.countryCode,
       homeFiat,
+      foreignFiat,
+      crossHoldEnabled: user.crossHoldEnabled,
       balances: wallets.map((w) => ({
         assetCode: w.assetCode,
         availableMinor: w.availableMinor.toString(),
         heldMinor: w.heldMinor.toString(),
         available: fromMinorUnits(w.availableMinor, w.assetCode),
         isHomeFiat: w.assetCode === homeFiat,
+        isForeignFiat: w.assetCode === foreignFiat,
       })),
     };
+  }
+
+  /**
+   * Opt into dual NGN+GHS liability. Country KYC/geo unchanged —
+   * VA deposits and local bank payouts stay home-currency only.
+   */
+  async enableCrossHold(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException("User not found");
+    assertKycAtLeast(user.kycTier, "L1", "cross-hold");
+    const country = user.countryCode as LaunchCountry;
+    await this.flags.assertEnabled("wallets.cross_hold", country);
+
+    if (user.crossHoldEnabled) {
+      await this.ensureForeignFiatLiability(userId, country, user.email);
+      return this.listBalances(userId);
+    }
+
+    await this.ensureForeignFiatLiability(userId, country, user.email);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { crossHoldEnabled: true },
+    });
+
+    await this.audit.record({
+      actorId: userId,
+      action: "wallets.cross_hold.enabled",
+      entityType: "user",
+      entityId: userId,
+      metadata: {
+        countryCode: country,
+        foreignFiat: FOREIGN_FIAT[country],
+      },
+    });
+
+    return this.listBalances(userId);
+  }
+
+  private async ensureForeignFiatLiability(
+    userId: string,
+    country: LaunchCountry,
+    email: string,
+  ) {
+    const foreignFiat = FOREIGN_FIAT[country];
+    const wallet = await this.prisma.wallet.findUnique({
+      where: { userId_assetCode: { userId, assetCode: foreignFiat } },
+    });
+    if (!wallet) {
+      await this.prisma.wallet.create({
+        data: { userId, assetCode: foreignFiat },
+      });
+    }
+
+    const code = `user:${email.toLowerCase()}:${foreignFiat}`;
+    const existing = await this.prisma.ledgerAccount.findUnique({
+      where: { code },
+    });
+    if (!existing) {
+      await this.prisma.ledgerAccount.create({
+        data: {
+          userId,
+          code,
+          name: `User ${foreignFiat} liability`,
+          assetCode: foreignFiat,
+          accountType: "USER_LIABILITY",
+        },
+      });
+    }
   }
 
   async ensureVirtualAccount(userId: string) {
@@ -68,7 +153,11 @@ export class WalletsService {
     });
   }
 
-  async ensureCryptoAddress(userId: string, assetCode: "BTC" | "USDT" | "USDC", network: string) {
+  async ensureCryptoAddress(
+    userId: string,
+    assetCode: "BTC" | "USDT" | "USDC",
+    network: string,
+  ) {
     await this.flags.assertEnabled("crypto.deposit");
     const existing = await this.prisma.cryptoAddress.findFirst({
       where: { userId, assetCode, network },
@@ -76,7 +165,11 @@ export class WalletsService {
     if (existing) return existing;
 
     const custodian = createCustodianAdapter(process.env.CUSTODIAN_ADAPTER_MODE);
-    const addr = await custodian.createDepositAddress({ userId, assetCode, network });
+    const addr = await custodian.createDepositAddress({
+      userId,
+      assetCode,
+      network,
+    });
     return this.prisma.cryptoAddress.create({
       data: {
         userId,
@@ -87,5 +180,20 @@ export class WalletsService {
         provider: addr.provider,
       },
     });
+  }
+
+  /** Internal: assert user may hold a given fiat (home always; foreign if cross-hold). */
+  async assertMayHoldFiat(userId: string, assetCode: "NGN" | "GHS") {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException("User not found");
+    const country = user.countryCode as LaunchCountry;
+    const homeFiat = HOME_FIAT[country];
+    if (assetCode === homeFiat) return user;
+    if (!user.crossHoldEnabled || assetCode !== FOREIGN_FIAT[country]) {
+      throw new BadRequestException(
+        `Enable cross-hold to use ${assetCode} (home fiat is ${homeFiat})`,
+      );
+    }
+    return user;
   }
 }

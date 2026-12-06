@@ -15,10 +15,17 @@ Bitajo talks to banks, custodians, and card programs through `@bitajo/partners`.
 | `GIFTCARD_ADAPTER_MODE` | Override gift cards (Reloadly when live) |
 | `BILLER_ADAPTER_MODE` | Override billers (`HttpBillerAdapter` when live) |
 | `EXPANSION_ADAPTER_MODE` | Override KES/ZAR/UGX/RWF (`HttpExpansionCorridorAdapter` when live) |
+| `FX_ADAPTER_MODE` | Override NGN↔GHS FX rates (`HttpFxRateAdapter` when live) |
 
 Resolution: **per-rail override → `PARTNERS_MODE` → `mock`**.
 
 Keep `PARTNERS_MODE=mock` in `.env` / staging until keys are ready. Flipping to `live` without keys makes live constructors throw `Missing required env …` at first call (fail-closed).
+
+## NGN↔GHS cross-hold + convert
+
+- **Opt-in:** `POST /v1/wallets/:userId/cross-hold` (KYC L1+, flag `wallets.cross_hold`) provisions the foreign fiat wallet + liability. Home-currency VA deposits and local bank payouts stay country-scoped.
+- **Convert pairs:** `NGN/GHS`, `GHS/NGN` (flag `convert.ngn_ghs`). Quote TTL matches crypto convert; accept is idempotent (`convert:{quoteId}`) and requires transaction PIN.
+- **Rates:** `createFxRateAdapter` → `MockFxRateAdapter` by default; live `HttpFxRateAdapter` needs `FX_BASE_URL` + `FX_API_KEY` (fail-closed).
 
 ## Live adapters shipped (code only)
 
@@ -76,14 +83,22 @@ Keep `PARTNERS_MODE=mock` in `.env` / staging until keys are ready. Flipping to 
 - Optional: `EXPANSION_PROVIDER_NAME`
 - Covers: VA create, name enquiry, payout (same surface as the mock corridor adapter)
 
+### FX — NGN↔GHS rates
+
+- Class: `HttpFxRateAdapter` (live) / `MockFxRateAdapter` (default)
+- Env (required for live): `FX_BASE_URL`, `FX_API_KEY`
+- Optional: `FX_PROVIDER_NAME`
+- Covers: `GET /v1/rates/{pair}` → `{ rateScaled }` (1e8 scale, same as crypto convert)
+- Factory: `createFxRateAdapter` — live without secrets fail-closes at construct
+
 ## Enabling live (when keys arrive)
 
 1. Put secrets in the host secrets manager / Cursor Secrets / staging env — never commit them.
 2. Copy names into local `.env` on the machine that runs the API (values from Cursor Secrets are not auto-injected into this repo).
-3. Set `PARTNERS_MODE=live` **or** a single rail (`GIFTCARD_ADAPTER_MODE=live`, `CARD_ADAPTER_MODE=live`, etc.).
+3. Set `PARTNERS_MODE=live` **or** a single rail (`GIFTCARD_ADAPTER_MODE=live`, `CARD_ADAPTER_MODE=live`, `FX_ADAPTER_MODE=live`, etc.).
 4. Point webhook URLs at `/v1/webhooks/...` and set matching `WEBHOOK_SECRET_*` where applicable.
 5. Run `pnpm smoke:api` — still safe; smoke does not call partners.
-6. Exercise one VA create / one gift-card catalog / one card issue in staging before production.
+6. Exercise one VA create / one gift-card catalog / one card issue / one NGN↔GHS quote in staging before production.
 
 ### Required vars for Reloadly + Lithic + USD/biller/expansion
 
@@ -110,9 +125,14 @@ BILLER_API_KEY=
 # Expansion corridors
 EXPANSION_BASE_URL=
 EXPANSION_API_KEY=
+
+# NGN↔GHS FX (optional live)
+FX_BASE_URL=
+FX_API_KEY=
+# FX_PROVIDER_NAME=fx-http
 ```
 
-If these are missing, keep `PARTNERS_MODE=mock` — mock catalog/purchase/cards/USD/billers continue to work.
+If these are missing, keep `PARTNERS_MODE=mock` — mock catalog/purchase/cards/USD/billers/FX continue to work.
 
 ## Local / CI
 

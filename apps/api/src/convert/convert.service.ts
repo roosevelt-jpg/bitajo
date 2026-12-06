@@ -8,10 +8,14 @@ import {
   CONVERT_PAIRS,
   HOME_FIAT,
   QUOTE_TTL_SECONDS,
+  isCryptoConvertPair,
+  isFiatFxPair,
   type AssetCode,
   type ConvertPair,
+  type FiatFxPair,
   type LaunchCountry,
 } from "@bitajo/shared";
+import { createFxRateAdapter } from "@bitajo/partners";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { LedgerService } from "../ledger/ledger.service";
@@ -22,6 +26,8 @@ import {
 } from "../domain/money-rails";
 import { AuditService } from "../common/audit/audit.service";
 import { assertKycAtLeast } from "../common/kyc-gate";
+import { PinService } from "../auth/pin.service";
+import { WalletsService } from "../wallets/wallets.service";
 
 @Injectable()
 export class ConvertService {
@@ -30,14 +36,16 @@ export class ConvertService {
     private readonly flags: FeatureFlagsService,
     private readonly ledger: LedgerService,
     private readonly audit: AuditService,
+    private readonly pin: PinService,
+    private readonly wallets: WalletsService,
   ) {}
 
   static isExpired(expiresAt: Date, now = new Date()) {
     return isQuoteExpired(expiresAt, now);
   }
 
-  private mockRate(pair: ConvertPair): bigint {
-    const table: Record<ConvertPair, bigint> = {
+  private mockCryptoRate(pair: ConvertPair): bigint {
+    const table: Record<string, bigint> = {
       "BTC/NGN": 165_000_000_00000000n,
       "USDT/NGN": 1_650_00000000n,
       "USDC/NGN": 1_650_00000000n,
@@ -45,7 +53,21 @@ export class ConvertService {
       "USDT/GHS": 16_00000000n,
       "USDC/GHS": 16_00000000n,
     };
-    return table[pair];
+    const rate = table[pair];
+    if (!rate) throw new BadRequestException(`No mock rate for ${pair}`);
+    return rate;
+  }
+
+  private async resolveRate(pair: ConvertPair): Promise<{
+    rateScaled: bigint;
+    provider: string;
+  }> {
+    if (isFiatFxPair(pair)) {
+      const fx = createFxRateAdapter(process.env.FX_ADAPTER_MODE);
+      const quote = await fx.getRate(pair as FiatFxPair);
+      return { rateScaled: quote.rateScaled, provider: quote.provider };
+    }
+    return { rateScaled: this.mockCryptoRate(pair), provider: "mock-crypto" };
   }
 
   async createQuote(input: {
@@ -57,27 +79,45 @@ export class ConvertService {
     if (!(CONVERT_PAIRS as readonly string[]).includes(input.pair)) {
       throw new BadRequestException("Unsupported pair");
     }
-    const user = await this.prisma.user.findUnique({ where: { id: input.userId } });
+    const user = await this.prisma.user.findUnique({
+      where: { id: input.userId },
+    });
     if (!user) throw new NotFoundException("User not found");
     assertKycAtLeast(user.kycTier, "L1", "convert");
 
     const pair = input.pair as ConvertPair;
-    const [base, quote] = pair.split("/") as [AssetCode, AssetCode];
-    const homeFiat = HOME_FIAT[user.countryCode as LaunchCountry];
-    if (quote !== homeFiat) {
-      throw new BadRequestException(
-        `Pair must use home fiat ${homeFiat} for this user`,
-      );
-    }
+    const [base, quoteAsset] = pair.split("/") as [AssetCode, AssetCode];
+    const country = user.countryCode as LaunchCountry;
+    const homeFiat = HOME_FIAT[country];
 
-    const flagKey =
-      quote === "NGN" ? "convert.crypto_ngn" : "convert.crypto_ghs";
-    await this.flags.assertEnabled(flagKey, user.countryCode as LaunchCountry);
+    if (isFiatFxPair(pair)) {
+      await this.flags.assertEnabled("convert.ngn_ghs", country);
+      if (!user.crossHoldEnabled) {
+        throw new BadRequestException(
+          "Enable cross-hold before converting NGN↔GHS",
+        );
+      }
+      // Both legs are launch fiat — must be allowed to hold each side.
+      await this.wallets.assertMayHoldFiat(input.userId, base as "NGN" | "GHS");
+      await this.wallets.assertMayHoldFiat(
+        input.userId,
+        quoteAsset as "NGN" | "GHS",
+      );
+    } else if (isCryptoConvertPair(pair)) {
+      if (quoteAsset !== homeFiat) {
+        throw new BadRequestException(
+          `Crypto convert pair must use home fiat ${homeFiat} for this user`,
+        );
+      }
+      const flagKey =
+        quoteAsset === "NGN" ? "convert.crypto_ngn" : "convert.crypto_ghs";
+      await this.flags.assertEnabled(flagKey, country);
+    }
 
     const fromAmountMinor = BigInt(input.fromAmountMinor);
     if (fromAmountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
-    const rateScaled = this.mockRate(pair);
+    const { rateScaled, provider } = await this.resolveRate(pair);
     const toAmountMinor =
       input.side === "buy"
         ? (fromAmountMinor * 100_000_000n) / rateScaled
@@ -96,8 +136,8 @@ export class ConvertService {
       .update(payload)
       .digest("hex");
 
-    const fromAsset = input.side === "buy" ? quote : base;
-    const toAsset = input.side === "buy" ? base : quote;
+    const fromAsset = input.side === "buy" ? quoteAsset : base;
+    const toAsset = input.side === "buy" ? base : quoteAsset;
 
     const quoteRow = await this.prisma.quote.create({
       data: {
@@ -115,10 +155,18 @@ export class ConvertService {
       },
     });
 
-    return this.serializeQuote(quoteRow);
+    return {
+      ...this.serializeQuote(quoteRow),
+      rateProvider: provider,
+      requiresPin: isFiatFxPair(pair),
+    };
   }
 
-  async acceptQuote(input: { quoteId: string; userId: string }) {
+  async acceptQuote(input: {
+    quoteId: string;
+    userId: string;
+    pin?: string;
+  }) {
     const quote = await this.prisma.quote.findUnique({
       where: { id: input.quoteId },
     });
@@ -130,6 +178,11 @@ export class ConvertService {
     }
     if (quote.status !== "OPEN") {
       throw new BadRequestException(`Quote status is ${quote.status}`);
+    }
+
+    const fiatFx = isFiatFxPair(quote.pair);
+    if (fiatFx) {
+      await this.pin.assertPin(input.userId, input.pin);
     }
 
     try {
@@ -209,7 +262,7 @@ export class ConvertService {
 
     await this.audit.record({
       actorId: input.userId,
-      action: "convert.accepted",
+      action: fiatFx ? "convert.fiat_fx.accepted" : "convert.accepted",
       entityType: "quote",
       entityId: accepted.id,
       metadata: {
@@ -264,6 +317,7 @@ export class ConvertService {
       createdAt: quote.createdAt,
       ttlSeconds: QUOTE_TTL_SECONDS,
       expired: isQuoteExpired(quote.expiresAt),
+      requiresPin: isFiatFxPair(quote.pair),
     };
   }
 }
