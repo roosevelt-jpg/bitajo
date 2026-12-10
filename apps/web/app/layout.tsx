@@ -1,32 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Outfit } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import "./bitajo.css";
 import "./globals.css";
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
-    default: "Bitajo",
-    template: "%s · Bitajo",
+    default: "BITAJO",
+    template: "%s · BITAJO",
   },
-  description: "Bitajo — secure wallet for Ghana and Nigeria",
-  applicationName: "Bitajo",
+  description: "Your dollars, crypto and naira in one app.",
+  applicationName: "BITAJO",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Bitajo",
-    statusBarStyle: "black-translucent",
+    title: "BITAJO",
+    statusBarStyle: "default",
   },
   icons: {
     icon: [
@@ -40,20 +28,21 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0B1C1F",
+  themeColor: "#2433ff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${outfit.variable}`}>
-      <body
-        style={
-          {
-            ["--font-display" as string]: "var(--font-fraunces), Georgia, serif",
-            ["--font-ui" as string]: "var(--font-outfit), sans-serif",
-          } as React.CSSProperties
-        }
-      >
+    <html lang="en" data-theme="light">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body>
         {children}
         <ServiceWorkerRegister />
       </body>

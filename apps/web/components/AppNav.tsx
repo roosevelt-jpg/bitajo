@@ -8,7 +8,7 @@ const topLinks = [
   { href: "/send", label: "Send" },
   { href: "/crypto-withdraw", label: "Crypto out" },
   { href: "/savings", label: "Save" },
-  { href: "/business", label: "Business" },
+  { href: "/portal", label: "Business" },
   { href: "/ops", label: "Ops" },
   { href: "/cards", label: "Cards" },
   { href: "/support", label: "Support" },
@@ -19,7 +19,7 @@ const bottomLinks = [
   { href: "/send", label: "Send" },
   { href: "/bills", label: "Pay" },
   { href: "/cards", label: "Cards" },
-  { href: "/business", label: "Biz" },
+  { href: "/portal", label: "Biz" },
 ];
 
 export function AppNav({ country }: { country?: string }) {

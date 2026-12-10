@@ -973,3 +973,148 @@ model CryptoWithdrawal {
   @@index([userId, createdAt])
   @@index([provider, providerRef])
 }
+
+// —— CMS (CURSOR_CMS_BRIEF) ——
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+enum PageTemplate {
+  MARKETING
+  LEGAL
+  HELP_ARTICLE
+  AUTH
+  APP
+}
+
+model CmsPage {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  title       String
+  template    PageTemplate
+  status      PublishStatus  @default(DRAFT)
+  publishAt   DateTime?
+  seo         Json
+  updatedById String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  sections    CmsSection[]
+  revisions   CmsPageRevision[]
+}
+
+model CmsSection {
+  id          String   @id @default(cuid())
+  pageId      String
+  type        String
+  key         String
+  order       Int
+  visible     Boolean  @default(true)
+  data        Json
+  defaultData Json
+  updatedAt   DateTime @updatedAt
+  page        CmsPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, key])
+  @@index([pageId, order])
+}
+
+model CmsPageRevision {
+  id          String   @id @default(cuid())
+  pageId      String
+  snapshot    Json
+  note        String?
+  createdById String
+  createdAt   DateTime @default(now())
+  page        CmsPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, createdAt])
+}
+
+model CmsMediaAsset {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  url         String
+  defaultUrl  String?
+  mime        String
+  width       Int?
+  height      Int?
+  sizeBytes   Int      @default(0)
+  alt         String
+  folder      String   @default("general")
+  tags        String[] @default([])
+  isSeeded    Boolean  @default(false)
+  usage       Json?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  versions    CmsMediaVersion[]
+}
+
+model CmsMediaVersion {
+  id          String        @id @default(cuid())
+  assetId     String
+  url         String
+  createdById String
+  createdAt   DateTime      @default(now())
+  asset       CmsMediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, createdAt])
+}
+
+model CmsGlobalSetting {
+  key         String   @id
+  data        Json
+  defaultData Json
+  updatedAt   DateTime @updatedAt
+}
+
+model CmsUiString {
+  key          String   @id
+  value        String
+  defaultValue String
+  description  String?
+  updatedAt    DateTime @updatedAt
+}
+
+model CmsFaq {
+  id         String  @id @default(cuid())
+  category   String
+  question   String
+  answer     String
+  order      Int
+  visible    Boolean @default(true)
+  showOnHome Boolean @default(false)
+}
+
+model CmsHelpCategory {
+  id       String @id @default(cuid())
+  slug     String @unique
+  title    String
+  subtitle String
+  iconKey  String
+  order    Int
+}
+
+model CmsHelpArticle {
+  id       String        @id @default(cuid())
+  slug     String        @unique
+  category String
+  title    String
+  body     Json
+  order    Int
+  status   PublishStatus @default(DRAFT)
+}
+
+model CmsLegalDoc {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  body        Json
+  version     String
+  effectiveAt DateTime
+  status      PublishStatus @default(DRAFT)
+}
