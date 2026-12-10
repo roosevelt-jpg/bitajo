@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BITAJO UI prototype</title>
+<meta name="claude:search" content="Index of the BITAJO clickable UI/UX prototype: links to every marketing page, sign up and KYC screen, user dashboard feature and admin panel screen, plus the brand palette, type, components and the product assumptions behind the design. A design handoff hub for building the crypto and dollar wallet app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/bitajo.css">
+</head>
+<body>
+<div class="hero band" style="padding-bottom:56px">
+  <div class="wrap" style="display:grid;gap:22px">
+    <div class="row between"><span class="logo" style="color:#fff" data-logo></span><button class="btn btn-sm" style="color:#fff;border-color:rgb(255 255 255/.35)" data-theme-toggle data-i="sun">Light / dark</button></div>
+    <h1 style="font-size:clamp(36px,5vw,60px);max-width:18ch">BITAJO product design, every screen.</h1>
+    <p style="font-size:18px;opacity:.88;max-width:62ch">A clickable prototype of the marketing site, sign up and KYC, the customer app and the admin back office. 60+ screens on one design system, ready to rebuild in Cursor.</p>
+    <div class="row"><a href="site.html#home" class="btn btn-lime">Marketing site</a><a href="auth.html#signup" class="btn btn-white">Sign up flow</a><a href="app.html#home" class="btn btn-white">User dashboard</a><a href="admin.html#overview" class="btn btn-white">Admin panel</a></div>
+  </div>
+</div>
+
+<div class="band"><div class="wrap stackv" style="gap:48px">
+
+  <div>
+    <h2>Marketing site</h2>
+    <div class="hubgrid" style="margin-top:18px">
+      <a class="hublink" href="site.html#home"><span data-i="home"></span><span><b>Home</b><small>Hero, calculator, features, CTA</small></span></a>
+      <a class="hublink" href="site.html#personal"><span data-i="user"></span><span><b>Personal</b><small>All consumer features</small></span></a>
+      <a class="hublink" href="site.html#business"><span data-i="code"></span><span><b>Business / API</b><small>Payouts, wallets, cards</small></span></a>
+      <a class="hublink" href="site.html#rates"><span data-i="trend"></span><span><b>Rates</b><small>Live table and converter</small></span></a>
+      <a class="hublink" href="site.html#card"><span data-i="card"></span><span><b>USD card</b><small>Card product and fees</small></span></a>
+      <a class="hublink" href="site.html#pricing"><span data-i="percent"></span><span><b>Pricing</b><small>Fees and tier limits</small></span></a>
+      <a class="hublink" href="site.html#about"><span data-i="building"></span><span><b>About</b><small>Mission and values</small></span></a>
+      <a class="hublink" href="site.html#help"><span data-i="help"></span><span><b>Help centre</b><small>Search, topics, FAQ</small></span></a>
+      <a class="hublink" href="site.html#contact"><span data-i="mail"></span><span><b>Contact</b><small>Form and channels</small></span></a>
+      <a class="hublink" href="site.html#legal"><span data-i="file"></span><span><b>Legal</b><small>Terms, privacy, AML, risk</small></span></a>
+    </div>
+  </div>
+
+  <div>
+    <h2>Sign up, onboarding and KYC</h2>
+    <div class="hubgrid" style="margin-top:18px">
+      <a class="hublink" href="auth.html#signup"><span data-i="user"></span><span><b>Sign up</b><small>Email or phone, referral</small></span></a>
+      <a class="hublink" href="auth.html#verify"><span data-i="mail"></span><span><b>Verify email</b><small>6-digit code</small></span></a>
+      <a class="hublink" href="auth.html#create-pin"><span data-i="lock"></span><span><b>Create PIN</b><small>Transaction PIN</small></span></a>
+      <a class="hublink" href="auth.html#profile"><span data-i="id"></span><span><b>Profile</b><small>Name, DOB, @tag</small></span></a>
+      <a class="hublink" href="auth.html#goals"><span data-i="star"></span><span><b>Goals</b><small>Personalise home</small></span></a>
+      <a class="hublink" href="auth.html#kyc"><span data-i="shield"></span><span><b>KYC tiers</b><small>Overview</small></span></a>
+      <a class="hublink" href="auth.html#kyc-bvn"><span data-i="key"></span><span><b>BVN / NIN</b><small>Step 1</small></span></a>
+      <a class="hublink" href="auth.html#kyc-id"><span data-i="upload"></span><span><b>ID upload</b><small>Step 2</small></span></a>
+      <a class="hublink" href="auth.html#kyc-selfie"><span data-i="camera"></span><span><b>Selfie</b><small>Step 3, liveness</small></span></a>
+      <a class="hublink" href="auth.html#kyc-review"><span data-i="clock"></span><span><b>In review</b><small>Pending state</small></span></a>
+      <a class="hublink" href="auth.html#kyc-address"><span data-i="home"></span><span><b>Proof of address</b><small>Tier 3</small></span></a>
+      <a class="hublink" href="auth.html#welcome"><span data-i="check"></span><span><b>Welcome</b><small>First actions</small></span></a>
+      <a class="hublink" href="auth.html#login"><span data-i="logout"></span><span><b>Log in</b><small>Plus social sign-in</small></span></a>
+      <a class="hublink" href="auth.html#two-factor"><span data-i="phone"></span><span><b>Two-step login</b><small>Authenticator code</small></span></a>
+      <a class="hublink" href="auth.html#forgot"><span data-i="help"></span><span><b>Forgot / reset</b><small>Password recovery</small></span></a>
+      <a class="hublink" href="auth.html#admin-login"><span data-i="key"></span><span><b>Admin sign in</b><small>Staff only</small></span></a>
+    </div>
+  </div>
+
+  <div>
+    <h2>User dashboard</h2>
+    <div class="hubgrid" style="margin-top:18px">
+      <a class="hublink" href="app.html#home"><span data-i="home"></span><span><b>Home</b><small>Balance, chart, activity</small></span></a>
+      <a class="hublink" href="app.html#wallets"><span data-i="wallet"></span><span><b>Wallets</b><small>All balances</small></span></a>
+      <a class="hublink" href="app.html#asset-btc"><span data-i="chart"></span><span><b>Asset detail</b><small>Chart, market, alerts</small></span></a>
+      <a class="hublink" href="app.html#buy"><span data-i="plus"></span><span><b>Buy</b><small>Live quote</small></span></a>
+      <a class="hublink" href="app.html#sell"><span data-i="minus"></span><span><b>Sell / cash out</b><small>To naira or bank</small></span></a>
+      <a class="hublink" href="app.html#swap"><span data-i="swap"></span><span><b>Swap</b><small>Crypto to crypto</small></span></a>
+      <a class="hublink" href="app.html#send"><span data-i="send"></span><span><b>Send</b><small>@tag, bank, address</small></span></a>
+      <a class="hublink" href="app.html#receive"><span data-i="receive"></span><span><b>Add money</b><small>QR, naira account, USD</small></span></a>
+      <a class="hublink" href="app.html#usd-account"><span data-i="building"></span><span><b>USD account</b><small>ACH / wire details</small></span></a>
+      <a class="hublink" href="app.html#cards"><span data-i="card"></span><span><b>Virtual cards</b><small>Fund, freeze, controls</small></span></a>
+      <a class="hublink" href="app.html#giftcards"><span data-i="gift"></span><span><b>Gift cards</b><small>Sell for naira</small></span></a>
+      <a class="hublink" href="app.html#bills"><span data-i="bolt"></span><span><b>Bills and airtime</b><small>6 categories</small></span></a>
+      <a class="hublink" href="app.html#savings"><span data-i="piggy"></span><span><b>Savings</b><small>Flex and locked vaults</small></span></a>
+      <a class="hublink" href="app.html#paylinks"><span data-i="link"></span><span><b>Pay links</b><small>Get paid by link</small></span></a>
+      <a class="hublink" href="app.html#transactions"><span data-i="list"></span><span><b>Transactions</b><small>Filter and search</small></span></a>
+      <a class="hublink" href="app.html#receipt"><span data-i="ticket"></span><span><b>Receipt</b><small>Ticket-stub detail</small></span></a>
+      <a class="hublink" href="app.html#referrals"><span data-i="star"></span><span><b>Rewards</b><small>Referrals</small></span></a>
+      <a class="hublink" href="app.html#notifications"><span data-i="bell"></span><span><b>Notifications</b><small>Activity feed</small></span></a>
+      <a class="hublink" href="app.html#account-settings"><span data-i="gear"></span><span><b>Settings</b><small>Profile, security, banks</small></span></a>
+      <a class="hublink" href="app.html#support"><span data-i="chat"></span><span><b>Support</b><small>Chat and tickets</small></span></a>
+    </div>
+  </div>
+
+  <div>
+    <h2>Admin panel</h2>
+    <div class="hubgrid" style="margin-top:18px">
+      <a class="hublink" href="admin.html#overview"><span data-i="chart"></span><span><b>Overview</b><small>KPIs, volume, queues</small></span></a>
+      <a class="hublink" href="admin.html#users"><span data-i="users"></span><span><b>Users</b><small>Search and filter</small></span></a>
+      <a class="hublink" href="admin.html#user-detail"><span data-i="user"></span><span><b>User profile</b><small>Balances, freeze, adjust</small></span></a>
+      <a class="hublink" href="admin.html#kyc"><span data-i="id"></span><span><b>KYC queue</b><small>Pending reviews</small></span></a>
+      <a class="hublink" href="admin.html#kyc-review"><span data-i="eye"></span><span><b>KYC review</b><small>Docs and checks</small></span></a>
+      <a class="hublink" href="admin.html#transactions"><span data-i="list"></span><span><b>Transactions</b><small>All products</small></span></a>
+      <a class="hublink" href="admin.html#withdrawals"><span data-i="send"></span><span><b>Withdrawal approvals</b><small>Held payouts</small></span></a>
+      <a class="hublink" href="admin.html#giftcard-trades"><span data-i="gift"></span><span><b>Gift card trades</b><small>Review and pay</small></span></a>
+      <a class="hublink" href="admin.html#rates"><span data-i="percent"></span><span><b>Rates and fees</b><small>Spread engine</small></span></a>
+      <a class="hublink" href="admin.html#treasury"><span data-i="wallet"></span><span><b>Treasury</b><small>Hot and cold wallets</small></span></a>
+      <a class="hublink" href="admin.html#cards-admin"><span data-i="card"></span><span><b>Cards</b><small>Issued cards</small></span></a>
+      <a class="hublink" href="admin.html#bills-admin"><span data-i="bolt"></span><span><b>Bills providers</b><small>Routing</small></span></a>
+      <a class="hublink" href="admin.html#compliance"><span data-i="shield"></span><span><b>Compliance</b><small>AML alerts and rules</small></span></a>
+      <a class="hublink" href="admin.html#tickets"><span data-i="chat"></span><span><b>Support tickets</b><small>Inbox and replies</small></span></a>
+      <a class="hublink" href="admin.html#promotions"><span data-i="megaphone"></span><span><b>Promotions</b><small>Referrals, codes, broadcast</small></span></a>
+      <a class="hublink" href="admin.html#reports"><span data-i="file"></span><span><b>Reports</b><small>Exports</small></span></a>
+      <a class="hublink" href="admin.html#staff"><span data-i="key"></span><span><b>Staff and roles</b><small>Permission matrix</small></span></a>
+      <a class="hublink" href="admin.html#audit"><span data-i="activity"></span><span><b>Audit log</b><small>Staff actions</small></span></a>
+      <a class="hublink" href="admin.html#content-pages"><span data-i="layers"></span><span><b>CMS pages</b><small>All editable pages</small></span></a>
+      <a class="hublink" href="admin.html#content-editor"><span data-i="edit"></span><span><b>Page editor</b><small>Sections, preview, publish</small></span></a>
+      <a class="hublink" href="admin.html#media"><span data-i="camera"></span><span><b>Media library</b><small>Replace, versions, reset</small></span></a>
+      <a class="hublink" href="admin.html#content-globals"><span data-i="globe"></span><span><b>Navigation and globals</b><small>Header, footer, banner</small></span></a>
+      <a class="hublink" href="admin.html#admin-settings"><span data-i="gear"></span><span><b>Platform settings</b><small>Switches, limits</small></span></a>
+    </div>
+  </div>
+
+  <div class="grid2" style="gap:32px">
+    <div>
+      <h2>Brand</h2>
+      <div class="grid3" style="margin-top:18px;gap:12px">
+        <div class="swatch" style="background:#2433ff;color:#fff">Cobalt #2433ff<br>Primary</div>
+        <div class="swatch" style="background:#d6ff3c;color:#0b0d17">Lime #d6ff3c<br>Accent, success stamp</div>
+        <div class="swatch" style="background:#0b0d17;color:#fff">Ink #0b0d17<br>Text, dark bands</div>
+        <div class="swatch" style="background:#f4f5fb;color:#0b0d17;border:1px solid var(--line)">Surface #f4f5fb</div>
+        <div class="swatch" style="background:#0b8a4c;color:#fff">Up #0b8a4c</div>
+        <div class="swatch" style="background:#d92d46;color:#fff">Down #d92d46</div>
+      </div>
+      <div class="card soft" style="margin-top:16px">
+        <div style="font:800 40px/1.1 var(--display);letter-spacing:-.02em">Manrope 800</div>
+        <div style="margin-top:6px">Inter 400 to 700 for text, numbers use tabular figures.</div>
+        <div class="row" style="margin-top:14px"><button class="btn btn-primary">Primary</button><button class="btn btn-lime">Accent</button><button class="btn btn-ghost">Ghost</button><span class="pill up">Completed</span><span class="pill warn">Pending</span><span class="pill down">Failed</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Assumptions</h2>
+      <ul style="margin-top:18px;padding-left:20px;display:grid;gap:8px" class="muted">
+        <li>BITAJO is a consumer crypto and USD wallet for Nigeria first, with Ghana and Kenya payouts, plus a business API.</li>
+        <li>Features follow your two references: crypto buy, sell and swap; USD account; virtual dollar card; gift cards; bills; savings; pay links; @tag transfers; referrals.</li>
+        <li>KYC is tiered (BVN or NIN, ID and selfie, then proof of address) with naira limits per tier.</li>
+        <li>Brand, logo and copy are original. Cobalt and lime keep clear of both references' looks.</li>
+        <li>All rates, fees, limits, names and figures are sample data. Replace them before launch, and don't publish performance claims you can't back.</li>
+        <li>Legal pages are outlines only, for your counsel to fill.</li>
+      </ul>
+      <h3 style="margin-top:28px">Handing this to Cursor</h3>
+      <ul style="margin-top:10px;padding-left:20px;display:grid;gap:8px" class="muted">
+        <li><code>assets/bitajo.css</code> holds the tokens and every component (buttons, inputs, cards, tables, tabs, modals, shell). Map the variables to your Tailwind theme or CSS modules.</li>
+        <li>Each <code>&lt;section class="screen" id="…"&gt;</code> is one route. The id is the suggested path, such as <code>/app/send</code> or <code>/admin/kyc-review</code>.</li>
+        <li>Give Cursor <code>CURSOR_CMS_BRIEF.md</code> (in the download): it makes every page, section and image editable from the admin panel, with the demo content seeded as restorable defaults.</li>
+        <li><code>assets/bitajo.js</code> only fakes behaviour (routing, modals, quotes). Replace it with real API calls.</li>
+      </ul>
+    </div>
+  </div>
+
+</div></div>
+<script src="assets/bitajo.js"></script>
+</body>
+</html>

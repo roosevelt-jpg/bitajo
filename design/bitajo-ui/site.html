@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BITAJO marketing site</title>
+<meta name="claude:search" content="Clickable marketing website prototype for BITAJO, a crypto and dollar wallet app for Africa. Pages for home, personal features, business API, live rates calculator, virtual card, pricing, about, help centre, contact and legal. Cobalt and lime fintech landing page with phone mockups and a conversion-focused layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/bitajo.css">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="in">
+    <a href="#home" class="logo" data-logo aria-label="BITAJO home"></a>
+    <nav>
+      <a href="#personal">Personal</a>
+      <a href="#business">Business</a>
+      <a href="#rates">Rates</a>
+      <a href="#card">Card</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#help">Help</a>
+      <a href="auth.html#login" class="mobile-only-link">Log in</a>
+    </nav>
+    <a href="auth.html#login" class="btn btn-ghost hide-m">Log in</a>
+    <a href="auth.html#signup" class="btn btn-primary hide-m">Get started</a>
+    <button class="iconbtn menu" data-toggle-nav aria-label="Open menu" data-i="menu"></button>
+  </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<section class="screen" id="home" data-title="Home">
+  <div class="hero band">
+    <div class="wrap in">
+      <div>
+        <span class="pill lime">New: virtual USD cards for online payments</span>
+        <h1 style="margin-top:20px">Your dollars, crypto and naira in one app.</h1>
+        <p class="lead">Get paid in USD, hold stablecoins, convert at clear rates and cash out to any Nigerian bank in minutes.</p>
+        <div class="row ctas">
+          <a href="auth.html#signup" class="btn btn-lime" style="min-height:54px;padding-inline:28px;font-size:16px">Create free account</a>
+          <a href="#rates" class="btn" style="color:#fff;border-color:rgb(255 255 255/.35);min-height:54px">See today's rates</a>
+        </div>
+        <div class="row badges">
+          <span class="row" style="gap:8px" data-i="shield">Licensed partners, KYC verified</span>
+          <span class="row" style="gap:8px" data-i="clock">Payouts in about 5 minutes</span>
+          <span class="row" style="gap:8px" data-i="lock">2FA and cold storage</span>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="sb"><span>9:41</span><span>●●● 5G</span></div>
+            <div style="padding:14px 16px;display:grid;gap:12px">
+              <div class="row between"><div class="row" style="gap:8px"><span class="avatar" style="width:30px;height:30px;font-size:11px">AO</span><b>Hi, Ada</b></div><svg class="i"><use href="#i-bell"/></svg></div>
+              <div class="balance" style="padding:16px;border-radius:20px">
+                <div style="font-size:12px;opacity:.8">Total balance</div>
+                <div style="font:800 28px/1.1 var(--display)">$4,286.40</div>
+                <div style="font-size:12px;opacity:.8">≈ ₦6,849,667.00</div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11px;font-weight:600">
+                <div><div class="qa-ic" style="height:38px;border-radius:12px;background:var(--surface);display:grid;place-items:center"><svg class="i"><use href="#i-plus"/></svg></div>Buy</div>
+                <div><div style="height:38px;border-radius:12px;background:var(--surface);display:grid;place-items:center"><svg class="i"><use href="#i-minus"/></svg></div>Sell</div>
+                <div><div style="height:38px;border-radius:12px;background:var(--surface);display:grid;place-items:center"><svg class="i"><use href="#i-send"/></svg></div>Send</div>
+                <div><div style="height:38px;border-radius:12px;background:var(--surface);display:grid;place-items:center"><svg class="i"><use href="#i-swap"/></svg></div>Swap</div>
+              </div>
+              <div style="font-weight:700">Assets</div>
+              <div class="list" style="font-size:12px">
+                <div class="li" style="padding:7px 0"><span class="coin sm c-usdt">T</span><div class="grow"><div class="t">USDT</div><div class="s">2,140.00</div></div><b class="num">$2,140.00</b></div>
+                <div class="li" style="padding:7px 0"><span class="coin sm c-btc">₿</span><div class="grow"><div class="t">Bitcoin</div><div class="s">0.0182</div></div><b class="num">$1,754.84</b></div>
+                <div class="li" style="padding:7px 0"><span class="coin sm c-usd">$</span><div class="grow"><div class="t">USD account</div><div class="s">Virtual account</div></div><b class="num">$391.56</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="floatcard" style="left:0;top:22%"><span class="stamp" style="width:36px;height:36px"><svg class="i"><use href="#i-check"/></svg></span><div><b>₦1,598,000 sent</b><div class="muted small">to GTBank · 2 min ago</div></div></div>
+        <div class="floatcard" style="right:0;bottom:16%"><span class="coin sm c-usdt">T</span><div><b class="num">1 USDT = ₦1,585.22</b><div class="up small">Rate locked for 30s</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ticker" aria-label="Sample rates"><div class="track" id="tickerTrack"></div></div>
+
+  <div class="band">
+    <div class="wrap grid2" style="align-items:center;gap:48px">
+      <div>
+        <h2>Know exactly what lands in your account.</h2>
+        <p class="muted" style="margin-top:14px;font-size:18px">Rates update every 30 seconds and include our fee. What you see is what you get, with no surprise deductions at payout.</p>
+        <div class="list" style="margin-top:24px">
+          <div class="li"><span class="coin c-usdt">T</span><div class="grow"><div class="t">USDT to Naira</div><div class="s">TRC20, ERC20, BEP20</div></div><b class="num">₦1,585.22</b></div>
+          <div class="li"><span class="coin c-btc">₿</span><div class="grow"><div class="t">Bitcoin to Naira</div><div class="s">On-chain and Lightning</div></div><b class="num">₦152.8m</b></div>
+          <div class="li"><span class="coin c-usd">$</span><div class="grow"><div class="t">USD account to Naira</div><div class="s">ACH and wire deposits</div></div><b class="num">₦1,590.10</b></div>
+        </div>
+        <p class="note" style="margin-top:10px">Sample rates for the prototype.</p>
+      </div>
+      <form class="calc" data-calc>
+        <div class="row between"><h3>Rate calculator</h3><span class="pill up">Live</span></div>
+        <div class="stackv" style="margin-top:18px">
+          <label class="f">You send
+            <div class="inputgrp"><input id="hc-amt" data-amt inputmode="decimal" value="500"><span class="addon"><select data-from id="hc-from" style="border:0;background:none;min-height:0;padding:0;font-weight:700"><option>USDT</option><option>USDC</option><option>BTC</option><option>ETH</option><option>SOL</option><option>USD</option></select></span></div>
+          </label>
+          <label class="f">You receive
+            <div class="inputgrp"><input data-outraw readonly tabindex="-1"><span class="addon"><select data-to id="hc-to" style="border:0;background:none;min-height:0;padding:0;font-weight:700"><option>NGN</option><option>GHS</option><option>KES</option><option>USD</option></select></span></div>
+          </label>
+          <div class="card soft" style="padding:16px">
+            <div class="small muted">They get</div>
+            <div class="big num" data-out>₦0</div>
+            <div class="small muted" data-rate></div>
+          </div>
+          <a href="auth.html#signup" class="btn btn-primary btn-block" style="min-height:52px">Lock this rate and start</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="band" style="background:var(--surface)">
+    <div class="wrap">
+      <div class="row between" style="align-items:flex-end"><h2 style="max-width:16ch">One wallet for everything money does.</h2><a href="#personal" class="btn btn-ghost">All features</a></div>
+      <div class="grid4" style="margin-top:32px">
+        <div class="feature" style="background:var(--brand);color:#fff"><div class="ico" data-i="swap"></div><h3>Buy, sell and swap crypto</h3><p style="opacity:.85">BTC, ETH, USDT, USDC, SOL, BNB and TRX at one clear rate.</p></div>
+        <div class="feature" style="background:var(--lime);color:#0b0d17"><div class="ico" style="background:rgb(0 0 0/.08)" data-i="building"></div><h3>USD account</h3><p>Your own US account details to get paid by clients and platforms abroad.</p></div>
+        <div class="feature" style="background:#0b0d17;color:#fff"><div class="ico" data-i="card"></div><h3>Virtual dollar card</h3><p style="opacity:.8">Pay for Netflix, Apple, ads and shopping in USD from your balance.</p></div>
+        <div class="feature card"><div class="ico" style="background:var(--brand-soft);color:var(--brand)" data-i="gift"></div><h3>Gift cards</h3><p class="muted">Sell Amazon, Apple, Steam and more gift cards for naira, paid on approval.</p></div>
+        <div class="feature card"><div class="ico" style="background:var(--brand-soft);color:var(--brand)" data-i="bolt"></div><h3>Bills and airtime</h3><p class="muted">Airtime, data, electricity, cable TV and betting top-ups in seconds.</p></div>
+        <div class="feature card"><div class="ico" style="background:var(--brand-soft);color:var(--brand)" data-i="piggy"></div><h3>Dollar savings</h3><p class="muted">Lock USDT in a vault, or auto-save a little every week.</p></div>
+        <div class="feature card"><div class="ico" style="background:var(--brand-soft);color:var(--brand)" data-i="link"></div><h3>Pay links</h3><p class="muted">Share a link, get paid in crypto or naira. Ideal for freelancers and shops.</p></div>
+        <div class="feature card"><div class="ico" style="background:var(--brand-soft);color:var(--brand)" data-i="users"></div><h3>Send by @tag</h3><p class="muted">Free, instant transfers to any BITAJO user with just their tag.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>Up and running in four steps.</h2>
+      <ol class="steps" style="padding:0;margin:36px 0 0">
+        <li><h3>Sign up</h3><p class="muted" style="margin-top:6px">Email or phone, a password and a 6-digit PIN. Takes a minute.</p></li>
+        <li><h3>Verify your ID</h3><p class="muted" style="margin-top:6px">BVN or NIN plus a quick selfie. Most checks clear in about 5 minutes.</p></li>
+        <li><h3>Fund your wallet</h3><p class="muted" style="margin-top:6px">Deposit crypto, receive USD, or top up with a naira bank transfer.</p></li>
+        <li><h3>Spend, save or cash out</h3><p class="muted" style="margin-top:6px">Convert, pay bills, use your card or withdraw to your bank.</p></li>
+      </ol>
+      <a href="auth.html#signup" class="btn btn-primary" style="margin-top:32px">Create free account</a>
+    </div>
+  </div>
+
+  <div class="band" style="background:var(--lime);color:#0b0d17">
+    <div class="wrap grid2" style="align-items:center;gap:48px">
+      <div style="display:grid;gap:16px;justify-items:center">
+        <div class="vcard" style="transform:rotate(-6deg)"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">Virtual</span></div><div class="pan">5399 •••• •••• 2041</div><div class="row between small"><span>ADA OKAFOR</span><span>VISA</span></div></div>
+        <div class="vcard ink" style="transform:rotate(4deg);margin-top:-150px;margin-left:120px"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">USD</span></div><div class="pan">4111 •••• •••• 7720</div><div class="row between small"><span>ADA OKAFOR</span><span>MASTERCARD</span></div></div>
+      </div>
+      <div>
+        <h2>A dollar card that works where naira cards don't.</h2>
+        <p style="margin-top:14px;font-size:18px">Create a virtual USD card in seconds, fund it from crypto or naira, and freeze it with one tap.</p>
+        <div class="row" style="margin-top:24px"><a href="#card" class="btn btn-primary">See card fees</a><a href="auth.html#signup" class="btn" style="border-color:rgb(0 0 0/.2)">Get a card</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap grid2" style="gap:48px;align-items:center">
+      <div>
+        <h2>Security you can check, not just trust.</h2>
+        <p class="muted" style="margin-top:14px;font-size:18px">Your funds are held with regulated custody partners. Every login, withdrawal and new device is protected.</p>
+      </div>
+      <div class="grid2">
+        <div class="card soft"><span data-i="lock" style="color:var(--brand)"></span><h4 style="margin-top:10px">Cold storage</h4><p class="muted small">Most crypto sits offline in multi-sig wallets.</p></div>
+        <div class="card soft"><span data-i="key" style="color:var(--brand)"></span><h4 style="margin-top:10px">PIN, 2FA and biometrics</h4><p class="muted small">Required for every withdrawal.</p></div>
+        <div class="card soft"><span data-i="shield" style="color:var(--brand)"></span><h4 style="margin-top:10px">KYC and AML checks</h4><p class="muted small">Screening on every account and payout.</p></div>
+        <div class="card soft"><span data-i="phone" style="color:var(--brand)"></span><h4 style="margin-top:10px">Device control</h4><p class="muted small">See and log out any device from settings.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band" style="background:#0b0d17;color:#fff">
+    <div class="wrap grid2" style="gap:48px;align-items:center">
+      <div>
+        <span class="pill lime">For business</span>
+        <h2 style="margin-top:16px;color:#fff">Accept crypto, pay out naira, through one API.</h2>
+        <p style="margin-top:14px;font-size:18px;color:#b9bfd3">Collections, payouts, wallets and cards for platforms, exporters and marketplaces.</p>
+        <div class="row" style="margin-top:24px"><a href="#business" class="btn btn-lime">Explore the API</a><a href="#contact" class="btn" style="color:#fff;border-color:#2a2f45">Talk to sales</a></div>
+      </div>
+      <pre style="background:#121522;border:1px solid #252a3c;border-radius:20px;padding:22px;font-size:14px;line-height:1.7;color:#cfd3e2;margin:0"><code><span style="color:#8c93ab">// Create a naira payout</span>
+POST /v1/payouts
+{
+  <span style="color:#d6ff3c">"amount"</span>: 250000,
+  <span style="color:#d6ff3c">"currency"</span>: "NGN",
+  <span style="color:#d6ff3c">"bank_code"</span>: "058",
+  <span style="color:#d6ff3c">"account_number"</span>: "0123456789",
+  <span style="color:#d6ff3c">"source"</span>: "USDT"
+}
+<span style="color:#3fdc8b">→ 201 { "status": "processing" }</span></code></pre>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap grid2" style="gap:48px">
+      <div><h2>Questions people ask first.</h2><p class="muted" style="margin-top:12px">More in the <a href="#help">help centre</a>.</p></div>
+      <div class="faq">
+        <details open><summary>How long does a naira payout take?</summary><p>Most payouts reach Nigerian banks in about 5 minutes. Some banks take up to 30 minutes at busy times.</p></details>
+        <details><summary>What do I need to verify my account?</summary><p>Your BVN or NIN, a government ID and a selfie. Higher limits ask for proof of address.</p></details>
+        <details><summary>What are the fees?</summary><p>Trades include a small spread shown in the rate. Network fees for crypto withdrawals are shown before you confirm. See <a href="#pricing">pricing</a>.</p></details>
+        <details><summary>Which networks do you support for USDT?</summary><p>TRC20, ERC20, BEP20 and Solana. Always match the network when sending.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PERSONAL ================= -->
+<section class="screen" id="personal" data-title="Personal">
+  <div class="pagehead band"><div class="wrap"><h1>Everything your money needs, in one wallet.</h1><p>Receive from abroad, trade crypto, pay bills and spend in dollars, without switching apps.</p><a href="auth.html#signup" class="btn btn-primary" style="margin-top:24px">Open an account</a></div></div>
+  <div class="band"><div class="wrap stackv" style="gap:64px">
+    <div class="grid2" style="align-items:center;gap:48px">
+      <div><span class="pill brand">Crypto</span><h2 style="margin-top:12px">Buy, sell and swap seven assets.</h2><p class="muted" style="margin-top:12px;font-size:18px">Rates are locked for 30 seconds when you confirm, so the amount you see is the amount you get.</p><ul class="muted" style="margin-top:14px;line-height:2"><li>BTC, ETH, USDT, USDC, SOL, BNB, TRX</li><li>Deposit on TRC20, ERC20, BEP20, Solana and Lightning</li><li>Price alerts and recurring buys</li></ul></div>
+      <div class="card soft" style="padding:28px"><div class="list">
+        <div class="li"><span class="coin c-btc">₿</span><div class="grow"><div class="t">Bitcoin</div><div class="s">BTC</div></div><div class="r"><b class="num">$96,420.00</b><div class="up small">+2.4%</div></div></div>
+        <div class="li"><span class="coin c-eth">Ξ</span><div class="grow"><div class="t">Ethereum</div><div class="s">ETH</div></div><div class="r"><b class="num">$3,418.00</b><div class="down small">−0.8%</div></div></div>
+        <div class="li"><span class="coin c-usdt">T</span><div class="grow"><div class="t">Tether</div><div class="s">USDT</div></div><div class="r"><b class="num">$1.00</b><div class="muted small">0.0%</div></div></div>
+        <div class="li"><span class="coin c-sol">S</span><div class="grow"><div class="t">Solana</div><div class="s">SOL</div></div><div class="r"><b class="num">$212.40</b><div class="up small">+5.1%</div></div></div>
+      </div></div>
+    </div>
+    <div class="grid2" style="align-items:center;gap:48px">
+      <div class="card brand" style="padding:28px"><div class="small" style="opacity:.8">Your USD account</div><div class="kv" style="margin-top:14px"><div><span style="color:#c9cdff">Account name</span><b>Ada Okafor</b></div><div><span style="color:#c9cdff">Account number</span><b class="num">8301 2297 4410</b></div><div><span style="color:#c9cdff">Routing (ACH)</span><b class="num">026 073 150</b></div><div><span style="color:#c9cdff">Bank</span><b>Partner Bank, NY</b></div></div></div>
+      <div><span class="pill brand">USD account</span><h2 style="margin-top:12px">Get paid by clients abroad.</h2><p class="muted" style="margin-top:12px;font-size:18px">Receive ACH and wire payments from Upwork, Deel, Payoneer and US clients. Keep dollars or convert to naira when the rate suits you.</p></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><span data-i="gift" style="color:var(--brand)"></span><h3 style="margin-top:12px">Gift cards to naira</h3><p class="muted" style="margin-top:6px">Upload the card, see the rate up front, get paid once it's checked. Most trades clear in under 15 minutes.</p></div>
+      <div class="card"><span data-i="bolt" style="color:var(--brand)"></span><h3 style="margin-top:12px">Bills and airtime</h3><p class="muted" style="margin-top:6px">MTN, Airtel, Glo, 9mobile, DStv, GOtv, IKEDC, EKEDC and more, paid from any balance.</p></div>
+      <div class="card"><span data-i="piggy" style="color:var(--brand)"></span><h3 style="margin-top:12px">Dollar vaults</h3><p class="muted" style="margin-top:6px">Set a goal, lock USDT for 30 to 365 days and watch it grow. Auto-save weekly or monthly.</p></div>
+      <div class="card"><span data-i="link" style="color:var(--brand)"></span><h3 style="margin-top:12px">Pay links</h3><p class="muted" style="margin-top:6px">One link for invoices and shop orders. Customers pay in crypto, card or bank transfer.</p></div>
+      <div class="card"><span data-i="users" style="color:var(--brand)"></span><h3 style="margin-top:12px">Free @tag transfers</h3><p class="muted" style="margin-top:6px">Send crypto or naira to any BITAJO user instantly and without fees.</p></div>
+      <div class="card"><span data-i="star" style="color:var(--brand)"></span><h3 style="margin-top:12px">Rewards</h3><p class="muted" style="margin-top:6px">Earn cash back when friends you invite complete their first trade.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= BUSINESS ================= -->
+<section class="screen" id="business" data-title="Business">
+  <div class="band" style="background:#0b0d17;color:#fff"><div class="wrap"><span class="pill lime">BITAJO for business</span><h1 style="color:#fff;margin-top:16px;max-width:18ch">Crypto collections and naira payouts for your platform.</h1><p style="color:#b9bfd3;font-size:18px;max-width:58ch;margin-top:14px">One API and dashboard to accept stablecoins, hold USD and pay suppliers, staff and users across Africa.</p><div class="row" style="margin-top:24px"><a href="#contact" class="btn btn-lime">Talk to sales</a><a href="#business" class="btn" style="color:#fff;border-color:#2a2f45" data-toast="API docs open in the developer portal">Read the docs</a></div></div></div>
+  <div class="band"><div class="wrap">
+    <h2>Products</h2>
+    <div class="grid3" style="margin-top:28px">
+      <div class="card"><span data-i="send" style="color:var(--brand)"></span><h3 style="margin-top:12px">Payouts API</h3><p class="muted" style="margin-top:6px">Bulk naira, cedi and shilling payouts funded from stablecoins.</p></div>
+      <div class="card"><span data-i="wallet" style="color:var(--brand)"></span><h3 style="margin-top:12px">Wallets API</h3><p class="muted" style="margin-top:6px">Unique deposit addresses per customer with webhooks on confirmation.</p></div>
+      <div class="card"><span data-i="card" style="color:var(--brand)"></span><h3 style="margin-top:12px">Cards API</h3><p class="muted" style="margin-top:6px">Issue USD virtual cards to your users or team, with spend controls.</p></div>
+      <div class="card"><span data-i="swap" style="color:var(--brand)"></span><h3 style="margin-top:12px">On and off ramp</h3><p class="muted" style="margin-top:6px">Crypto to fiat and fiat to crypto with quoted, locked rates.</p></div>
+      <div class="card"><span data-i="bolt" style="color:var(--brand)"></span><h3 style="margin-top:12px">Bills API</h3><p class="muted" style="margin-top:6px">Airtime, data, power and TV for your users, settled in one balance.</p></div>
+      <div class="card"><span data-i="link" style="color:var(--brand)"></span><h3 style="margin-top:12px">Checkout widget</h3><p class="muted" style="margin-top:6px">Drop-in crypto checkout for websites and invoices.</p></div>
+    </div>
+  </div></div>
+  <div class="band" style="background:var(--surface)"><div class="wrap grid2" style="gap:48px;align-items:center">
+    <div><h2>Built for developers.</h2><ul class="muted" style="line-height:2;margin-top:14px"><li>REST API with idempotency keys</li><li>Signed webhooks for every status change</li><li>Sandbox with test wallets and banks</li><li>SDKs for Node, Python and PHP</li></ul></div>
+    <pre style="background:#0b0d17;border-radius:20px;padding:22px;font-size:14px;line-height:1.7;color:#cfd3e2;margin:0;overflow-x:auto"><code>curl https://api.bitajo.com/v1/wallets \
+  -H "Authorization: Bearer sk_test_…" \
+  -d asset=USDT -d network=TRC20 \
+  -d customer_ref=cus_8821</code></pre>
+  </div></div>
+</section>
+
+<!-- ================= RATES ================= -->
+<section class="screen" id="rates" data-title="Rates">
+  <div class="pagehead band"><div class="wrap"><h1>Today's rates</h1><p>Buy and sell prices in naira, updated every 30 seconds. Our fee is included in the rate.</p></div></div>
+  <div class="band"><div class="wrap panel2">
+    <div class="tablewrap"><table class="stack"><thead><tr><th>Asset</th><th class="n">We buy at</th><th class="n">We sell at</th><th class="n">24h</th><th></th></tr></thead><tbody id="rateRows"></tbody></table></div>
+    <form class="calc" data-calc>
+      <h3>Convert</h3>
+      <div class="stackv" style="margin-top:16px">
+        <label class="f">Amount<input id="rc-amt" data-amt inputmode="decimal" value="1000"></label>
+        <div class="grid2" style="gap:12px">
+          <label class="f">From<select id="rc-from" data-from><option>USDT</option><option>USDC</option><option>BTC</option><option>ETH</option><option>SOL</option><option>BNB</option><option>TRX</option><option>USD</option></select></label>
+          <label class="f">To<select id="rc-to" data-to><option>NGN</option><option>GHS</option><option>KES</option><option>USD</option></select></label>
+        </div>
+        <div class="card soft"><div class="big num" data-out></div><div class="small muted" data-rate></div></div>
+        <a href="auth.html#signup" class="btn btn-primary btn-block">Start trading</a>
+      </div>
+      <p class="note" style="margin-top:12px">Sample rates for the prototype.</p>
+    </form>
+  </div></div>
+</section>
+
+<!-- ================= CARD ================= -->
+<section class="screen" id="card" data-title="Card">
+  <div class="band" style="background:var(--lime);color:#0b0d17"><div class="wrap grid2" style="align-items:center;gap:48px">
+    <div><h1>The USD card for online payments.</h1><p style="font-size:18px;margin-top:14px">Create it in seconds. Fund it from crypto, USD or naira. Spend anywhere Visa and Mastercard are accepted online.</p><a href="auth.html#signup" class="btn btn-primary" style="margin-top:24px">Get your card</a></div>
+    <div class="vcard" style="margin:auto"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">Virtual</span></div><div class="pan">5399 •••• •••• 2041</div><div class="row between small"><span>ADA OKAFOR</span><span>VISA</span></div></div>
+  </div></div>
+  <div class="band"><div class="wrap grid2" style="gap:48px">
+    <div><h2>Card fees</h2><p class="muted" style="margin-top:10px">Simple and shown before you pay.</p></div>
+    <div class="tablewrap"><table><tbody>
+      <tr><td>Card creation</td><td class="n">$2.00</td></tr>
+      <tr><td>Monthly maintenance</td><td class="n">$1.00</td></tr>
+      <tr><td>Funding the card</td><td class="n">1% (min $0.50)</td></tr>
+      <tr><td>Declined transaction</td><td class="n">$0.30</td></tr>
+      <tr><td>Spending limit</td><td class="n">$10,000 / month</td></tr>
+    </tbody></table></div>
+  </div><p class="note wrap" style="margin-top:12px">Sample fees for the prototype; set yours in admin pricing.</p></div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="screen" id="pricing" data-title="Pricing">
+  <div class="pagehead band"><div class="wrap"><h1>Pricing</h1><p>No account fees. You pay only when you move money, and you see it before you confirm.</p></div></div>
+  <div class="band"><div class="wrap">
+    <div class="tablewrap"><table class="stack"><thead><tr><th>Service</th><th>Fee</th><th>Notes</th></tr></thead><tbody>
+      <tr><td>Account, wallets, USD account details</td><td>Free</td><td>No monthly fee</td></tr>
+      <tr><td>Buy, sell, swap crypto</td><td>0.8% spread</td><td>Included in the rate shown</td></tr>
+      <tr><td>@tag transfers</td><td>Free</td><td>Instant, to any BITAJO user</td></tr>
+      <tr><td>Naira bank withdrawal</td><td>₦50</td><td>Free for the first 3 each month</td></tr>
+      <tr><td>Crypto withdrawal</td><td>Network fee</td><td>Shown live before you confirm</td></tr>
+      <tr><td>USD account deposit</td><td>1% (max $20)</td><td>ACH and wire</td></tr>
+      <tr><td>Gift card sale</td><td>In rate</td><td>Rate shown per card and country</td></tr>
+      <tr><td>Bills and airtime</td><td>Free</td><td>Some billers add a convenience fee</td></tr>
+    </tbody></table></div>
+    <div class="grid3" style="margin-top:32px">
+      <div class="card"><h3>Starter</h3><p class="muted">Tier 1, email and phone</p><div class="kpi" style="margin-top:14px"><span class="v">₦200k</span><span class="l">daily limit</span></div></div>
+      <div class="card brand"><h3>Verified</h3><p style="opacity:.85">Tier 2, BVN or NIN + selfie</p><div class="kpi" style="margin-top:14px"><span class="v">₦5m</span><span class="l" style="color:#c9cdff">daily limit</span></div></div>
+      <div class="card"><h3>Pro</h3><p class="muted">Tier 3, proof of address</p><div class="kpi" style="margin-top:14px"><span class="v">₦50m</span><span class="l">daily limit</span></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">Sample fees and limits for the prototype.</p>
+  </div></div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="screen" id="about" data-title="About">
+  <div class="band" style="background:var(--brand);color:#fff"><div class="wrap"><h1 style="color:#fff;max-width:18ch">Money should move as fast as the people who earn it.</h1><p style="font-size:18px;opacity:.88;max-width:60ch;margin-top:16px">BITAJO helps freelancers, traders and families across Africa get paid globally, hold value in dollars and spend locally.</p></div></div>
+  <div class="band"><div class="wrap grid3">
+    <div><h3>Clear prices</h3><p class="muted" style="margin-top:8px">Every rate includes our fee. No hidden spreads at payout.</p></div>
+    <div><h3>Fast by default</h3><p class="muted" style="margin-top:8px">Automated payouts and 24/7 monitoring, so money lands in minutes.</p></div>
+    <div><h3>Built to be safe</h3><p class="muted" style="margin-top:8px">Licensed partners, KYC on every account and funds held in custody.</p></div>
+  </div></div>
+</section>
+
+<!-- ================= HELP ================= -->
+<section class="screen" id="help" data-title="Help">
+  <div class="pagehead band"><div class="wrap"><h1>How can we help?</h1><div class="inputgrp" style="max-width:560px;margin-top:20px"><span class="addon" style="background:var(--bg)" data-i="search"></span><input id="help-q" placeholder="Search articles, e.g. pending withdrawal"></div></div></div>
+  <div class="band"><div class="wrap">
+    <div class="grid3">
+      <a class="hublink" href="#help"><span data-i="user"></span><span><b>Account and verification</b><small>KYC tiers, BVN, limits</small></span></a>
+      <a class="hublink" href="#help"><span data-i="swap"></span><span><b>Trading</b><small>Rates, networks, deposits</small></span></a>
+      <a class="hublink" href="#help"><span data-i="send"></span><span><b>Withdrawals</b><small>Bank payouts, delays</small></span></a>
+      <a class="hublink" href="#help"><span data-i="card"></span><span><b>Cards</b><small>Funding, declines, freeze</small></span></a>
+      <a class="hublink" href="#help"><span data-i="gift"></span><span><b>Gift cards</b><small>Rates, rejections</small></span></a>
+      <a class="hublink" href="#help"><span data-i="shield"></span><span><b>Security</b><small>2FA, PIN, lost phone</small></span></a>
+    </div>
+    <div class="faq" style="margin-top:40px;max-width:820px">
+      <details><summary>I sent crypto on the wrong network. What now?</summary><p>Contact support with the transaction hash. Some networks can be recovered for a fee; others cannot.</p></details>
+      <details><summary>Why is my withdrawal pending?</summary><p>Large or first-time withdrawals may be reviewed. You'll get a notification once it's approved, usually within 30 minutes.</p></details>
+      <details><summary>How do I raise my limits?</summary><p>Go to Settings, then Verification, and complete the next tier.</p></details>
+      <details><summary>Can I reverse a transfer to the wrong bank account?</summary><p>Bank transfers are final. Contact support right away and we'll ask the receiving bank to return it.</p></details>
+    </div>
+    <div class="card soft row between" style="margin-top:32px"><div><h3>Still stuck?</h3><p class="muted">Chat with us 24/7 in the app or send a message.</p></div><a href="#contact" class="btn btn-primary">Contact support</a></div>
+  </div></div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="screen" id="contact" data-title="Contact">
+  <div class="pagehead band"><div class="wrap"><h1>Talk to us</h1><p>Support, partnerships or business accounts. We reply within one working day.</p></div></div>
+  <div class="band"><div class="wrap grid2" style="gap:48px">
+    <form class="stackv" data-toast="Message sent. We'll reply by email.">
+      <div class="grid2" style="gap:12px"><label class="f">Full name<input id="ct-name" required></label><label class="f">Email<input id="ct-email" type="email" required></label></div>
+      <label class="f">Topic<select id="ct-topic"><option>Support</option><option>Business / API</option><option>Partnership</option><option>Press</option></select></label>
+      <label class="f">Message<textarea id="ct-msg" required></textarea></label>
+      <button class="btn btn-primary">Send message</button>
+    </form>
+    <div class="stackv">
+      <div class="card soft"><span data-i="chat" style="color:var(--brand)"></span><h4 style="margin-top:8px">Live chat</h4><p class="muted small">In the app, 24/7</p></div>
+      <div class="card soft"><span data-i="mail" style="color:var(--brand)"></span><h4 style="margin-top:8px">Email</h4><p class="muted small">support@bitajo.com</p></div>
+      <div class="card soft"><span data-i="building" style="color:var(--brand)"></span><h4 style="margin-top:8px">Office</h4><p class="muted small">Lagos, Nigeria (add full address)</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= LEGAL ================= -->
+<section class="screen" id="legal" data-title="Legal">
+  <div class="pagehead band"><div class="wrap"><h1>Legal</h1><p>Placeholder outlines. Replace with text from your counsel before launch.</p></div></div>
+  <div class="band"><div class="wrap" data-tabs>
+    <div class="tabs"><button class="on" data-tab="t">Terms of use</button><button data-tab="p">Privacy policy</button><button data-tab="a">AML and KYC policy</button><button data-tab="c">Cookies</button><button data-tab="r">Risk disclosure</button></div>
+    <div class="tabpane on legal" data-pane="t"><h3>1. Who we are</h3><p>Company name, registration number, registered address and regulators.</p><h3>2. Eligibility</h3><p>Age, residency and verification requirements.</p><h3>3. Services</h3><p>Wallets, trading, USD accounts, cards, gift cards, bills.</p><h3>4. Fees and limits</h3><p>Reference to the pricing page and tier limits.</p><h3>5. Prohibited use</h3><p>Fraud, sanctioned parties, illegal goods.</p><h3>6. Liability and disputes</h3><p>Governing law and how complaints are handled.</p></div>
+    <div class="tabpane legal" data-pane="p"><h3>Data we collect</h3><p>Identity, device, transaction and support data.</p><h3>How we use it</h3><p>To verify you, prevent fraud and provide the service.</p><h3>Your rights</h3><p>Access, correction and deletion under NDPA.</p></div>
+    <div class="tabpane legal" data-pane="a"><h3>Customer due diligence</h3><p>Tiered KYC, sanctions and PEP screening.</p><h3>Monitoring</h3><p>Transaction monitoring and suspicious activity reporting.</p></div>
+    <div class="tabpane legal" data-pane="c"><h3>Cookies we use</h3><p>Essential, analytics and preference cookies.</p></div>
+    <div class="tabpane legal" data-pane="r"><h3>Crypto risk</h3><p>Prices can fall as well as rise. Crypto is not legal tender and may not be protected by deposit insurance.</p></div>
+  </div></div>
+</section>
+
+<!-- shared CTA + footer -->
+<div class="band" style="background:var(--brand);color:#fff">
+  <div class="wrap row between" style="gap:24px">
+    <div><h2 style="color:#fff">Open your free account today.</h2><p style="opacity:.85;margin-top:8px">Takes about 3 minutes. Verification in about 5.</p></div>
+    <div class="row">
+      <a class="storebtn" href="#home" data-toast="App Store link goes here"><svg class="i lg"><use href="#i-phone"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+      <a class="storebtn" href="#home" data-toast="Google Play link goes here"><svg class="i lg"><use href="#i-download"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+      <a href="auth.html#signup" class="btn btn-lime" style="min-height:52px">Sign up on web</a>
+    </div>
+  </div>
+</div>
+<footer class="footer band">
+  <div class="wrap">
+    <div class="cols">
+      <div><a href="#home" class="logo" style="color:#fff" data-logo></a><p style="margin-top:14px;font-size:14px;max-width:32ch">Dollars, crypto and naira in one app.</p></div>
+      <div><h4>Products</h4><ul><li><a href="#personal">Personal</a></li><li><a href="#card">USD card</a></li><li><a href="#rates">Rates</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+      <div><h4>Business</h4><ul><li><a href="#business">API</a></li><li><a href="#business">Payouts</a></li><li><a href="#contact">Sales</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="#help">Help centre</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="#legal">Terms</a></li><li><a href="#legal">Privacy</a></li><li><a href="#legal">AML policy</a></li><li><a href="#legal">Risk disclosure</a></li></ul></div>
+    </div>
+    <div class="divider" style="background:#252a3c;margin:32px 0 20px"></div>
+    <p style="font-size:13px;color:#8c93ab;max-width:90ch">BITAJO is a technology company, not a bank. Banking and custody services are provided by licensed partners. Crypto assets are volatile and not legal tender. © 2026 BITAJO.</p>
+  </div>
+</footer>
+
+<script src="assets/bitajo.js"></script>
+<script>
+{
+  const px = window.BITAJO_PX, ngn = 1598;
+  const assets = [['BTC','Bitcoin','c-btc','₿',2.4],['ETH','Ethereum','c-eth','Ξ',-0.8],['USDT','Tether','c-usdt','T',0],['USDC','USD Coin','c-usdc','$',0],['SOL','Solana','c-sol','S',5.1],['BNB','BNB','c-bnb','B',1.2],['TRX','Tron','c-trx','T',-1.6]];
+  const f = v => '₦'+v.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
+  document.getElementById('rateRows').innerHTML = assets.map(([c,n,cl,g,ch])=>`<tr><td><div class="cellu"><span class="coin sm ${cl}">${g}</span><div><b>${n}</b><span>${c}</span></div></div></td><td class="n">${f(px[c]*ngn*.992)}</td><td class="n">${f(px[c]*ngn*1.008)}</td><td class="n ${ch>0?'up':ch<0?'down':'muted'}">${ch>0?'+':''}${ch.toFixed(1)}%</td><td class="n"><a class="btn btn-sm btn-ghost" href="auth.html#signup">Trade</a></td></tr>`).join('');
+  document.querySelectorAll('table.stack tbody tr').forEach(r=>{const h=[...r.closest('table').querySelectorAll('thead th')].map(t=>t.textContent);[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||'')});
+  const items = assets.map(([c,n,cl,g,ch])=>`<span><span class="coin sm ${cl}">${g}</span><b>${c}/NGN</b><span class="num">${f(px[c]*ngn)}</span><span class="${ch>=0?'up':'down'}">${ch>0?'+':''}${ch.toFixed(1)}%</span></span>`).join('');
+  document.getElementById('tickerTrack').innerHTML = items+items;
+}
+</script>
+</body>
+</html>

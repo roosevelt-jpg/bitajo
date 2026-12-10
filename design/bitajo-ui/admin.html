@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BITAJO admin panel</title>
+<meta name="claude:search" content="Clickable prototype of the BITAJO admin back office: overview metrics and volume chart, user management and user profile, KYC review queue with document viewer, transactions, withdrawal approvals, gift card trade review, rates and spread engine, treasury wallets, cards, bills providers, compliance alerts, support tickets, promotions and broadcasts, reports, staff roles, audit log and platform settings, plus a website CMS with page section editor, live preview, media library with image versions and reset to default, and navigation globals. Dark navigation rail with data tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/bitajo.css">
+</head>
+<body class="admin">
+<div class="shell">
+  <aside class="rail">
+    <a href="#overview" class="logo" data-logo></a>
+    <a class="nav" href="#overview" data-i="chart">Overview</a>
+    <div class="grp">Customers</div>
+    <a class="nav" href="#users" data-i="users">Users</a>
+    <a class="nav" href="#kyc" data-i="id">KYC reviews<span class="badge">14</span></a>
+    <a class="nav" href="#tickets" data-i="chat">Support tickets<span class="badge">6</span></a>
+    <div class="grp">Money movement</div>
+    <a class="nav" href="#transactions" data-i="list">Transactions</a>
+    <a class="nav" href="#withdrawals" data-i="send">Withdrawal approvals<span class="badge">5</span></a>
+    <a class="nav" href="#giftcard-trades" data-i="gift">Gift card trades<span class="badge">9</span></a>
+    <a class="nav" href="#cards-admin" data-i="card">Cards</a>
+    <a class="nav" href="#bills-admin" data-i="bolt">Bills providers</a>
+    <div class="grp">Treasury and pricing</div>
+    <a class="nav" href="#rates" data-i="percent">Rates and fees</a>
+    <a class="nav" href="#treasury" data-i="wallet">Treasury wallets</a>
+    <div class="grp">Risk and growth</div>
+    <a class="nav" href="#compliance" data-i="shield">Compliance alerts<span class="badge">3</span></a>
+    <a class="nav" href="#promotions" data-i="megaphone">Promotions and broadcast</a>
+    <a class="nav" href="#reports" data-i="file">Reports</a>
+    <div class="grp">Website content</div>
+    <a class="nav" href="#content-pages" data-i="layers">Pages</a>
+    <a class="nav" href="#media" data-i="camera">Media library</a>
+    <a class="nav" href="#content-globals" data-i="globe">Navigation and globals</a>
+    <div class="grp">System</div>
+    <a class="nav" href="#staff" data-i="key">Staff and roles</a>
+    <a class="nav" href="#audit" data-i="activity">Audit log</a>
+    <a class="nav" href="#admin-settings" data-i="gear">Platform settings</a>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="iconbtn mobile-only" data-toggle-rail aria-label="Menu" data-i="menu"></button>
+      <div class="search"><input id="adm-search" placeholder="Search users, emails, references, tx hashes"></div>
+      <div style="flex:1"></div>
+      <span class="pill up hide-m">All systems normal</span>
+      <button class="iconbtn" data-theme-toggle aria-label="Toggle theme" data-i="sun"></button>
+      <button class="iconbtn" aria-label="Alerts" data-go="compliance" data-i="bell"><span class="dot"></span></button>
+      <div class="row" style="gap:10px"><span class="avatar">FO</span><span class="hide-m" style="font-size:14px;font-weight:600">Femi O.<br><span class="muted" style="font-weight:400">Operations lead</span></span></div>
+    </header>
+    <main class="content">
+
+<!-- OVERVIEW -->
+<section class="screen" id="overview" data-title="Overview">
+  <div class="pagettl"><div><h1>Good morning, Femi</h1><p>Volume is up 12% on last Thursday. 33 items need a decision.</p></div><div class="seg"><button>Today</button><button class="on">7 days</button><button>30 days</button><button>Custom</button></div></div>
+  <div class="grid4">
+    <div class="card"><div class="kpi"><span class="l">Trade volume</span><span class="v">$2.84m</span><span class="small up">+12.1% vs last week</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Net revenue</span><span class="v">$22,710</span><span class="small up">+8.4%</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">New users</span><span class="v">3,418</span><span class="small up">+5.2% · 61% verified</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Payout success</span><span class="v">99.2%</span><span class="small down">−0.3 pts · 12 failed</span></div></div>
+  </div>
+  <div class="panel2">
+    <div class="card"><div class="row between"><h3>Daily volume (USD)</h3><span class="small muted">Last 14 days</span></div><div class="fig" style="min-height:280px;margin-top:10px" data-chart="bars" data-pts="312,288,340,365,301,276,398,352,330,371,402,388,415,447" data-labels="27,28,29,30,1,2,3,4,5,6,7,8,9,10"></div></div>
+    <div class="card"><h3>Needs a decision</h3><div class="list" style="margin-top:6px">
+      <a class="li" href="#kyc" style="text-decoration:none;color:inherit"><span class="avatar" data-i="id"></span><div class="grow"><div class="t">KYC reviews</div><div class="s">Oldest waiting 42 min</div></div><b>14</b></a>
+      <a class="li" href="#giftcard-trades" style="text-decoration:none;color:inherit"><span class="avatar" data-i="gift"></span><div class="grow"><div class="t">Gift card trades</div><div class="s">SLA 15 min · 2 breached</div></div><b class="down">9</b></a>
+      <a class="li" href="#withdrawals" style="text-decoration:none;color:inherit"><span class="avatar" data-i="send"></span><div class="grow"><div class="t">Withdrawals over limit</div><div class="s">₦41.2m total</div></div><b>5</b></a>
+      <a class="li" href="#compliance" style="text-decoration:none;color:inherit"><span class="avatar" data-i="shield"></span><div class="grow"><div class="t">AML alerts</div><div class="s">1 sanctions near-match</div></div><b class="down">3</b></a>
+      <a class="li" href="#tickets" style="text-decoration:none;color:inherit"><span class="avatar" data-i="chat"></span><div class="grow"><div class="t">Open tickets</div><div class="s">First reply avg 4m 10s</div></div><b>6</b></a>
+    </div></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Volume by product</h3><div style="margin-top:10px">
+      <div class="hbar"><span>Crypto sell</span><div class="bar"><i style="width:100%"></i></div><b class="num">$1.41m</b></div>
+      <div class="hbar"><span>Crypto buy</span><div class="bar"><i style="width:52%"></i></div><b class="num">$0.73m</b></div>
+      <div class="hbar"><span>USD account</span><div class="bar"><i style="width:22%"></i></div><b class="num">$0.31m</b></div>
+      <div class="hbar"><span>Gift cards</span><div class="bar"><i style="width:16%"></i></div><b class="num">$0.22m</b></div>
+      <div class="hbar"><span>Cards</span><div class="bar"><i style="width:8%"></i></div><b class="num">$0.11m</b></div>
+      <div class="hbar"><span>Bills</span><div class="bar"><i style="width:4%"></i></div><b class="num">$0.06m</b></div>
+    </div></div>
+    <div class="card"><h3>Liquidity</h3><div class="kv" style="margin-top:12px"><div><span>NGN payout float</span><b class="num">₦284.1m</b></div><div><span>USDT hot wallet</span><b class="num">412,800</b></div><div><span>BTC hot wallet</span><b class="num">6.12</b></div><div><span>Card issuer balance</span><b class="num warn" style="color:var(--warn)">$18,400 · low</b></div></div><a href="#treasury" class="btn btn-ghost btn-sm" style="margin-top:14px">Open treasury</a></div>
+    <div class="card"><h3>Live rates</h3><div class="kv" style="margin-top:12px"><div><span>USDT buy / sell</span><b class="num">₦1,611 / ₦1,585</b></div><div><span>USD account sell</span><b class="num">₦1,590</b></div><div><span>Amazon US</span><b class="num">₦1,180</b></div><div><span>Last update</span><b>11:10:42</b></div></div><a href="#rates" class="btn btn-ghost btn-sm" style="margin-top:14px">Edit rates</a></div>
+  </div>
+  <p class="note">Sample data for the prototype.</p>
+</section>
+
+<!-- USERS -->
+<section class="screen" id="users" data-title="Users">
+  <div class="pagettl"><div><h1>Users</h1><p>48,210 total · 29,775 verified</p></div><button class="btn btn-ghost" data-toast="Export started" data-i="download">Export CSV</button></div>
+  <div class="row"><input id="u-q" data-filter="userTable" placeholder="Name, email, phone, @tag" style="max-width:320px"><select id="u-tier" style="width:auto"><option>All tiers</option><option>Tier 1</option><option>Tier 2</option><option>Tier 3</option></select><select id="u-st" style="width:auto"><option>Any status</option><option>Active</option><option>Frozen</option><option>Closed</option></select></div>
+  <div class="tablewrap"><table class="stack" id="userTable"><thead><tr><th>User</th><th>Tier</th><th>Status</th><th class="n">Balance</th><th>Joined</th><th>Last active</th></tr></thead><tbody id="userRows"></tbody></table></div>
+</section>
+
+<!-- USER DETAIL -->
+<section class="screen" id="user-detail" data-nav="users" data-title="User">
+  <a href="#users" class="backlink" data-i="left">Users</a>
+  <div class="pagettl"><div class="row"><span class="avatar" style="width:56px;height:56px;font-size:18px">AO</span><div><h1>Ada Okafor</h1><p>@adaokafor · ada@example.com · +234 803 123 4567 · ID U-100482</p></div></div>
+    <div class="row"><button class="btn btn-ghost" data-open="m-adjust" data-i="edit">Adjust balance</button><button class="btn btn-ghost" data-toast="2FA reset, user notified" data-i="key">Reset 2FA</button><button class="btn btn-danger" data-open="m-freeze" data-i="lock">Freeze account</button></div></div>
+  <div class="grid4">
+    <div class="card"><div class="kpi"><span class="l">Total balance</span><span class="v">$4,286.40</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Lifetime volume</span><span class="v">$38,920</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">KYC</span><span class="v">Tier 2</span><span class="small" style="color:var(--warn)">Face match in review</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Risk score</span><span class="v up">Low · 12</span></div></div>
+  </div>
+  <div data-tabs class="card">
+    <div class="tabs"><button class="on" data-tab="bal">Balances</button><button data-tab="tx">Transactions</button><button data-tab="kycd">KYC</button><button data-tab="dev">Devices and logins</button><button data-tab="notes">Notes</button></div>
+    <div class="tabpane on" data-pane="bal" style="padding-top:14px"><div class="tablewrap"><table><thead><tr><th>Wallet</th><th class="n">Available</th><th class="n">Locked</th><th class="n">USD value</th></tr></thead><tbody>
+      <tr><td>USDT</td><td class="n">2,140.00</td><td class="n">0.00</td><td class="n">$2,140.00</td></tr><tr><td>BTC</td><td class="n">0.018200</td><td class="n">0.000000</td><td class="n">$1,754.84</td></tr><tr><td>USD account</td><td class="n">391.56</td><td class="n">0.00</td><td class="n">$391.56</td></tr><tr><td>NGN</td><td class="n">184,250.00</td><td class="n">118,000.00</td><td class="n">$115.30</td></tr><tr><td>Savings</td><td class="n">1,840.00</td><td class="n">1,200.00</td><td class="n">$1,840.00</td></tr>
+    </tbody></table></div></div>
+    <div class="tabpane" data-pane="tx" style="padding-top:14px"><div class="list"><div class="li"><div class="grow"><div class="t">Sold 500 USDT → GTBank</div><div class="s">BTJ-24D9-7781 · Dec 10, 11:02</div></div><span class="pill up">Completed</span></div><div class="li"><div class="grow"><div class="t">Amazon $100 gift card</div><div class="s">GC-4471 · Dec 10, 08:40</div></div><span class="pill warn">Pending</span></div></div></div>
+    <div class="tabpane" data-pane="kycd" style="padding-top:14px"><div class="kv" style="max-width:560px"><div><span>BVN</span><b>222•••••871 · matched</b></div><div><span>ID</span><b>National ID · NIN 5812•••••</b></div><div><span>Face match</span><b>87% · manual review</b></div><div><span>PEP / sanctions</span><b class="up">Clear</b></div></div><a href="#kyc-review" class="btn btn-primary btn-sm" style="margin-top:14px">Open review</a></div>
+    <div class="tabpane" data-pane="dev" style="padding-top:14px"><div class="list"><div class="li"><div class="grow"><div class="t">iPhone 15 · app 3.4.1</div><div class="s">102.89.xx.xx · Lagos · now</div></div></div><div class="li"><div class="grow"><div class="t">Chrome 131 · Windows</div><div class="s">105.112.xx.xx · Lagos · yesterday</div></div><button class="btn btn-sm btn-ghost">Revoke</button></div></div></div>
+    <div class="tabpane" data-pane="notes" style="padding-top:14px"><form class="stackv" data-toast="Note added"><textarea id="u-note" placeholder="Internal note, visible to staff only"></textarea><button class="btn btn-primary btn-sm" style="justify-self:start">Add note</button></form></div>
+  </div>
+</section>
+
+<!-- KYC QUEUE -->
+<section class="screen" id="kyc" data-title="KYC">
+  <div class="pagettl"><div><h1>KYC reviews</h1><p>14 waiting · median review 3m 40s</p></div><div class="seg"><button class="on">Pending</button><button>Approved</button><button>Rejected</button></div></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Applicant</th><th>Tier</th><th>Checks</th><th>Waiting</th><th></th></tr></thead><tbody>
+    <tr><td><div class="cellu"><span class="avatar">AO</span><div><b>Ada Okafor</b><span>National ID</span></div></div></td><td>Tier 2</td><td><span class="pill up">BVN</span> <span class="pill warn">Face 87%</span></td><td class="num">42 min</td><td class="n"><a href="#kyc-review" class="btn btn-sm btn-primary">Review</a></td></tr>
+    <tr><td><div class="cellu"><span class="avatar">IB</span><div><b>Ibrahim Bello</b><span>Passport</span></div></div></td><td>Tier 2</td><td><span class="pill up">NIN</span> <span class="pill up">Face 96%</span></td><td class="num">18 min</td><td class="n"><a href="#kyc-review" class="btn btn-sm btn-primary">Review</a></td></tr>
+    <tr><td><div class="cellu"><span class="avatar">EA</span><div><b>Efua Asante</b><span>Ghana Card</span></div></div></td><td>Tier 2</td><td><span class="pill down">Name mismatch</span></td><td class="num">11 min</td><td class="n"><a href="#kyc-review" class="btn btn-sm btn-primary">Review</a></td></tr>
+    <tr><td><div class="cellu"><span class="avatar">TB</span><div><b>Tunde Bakare</b><span>Utility bill</span></div></div></td><td>Tier 3</td><td><span class="pill up">Address</span></td><td class="num">6 min</td><td class="n"><a href="#kyc-review" class="btn btn-sm btn-primary">Review</a></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- KYC REVIEW -->
+<section class="screen" id="kyc-review" data-nav="kyc" data-title="KYC review">
+  <a href="#kyc" class="backlink" data-i="left">KYC queue</a>
+  <div class="pagettl"><div><h1>Ada Okafor · Tier 2</h1><p>Submitted 42 minutes ago</p></div><div class="row"><button class="btn btn-ghost" data-open="m-reject" data-i="x">Reject</button><button class="btn btn-ghost" data-toast="Asked user to resubmit selfie" data-i="refresh">Request resubmission</button><button class="btn btn-success" data-toast="Approved. User moved to Tier 2." data-go="kyc" data-i="check">Approve</button></div></div>
+  <div class="panel2">
+    <div class="stackv">
+      <div class="grid2">
+        <div><div class="small muted" style="margin-bottom:6px">ID front</div><div class="docview"><div class="ph"></div><div><div style="font-weight:800;margin-bottom:10px">FEDERAL REPUBLIC</div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:40%"></div></div></div></div>
+        <div><div class="small muted" style="margin-bottom:6px">Selfie</div><div class="docview" style="grid-template-columns:1fr;place-items:center;background:linear-gradient(135deg,#d9dcef,#aeb4d6)"><div class="ph" style="width:46%;height:86%;border-radius:50%/45%"></div></div></div>
+      </div>
+      <div class="card"><h3>Extracted vs. provided</h3><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Field</th><th>User entered</th><th>BVN record</th><th>ID document</th></tr></thead><tbody>
+        <tr><td>Name</td><td>Ada Okafor</td><td>OKAFOR ADA CHIDINMA</td><td>OKAFOR ADA C.</td></tr>
+        <tr><td>Date of birth</td><td>18 Apr 1996</td><td>18-04-1996</td><td>18/04/1996</td></tr>
+        <tr><td>Phone</td><td>0803 123 4567</td><td>0803 123 4567</td><td>n/a</td></tr>
+      </tbody></table></div></div>
+    </div>
+    <div class="stackv">
+      <div class="card"><h3>Automated checks</h3><div class="list" style="margin-top:6px">
+        <div class="li"><span class="pill up" data-i="check">Pass</span><div class="grow">BVN name and DOB match</div></div>
+        <div class="li"><span class="pill up" data-i="check">Pass</span><div class="grow">Document not expired</div></div>
+        <div class="li"><span class="pill warn" data-i="alert">Review</span><div class="grow">Face match 87% (threshold 90%)</div></div>
+        <div class="li"><span class="pill up" data-i="check">Pass</span><div class="grow">Liveness check</div></div>
+        <div class="li"><span class="pill up" data-i="check">Pass</span><div class="grow">Sanctions and PEP screening</div></div>
+        <div class="li"><span class="pill up" data-i="check">Pass</span><div class="grow">No duplicate accounts</div></div>
+      </div></div>
+      <div class="card"><h3>Reviewer note</h3><textarea id="kr-note" style="margin-top:10px" placeholder="Why you approved or rejected"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSACTIONS -->
+<section class="screen" id="transactions" data-title="Transactions">
+  <div class="pagettl"><div><h1>Transactions</h1><p>All money movement across products.</p></div><button class="btn btn-ghost" data-toast="Export started" data-i="download">Export</button></div>
+  <div class="row"><input id="t-q" data-filter="admTx" placeholder="Reference, user, hash" style="max-width:300px"><select id="t-p" style="width:auto"><option>All products</option><option>Crypto</option><option>Bank payout</option><option>USD account</option><option>Gift card</option><option>Card</option><option>Bills</option></select><select id="t-s" style="width:auto"><option>Any status</option><option>Completed</option><option>Pending</option><option>Failed</option><option>Reversed</option></select></div>
+  <div class="tablewrap"><table class="stack" id="admTx"><thead><tr><th>Reference</th><th>User</th><th>Type</th><th class="n">Amount</th><th class="n">Fee / margin</th><th>Status</th><th>Time</th></tr></thead><tbody id="admTxRows"></tbody></table></div>
+</section>
+
+<!-- WITHDRAWALS -->
+<section class="screen" id="withdrawals" data-title="Withdrawals">
+  <div class="pagettl"><div><h1>Withdrawal approvals</h1><p>Over ₦5m, first-time destinations or risk-flagged.</p></div><button class="btn btn-primary" data-toast="3 low-risk withdrawals approved" data-i="check">Approve selected</button></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th></th><th>User</th><th>Destination</th><th class="n">Amount</th><th>Reason held</th><th>Risk</th><th></th></tr></thead><tbody>
+    <tr><td><input type="checkbox" class="check" checked aria-label="Select"></td><td>Ibrahim Bello</td><td>Zenith · 22109••••</td><td class="n">₦12,400,000</td><td>Over ₦5m</td><td><span class="pill up">Low</span></td><td class="n"><button class="btn btn-sm btn-success" data-toast="Approved">Approve</button> <button class="btn btn-sm btn-ghost" data-toast="Rejected and refunded">Reject</button></td></tr>
+    <tr><td><input type="checkbox" checked aria-label="Select"></td><td>Kemi Adeyemi</td><td>GTBank · 01188••••</td><td class="n">₦6,050,000</td><td>Over ₦5m</td><td><span class="pill up">Low</span></td><td class="n"><button class="btn btn-sm btn-success" data-toast="Approved">Approve</button> <button class="btn btn-sm btn-ghost">Reject</button></td></tr>
+    <tr><td><input type="checkbox" aria-label="Select"></td><td>Musa Garba</td><td>bc1q9h…x2lp (BTC)</td><td class="n">0.84 BTC</td><td>New address, 2 h old account</td><td><span class="pill down">High</span></td><td class="n"><button class="btn btn-sm btn-ghost" data-go="compliance">Investigate</button></td></tr>
+    <tr><td><input type="checkbox" checked aria-label="Select"></td><td>Grace Eze</td><td>Access · 00912••••</td><td class="n">₦8,900,000</td><td>Over ₦5m</td><td><span class="pill up">Low</span></td><td class="n"><button class="btn btn-sm btn-success" data-toast="Approved">Approve</button> <button class="btn btn-sm btn-ghost">Reject</button></td></tr>
+    <tr><td><input type="checkbox" aria-label="Select"></td><td>Samuel Ojo</td><td>TQ7m…uZo (USDT TRC20)</td><td class="n">14,000 USDT</td><td>Velocity: 4 in 1 h</td><td><span class="pill warn">Medium</span></td><td class="n"><button class="btn btn-sm btn-success" data-toast="Approved">Approve</button> <button class="btn btn-sm btn-ghost">Reject</button></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- GIFT CARD TRADES -->
+<section class="screen" id="giftcard-trades" data-title="Gift cards">
+  <div class="pagettl"><div><h1>Gift card trades</h1><p>9 pending · SLA 15 minutes</p></div><div class="seg"><button class="on">Pending</button><button>Approved</button><button>Rejected</button></div></div>
+  <div class="panel2">
+    <div class="tablewrap"><table class="stack"><thead><tr><th>Trade</th><th>Card</th><th class="n">Value</th><th class="n">Payout</th><th>Waiting</th></tr></thead><tbody>
+      <tr style="background:var(--brand-soft)"><td><b>GC-4471</b><div class="small muted">Ada Okafor</div></td><td>Amazon US · e-code</td><td class="n">$100</td><td class="n">₦118,000</td><td class="num">31 min <span class="pill down">SLA</span></td></tr>
+      <tr><td><b>GC-4473</b><div class="small muted">Chidi Obi</div></td><td>Apple US · physical</td><td class="n">$200</td><td class="n">₦248,000</td><td class="num">17 min <span class="pill down">SLA</span></td></tr>
+      <tr><td><b>GC-4476</b><div class="small muted">Zainab Lawal</div></td><td>Steam US · e-code</td><td class="n">$50</td><td class="n">₦57,500</td><td class="num">9 min</td></tr>
+      <tr><td><b>GC-4478</b><div class="small muted">Kwame Asare</div></td><td>Razer Gold · e-code</td><td class="n">$25</td><td class="n">₦28,000</td><td class="num">4 min</td></tr>
+    </tbody></table></div>
+    <div class="card stackv">
+      <div class="row between"><h3>GC-4471</h3><span class="pill warn">Pending</span></div>
+      <div class="docview" style="background:linear-gradient(135deg,#ffb347,#ff9900);grid-template-columns:1fr;align-content:space-between;color:#111"><b style="font:800 22px var(--display)">amazon</b><div style="background:#fff;padding:8px;border-radius:8px;font:700 14px monospace;text-align:center">AQ7K-X93PLM-8R2T</div></div>
+      <div class="kv small"><div><span>Country / type</span><b>USA · e-code</b></div><div><span>Rate at submit</span><b>₦1,180 / $</b></div><div><span>User trades</span><b>14 · 0 rejected</b></div></div>
+      <label class="f">If rejecting, reason<select id="gc-rr"><option>Code already redeemed</option><option>Invalid code</option><option>Wrong country</option><option>Image unclear</option></select></label>
+      <div class="row"><button class="btn btn-success" data-toast="Approved, ₦118,000 paid to user" data-i="check">Approve and pay</button><button class="btn btn-ghost" data-toast="Approved at adjusted value">Partial</button><button class="btn btn-ghost" data-toast="Rejected, user notified" data-i="x">Reject</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARDS -->
+<section class="screen" id="cards-admin" data-title="Cards">
+  <div class="pagettl"><div><h1>Cards</h1><p>6,204 active virtual cards</p></div><button class="btn btn-primary" data-toast="Issuer top-up request sent" data-i="plus">Top up issuer balance</button></div>
+  <div class="grid4"><div class="card"><div class="kpi"><span class="l">Active cards</span><span class="v">6,204</span></div></div><div class="card"><div class="kpi"><span class="l">Spend (7d)</span><span class="v">$112,480</span></div></div><div class="card"><div class="kpi"><span class="l">Decline rate</span><span class="v">4.1%</span></div></div><div class="card"><div class="kpi"><span class="l">Issuer balance</span><span class="v" style="color:var(--warn)">$18,400</span></div></div></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Card</th><th>User</th><th>Brand</th><th class="n">Balance</th><th>Status</th><th></th></tr></thead><tbody>
+    <tr><td>•••• 2041</td><td>Ada Okafor</td><td>Visa</td><td class="n">$248.10</td><td><span class="pill up">Active</span></td><td class="n"><button class="btn btn-sm btn-ghost" data-toast="Card frozen">Freeze</button></td></tr>
+    <tr><td>•••• 5512</td><td>Chidi Obi</td><td>Mastercard</td><td class="n">$12.00</td><td><span class="pill warn">Frozen by user</span></td><td class="n"><button class="btn btn-sm btn-ghost">View</button></td></tr>
+    <tr><td>•••• 9033</td><td>Musa Garba</td><td>Visa</td><td class="n">$0.00</td><td><span class="pill down">Terminated</span></td><td class="n"><button class="btn btn-sm btn-ghost">View</button></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- BILLS -->
+<section class="screen" id="bills-admin" data-title="Bills">
+  <div class="pagettl"><div><h1>Bills providers</h1><p>Route traffic and switch providers when one degrades.</p></div></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Category</th><th>Primary provider</th><th>Fallback</th><th class="n">Success (1h)</th><th class="n">Commission</th><th>Enabled</th></tr></thead><tbody>
+    <tr><td>Airtime</td><td>Provider A</td><td>Provider B</td><td class="n up">99.6%</td><td class="n">3.0%</td><td><input type="checkbox" class="switch" checked aria-label="Enabled"></td></tr>
+    <tr><td>Data</td><td>Provider A</td><td>Provider B</td><td class="n up">99.1%</td><td class="n">3.5%</td><td><input type="checkbox" class="switch" checked aria-label="Enabled"></td></tr>
+    <tr><td>Electricity</td><td>Provider B</td><td>Provider C</td><td class="n" style="color:var(--warn)">94.8%</td><td class="n">₦100 flat</td><td><input type="checkbox" class="switch" checked aria-label="Enabled"></td></tr>
+    <tr><td>Cable TV</td><td>Provider B</td><td>Provider A</td><td class="n up">98.9%</td><td class="n">1.5%</td><td><input type="checkbox" class="switch" checked aria-label="Enabled"></td></tr>
+    <tr><td>Betting</td><td>Provider C</td><td>None</td><td class="n up">99.4%</td><td class="n">1.0%</td><td><input type="checkbox" class="switch" aria-label="Enabled"></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- RATES -->
+<section class="screen" id="rates" data-title="Rates">
+  <div class="pagettl"><div><h1>Rates and fees</h1><p>Base prices from the market feed. You set the spread.</p></div><button class="btn btn-primary" data-open="m-publish" data-i="check">Publish changes</button></div>
+  <div data-tabs class="card">
+    <div class="tabs"><button class="on" data-tab="crypto">Crypto</button><button data-tab="fx">Fiat (FX)</button><button data-tab="gc">Gift cards</button><button data-tab="fees">Fees</button></div>
+    <div class="tabpane on" data-pane="crypto" style="padding-top:14px"><div class="tablewrap"><table id="rateEdit"><thead><tr><th>Asset</th><th class="n">Market (USD)</th><th class="n">Buy spread %</th><th class="n">Sell spread %</th><th class="n">User buys at (₦)</th><th class="n">User sells at (₦)</th><th>Live</th></tr></thead><tbody id="rateEditRows"></tbody></table></div>
+      <div class="row" style="margin-top:14px"><label class="f" style="max-width:220px">USD/NGN base<input id="re-base" value="1598"></label><label class="f" style="max-width:220px">Feed source<select id="re-src"><option>Aggregated (3 exchanges)</option><option>Exchange A</option><option>Manual</option></select></label><label class="f" style="max-width:220px">Quote lock (seconds)<input id="re-lock" value="30"></label></div></div>
+    <div class="tabpane" data-pane="fx" style="padding-top:14px"><div class="tablewrap"><table><thead><tr><th>Pair</th><th class="n">Buy</th><th class="n">Sell</th><th>Updated</th></tr></thead><tbody><tr><td>USD / NGN</td><td class="n"><input value="1,611" style="width:110px;text-align:right" aria-label="Buy"></td><td class="n"><input value="1,590" style="width:110px;text-align:right" aria-label="Sell"></td><td>11:10</td></tr><tr><td>USD / GHS</td><td class="n"><input value="15.62" style="width:110px;text-align:right" aria-label="Buy"></td><td class="n"><input value="15.21" style="width:110px;text-align:right" aria-label="Sell"></td><td>11:10</td></tr><tr><td>USD / KES</td><td class="n"><input value="130.9" style="width:110px;text-align:right" aria-label="Buy"></td><td class="n"><input value="127.8" style="width:110px;text-align:right" aria-label="Sell"></td><td>11:10</td></tr></tbody></table></div></div>
+    <div class="tabpane" data-pane="gc" style="padding-top:14px"><div class="tablewrap"><table><thead><tr><th>Card</th><th>Country</th><th>Type</th><th class="n">Rate (₦ per $)</th><th>Active</th></tr></thead><tbody><tr><td>Amazon</td><td>USA</td><td>E-code</td><td class="n"><input value="1,180" style="width:110px;text-align:right" aria-label="Rate"></td><td><input type="checkbox" class="switch" checked aria-label="Active"></td></tr><tr><td>Apple</td><td>USA</td><td>Physical</td><td class="n"><input value="1,240" style="width:110px;text-align:right" aria-label="Rate"></td><td><input type="checkbox" class="switch" checked aria-label="Active"></td></tr><tr><td>Steam</td><td>USA</td><td>E-code</td><td class="n"><input value="1,150" style="width:110px;text-align:right" aria-label="Rate"></td><td><input type="checkbox" class="switch" checked aria-label="Active"></td></tr><tr><td>Google Play</td><td>USA</td><td>E-code</td><td class="n"><input value="980" style="width:110px;text-align:right" aria-label="Rate"></td><td><input type="checkbox" class="switch" aria-label="Active"></td></tr></tbody></table></div><button class="btn btn-ghost btn-sm" style="margin-top:12px" data-i="plus">Add card type</button></div>
+    <div class="tabpane" data-pane="fees" style="padding-top:14px"><div class="grid3">
+      <label class="f">Naira withdrawal fee<div class="inputgrp"><span class="addon">₦</span><input value="50"></div></label>
+      <label class="f">Free withdrawals per month<input value="3"></label>
+      <label class="f">USD deposit fee<div class="inputgrp"><input value="1"><span class="addon">% max $20</span></div></label>
+      <label class="f">Card creation<div class="inputgrp"><span class="addon">$</span><input value="2.00"></div></label>
+      <label class="f">Card monthly fee<div class="inputgrp"><span class="addon">$</span><input value="1.00"></div></label>
+      <label class="f">Card funding<div class="inputgrp"><input value="1"><span class="addon">%</span></div></label>
+    </div></div>
+  </div>
+</section>
+
+<!-- TREASURY -->
+<section class="screen" id="treasury" data-title="Treasury">
+  <div class="pagettl"><div><h1>Treasury wallets</h1><p>Hot wallets refill from cold storage when they fall below target.</p></div><button class="btn btn-primary" data-open="m-sweep" data-i="swap">Move funds</button></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Wallet</th><th>Network</th><th class="n">Hot</th><th class="n">Cold</th><th>Hot vs target</th><th class="n">User liabilities</th></tr></thead><tbody id="treasRows"></tbody></table></div>
+  <div class="grid3">
+    <div class="card"><h3>NGN payout float</h3><div class="kpi" style="margin-top:8px"><span class="v">₦284.1m</span><span class="small muted">Across 2 payout partners · covers ~2.4 days</span></div></div>
+    <div class="card"><h3>USD account pool</h3><div class="kpi" style="margin-top:8px"><span class="v">$1.92m</span><span class="small muted">Partner bank, segregated</span></div></div>
+    <div class="card"><h3>Proof of reserves</h3><div class="kpi" style="margin-top:8px"><span class="v up">104.6%</span><span class="small muted">Assets ÷ liabilities, today</span></div></div>
+  </div>
+</section>
+
+<!-- COMPLIANCE -->
+<section class="screen" id="compliance" data-title="Compliance">
+  <div class="pagettl"><div><h1>Compliance alerts</h1><p>Transaction monitoring, sanctions screening and reports.</p></div><button class="btn btn-ghost" data-toast="STR draft created" data-i="file">File STR</button></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Alert</th><th>User</th><th>Rule</th><th>Severity</th><th>Assigned</th><th></th></tr></thead><tbody>
+    <tr><td><b>AML-882</b><div class="small muted">12 min ago</div></td><td>Musa Garba</td><td>New account, large BTC withdrawal to unhosted wallet</td><td><span class="pill down">High</span></td><td>Unassigned</td><td class="n"><button class="btn btn-sm btn-primary" data-toast="Assigned to you">Take</button></td></tr>
+    <tr><td><b>AML-881</b><div class="small muted">1 h ago</div></td><td>J. Okon</td><td>Sanctions list near-match (82%)</td><td><span class="pill down">High</span></td><td>Femi O.</td><td class="n"><button class="btn btn-sm btn-ghost" data-toast="Marked false positive">Clear</button> <button class="btn btn-sm btn-danger" data-toast="Account frozen">Freeze</button></td></tr>
+    <tr><td><b>AML-879</b><div class="small muted">3 h ago</div></td><td>Samuel Ojo</td><td>Structuring: 6 payouts just under ₦5m</td><td><span class="pill warn">Medium</span></td><td>Bola K.</td><td class="n"><button class="btn btn-sm btn-ghost">Open</button></td></tr>
+  </tbody></table></div>
+  <div class="card"><h3>Monitoring rules</h3><div class="list" style="margin-top:6px">
+    <label class="li"><div class="grow"><div class="t">Withdrawal over ₦5m needs approval</div></div><input type="checkbox" class="switch" checked></label>
+    <label class="li"><div class="grow"><div class="t">New device + withdrawal within 24 h</div></div><input type="checkbox" class="switch" checked></label>
+    <label class="li"><div class="grow"><div class="t">More than 3 payouts in 1 hour</div></div><input type="checkbox" class="switch" checked></label>
+    <label class="li"><div class="grow"><div class="t">Deposits from high-risk addresses (chain analysis)</div></div><input type="checkbox" class="switch" checked></label>
+  </div></div>
+</section>
+
+<!-- TICKETS -->
+<section class="screen" id="tickets" data-title="Tickets">
+  <div class="pagettl"><div><h1>Support tickets</h1><p>6 open · first reply avg 4m 10s · CSAT 4.7</p></div></div>
+  <div class="panel2">
+    <div class="tablewrap"><table class="stack"><thead><tr><th>Ticket</th><th>User</th><th>Topic</th><th>Status</th><th>Age</th></tr></thead><tbody>
+      <tr style="background:var(--brand-soft)"><td><b>T-2291</b></td><td>Ada Okafor</td><td>Gift card pending</td><td><span class="pill warn">Open</span></td><td>22 min</td></tr>
+      <tr><td><b>T-2290</b></td><td>Chidi Obi</td><td>Card declined</td><td><span class="pill warn">Open</span></td><td>40 min</td></tr>
+      <tr><td><b>T-2288</b></td><td>Efua Asante</td><td>KYC rejected</td><td><span class="pill brand">Waiting on user</span></td><td>2 h</td></tr>
+      <tr><td><b>T-2284</b></td><td>Kemi Adeyemi</td><td>Withdrawal delay</td><td><span class="pill up">Resolved</span></td><td>5 h</td></tr>
+    </tbody></table></div>
+    <div class="card stackv">
+      <div class="row between"><h3>T-2291 · Ada Okafor</h3><select style="width:auto;min-height:36px;padding:4px 10px"><option>Open</option><option>Waiting on user</option><option>Resolved</option></select></div>
+      <div style="background:var(--surface);padding:12px 14px;border-radius:14px">My Amazon card trade has been pending for 20 minutes.</div>
+      <div style="background:var(--brand-soft);padding:12px 14px;border-radius:14px">Thanks. Trade GC-4471 is with a reviewer now. You'll be paid within 10 minutes.<div class="small muted">Bola K. · agent</div></div>
+      <textarea placeholder="Reply to user"></textarea>
+      <div class="row"><select style="width:auto"><option>Insert macro…</option><option>Gift card in review</option><option>Wrong network deposit</option></select><button class="btn btn-primary" data-toast="Reply sent">Send reply</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMOTIONS -->
+<section class="screen" id="promotions" data-title="Promotions">
+  <div class="pagettl"><div><h1>Promotions and broadcast</h1></div></div>
+  <div class="grid2">
+    <form class="card stackv" data-toast="Referral settings saved"><h3>Referral programme</h3>
+      <div class="grid2" style="gap:12px"><label class="f">Referrer reward<div class="inputgrp"><span class="addon">$</span><input value="5"></div></label><label class="f">New user reward<div class="inputgrp"><span class="addon">$</span><input value="5"></div></label></div>
+      <label class="f">Qualifying trade<div class="inputgrp"><span class="addon">$</span><input value="50"></div></label>
+      <label class="row between"><span>Programme live</span><input type="checkbox" class="switch" checked></label>
+      <button class="btn btn-primary" style="justify-self:start">Save</button></form>
+    <form class="card stackv" data-toast="Broadcast scheduled"><h3>Send a broadcast</h3>
+      <label class="f">Audience<select><option>All users (48,210)</option><option>Verified, inactive 30 days (8,102)</option><option>Tier 1 only (18,435)</option><option>Card holders (6,204)</option></select></label>
+      <div class="row" style="gap:14px"><label class="check"><input type="checkbox" checked> Push</label><label class="check"><input type="checkbox" checked> Email</label><label class="check"><input type="checkbox"> In-app banner</label></div>
+      <label class="f">Title<input value="Zero fees on USDT sells this weekend"></label>
+      <label class="f">Message<textarea>Sell USDT with no withdrawal fee from Friday to Sunday.</textarea></label>
+      <label class="f">Send at<input type="datetime-local" value="2026-12-12T09:00"></label>
+      <button class="btn btn-primary" style="justify-self:start">Schedule</button></form>
+  </div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Promo code</th><th>Offer</th><th class="n">Used</th><th>Ends</th><th>Status</th></tr></thead><tbody>
+    <tr><td><b>DETTY26</b></td><td>No sell fee up to $500</td><td class="n">1,204 / 5,000</td><td>Jan 2, 2027</td><td><span class="pill up">Live</span></td></tr>
+    <tr><td><b>CARD0</b></td><td>Free card creation</td><td class="n">612 / 1,000</td><td>Dec 31, 2026</td><td><span class="pill up">Live</span></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- REPORTS -->
+<section class="screen" id="reports" data-title="Reports">
+  <div class="pagettl"><div><h1>Reports</h1><p>Scheduled and on-demand exports.</p></div></div>
+  <div class="grid3">
+    <div class="card"><span data-i="chart" style="color:var(--brand)"></span><h3 style="margin-top:10px">Revenue by product</h3><p class="muted small">Daily, weekly, monthly</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" data-toast="Report generating">Generate</button></div>
+    <div class="card"><span data-i="wallet" style="color:var(--brand)"></span><h3 style="margin-top:10px">Customer liabilities</h3><p class="muted small">Balances per asset, end of day</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" data-toast="Report generating">Generate</button></div>
+    <div class="card"><span data-i="shield" style="color:var(--brand)"></span><h3 style="margin-top:10px">Regulatory returns</h3><p class="muted small">CTR, STR and KYC statistics</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" data-toast="Report generating">Generate</button></div>
+    <div class="card"><span data-i="users" style="color:var(--brand)"></span><h3 style="margin-top:10px">User growth and cohorts</h3><p class="muted small">Sign-ups, activation, retention</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" data-toast="Report generating">Generate</button></div>
+    <div class="card"><span data-i="gift" style="color:var(--brand)"></span><h3 style="margin-top:10px">Gift card P&amp;L</h3><p class="muted small">Buy vs. resale margin</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" data-toast="Report generating">Generate</button></div>
+    <div class="card"><span data-i="send" style="color:var(--brand)"></span><h3 style="margin-top:10px">Payout reconciliation</h3><p class="muted small">Ledger vs. partner statements</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" data-toast="Report generating">Generate</button></div>
+  </div>
+</section>
+
+<!-- STAFF -->
+<section class="screen" id="staff" data-title="Staff">
+  <div class="pagettl"><div><h1>Staff and roles</h1></div><button class="btn btn-primary" data-open="m-invite" data-i="plus">Invite staff</button></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>2FA</th><th>Last active</th><th></th></tr></thead><tbody>
+    <tr><td><div class="cellu"><span class="avatar">FO</span><div><b>Femi O.</b><span>femi@bitajo.com</span></div></div></td><td>Super admin</td><td><span class="pill up">On</span></td><td>Now</td><td class="n"><button class="btn btn-sm btn-ghost">Edit</button></td></tr>
+    <tr><td><div class="cellu"><span class="avatar">BK</span><div><b>Bola K.</b><span>bola@bitajo.com</span></div></div></td><td>Compliance officer</td><td><span class="pill up">On</span></td><td>4 min ago</td><td class="n"><button class="btn btn-sm btn-ghost">Edit</button></td></tr>
+    <tr><td><div class="cellu"><span class="avatar">NU</span><div><b>Ngozi U.</b><span>ngozi@bitajo.com</span></div></div></td><td>Support agent</td><td><span class="pill up">On</span></td><td>12 min ago</td><td class="n"><button class="btn btn-sm btn-ghost">Edit</button></td></tr>
+    <tr><td><div class="cellu"><span class="avatar">DA</span><div><b>David A.</b><span>david@bitajo.com</span></div></div></td><td>Finance</td><td><span class="pill down">Off</span></td><td>2 days ago</td><td class="n"><button class="btn btn-sm btn-ghost">Edit</button></td></tr>
+  </tbody></table></div>
+  <div class="card"><h3>Permissions by role</h3><div class="tablewrap" style="margin-top:10px"><table class="matrix"><thead><tr><th>Permission</th><th>Super admin</th><th>Operations</th><th>Compliance</th><th>Finance</th><th>Support</th></tr></thead><tbody id="permRows"></tbody></table></div></div>
+</section>
+
+<!-- AUDIT -->
+<section class="screen" id="audit" data-title="Audit log">
+  <div class="pagettl"><div><h1>Audit log</h1><p>Every staff action, kept for 7 years.</p></div><input id="au-q" data-filter="auditT" placeholder="Filter" style="max-width:260px"></div>
+  <div class="tablewrap"><table class="stack" id="auditT"><thead><tr><th>Time</th><th>Staff</th><th>Action</th><th>Target</th><th>IP</th></tr></thead><tbody>
+    <tr><td class="num">11:09:12</td><td>Femi O.</td><td>Changed USDT sell spread 0.7% → 0.8%</td><td>Rates</td><td class="num">41.58.xx.xx</td></tr>
+    <tr><td class="num">11:02:40</td><td>Bola K.</td><td>Cleared alert AML-878 as false positive</td><td>Samuel Ojo</td><td class="num">41.58.xx.xx</td></tr>
+    <tr><td class="num">10:51:03</td><td>Ngozi U.</td><td>Viewed KYC documents</td><td>Ada Okafor</td><td class="num">102.89.xx.xx</td></tr>
+    <tr><td class="num">10:44:19</td><td>Femi O.</td><td>Approved withdrawal ₦12.4m</td><td>Ibrahim Bello</td><td class="num">41.58.xx.xx</td></tr>
+    <tr><td class="num">10:12:55</td><td>David A.</td><td>Moved 50,000 USDT cold → hot</td><td>Treasury</td><td class="num">41.58.xx.xx</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- CMS: PAGES -->
+<section class="screen" id="content-pages" data-title="Pages">
+  <div class="pagettl"><div><h1>Pages</h1><p>Every public page is built from sections you can edit, reorder, hide or reset.</p></div><button class="btn btn-primary" data-toast="New page created from Marketing template" data-i="plus">New page</button></div>
+  <div class="row"><input id="cp-q" data-filter="cpTable" placeholder="Search pages" style="max-width:300px"><select style="width:auto"><option>All statuses</option><option>Published</option><option>Draft changes</option><option>Scheduled</option></select></div>
+  <div class="tablewrap"><table class="stack" id="cpTable"><thead><tr><th>Page</th><th>Status</th><th class="n">Sections</th><th>Last edited</th><th></th></tr></thead><tbody id="cpRows"></tbody></table></div>
+</section>
+
+<!-- CMS: EDITOR -->
+<section class="screen" id="content-editor" data-nav="content-pages" data-title="Edit page">
+  <a href="#content-pages" class="backlink" data-i="left">Pages</a>
+  <div class="pagettl"><div><h1>Home</h1><p>/ · Published Dec 8 · draft changes by Femi O. 4 min ago</p></div>
+    <div class="row"><button class="btn btn-ghost" data-open="m-revisions" data-i="clock">Revisions</button><button class="btn btn-ghost" data-toast="Preview opened in a new tab" data-i="eye">Preview</button><button class="btn btn-ghost" data-toast="Draft saved">Save draft</button><button class="btn btn-ghost" data-open="m-schedule" data-i="clock">Schedule</button><button class="btn btn-primary" data-toast="Published. Live in a few seconds." data-i="check">Publish</button></div></div>
+  <div style="display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start" class="cmsgrid">
+    <div class="card" style="padding:12px">
+      <div class="row between" style="padding:4px 6px 10px"><b>Sections</b><button class="btn btn-sm btn-ghost" data-open="m-addsection" data-i="plus">Add</button></div>
+      <div class="list" id="secList"></div>
+    </div>
+    <form class="card stackv" data-toast="Section saved to draft">
+      <div class="row between"><div><span class="pill brand">hero</span><h3 style="margin-top:6px">Hero</h3></div><button type="button" class="btn btn-sm btn-ghost" data-toast="Section reset to default copy and images" data-i="refresh">Reset to default</button></div>
+      <label class="f">Badge<input id="ce-badge" value="New: virtual USD cards for online payments"></label>
+      <label class="f">Headline<input id="ce-h" value="Your dollars, crypto and naira in one app."></label>
+      <label class="f">Lead<textarea id="ce-lead">Get paid in USD, hold stablecoins, convert at clear rates and cash out to any Nigerian bank in minutes.</textarea></label>
+      <div class="grid2" style="gap:12px"><label class="f">Primary button<input value="Create free account"></label><label class="f">Link<input value="/signup"></label><label class="f">Secondary button<input value="See today's rates"></label><label class="f">Link<input value="/rates"></label></div>
+      <div class="f" style="font-size:14px;font-weight:600">Hero visual
+        <div class="row" style="gap:12px;align-items:center;margin-top:6px"><div class="mthumb" style="width:96px;height:96px"><span class="phone" style="width:46px;padding:3px;border-radius:12px"><span class="scr" style="border-radius:9px;display:block;height:100%;background:#2433ff"></span></span></div><div class="stackv" style="gap:6px"><b class="small">home.hero.phone.webp</b><span class="small muted">Seeded default · 1320×2780</span><div class="row" style="gap:6px"><button type="button" class="btn btn-sm btn-ghost" data-go="media">Replace</button><button type="button" class="btn btn-sm btn-ghost" data-toast="Image reset to default">Reset</button></div></div></div>
+      </div>
+      <label class="f">Trust points<textarea>Licensed partners, KYC verified
+Payouts in about 5 minutes
+2FA and cold storage</textarea><span class="hint">One per line</span></label>
+      <div class="grid2" style="gap:12px"><label class="f">Background<select><option>Brand (cobalt)</option><option>White</option><option>Ink</option><option>Lime</option></select></label><label class="f">Spacing<select><option>Large</option><option>Medium</option><option>Small</option></select></label></div>
+      <button class="btn btn-primary" style="justify-self:start">Save section</button>
+    </form>
+    <div class="card" style="padding:12px;position:sticky;top:88px">
+      <div class="row between" style="padding:4px 6px 10px"><b>Live preview</b><div class="seg"><button class="on">Desktop</button><button>Tablet</button><button>Phone</button></div></div>
+      <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
+        <div style="background:#2433ff;color:#fff;padding:22px;display:grid;gap:10px"><span class="pill lime" style="justify-self:start;font-size:11px">New: virtual USD cards</span><div style="font:800 26px/1.05 var(--display)">Your dollars, crypto and naira in one app.</div><div style="font-size:13px;opacity:.85">Get paid in USD, hold stablecoins, convert at clear rates and cash out in minutes.</div><div class="row" style="gap:6px"><span class="btn btn-lime btn-sm">Create free account</span></div></div>
+        <div style="background:#0b0d17;height:26px"></div>
+        <div style="padding:14px;display:grid;gap:8px"><div class="bar"><i style="width:70%;background:var(--surface2)"></i></div><div class="bar"><i style="width:45%;background:var(--surface2)"></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CMS: MEDIA -->
+<section class="screen" id="media" data-title="Media library">
+  <div class="pagettl"><div><h1>Media library</h1><p>Seeded demo images stay here forever. Replace them any time and reset with one click.</p></div><label class="btn btn-primary" data-i="upload">Upload<input type="file" id="md-up" multiple accept="image/*" style="display:none"></label></div>
+  <div class="row"><input id="md-q" placeholder="Search by name, tag or key" style="max-width:300px"><div class="seg"><button class="on">All</button><button>Seeded</button><button>Uploaded</button><button>Unused</button></div><select style="width:auto"><option>All folders</option><option>marketing</option><option>cards</option><option>coins</option><option>giftcards</option><option>billers</option><option>kyc</option><option>email</option></select></div>
+  <div class="panel2">
+    <div class="mgrid" id="mediaGrid"></div>
+    <div class="card stackv" style="position:sticky;top:88px">
+      <div class="mthumb" style="aspect-ratio:16/10;height:auto"><div class="vcard" style="max-width:240px;transform:rotate(-4deg)"><div class="row between small"><b>bitajo</b><b>Virtual</b></div><div class="pan" style="font-size:14px">5399 •••• 2041</div><div class="small">VISA</div></div></div>
+      <div><b>card.visual.cobalt.webp</b><div class="small muted">key: card.visual.cobalt · 1600×1010 · 84 KB · seeded</div></div>
+      <label class="f">Alt text<input id="md-alt" value="BITAJO virtual Visa card in cobalt"></label>
+      <label class="f">Tags<input value="card, hero, marketing"></label>
+      <div class="small"><b>Used on</b><div class="muted">Home › Card spotlight · Card › Hero · Sign up side panel</div></div>
+      <div class="row"><label class="btn btn-primary btn-sm" data-i="upload">Replace<input type="file" style="display:none" accept="image/*"></label><button class="btn btn-ghost btn-sm" data-toast="Restored the seeded default image" data-i="refresh">Reset to default</button><button class="btn btn-ghost btn-sm" data-open="m-versions" data-i="clock">Versions (2)</button></div>
+      <p class="note">Seeded images can be replaced or reset, never deleted.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CMS: GLOBALS -->
+<section class="screen" id="content-globals" data-title="Globals">
+  <div class="pagettl"><div><h1>Navigation and globals</h1><p>Header, footer, announcement bar and contact details shown on every page.</p></div><button class="btn btn-primary" data-toast="Globals published">Publish</button></div>
+  <div class="grid2">
+    <div class="card stackv"><h3>Header links</h3><div class="list" id="navList"></div><button class="btn btn-ghost btn-sm" style="justify-self:start" data-i="plus">Add link</button></div>
+    <div class="card stackv"><h3>Announcement bar</h3>
+      <label class="row between"><span>Show on site</span><input type="checkbox" class="switch" checked></label>
+      <label class="f">Text<input value="Zero fees on USDT sells this weekend"></label>
+      <div class="grid2" style="gap:12px"><label class="f">Link<input value="/pricing"></label><label class="f">Ends<input type="date" value="2026-12-14"></label></div></div>
+    <div class="card stackv"><h3>Contact and app links</h3>
+      <label class="f">Support email<input value="support@bitajo.com"></label>
+      <label class="f">App Store URL<input placeholder="https://apps.apple.com/…"></label>
+      <label class="f">Google Play URL<input placeholder="https://play.google.com/…"></label></div>
+    <div class="card stackv"><h3>Footer disclaimer</h3><textarea>BITAJO is a technology company, not a bank. Banking and custody services are provided by licensed partners. Crypto assets are volatile and not legal tender.</textarea><button class="btn btn-ghost btn-sm" style="justify-self:start" data-toast="Reset to default text" data-i="refresh">Reset to default</button></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="admin-settings" data-title="Settings">
+  <div class="pagettl"><div><h1>Platform settings</h1></div><button class="btn btn-primary" data-toast="Settings saved">Save</button></div>
+  <div class="grid2">
+    <div class="card stackv"><h3>Feature switches</h3>
+      <label class="row between"><span>Crypto buy and sell</span><input type="checkbox" class="switch" checked></label>
+      <label class="row between"><span>Naira withdrawals</span><input type="checkbox" class="switch" checked></label>
+      <label class="row between"><span>Gift card trades</span><input type="checkbox" class="switch" checked></label>
+      <label class="row between"><span>Virtual cards</span><input type="checkbox" class="switch" checked></label>
+      <label class="row between"><span>New sign-ups</span><input type="checkbox" class="switch" checked></label>
+      <label class="row between"><span><b>Maintenance mode</b><br><span class="small muted">Shows a banner and pauses money movement</span></span><input type="checkbox" class="switch"></label>
+    </div>
+    <div class="card"><h3>Limits by tier (₦)</h3><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Tier</th><th class="n">Daily</th><th class="n">Monthly</th></tr></thead><tbody>
+      <tr><td>Tier 1</td><td class="n"><input value="200,000" style="width:130px;text-align:right" aria-label="Daily"></td><td class="n"><input value="1,000,000" style="width:130px;text-align:right" aria-label="Monthly"></td></tr>
+      <tr><td>Tier 2</td><td class="n"><input value="5,000,000" style="width:130px;text-align:right" aria-label="Daily"></td><td class="n"><input value="50,000,000" style="width:130px;text-align:right" aria-label="Monthly"></td></tr>
+      <tr><td>Tier 3</td><td class="n"><input value="50,000,000" style="width:130px;text-align:right" aria-label="Daily"></td><td class="n"><input value="No cap" style="width:130px;text-align:right" aria-label="Monthly"></td></tr>
+    </tbody></table></div></div>
+    <div class="card stackv"><h3>Supported assets and networks</h3>
+      <div class="row" style="gap:8px"><span class="pill">BTC · Bitcoin, Lightning</span><span class="pill">ETH · Ethereum</span><span class="pill">USDT · TRC20, ERC20, BEP20, Solana</span><span class="pill">USDC · ERC20, Solana</span><span class="pill">SOL</span><span class="pill">BNB · BEP20</span><span class="pill">TRX</span></div>
+      <button class="btn btn-ghost btn-sm" style="justify-self:start" data-i="plus">Add asset</button></div>
+    <div class="card stackv"><h3>Admin security</h3>
+      <label class="row between"><span>Require 2FA for all staff</span><input type="checkbox" class="switch" checked></label>
+      <label class="row between"><span>Office IP allow-list</span><input type="checkbox" class="switch" checked></label>
+      <label class="row between"><span>Two-person approval above ₦20m</span><input type="checkbox" class="switch" checked></label>
+      <label class="f">Session timeout<select><option>15 minutes</option><option>30 minutes</option><option>1 hour</option></select></label></div>
+  </div>
+</section>
+
+    </main>
+    <nav class="tabbar">
+      <a href="#overview" data-i="chart">Overview</a>
+      <a href="#users" data-i="users">Users</a>
+      <a href="#kyc" data-i="id">KYC</a>
+      <a href="#transactions" data-i="list">Txns</a>
+      <a href="#rates" data-i="percent">Rates</a>
+    </nav>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="m-reject"><form class="box stackv" data-toast="KYC rejected, user notified">
+  <h3>Reject verification</h3>
+  <label class="f">Reason shown to user<select><option>Photo is blurry or cut off</option><option>Name doesn't match BVN</option><option>Document expired</option><option>Selfie doesn't match ID</option><option>Suspected fraud (no reason shown)</option></select></label>
+  <label class="check"><input type="checkbox" checked> Allow user to resubmit</label>
+  <button class="btn btn-danger" data-close>Reject</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-freeze"><form class="box stackv" data-toast="Account frozen">
+  <h3>Freeze Ada Okafor's account?</h3><p class="muted">The user can log in but can't move money. They'll be told to contact support.</p>
+  <label class="f">Reason (internal)<textarea></textarea></label>
+  <button class="btn btn-danger" data-close>Freeze account</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-adjust"><form class="box stackv" data-toast="Adjustment sent for second approval">
+  <h3>Adjust balance</h3>
+  <div class="grid2" style="gap:12px"><label class="f">Wallet<select><option>NGN</option><option>USDT</option><option>BTC</option><option>USD</option></select></label><label class="f">Direction<select><option>Credit</option><option>Debit</option></select></label></div>
+  <label class="f">Amount<input value="2,500"></label>
+  <label class="f">Reason<select><option>Failed payout refund</option><option>Goodwill credit</option><option>Duplicate credit reversal</option></select></label>
+  <p class="note">Needs a second admin to approve. Logged in the audit trail.</p>
+  <button class="btn btn-primary" data-close>Submit for approval</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-publish"><div class="box stackv">
+  <h3>Publish new rates?</h3><p class="muted">USDT sell spread 0.7% → 0.8%. Quotes already locked by users keep their old rate.</p>
+  <button class="btn btn-primary" data-close data-toast="Rates published">Publish</button><button class="btn btn-ghost" data-close>Cancel</button>
+</div></div>
+<div class="modal" id="m-sweep"><form class="box stackv" data-toast="Transfer queued for 2 signers">
+  <h3>Move funds</h3>
+  <div class="grid2" style="gap:12px"><label class="f">From<select><option>Cold · USDT TRC20</option><option>Hot · USDT TRC20</option></select></label><label class="f">To<select><option>Hot · USDT TRC20</option><option>Cold · USDT TRC20</option></select></label></div>
+  <label class="f">Amount<input value="100,000"></label>
+  <p class="note">Cold storage moves need 2 of 3 signers.</p>
+  <button class="btn btn-primary" data-close>Request transfer</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-addsection"><div class="box wide stackv">
+  <h3>Add a section</h3>
+  <div class="grid3" style="gap:10px" data-choices>
+    <div class="choice on" data-choice><span data-i="star"></span><b>Hero</b></div><div class="choice" data-choice><span data-i="layers"></span><b>Feature grid</b></div><div class="choice" data-choice><span data-i="list"></span><b>Steps</b></div>
+    <div class="choice" data-choice><span data-i="card"></span><b>Spotlight</b></div><div class="choice" data-choice><span data-i="trend"></span><b>Rate calculator</b></div><div class="choice" data-choice><span data-i="help"></span><b>FAQ list</b></div>
+    <div class="choice" data-choice><span data-i="code"></span><b>Code sample</b></div><div class="choice" data-choice><span data-i="percent"></span><b>Price table</b></div><div class="choice" data-choice><span data-i="megaphone"></span><b>CTA band</b></div>
+    <div class="choice" data-choice><span data-i="file"></span><b>Rich text</b></div><div class="choice" data-choice><span data-i="camera"></span><b>Image</b></div><div class="choice" data-choice><span data-i="shield"></span><b>Icon cards</b></div>
+  </div>
+  <button class="btn btn-primary" data-close data-toast="Section added to draft">Add section</button>
+</div></div>
+<div class="modal" id="m-revisions"><div class="box stackv">
+  <h3>Revisions</h3>
+  <div class="list"><div class="li"><div class="grow"><div class="t">Published · Dec 8, 16:20</div><div class="s">Femi O. · "Weekend promo hero"</div></div><button class="btn btn-sm btn-ghost" data-close data-toast="Revision restored to draft">Restore</button></div><div class="li"><div class="grow"><div class="t">Published · Dec 1, 09:02</div><div class="s">Ngozi U.</div></div><button class="btn btn-sm btn-ghost" data-close data-toast="Revision restored to draft">Restore</button></div><div class="li"><div class="grow"><div class="t">Seeded default</div><div class="s">Original prototype content</div></div><button class="btn btn-sm btn-ghost" data-close data-toast="Page reset to defaults (draft)">Restore</button></div></div>
+  <button class="btn btn-ghost" data-close>Close</button>
+</div></div>
+<div class="modal" id="m-schedule"><form class="box stackv" data-toast="Scheduled">
+  <h3>Schedule publish</h3><label class="f">Publish at<input type="datetime-local" value="2026-12-12T00:00"></label>
+  <button class="btn btn-primary" data-close>Schedule</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-versions"><div class="box stackv">
+  <h3>Image versions</h3>
+  <div class="list"><div class="li"><div class="grow"><div class="t">Current · uploaded Dec 9</div><div class="s">Femi O.</div></div><span class="pill up">Live</span></div><div class="li"><div class="grow"><div class="t">Dec 2 upload</div><div class="s">Ngozi U.</div></div><button class="btn btn-sm btn-ghost" data-close data-toast="Version restored">Restore</button></div><div class="li"><div class="grow"><div class="t">Seeded default</div><div class="s">From the prototype</div></div><button class="btn btn-sm btn-ghost" data-close data-toast="Default restored">Restore</button></div></div>
+  <button class="btn btn-ghost" data-close>Close</button>
+</div></div>
+<div class="modal" id="m-invite"><form class="box stackv" data-toast="Invite sent">
+  <h3>Invite staff</h3>
+  <label class="f">Work email<input type="email" placeholder="name@bitajo.com"></label>
+  <label class="f">Role<select><option>Support agent</option><option>Operations</option><option>Compliance officer</option><option>Finance</option><option>Super admin</option></select></label>
+  <button class="btn btn-primary" data-close>Send invite</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+
+<script src="assets/bitajo.js"></script>
+<script>
+{
+  const px = window.BITAJO_PX;
+  const U = [['Ada Okafor','ada@example.com','AO','Tier 2','Active','$4,286.40','Dec 1, 2026','Now'],['Ibrahim Bello','ibrahim.b@example.com','IB','Tier 3','Active','$28,410.00','Mar 14, 2025','5 min ago'],['Efua Asante','efua@example.com','EA','Tier 1','Active','$0.00','Dec 10, 2026','11 min ago'],['Musa Garba','musa.g@example.com','MG','Tier 2','Frozen','$81,002.10','Dec 10, 2026','12 min ago'],['Chidi Obi','chidi@example.com','CO','Tier 2','Active','$612.30','Aug 2, 2025','1 h ago'],['Kemi Adeyemi','kemi.a@example.com','KA','Tier 3','Active','$9,880.00','Jan 20, 2025','3 h ago'],['Zainab Lawal','zainab@example.com','ZL','Tier 2','Active','$140.00','Oct 9, 2026','Yesterday'],['Old account','closed@example.com','OA','Tier 1','Closed','$0.00','Feb 2, 2025','Jun 1, 2026']];
+  const sp = s => `<span class="pill ${s==='Active'?'up':s==='Frozen'?'down':''}">${s}</span>`;
+  document.getElementById('userRows').innerHTML = U.map(u=>`<tr onclick="location.hash='user-detail'" style="cursor:pointer"><td><div class="cellu"><span class="avatar">${u[2]}</span><div><b>${u[0]}</b><span>${u[1]}</span></div></div></td><td>${u[3]}</td><td>${sp(u[4])}</td><td class="n">${u[5]}</td><td class="num">${u[6]}</td><td>${u[7]}</td></tr>`).join('');
+  const T = [['BTJ-24D9-7781','Ada Okafor','Crypto sell → bank','500 USDT','₦6,340','Completed'],['BTJ-24D9-7779','Ibrahim Bello','Bank payout','₦12,400,000','₦50','Pending'],['GC-4471','Ada Okafor','Gift card','$100 Amazon','₦8,200','Pending'],['BTJ-24D9-7774','Chidi Obi','Card funding','$50.00','$0.50','Completed'],['BTJ-24D9-7770','Kemi Adeyemi','Crypto buy','0.12 BTC','₦148,900','Completed'],['BTJ-24D9-7768','Zainab Lawal','Airtime','₦2,000','₦60','Completed'],['BTJ-24D9-7761','Chioma Nwosu','Bank payout','₦75,000','₦50','Failed'],['BTJ-24D9-7755','Samuel Ojo','Crypto withdrawal','14,000 USDT','1 USDT','Pending']];
+  const ps = s => `<span class="pill ${s==='Completed'?'up':s==='Pending'?'warn':'down'}">${s}</span>`;
+  document.getElementById('admTxRows').innerHTML = T.map(t=>`<tr><td><b class="num">${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td><td class="n">${t[3]}</td><td class="n">${t[4]}</td><td>${ps(t[5])}</td><td class="num">Today</td></tr>`).join('');
+  const R = [['BTC',1.0,.8,true],['ETH',1.0,.8,true],['USDT',.8,.8,true],['USDC',.8,.8,true],['SOL',1.2,1.0,true],['BNB',1.2,1.0,true],['TRX',1.5,1.2,false]];
+  const ngn = v => '₦'+v.toLocaleString('en-US',{maximumFractionDigits:2});
+  const draw = () => {
+    const base = parseFloat(document.getElementById('re-base').value)||1598;
+    document.getElementById('rateEditRows').innerHTML = R.map(([c,b,s,l],i)=>`<tr><td><b>${c}</b></td><td class="n">$${px[c].toLocaleString('en-US')}</td><td class="n"><input data-r="${i}" data-k="1" value="${b}" style="width:80px;text-align:right" aria-label="${c} buy spread"></td><td class="n"><input data-r="${i}" data-k="2" value="${s}" style="width:80px;text-align:right" aria-label="${c} sell spread"></td><td class="n">${ngn(px[c]*base*(1+b/100))}</td><td class="n">${ngn(px[c]*base*(1-s/100))}</td><td><input type="checkbox" class="switch" ${l?'checked':''} aria-label="${c} live"></td></tr>`).join('');
+  };
+  draw();
+  document.getElementById('rateEdit').addEventListener('change',e=>{const i=e.target.dataset.r;if(i===undefined)return;R[i][+e.target.dataset.k]=parseFloat(e.target.value)||0;draw();});
+  document.getElementById('re-base').addEventListener('change',draw);
+  const W = [['BTC','Bitcoin',6.12,48.3,8,54.21],['USDT','Tron (TRC20)',412800,2100000,500000,2398000],['USDT','Ethereum (ERC20)',88200,600000,100000,671500],['ETH','Ethereum',41.2,310,50,342.8],['SOL','Solana',820,4200,1000,4890]];
+  document.getElementById('treasRows').innerHTML = W.map(([a,n,h,c,t,l])=>{const pct=Math.min(100,h/t*100);return `<tr><td><b>${a}</b></td><td>${n}</td><td class="n">${h.toLocaleString()}</td><td class="n">${c.toLocaleString()}</td><td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="flex:1;min-width:80px"><i style="width:${pct}%;background:${pct<80?'var(--warn)':'var(--up)'}"></i></div><span class="small">${pct.toFixed(0)}%</span></div></td><td class="n">${l.toLocaleString()}</td></tr>`}).join('');
+  const perms = [['View users',1,1,1,1,1],['Approve KYC',1,1,1,0,0],['Approve withdrawals',1,1,0,1,0],['Edit rates and fees',1,0,0,1,0],['Move treasury funds',1,0,0,1,0],['Freeze accounts',1,1,1,0,0],['Adjust balances',1,0,0,1,0],['Send broadcasts',1,1,0,0,0],['Manage staff',1,0,0,0,0]];
+  document.getElementById('permRows').innerHTML = perms.map(p=>`<tr><td>${p[0]}</td>${p.slice(1).map(v=>`<td>${v?'<svg class="i" style="color:var(--up)"><use href="#i-check"/></svg>':'<span class="muted">–</span>'}</td>`).join('')}</tr>`).join('');
+  const PG=[['Home','/','Published','Draft changes',9,'Femi O. · 4 min ago'],['Personal','/personal','Published','',4,'Ngozi U. · Dec 6'],['Business','/business','Published','',3,'Femi O. · Dec 2'],['Rates','/rates','Published','',2,'System · Dec 1'],['USD card','/card','Published','',2,'Ngozi U. · Dec 5'],['Pricing','/pricing','Published','',3,'David A. · Dec 4'],['About','/about','Published','',2,'Femi O. · Nov 28'],['Help centre','/help','Published','',3,'Ngozi U. · Dec 9'],['Contact','/contact','Published','',2,'Femi O. · Nov 20'],['Legal','/legal','Published','',1,'Super admin · Nov 18'],['Holiday promo','/promo/detty','Scheduled','Dec 12, 00:00',5,'Femi O. · today']];
+  document.getElementById('cpRows').innerHTML=PG.map(p=>`<tr><td><b>${p[0]}</b><div class="small muted">${p[1]}</div></td><td><span class="pill ${p[2]==='Published'?'up':'brand'}">${p[2]}</span>${p[3]?` <span class="pill warn">${p[3]}</span>`:''}</td><td class="n">${p[4]}</td><td>${p[5]}</td><td class="n"><a class="btn btn-sm btn-primary" href="#content-editor">Edit</a> <a class="btn btn-sm btn-ghost" href="site.html">View</a></td></tr>`).join('');
+  const SEC=[['hero','Hero',1],['rateTicker','Rate ticker',1],['rateCalculator','Rate calculator',1],['featureGrid','Features',1],['steps','How it works',1],['spotlight','Card spotlight',1],['iconCards','Security',1],['codeSample','Business API',1],['faqList','FAQ',1],['ctaBand','Download CTA',0]];
+  document.getElementById('secList').innerHTML=SEC.map((x,i)=>`<div class="li" style="padding:8px 6px;border-radius:10px;${i===0?'background:var(--brand-soft)':''}"><svg class="i" style="color:var(--muted);cursor:grab"><use href="#i-menu"/></svg><div class="grow"><div class="t" style="font-size:14px">${x[1]}</div><div class="s">${x[0]}</div></div><input type="checkbox" class="switch" ${x[2]?'checked':''} aria-label="Visible"></div>`).join('');
+  const MD=[['home.hero.phone','#2433ff','Phone mockup','seeded'],['card.visual.cobalt','#1520c9','Virtual card · cobalt','seeded'],['card.visual.ink','#232838','Virtual card · ink','seeded'],['card.visual.lime','#c4f01f','Virtual card · lime','seeded'],['coin.btc','#f7931a','Coin · BTC','seeded'],['coin.usdt','#26a17b','Coin · USDT','seeded'],['giftcard.amazon','#ff9900','Gift card · Amazon','placeholder'],['biller.mtn','#ffcc00','Biller · MTN','placeholder'],['auth.side.visual','#0b0d17','Auth side panel','seeded'],['og.home','#2433ff','OG image · Home','uploaded'],['kyc.selfie.frame','#e8eaff','KYC selfie frame','seeded'],['promo.detty.banner','#d92d46','Promo banner','uploaded']];
+  document.getElementById('mediaGrid').innerHTML=MD.map((m,i)=>`<button class="mcard ${i===1?'on':''}" type="button"><span class="mthumb" style="background:${m[1]}"></span><b>${m[2]}</b><span class="small muted">${m[0]}</span><span class="pill ${m[3]==='seeded'?'brand':m[3]==='placeholder'?'warn':'up'}" style="justify-self:start">${m[3]}</span></button>`).join('');
+  const NV=['Personal','Business','Rates','Card','Pricing','Help','Log in (button)','Get started (button)'];
+  document.getElementById('navList').innerHTML=NV.map(n=>`<div class="li"><svg class="i" style="color:var(--muted)"><use href="#i-menu"/></svg><div class="grow"><div class="t">${n}</div></div><button class="btn btn-sm btn-ghost" aria-label="Edit"><svg class="i"><use href="#i-edit"/></svg></button></div>`).join('');
+  document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BITAJO user dashboard</title>
+<meta name="claude:search" content="Clickable prototype of the BITAJO customer web app: dashboard with balances and portfolio chart, crypto wallets, buy, sell, swap, send, receive, USD account, virtual cards, gift card sales, bills and airtime, savings vaults, pay links, transactions with receipts, referrals, notifications, settings and support. Fintech wallet dashboard with left navigation and a mobile tab bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/bitajo.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a href="#home" class="logo" data-logo></a>
+    <a class="nav" href="#home" data-i="home">Home</a>
+    <a class="nav" href="#wallets" data-i="wallet">Wallets</a>
+    <a class="nav" href="#trade" data-i="swap">Buy, sell and swap</a>
+    <a class="nav" href="#send" data-i="send">Send</a>
+    <a class="nav" href="#receive" data-i="receive">Receive</a>
+    <a class="nav" href="#transactions" data-i="list">Transactions</a>
+    <div class="grp">Money tools</div>
+    <a class="nav" href="#usd-account" data-i="building">USD account</a>
+    <a class="nav" href="#cards" data-i="card">Cards</a>
+    <a class="nav" href="#giftcards" data-i="gift">Gift cards</a>
+    <a class="nav" href="#bills" data-i="bolt">Bills and airtime</a>
+    <a class="nav" href="#savings" data-i="piggy">Savings</a>
+    <a class="nav" href="#paylinks" data-i="link">Pay links</a>
+    <div class="grp">Account</div>
+    <a class="nav" href="#referrals" data-i="star">Rewards</a>
+    <a class="nav" href="#notifications" data-i="bell">Notifications<span class="badge">3</span></a>
+    <a class="nav" href="#account-settings" data-i="gear">Settings</a>
+    <a class="nav" href="#support" data-i="help">Support</a>
+    <a class="nav" href="auth.html#login" data-i="logout" style="margin-top:auto">Log out</a>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="iconbtn mobile-only" data-toggle-rail aria-label="Menu" data-i="menu"></button>
+      <div class="search"><input id="app-search" placeholder="Search assets, transactions, people"></div>
+      <div style="flex:1"></div>
+      <button class="iconbtn" data-theme-toggle aria-label="Toggle theme" data-i="sun"></button>
+      <a class="iconbtn" href="#notifications" aria-label="Notifications" data-i="bell"><span class="dot"></span></a>
+      <a href="#account-settings" class="row" style="gap:10px;text-decoration:none;color:inherit"><span class="avatar">AO</span><span class="hide-m" style="font-weight:600;font-size:14px">Ada Okafor<br><span class="muted" style="font-weight:400">@adaokafor</span></span></a>
+    </header>
+
+    <main class="content">
+
+<!-- ============ HOME ============ -->
+<section class="screen" id="home" data-title="Home">
+  <div class="stackv" style="gap:24px">
+    <div class="banner"><span data-i="shield"></span><span style="flex:1">Verification in review. Withdrawals unlock as soon as it clears, usually in about 5 minutes.</span><a href="auth.html#kyc" class="btn btn-sm btn-ghost">View status</a></div>
+    <div class="panel2">
+      <div class="stackv" style="gap:24px">
+        <div class="balance">
+          <div class="row between"><span style="opacity:.85">Total balance</span><div class="row" style="gap:8px"><button class="iconbtn" style="background:rgb(255 255 255/.14);border:0;color:#fff;width:36px;height:36px" data-hide-bal aria-label="Hide balance" data-i="eye"></button><select id="home-ccy" style="width:auto;min-height:36px;padding:4px 10px;background:rgb(255 255 255/.14);border:0;color:#fff;border-radius:999px;font-weight:600"><option>USD</option><option>NGN</option></select></div></div>
+          <div class="amt" style="margin-top:8px" data-bal>$4,286.40</div>
+          <div class="row" style="margin-top:6px;gap:10px"><span data-bal style="opacity:.85">≈ ₦6,849,667.20</span><span class="pill lime">+$112.80 (2.7%) today</span></div>
+          <div class="row" style="margin-top:22px;gap:10px">
+            <a href="#receive" class="btn btn-lime" data-i="plus">Add money</a>
+            <a href="#sell" class="btn btn-white" data-i="minus">Cash out</a>
+            <a href="#send" class="btn" style="color:#fff;border-color:rgb(255 255 255/.35)" data-i="send">Send</a>
+          </div>
+        </div>
+        <div class="qa">
+          <a href="#buy"><span class="ic" data-i="plus"></span>Buy</a>
+          <a href="#sell"><span class="ic" data-i="minus"></span>Sell</a>
+          <a href="#swap"><span class="ic" data-i="swap"></span>Swap</a>
+          <a href="#giftcards"><span class="ic" data-i="gift"></span>Gift cards</a>
+          <a href="#bills"><span class="ic" data-i="bolt"></span>Airtime</a>
+          <a href="#cards"><span class="ic" data-i="card"></span>Card</a>
+        </div>
+        <div class="card">
+          <div class="row between"><div><h3>Portfolio</h3><p class="muted small">Up 8.4% in 30 days</p></div><div class="seg"><button>1D</button><button>1W</button><button class="on">1M</button><button>1Y</button></div></div>
+          <div class="fig" style="min-height:260px;margin-top:12px" data-chart="area" data-pts="3954,3990,3972,4010,4060,4041,4088,4102,4070,4122,4140,4118,4160,4196,4174,4210,4232,4205,4244,4260,4238,4251,4270,4248,4286" data-labels="Nov 16,Nov 22,Nov 28,Dec 4,Dec 10"></div>
+        </div>
+        <div class="card">
+          <div class="row between"><h3>Recent activity</h3><a href="#transactions" class="small">See all</a></div>
+          <div class="list" id="homeTx" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="stackv" style="gap:24px">
+        <div class="card">
+          <div class="row between"><h3>Your assets</h3><a href="#wallets" class="small">Manage</a></div>
+          <div class="list" id="homeAssets" style="margin-top:6px"></div>
+        </div>
+        <div class="card soft">
+          <h3>Today's rates</h3>
+          <div class="kv" style="margin-top:12px">
+            <div><span>USDT → NGN</span><b class="num">₦1,585.22</b></div>
+            <div><span>USD → NGN</span><b class="num">₦1,590.10</b></div>
+            <div><span>BTC → USD</span><b class="num">$96,420.00</b></div>
+          </div>
+          <a href="#sell" class="btn btn-primary btn-block" style="margin-top:16px">Sell at this rate</a>
+        </div>
+        <div class="card" style="background:var(--lime);border:0;color:#0b0d17">
+          <h3>Invite friends, earn $5 each</h3>
+          <p style="margin-top:6px">They get $5 too after their first trade of $50 or more.</p>
+          <button class="btn btn-primary" style="margin-top:14px" data-copy="https://bitajo.com/r/ADA25" data-i="copy">Copy invite link</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">Sample data for the prototype.</p>
+  </div>
+</section>
+
+<!-- ============ WALLETS ============ -->
+<section class="screen" id="wallets" data-title="Wallets">
+  <div class="pagettl"><div><h1>Wallets</h1><p>All your balances in one place.</p></div><div class="row"><a href="#receive" class="btn btn-primary" data-i="receive">Deposit</a><a href="#send" class="btn btn-ghost" data-i="send">Withdraw</a></div></div>
+  <div class="grid4">
+    <div class="card"><div class="kpi"><span class="l">Total</span><span class="v">$4,286.40</span><span class="small up">+2.7% today</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Crypto</span><span class="v">$3,894.84</span><span class="small muted">5 assets</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">USD account</span><span class="v">$391.56</span><span class="small muted">Available</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Naira</span><span class="v">₦184,250</span><span class="small muted">Available</span></div></div>
+  </div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Asset</th><th class="n">Balance</th><th class="n">Price</th><th class="n">Value</th><th class="n">24h</th><th class="n">Actions</th></tr></thead><tbody id="walletRows"></tbody></table></div>
+  <label class="check"><input type="checkbox" class="switch" id="hide-zero"> Hide zero balances</label>
+</section>
+
+<!-- ============ ASSET DETAIL ============ -->
+<section class="screen" id="asset-btc" data-nav="wallets" data-title="Bitcoin">
+  <a href="#wallets" class="backlink" data-i="left">Wallets</a>
+  <div class="pagettl"><div class="row"><span class="coin c-btc" style="width:52px;height:52px;font-size:20px">₿</span><div><h1>Bitcoin</h1><p>BTC · $96,420.00 <span class="up">+2.4%</span></p></div></div><div class="row"><a href="#buy" class="btn btn-primary">Buy</a><a href="#sell" class="btn btn-ghost">Sell</a><a href="#send" class="btn btn-ghost">Send</a><a href="#receive" class="btn btn-ghost">Receive</a></div></div>
+  <div class="panel2">
+    <div class="card"><div class="row between"><div class="kpi"><span class="l">Your balance</span><span class="v">0.018200 BTC</span><span class="small muted">≈ $1,754.84</span></div><div class="seg"><button>1D</button><button class="on">1W</button><button>1M</button><button>1Y</button></div></div>
+      <div class="fig" style="min-height:300px;margin-top:12px" data-chart="area" data-color="#f7931a" data-pts="91200,92100,91700,93400,94100,93500,94800,95200,94600,95900,96100,95700,96420" data-labels="Dec 4,Dec 6,Dec 8,Dec 10"></div></div>
+    <div class="stackv">
+      <div class="card"><h3>Market</h3><div class="kv" style="margin-top:12px"><div><span>Market cap</span><b class="num">$1.91T</b></div><div><span>24h volume</span><b class="num">$38.2B</b></div><div><span>24h high</span><b class="num">$96,880</b></div><div><span>24h low</span><b class="num">$94,110</b></div></div></div>
+      <div class="card"><h3>Price alert</h3><div class="inputgrp" style="margin-top:12px"><span class="addon">$</span><input id="alert-px" value="100,000"></div><button class="btn btn-ghost btn-block" style="margin-top:10px" data-toast="Alert set for $100,000" data-i="bell">Notify me</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRADE HUB ============ -->
+<section class="screen" id="trade" data-title="Trade">
+  <div class="pagettl"><div><h1>Buy, sell and swap</h1><p>Rates lock for 30 seconds when you confirm.</p></div></div>
+  <div class="grid3">
+    <a href="#buy" class="card" style="text-decoration:none;color:inherit"><span class="stamp" data-i="plus"></span><h3 style="margin-top:14px">Buy crypto</h3><p class="muted">Pay with naira or USD balance.</p></a>
+    <a href="#sell" class="card brand" style="text-decoration:none"><span class="stamp" data-i="minus"></span><h3 style="margin-top:14px">Sell crypto</h3><p style="opacity:.85">Cash out to naira in minutes.</p></a>
+    <a href="#swap" class="card" style="text-decoration:none;color:inherit"><span class="stamp" data-i="swap"></span><h3 style="margin-top:14px">Swap</h3><p class="muted">Crypto to crypto, one step.</p></a>
+  </div>
+</section>
+
+<!-- ============ BUY ============ -->
+<section class="screen" id="buy" data-nav="trade" data-title="Buy">
+  <form class="flow" data-calc onsubmit="document.getElementById('m-pin').classList.add('on')">
+    <a href="#trade" class="backlink" data-i="left">Trade</a>
+    <h1 style="font-size:32px">Buy crypto</h1>
+    <div class="amountbox"><div class="small muted">You pay</div><div class="row between"><input id="buy-amt" data-amt inputmode="decimal" value="150000"><span class="assetsel"><span class="coin sm c-ngn">₦</span><select id="buy-from" data-from><option>NGN</option><option>USD</option></select></span></div><div class="small muted">Naira balance: ₦184,250.00</div></div>
+    <div class="row" style="justify-content:center"><button type="button" class="iconbtn" data-flip aria-label="Flip" data-i="swap"></button></div>
+    <div class="amountbox"><div class="small muted">You get</div><div class="row between"><input data-outraw readonly tabindex="-1"><span class="assetsel"><span class="coin sm c-usdt">T</span><select id="buy-to" data-to><option>USDT</option><option>BTC</option><option>ETH</option><option>USDC</option><option>SOL</option><option>BNB</option><option>TRX</option></select></span></div></div>
+    <div class="card soft kv"><div><span>Rate</span><b data-rate class="num"></b></div><div><span>Fee (in rate)</span><b data-fee class="num"></b></div><div><span>Arrives</span><b>Instantly</b></div></div>
+    <button class="btn btn-primary btn-block" style="min-height:54px">Review purchase</button>
+  </form>
+</section>
+
+<!-- ============ SELL ============ -->
+<section class="screen" id="sell" data-nav="trade" data-title="Sell">
+  <form class="flow" data-calc onsubmit="document.getElementById('m-pin').classList.add('on')">
+    <a href="#trade" class="backlink" data-i="left">Trade</a>
+    <h1 style="font-size:32px">Sell crypto</h1>
+    <div class="amountbox"><div class="small muted">You sell</div><div class="row between"><input id="sell-amt" data-amt inputmode="decimal" value="500"><span class="assetsel"><span class="coin sm c-usdt">T</span><select id="sell-from" data-from><option>USDT</option><option>USDC</option><option>BTC</option><option>ETH</option><option>SOL</option><option>BNB</option><option>TRX</option></select></span></div><div class="row between small"><span class="muted">Available: 2,140.00 USDT</span><span class="row" style="gap:6px"><button type="button" class="btn btn-sm btn-ghost">25%</button><button type="button" class="btn btn-sm btn-ghost">50%</button><button type="button" class="btn btn-sm btn-ghost">Max</button></span></div></div>
+    <div class="amountbox"><div class="small muted">You receive</div><div class="row between"><input data-outraw readonly tabindex="-1"><span class="assetsel"><span class="coin sm c-ngn">₦</span><select id="sell-to" data-to><option>NGN</option><option>USD</option><option>GHS</option><option>KES</option></select></span></div></div>
+    <label class="f">Pay out to<select id="sell-dest"><option>Naira wallet (instant)</option><option>GTBank •••• 6789 · Ada Okafor</option><option>Access Bank •••• 1022 · Ada Okafor</option><option>+ Add bank account</option></select></label>
+    <div class="card soft kv"><div><span>Rate</span><b data-rate class="num"></b></div><div><span>Fee (in rate)</span><b data-fee class="num"></b></div><div><span>Arrives</span><b>About 5 minutes</b></div></div>
+    <button class="btn btn-primary btn-block" style="min-height:54px">Review sale</button>
+  </form>
+</section>
+
+<!-- ============ SWAP ============ -->
+<section class="screen" id="swap" data-nav="trade" data-title="Swap">
+  <form class="flow" data-calc onsubmit="document.getElementById('m-pin').classList.add('on')">
+    <a href="#trade" class="backlink" data-i="left">Trade</a>
+    <h1 style="font-size:32px">Swap</h1>
+    <div class="amountbox"><div class="small muted">From</div><div class="row between"><input id="sw-amt" data-amt inputmode="decimal" value="0.005"><span class="assetsel"><span class="coin sm c-btc">₿</span><select id="sw-from" data-from><option>BTC</option><option>ETH</option><option>USDT</option><option>USDC</option><option>SOL</option><option>BNB</option><option>TRX</option></select></span></div><div class="small muted" data-usd></div></div>
+    <div class="row" style="justify-content:center"><button type="button" class="iconbtn" data-flip aria-label="Flip" data-i="swap"></button></div>
+    <div class="amountbox"><div class="small muted">To</div><div class="row between"><input data-outraw readonly tabindex="-1"><span class="assetsel"><span class="coin sm c-usdt">T</span><select id="sw-to" data-to><option>USDT</option><option>ETH</option><option>BTC</option><option>USDC</option><option>SOL</option><option>BNB</option><option>TRX</option></select></span></div></div>
+    <div class="card soft kv"><div><span>Rate</span><b data-rate class="num"></b></div><div><span>Fee (in rate)</span><b data-fee class="num"></b></div></div>
+    <button class="btn btn-primary btn-block" style="min-height:54px">Review swap</button>
+  </form>
+</section>
+
+<!-- ============ SEND ============ -->
+<section class="screen" id="send" data-title="Send">
+  <div class="flow" data-tabs>
+    <h1 style="font-size:32px">Send money</h1>
+    <div class="tabs"><button class="on" data-tab="tag">BITAJO @tag</button><button data-tab="bank">Bank account</button><button data-tab="crypto">Crypto address</button></div>
+    <form class="tabpane on stackv" data-pane="tag" onsubmit="document.getElementById('m-pin').classList.add('on')">
+      <label class="f">Recipient<div class="inputgrp"><span class="addon">@</span><input id="snd-tag" value="tundeb"></div><span class="hint up">Tunde Bakare · verified</span></label>
+      <div class="row" style="gap:8px"><span class="small muted">Recent:</span><button type="button" class="pill">@chioma</button><button type="button" class="pill">@kwame.gh</button><button type="button" class="pill">@tundeb</button></div>
+      <div class="grid2" style="gap:12px"><label class="f">Amount<input id="snd-amt" inputmode="decimal" value="50"></label><label class="f">Asset<select id="snd-asset"><option>USDT</option><option>NGN</option><option>BTC</option><option>USD</option></select></label></div>
+      <label class="f">Note <span class="hint">(optional)</span><input id="snd-note" placeholder="Rent share"></label>
+      <div class="card soft kv"><div><span>Fee</span><b class="up">Free</b></div><div><span>Arrives</span><b>Instantly</b></div></div>
+      <button class="btn btn-primary btn-block" style="min-height:54px">Send to @tundeb</button>
+    </form>
+    <form class="tabpane stackv" data-pane="bank" onsubmit="document.getElementById('m-pin').classList.add('on')">
+      <label class="f">Bank<select id="bk-bank"><option>GTBank</option><option>Access Bank</option><option>Zenith Bank</option><option>First Bank</option><option>UBA</option><option>Kuda</option><option>Opay</option><option>Moniepoint</option></select></label>
+      <label class="f">Account number<input id="bk-acct" inputmode="numeric" value="0123456789"><span class="hint up">CHIOMA NWOSU</span></label>
+      <label class="f">Amount<div class="inputgrp"><span class="addon">₦</span><input id="bk-amt" inputmode="decimal" value="75,000"></div><span class="hint">Naira balance: ₦184,250.00</span></label>
+      <label class="check"><input type="checkbox" id="bk-save" checked> Save as beneficiary</label>
+      <div class="card soft kv"><div><span>Fee</span><b class="num">₦50.00</b></div><div><span>Arrives</span><b>About 5 minutes</b></div></div>
+      <button class="btn btn-primary btn-block" style="min-height:54px">Continue</button>
+    </form>
+    <form class="tabpane stackv" data-pane="crypto" onsubmit="document.getElementById('m-pin').classList.add('on')">
+      <div class="grid2" style="gap:12px"><label class="f">Asset<select id="cw-asset"><option>USDT</option><option>BTC</option><option>ETH</option><option>USDC</option><option>SOL</option></select></label><label class="f">Network<select id="cw-net"><option>TRC20 (Tron)</option><option>ERC20 (Ethereum)</option><option>BEP20 (BNB Chain)</option><option>Solana</option></select></label></div>
+      <label class="f">Wallet address<input id="cw-addr" value="TQ7m9p3xKfX2bL8sYw4vNc1aEh6RjD5uZo"></label>
+      <label class="f">Amount<input id="cw-amt" inputmode="decimal" value="200"></label>
+      <div class="banner small"><span data-i="alert"></span>Make sure the network matches the receiving wallet. Wrong-network transfers may be lost.</div>
+      <div class="card soft kv"><div><span>Network fee</span><b class="num">1.00 USDT</b></div><div><span>Recipient gets</span><b class="num">199.00 USDT</b></div></div>
+      <button class="btn btn-primary btn-block" style="min-height:54px">Continue</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ RECEIVE ============ -->
+<section class="screen" id="receive" data-title="Receive">
+  <div class="flow" data-tabs>
+    <h1 style="font-size:32px">Add money</h1>
+    <div class="tabs"><button class="on" data-tab="crypto">Crypto</button><button data-tab="ngn">Naira transfer</button><button data-tab="usd">USD</button></div>
+    <div class="tabpane on stackv" data-pane="crypto">
+      <div class="grid2" style="gap:12px"><label class="f">Asset<select id="rc-asset"><option>USDT</option><option>BTC</option><option>ETH</option><option>USDC</option><option>SOL</option></select></label><label class="f">Network<select id="rc-net"><option>TRC20 (Tron)</option><option>ERC20</option><option>BEP20</option><option>Solana</option></select></label></div>
+      <div class="card" style="display:grid;justify-items:center;gap:14px;text-align:center">
+        <div id="qr" style="width:200px;height:200px"></div>
+        <div class="small muted">Your USDT (TRC20) address</div>
+        <code style="font-weight:600;font-size:15px;overflow-wrap:anywhere">TLs8Qm1v4Rz9xYkP2fJbN6wC3eHd7aGuTq</code>
+        <div class="row"><button class="btn btn-primary" data-copy="TLs8Qm1v4Rz9xYkP2fJbN6wC3eHd7aGuTq" data-i="copy">Copy address</button><button class="btn btn-ghost" data-toast="Share sheet opens on mobile" data-i="send">Share</button></div>
+      </div>
+      <div class="banner small"><span data-i="alert"></span>Send only USDT on TRC20 to this address. Minimum deposit 5 USDT. Credited after 20 confirmations.</div>
+    </div>
+    <div class="tabpane stackv" data-pane="ngn">
+      <div class="card brand"><div class="small" style="opacity:.8">Transfer to this account from any Nigerian bank</div><div style="font:800 32px/1.2 var(--display);margin-top:10px" class="num">9024 118 734</div><div style="margin-top:4px">Wema Bank · BITAJO / Ada Okafor</div><button class="btn btn-lime btn-sm" style="margin-top:14px" data-copy="9024118734" data-i="copy">Copy number</button></div>
+      <p class="muted small">Funds arrive in your naira wallet within a minute. No fee for transfers under ₦100,000; ₦50 above that.</p>
+    </div>
+    <div class="tabpane stackv" data-pane="usd"><p class="muted">Use your USD account details to receive ACH or wire payments.</p><a href="#usd-account" class="btn btn-primary">Show USD account details</a></div>
+  </div>
+</section>
+
+<!-- ============ USD ACCOUNT ============ -->
+<section class="screen" id="usd-account" data-title="USD account">
+  <div class="pagettl"><div><h1>USD account</h1><p>Receive payments from the US and 30+ platforms.</p></div><a href="#sell" class="btn btn-primary">Convert to naira</a></div>
+  <div class="panel2">
+    <div class="card brand" style="padding:28px">
+      <div class="row between"><div class="kpi"><span class="l" style="color:#c9cdff">Available</span><span class="v">$391.56</span></div><span class="pill lime">Active</span></div>
+      <div class="divider" style="background:rgb(255 255 255/.18)"></div>
+      <div class="kv">
+        <div><span style="color:#c9cdff">Account holder</span><b>Ada Okafor</b></div>
+        <div><span style="color:#c9cdff">Account number</span><b class="num">8301 2297 4410 <button class="iconbtn" style="width:32px;height:32px;background:none;border:0;color:#fff" data-copy="830122974410" aria-label="Copy" data-i="copy"></button></b></div>
+        <div><span style="color:#c9cdff">ACH routing</span><b class="num">026 073 150</b></div>
+        <div><span style="color:#c9cdff">Wire routing</span><b class="num">026 073 008</b></div>
+        <div><span style="color:#c9cdff">Account type</span><b>Checking</b></div>
+        <div><span style="color:#c9cdff">Bank</span><b>Partner Bank, New York</b></div>
+      </div>
+    </div>
+    <div class="stackv">
+      <div class="card"><h3>Works with</h3><p class="muted small" style="margin-top:6px">Upwork, Fiverr, Deel, Payoneer, Wise, PayPal (via bank), Amazon KDP, YouTube AdSense, Stripe payouts.</p></div>
+      <div class="card"><h3>Fees and limits</h3><div class="kv" style="margin-top:10px"><div><span>Deposit fee</span><b>1% (max $20)</b></div><div><span>Monthly limit</span><b>$50,000</b></div><div><span>Arrival</span><b>1 to 3 business days</b></div></div></div>
+    </div>
+  </div>
+  <div class="card"><h3>Incoming payments</h3><div class="list" style="margin-top:6px">
+    <div class="li"><span class="avatar">UP</span><div class="grow"><div class="t">Upwork Global Inc.</div><div class="s">ACH · Dec 8</div></div><b class="num up">+$320.00</b></div>
+    <div class="li"><span class="avatar">DL</span><div class="grow"><div class="t">Deel Inc.</div><div class="s">ACH · Nov 29</div></div><b class="num up">+$1,250.00</b></div>
+  </div></div>
+</section>
+
+<!-- ============ CARDS ============ -->
+<section class="screen" id="cards" data-title="Cards">
+  <div class="pagettl"><div><h1>Cards</h1><p>Virtual USD cards for online payments.</p></div><button class="btn btn-primary" data-open="m-newcard" data-i="plus">New card</button></div>
+  <div class="panel2">
+    <div class="stackv">
+      <div class="vcard" id="card1"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">$248.10</span></div><div class="pan">5399 8812 4410 2041</div><div class="row between small"><span>ADA OKAFOR · 09/29 · CVV •••</span><span>VISA</span></div></div>
+      <div class="row">
+        <button class="btn btn-primary" data-open="m-fundcard" data-i="plus">Fund</button>
+        <button class="btn btn-ghost" data-toast="Withdrew $50 to USD wallet" data-i="minus">Withdraw</button>
+        <button class="btn btn-ghost" data-freeze="card1" data-i="lock"><span>Freeze card</span></button>
+        <button class="btn btn-ghost" data-toast="Card details shown for 30 seconds" data-i="eye">Show details</button>
+      </div>
+      <div class="card"><h3>Card transactions</h3><div class="list" style="margin-top:6px">
+        <div class="li"><span class="avatar">N</span><div class="grow"><div class="t">Netflix.com</div><div class="s">Dec 9 · Subscription</div></div><b class="num">−$15.49</b></div>
+        <div class="li"><span class="avatar">M</span><div class="grow"><div class="t">Meta Ads</div><div class="s">Dec 7</div></div><b class="num">−$60.00</b></div>
+        <div class="li"><span class="avatar">A</span><div class="grow"><div class="t">Apple.com/bill</div><div class="s">Dec 3 · Declined: insufficient funds</div></div><span class="pill down">Declined</span></div>
+        <div class="li"><span class="avatar" data-i="plus"></span><div class="grow"><div class="t">Card funding</div><div class="s">Dec 1 · from USDT</div></div><b class="num up">+$200.00</b></div>
+      </div></div>
+    </div>
+    <div class="stackv">
+      <div class="card"><h3>Spending controls</h3>
+        <div class="stackv" style="margin-top:12px;gap:14px">
+          <label class="row between"><span>Online payments</span><input type="checkbox" class="switch" checked></label>
+          <label class="row between"><span>Subscriptions</span><input type="checkbox" class="switch" checked></label>
+          <label class="row between"><span>Notify on every charge</span><input type="checkbox" class="switch" checked></label>
+          <label class="f">Monthly limit<div class="inputgrp"><span class="addon">$</span><input id="card-lim" value="1,000"></div></label>
+          <div><div class="row between small"><span class="muted">Spent this month</span><b>$75.49 of $1,000</b></div><div class="bar" style="margin-top:6px"><i style="width:7.5%"></i></div></div>
+        </div>
+      </div>
+      <div class="vcard ink" style="opacity:.65"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span>Terminated</span></div><div class="pan">4111 •••• •••• 7720</div><div class="small">MASTERCARD</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GIFT CARDS ============ -->
+<section class="screen" id="giftcards" data-title="Gift cards">
+  <div class="pagettl"><div><h1>Sell gift cards</h1><p>See the rate first. Get paid in naira once the card is checked.</p></div><a href="#transactions" class="btn btn-ghost">My trades</a></div>
+  <div class="grid4" id="gcGrid"></div>
+  <form class="card" style="display:grid;gap:16px" onsubmit="document.getElementById('m-gcdone').classList.add('on')">
+    <div class="row"><span class="coin" style="background:#ff9900">a</span><h3>Amazon gift card</h3></div>
+    <div class="grid3" style="gap:12px">
+      <label class="f">Country<select id="gc-country"><option>USA</option><option>UK</option><option>Canada</option></select></label>
+      <label class="f">Card type<select id="gc-type"><option>E-code</option><option>Physical (receipt)</option><option>Physical (no receipt)</option></select></label>
+      <label class="f">Card value<div class="inputgrp"><span class="addon">$</span><input id="gc-val" value="100"></div></label>
+    </div>
+    <label class="f">E-code<input id="gc-code" placeholder="XXXX-XXXXXX-XXXX"></label>
+    <label class="drop"><span data-i="upload" data-isz="lg"></span><b>Upload card image</b><span class="small muted">Front and back, clear and uncut</span><input type="file" id="gc-img" style="display:none" multiple></label>
+    <div class="card soft kv"><div><span>Rate</span><b class="num">₦1,180 / $1</b></div><div><span>You get</span><b class="num" style="font-size:20px">₦118,000.00</b></div><div><span>Usually paid in</span><b>10 to 15 minutes</b></div></div>
+    <button class="btn btn-primary" style="min-height:52px">Submit card</button>
+  </form>
+</section>
+
+<!-- ============ BILLS ============ -->
+<section class="screen" id="bills" data-title="Bills">
+  <div class="pagettl"><div><h1>Bills and airtime</h1><p>Pay from any balance. Most bills complete in seconds.</p></div></div>
+  <div data-tabs>
+    <div class="tabs"><button class="on" data-tab="air">Airtime</button><button data-tab="data">Data</button><button data-tab="power">Electricity</button><button data-tab="tv">Cable TV</button><button data-tab="bet">Betting</button><button data-tab="net">Internet</button></div>
+    <div style="padding-top:20px" class="panel2">
+      <div>
+        <form class="tabpane on stackv" data-pane="air" data-toast="₦2,000 airtime sent to 0803 123 4567">
+          <div class="grid4" data-choices style="gap:10px">
+            <div class="choice on" data-choice><span class="coin sm" style="background:#ffcc00;color:#000">M</span><b>MTN</b></div>
+            <div class="choice" data-choice><span class="coin sm" style="background:#e40000">A</span><b>Airtel</b></div>
+            <div class="choice" data-choice><span class="coin sm" style="background:#1d9e3e">G</span><b>Glo</b></div>
+            <div class="choice" data-choice><span class="coin sm" style="background:#006b3f">9</span><b>9mobile</b></div>
+          </div>
+          <label class="f">Phone number<input id="air-ph" inputmode="tel" value="0803 123 4567"></label>
+          <div class="row" style="gap:8px"><button type="button" class="pill">₦500</button><button type="button" class="pill">₦1,000</button><button type="button" class="pill brand">₦2,000</button><button type="button" class="pill">₦5,000</button></div>
+          <label class="f">Amount<div class="inputgrp"><span class="addon">₦</span><input id="air-amt" value="2,000"></div></label>
+          <label class="f">Pay from<select id="air-src"><option>Naira wallet · ₦184,250</option><option>USDT · 2,140.00</option></select></label>
+          <button class="btn btn-primary" style="min-height:52px">Buy airtime</button>
+        </form>
+        <form class="tabpane stackv" data-pane="data" data-toast="Data bundle activated"><label class="f">Network<select id="dt-net"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select></label><label class="f">Phone number<input id="dt-ph" value="0803 123 4567"></label><label class="f">Bundle<select id="dt-b"><option>10GB · 30 days · ₦3,500</option><option>25GB · 30 days · ₦6,500</option><option>2GB · 7 days · ₦1,000</option></select></label><button class="btn btn-primary">Buy data</button></form>
+        <form class="tabpane stackv" data-pane="power" data-toast="Token: 4821-1190-5532-7781-0042"><label class="f">Distributor<select id="pw-d"><option>Ikeja Electric (IKEDC)</option><option>Eko Electric (EKEDC)</option><option>Abuja Electric (AEDC)</option><option>Port Harcourt (PHED)</option></select></label><div class="seg" style="justify-self:start"><button type="button" class="on" data-seg>Prepaid</button><button type="button" data-seg>Postpaid</button></div><label class="f">Meter number<input id="pw-m" value="45071234589"><span class="hint up">ADA OKAFOR · 14 Admiralty Way</span></label><label class="f">Amount<div class="inputgrp"><span class="addon">₦</span><input id="pw-a" value="10,000"></div></label><button class="btn btn-primary">Pay and get token</button></form>
+        <form class="tabpane stackv" data-pane="tv" data-toast="DStv renewed"><label class="f">Provider<select id="tv-p"><option>DStv</option><option>GOtv</option><option>StarTimes</option><option>Showmax</option></select></label><label class="f">Smartcard / IUC number<input id="tv-n" value="7024 5512 089"></label><label class="f">Package<select id="tv-pk"><option>Compact · ₦15,700</option><option>Compact Plus · ₦25,000</option><option>Premium · ₦37,000</option></select></label><button class="btn btn-primary">Renew</button></form>
+        <form class="tabpane stackv" data-pane="bet" data-toast="Wallet funded"><label class="f">Platform<select id="bt-p"><option>Bet9ja</option><option>SportyBet</option><option>1xBet</option><option>BetKing</option></select></label><label class="f">Customer ID<input id="bt-id"></label><label class="f">Amount<input id="bt-a"></label><button class="btn btn-primary">Fund wallet</button></form>
+        <form class="tabpane stackv" data-pane="net" data-toast="Subscription renewed"><label class="f">Provider<select id="nt-p"><option>Spectranet</option><option>Smile</option><option>Starlink</option></select></label><label class="f">Account ID<input id="nt-id"></label><label class="f">Plan<select id="nt-pl"><option>Unlimited Lite · ₦18,000</option></select></label><button class="btn btn-primary">Pay</button></form>
+      </div>
+      <div class="card"><h3>Saved billers</h3><div class="list" style="margin-top:6px">
+        <div class="li"><span class="coin sm" style="background:#ffcc00;color:#000">M</span><div class="grow"><div class="t">My MTN line</div><div class="s">0803 123 4567</div></div><button class="btn btn-sm btn-ghost">Pay</button></div>
+        <div class="li"><span class="avatar" data-i="bolt"></span><div class="grow"><div class="t">Home meter</div><div class="s">IKEDC · 4507 1234 589</div></div><button class="btn btn-sm btn-ghost">Pay</button></div>
+        <div class="li"><span class="avatar" data-i="tv"></span><div class="grow"><div class="t">DStv Compact</div><div class="s">Renews Dec 22</div></div><button class="btn btn-sm btn-ghost">Pay</button></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SAVINGS ============ -->
+<section class="screen" id="savings" data-title="Savings">
+  <div class="pagettl"><div><h1>Savings</h1><p>Save in dollars. Lock it or let it flex.</p></div><button class="btn btn-primary" data-open="m-vault" data-i="plus">New vault</button></div>
+  <div class="grid3">
+    <div class="card brand"><div class="kpi"><span class="l" style="color:#c9cdff">Total saved</span><span class="v">$1,840.00</span><span class="small">+$18.22 earned so far</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Flex rate</span><span class="v">4% p.a.</span><span class="small muted">Withdraw any time</span></div></div>
+    <div class="card"><div class="kpi"><span class="l">Locked rate</span><span class="v">up to 9% p.a.</span><span class="small muted">30 to 365 days</span></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="row between"><h3>Japa fund</h3><span class="pill brand">Locked · 180 days</span></div><div class="kpi" style="margin-top:12px"><span class="v">$1,200 <span class="muted" style="font-size:16px">of $5,000</span></span></div><div class="bar" style="margin-top:10px"><i style="width:24%"></i></div><p class="small muted" style="margin-top:8px">Unlocks Apr 14, 2027 · 7% p.a. · auto-saves $50 every Friday</p></div>
+    <div class="card"><div class="row between"><h3>Emergency</h3><span class="pill up">Flex</span></div><div class="kpi" style="margin-top:12px"><span class="v">$640 <span class="muted" style="font-size:16px">of $1,000</span></span></div><div class="bar" style="margin-top:10px"><i style="width:64%;background:var(--up)"></i></div><p class="small muted" style="margin-top:8px">4% p.a. · withdraw any time</p></div>
+  </div>
+  <p class="note">Sample rates. Final rates depend on your yield partner and regulation.</p>
+</section>
+
+<!-- ============ PAY LINKS ============ -->
+<section class="screen" id="paylinks" data-title="Pay links">
+  <div class="pagettl"><div><h1>Pay links</h1><p>Share a link and get paid in crypto, card or bank transfer.</p></div><button class="btn btn-primary" data-open="m-paylink" data-i="plus">Create link</button></div>
+  <div class="tablewrap"><table class="stack"><thead><tr><th>Link</th><th class="n">Amount</th><th>Status</th><th class="n">Paid</th><th></th></tr></thead><tbody>
+    <tr><td><b>Logo design deposit</b><div class="small muted">bitajo.me/ada/logo</div></td><td class="n">$150.00</td><td><span class="pill up">Paid</span></td><td class="n">1 of 1</td><td class="n"><button class="btn btn-sm btn-ghost" data-copy="https://bitajo.me/ada/logo">Copy</button></td></tr>
+    <tr><td><b>Ankara tote bags</b><div class="small muted">bitajo.me/ada/totes</div></td><td class="n">₦18,500</td><td><span class="pill brand">Active</span></td><td class="n">12</td><td class="n"><button class="btn btn-sm btn-ghost" data-copy="https://bitajo.me/ada/totes">Copy</button></td></tr>
+    <tr><td><b>Any amount tip jar</b><div class="small muted">bitajo.me/ada</div></td><td class="n">Open</td><td><span class="pill brand">Active</span></td><td class="n">4</td><td class="n"><button class="btn btn-sm btn-ghost" data-copy="https://bitajo.me/ada">Copy</button></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ============ TRANSACTIONS ============ -->
+<section class="screen" id="transactions" data-title="Transactions">
+  <div class="pagettl"><div><h1>Transactions</h1><p>Every trade, transfer and payment.</p></div><button class="btn btn-ghost" data-toast="Statement emailed as PDF" data-i="download">Statement</button></div>
+  <div class="row">
+    <input id="tx-q" data-filter="txTable" placeholder="Search by name, asset or reference" style="max-width:340px">
+    <select id="tx-type" style="width:auto"><option>All types</option><option>Trades</option><option>Transfers</option><option>Deposits</option><option>Withdrawals</option><option>Cards</option><option>Gift cards</option><option>Bills</option></select>
+    <select id="tx-st" style="width:auto"><option>Any status</option><option>Completed</option><option>Pending</option><option>Failed</option></select>
+    <input id="tx-d" type="date" style="width:auto">
+  </div>
+  <div class="tablewrap"><table class="stack" id="txTable"><thead><tr><th>Transaction</th><th>Date</th><th>Status</th><th class="n">Amount</th></tr></thead><tbody id="txRows"></tbody></table></div>
+  <div class="row between small muted"><span>Showing 10 of 248</span><div class="row"><button class="btn btn-sm btn-ghost">Previous</button><button class="btn btn-sm btn-ghost">Next</button></div></div>
+</section>
+
+<!-- ============ RECEIPT ============ -->
+<section class="screen" id="receipt" data-nav="transactions" data-title="Receipt">
+  <div class="flow">
+    <a href="#transactions" class="backlink" data-i="left">Transactions</a>
+    <div class="stub">
+      <div class="top"><span class="stamp" data-i="check" data-isz="lg"></span><div class="muted">You sold 500 USDT</div><div style="font:800 40px/1.1 var(--display)" class="num">₦792,610.00</div><span class="pill up">Completed</span></div>
+      <div class="perf"></div>
+      <div class="bot kv">
+        <div><span>Reference</span><b class="num">BTJ-24D9-7781</b></div>
+        <div><span>Date</span><b>Dec 10, 2026, 11:02</b></div>
+        <div><span>Rate</span><b class="num">₦1,585.22 / USDT</b></div>
+        <div><span>Paid to</span><b>GTBank •••• 6789</b></div>
+        <div><span>Session ID</span><b class="num">0000132612101102</b></div>
+      </div>
+    </div>
+    <div class="card timeline">
+      <div class="ev"><i data-i="check"></i><div><b>Order placed</b><div class="small muted">11:02:04</div></div></div>
+      <div class="ev"><i data-i="check"></i><div><b>USDT debited</b><div class="small muted">11:02:05</div></div></div>
+      <div class="ev"><i data-i="check"></i><div><b>Paid to bank</b><div class="small muted">11:04:41</div></div></div>
+    </div>
+    <div class="row"><button class="btn btn-primary" data-toast="Receipt shared" data-i="send">Share receipt</button><a href="#support" class="btn btn-ghost" data-i="help">Report a problem</a></div>
+  </div>
+</section>
+
+<!-- ============ REFERRALS ============ -->
+<section class="screen" id="referrals" data-title="Rewards">
+  <div class="pagettl"><div><h1>Rewards</h1><p>Invite friends. You both earn $5 after their first $50 trade.</p></div></div>
+  <div class="panel2">
+    <div class="card" style="background:var(--lime);border:0;color:#0b0d17"><h2>Share your code</h2><div class="row" style="margin-top:16px"><div style="font:800 34px var(--display);letter-spacing:.04em;background:#fff;padding:8px 18px;border-radius:14px">ADA25</div><button class="btn btn-primary" data-copy="https://bitajo.com/r/ADA25" data-i="copy">Copy link</button></div></div>
+    <div class="grid2"><div class="card"><div class="kpi"><span class="l">Earned</span><span class="v">$35.00</span></div></div><div class="card"><div class="kpi"><span class="l">Friends joined</span><span class="v">11</span><span class="small muted">7 qualified</span></div></div></div>
+  </div>
+  <div class="card"><h3>Your invites</h3><div class="list" style="margin-top:6px">
+    <div class="li"><span class="avatar">CN</span><div class="grow"><div class="t">Chioma N.</div><div class="s">Joined Dec 2</div></div><span class="pill up">+$5 earned</span></div>
+    <div class="li"><span class="avatar">KA</span><div class="grow"><div class="t">Kwame A.</div><div class="s">Joined Dec 6 · needs first trade</div></div><span class="pill warn">Pending</span></div>
+  </div></div>
+</section>
+
+<!-- ============ NOTIFICATIONS ============ -->
+<section class="screen" id="notifications" data-title="Notifications">
+  <div class="pagettl"><div><h1>Notifications</h1></div><button class="btn btn-ghost" data-toast="All marked as read">Mark all read</button></div>
+  <div class="card list">
+    <div class="li"><span class="avatar" style="background:var(--up-soft);color:var(--up)" data-i="check"></span><div class="grow"><div class="t">₦792,610 paid to GTBank</div><div class="s">Your 500 USDT sale is complete · 9 min ago</div></div><span class="dot" style="position:static"></span></div>
+    <div class="li"><span class="avatar" data-i="receive"></span><div class="grow"><div class="t">You received 0.0021 BTC</div><div class="s">Deposit confirmed · 2 h ago</div></div><span class="dot" style="position:static"></span></div>
+    <div class="li"><span class="avatar" style="background:var(--warn-soft);color:var(--warn)" data-i="shield"></span><div class="grow"><div class="t">New login from Chrome on Windows</div><div class="s">Lagos, NG · yesterday · <a href="#account-settings">Not you?</a></div></div><span class="dot" style="position:static"></span></div>
+    <div class="li"><span class="avatar" data-i="gift"></span><div class="grow"><div class="t">Gift card trade approved</div><div class="s">Amazon $100 · ₦118,000 credited · Dec 7</div></div></div>
+    <div class="li"><span class="avatar" data-i="trend"></span><div class="grow"><div class="t">BTC passed $95,000</div><div class="s">Price alert · Dec 6</div></div></div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="screen" id="account-settings" data-title="Settings">
+  <div class="pagettl"><div><h1>Settings</h1></div></div>
+  <div data-tabs>
+    <div class="tabs"><button class="on" data-tab="profile">Profile</button><button data-tab="security">Security</button><button data-tab="verify">Verification</button><button data-tab="banks">Bank accounts</button><button data-tab="prefs">Preferences</button></div>
+    <div style="padding-top:24px">
+      <form class="tabpane on" data-pane="profile" data-toast="Profile saved"><div class="grid2" style="max-width:760px">
+        <label class="f">First name<input id="st-first" value="Ada" disabled></label><label class="f">Last name<input id="st-last" value="Okafor" disabled></label>
+        <label class="f">Email<input id="st-email" value="ada@example.com"></label><label class="f">Phone<input id="st-ph" value="+234 803 123 4567"></label>
+        <label class="f">@tag<input id="st-tag" value="adaokafor"></label><label class="f">Date of birth<input id="st-dob" value="18 Apr 1996" disabled></label>
+        <div><button class="btn btn-primary">Save changes</button></div>
+      </div><p class="note" style="margin-top:10px">Name and date of birth come from your verified ID. Contact support to change them.</p></form>
+      <div class="tabpane" data-pane="security"><div class="grid2">
+        <div class="card stackv">
+          <label class="row between"><span><b>Two-factor authentication</b><br><span class="small muted">Authenticator app</span></span><input type="checkbox" class="switch" checked></label>
+          <label class="row between"><span><b>Biometric login</b><br><span class="small muted">On mobile app</span></span><input type="checkbox" class="switch" checked></label>
+          <label class="row between"><span><b>Withdrawal address allow-list</b><br><span class="small muted">Only send to saved addresses</span></span><input type="checkbox" class="switch"></label>
+          <div class="row"><button class="btn btn-ghost" data-toast="Password reset email sent">Change password</button><button class="btn btn-ghost" data-toast="PIN updated">Change PIN</button></div>
+        </div>
+        <div class="card"><h3>Devices</h3><div class="list" style="margin-top:6px">
+          <div class="li"><span class="avatar" data-i="phone"></span><div class="grow"><div class="t">iPhone 15 · BITAJO app</div><div class="s">Lagos · active now</div></div><span class="pill up">This device</span></div>
+          <div class="li"><span class="avatar" data-i="globe"></span><div class="grow"><div class="t">Chrome on Windows</div><div class="s">Lagos · yesterday</div></div><button class="btn btn-sm btn-ghost" data-toast="Device logged out">Log out</button></div>
+        </div></div>
+      </div></div>
+      <div class="tabpane" data-pane="verify"><div class="card list" style="max-width:760px">
+        <div class="li"><span class="stamp" style="width:40px;height:40px" data-i="check"></span><div class="grow"><div class="t">Tier 1</div><div class="s">₦200k daily · ₦1m monthly</div></div><span class="pill up">Done</span></div>
+        <div class="li"><span class="avatar" data-i="clock"></span><div class="grow"><div class="t">Tier 2</div><div class="s">₦5m daily · ₦50m monthly</div></div><span class="pill warn">In review</span></div>
+        <div class="li"><span class="avatar" data-i="home"></span><div class="grow"><div class="t">Tier 3</div><div class="s">₦50m daily · no monthly cap</div></div><a href="auth.html#kyc-address" class="btn btn-sm btn-primary">Upgrade</a></div>
+      </div></div>
+      <div class="tabpane" data-pane="banks"><div class="stackv" style="max-width:760px">
+        <div class="card list">
+          <div class="li"><span class="avatar">GT</span><div class="grow"><div class="t">GTBank · 0123456789</div><div class="s">Ada Okafor · default</div></div><button class="btn btn-sm btn-ghost" data-i="trash" aria-label="Remove"></button></div>
+          <div class="li"><span class="avatar">AC</span><div class="grow"><div class="t">Access Bank · 0091221022</div><div class="s">Ada Okafor</div></div><button class="btn btn-sm btn-ghost" data-i="trash" aria-label="Remove"></button></div>
+        </div>
+        <button class="btn btn-ghost" style="justify-self:start" data-open="m-bank" data-i="plus">Add bank account</button>
+        <p class="note">Bank accounts must be in your own name.</p>
+      </div></div>
+      <div class="tabpane" data-pane="prefs"><div class="card stackv" style="max-width:760px">
+        <label class="f">Display currency<select id="pr-ccy"><option>USD</option><option>NGN</option></select></label>
+        <label class="row between"><span>Email notifications</span><input type="checkbox" class="switch" checked></label>
+        <label class="row between"><span>Push notifications</span><input type="checkbox" class="switch" checked></label>
+        <label class="row between"><span>Marketing and offers</span><input type="checkbox" class="switch"></label>
+        <button class="btn btn-ghost" style="color:var(--down);justify-self:start" data-toast="We'll email you to confirm account closure">Close account</button>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUPPORT ============ -->
+<section class="screen" id="support" data-title="Support">
+  <div class="pagettl"><div><h1>Support</h1><p>We usually reply in under 5 minutes.</p></div><button class="btn btn-ghost" data-open="m-ticket" data-i="plus">New ticket</button></div>
+  <div class="panel2">
+    <div class="card" style="display:grid;grid-template-rows:auto 1fr auto;min-height:460px;gap:12px">
+      <div class="row"><span class="avatar">BT</span><div><b>BITAJO Support</b><div class="small up">Online</div></div></div>
+      <div class="stackv" style="align-content:end;gap:10px">
+        <div style="background:var(--surface);padding:12px 14px;border-radius:16px 16px 16px 4px;max-width:80%">Hi Ada, how can we help today?</div>
+        <div style="background:var(--brand);color:#fff;padding:12px 14px;border-radius:16px 16px 4px 16px;max-width:80%;justify-self:end">My Amazon card trade has been pending for 20 minutes.</div>
+        <div style="background:var(--surface);padding:12px 14px;border-radius:16px 16px 16px 4px;max-width:80%">Thanks. Trade GC-4471 is with a reviewer now. You'll be paid within 10 minutes.</div>
+      </div>
+      <form class="row" style="flex-wrap:nowrap" data-toast="Message sent"><input id="chat-in" placeholder="Type a message"><button class="iconbtn" aria-label="Attach" type="button" data-i="upload"></button><button class="btn btn-primary">Send</button></form>
+    </div>
+    <div class="card"><h3>Your tickets</h3><div class="list" style="margin-top:6px">
+      <div class="li"><div class="grow"><div class="t">Gift card trade pending</div><div class="s">#T-2291 · today</div></div><span class="pill warn">Open</span></div>
+      <div class="li"><div class="grow"><div class="t">Wrong network deposit</div><div class="s">#T-2108 · Nov 30</div></div><span class="pill up">Resolved</span></div>
+    </div></div>
+  </div>
+</section>
+
+    </main>
+    <nav class="tabbar">
+      <a href="#home" data-i="home">Home</a>
+      <a href="#wallets" data-i="wallet">Wallets</a>
+      <a href="#trade" data-i="swap">Trade</a>
+      <a href="#cards" data-i="card">Cards</a>
+      <a href="#account-settings" data-i="user">Account</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal" id="m-pin"><div class="box stackv" style="text-align:center">
+  <h3>Enter your PIN</h3><p class="muted small">Confirm this transaction</p>
+  <div class="otp" style="justify-content:center"><input type="password" inputmode="numeric" aria-label="PIN 1"><input type="password" inputmode="numeric" aria-label="PIN 2"><input type="password" inputmode="numeric" aria-label="PIN 3"><input type="password" inputmode="numeric" aria-label="PIN 4"><input type="password" inputmode="numeric" aria-label="PIN 5"><input type="password" inputmode="numeric" aria-label="PIN 6"></div>
+  <button class="btn btn-primary btn-block" data-close data-open="m-done">Confirm</button>
+  <button class="btn btn-ghost btn-block" data-close>Cancel</button>
+</div></div>
+<div class="modal" id="m-done"><div class="box stackv" style="text-align:center;justify-items:center">
+  <span class="stamp" style="width:80px;height:80px" data-i="check" data-isz="lg"></span>
+  <h3>Done</h3><p class="muted">Your transaction is complete. We've sent a receipt to your email.</p>
+  <a href="#receipt" class="btn btn-primary btn-block" data-close>View receipt</a>
+  <a href="#home" class="btn btn-ghost btn-block" data-close>Back to home</a>
+</div></div>
+<div class="modal" id="m-newcard"><form class="box stackv" data-toast="Card created">
+  <h3>Create a virtual card</h3>
+  <div class="grid2" data-choices style="gap:10px"><div class="choice on" data-choice><b>Visa</b></div><div class="choice" data-choice><b>Mastercard</b></div></div>
+  <label class="f">Card label<input id="nc-l" value="Subscriptions"></label>
+  <label class="f">Initial funding<div class="inputgrp"><span class="addon">$</span><input id="nc-a" value="20"></div><span class="hint">Minimum $5. Creation fee $2.</span></label>
+  <label class="f">Fund from<select id="nc-s"><option>USDT · 2,140.00</option><option>USD account · $391.56</option><option>Naira · ₦184,250</option></select></label>
+  <button class="btn btn-primary" data-close>Create card for $22.00</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-fundcard"><form class="box stackv" data-toast="Card funded">
+  <h3>Fund card</h3>
+  <label class="f">Amount<div class="inputgrp"><span class="addon">$</span><input id="fc-a" value="50"></div></label>
+  <label class="f">From<select id="fc-s"><option>USDT · 2,140.00</option><option>USD account · $391.56</option></select></label>
+  <div class="card soft kv small"><div><span>Fee (1%)</span><b>$0.50</b></div><div><span>Total</span><b>$50.50</b></div></div>
+  <button class="btn btn-primary" data-close>Fund $50.00</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-vault"><form class="box stackv" data-toast="Vault created">
+  <h3>New savings vault</h3>
+  <label class="f">Name<input id="v-n" value="New laptop"></label>
+  <label class="f">Target<div class="inputgrp"><span class="addon">$</span><input id="v-t" value="1,500"></div></label>
+  <div class="grid2" data-choices style="gap:10px"><div class="choice on" data-choice><div><b>Flex</b><div class="small muted">4% p.a.</div></div></div><div class="choice" data-choice><div><b>Locked</b><div class="small muted">up to 9% p.a.</div></div></div></div>
+  <label class="f">Auto-save<select id="v-a"><option>$25 every week</option><option>$100 every month</option><option>Off</option></select></label>
+  <button class="btn btn-primary" data-close>Create vault</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-paylink"><form class="box stackv" data-toast="Link created and copied">
+  <h3>Create pay link</h3>
+  <label class="f">Title<input id="pl-t" value="Website build, 50% deposit"></label>
+  <div class="grid2" style="gap:12px"><label class="f">Amount<input id="pl-a" value="400"></label><label class="f">Currency<select id="pl-c"><option>USD</option><option>NGN</option><option>USDT</option></select></label></div>
+  <label class="check"><input type="checkbox" id="pl-any"> Let the payer choose the amount</label>
+  <label class="f">Accept<select id="pl-m"><option>Crypto, card and bank transfer</option><option>Crypto only</option></select></label>
+  <button class="btn btn-primary" data-close>Create link</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-bank"><form class="box stackv" data-toast="Bank account added">
+  <h3>Add bank account</h3>
+  <label class="f">Bank<select id="ab-b"><option>Zenith Bank</option><option>First Bank</option><option>UBA</option><option>Kuda</option><option>Opay</option></select></label>
+  <label class="f">Account number<input id="ab-n" value="2210984455"><span class="hint up">ADA OKAFOR</span></label>
+  <button class="btn btn-primary" data-close>Add account</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-ticket"><form class="box stackv" data-toast="Ticket #T-2302 opened">
+  <h3>New support ticket</h3>
+  <label class="f">Topic<select id="tk-t"><option>Withdrawal</option><option>Deposit</option><option>Gift card</option><option>Card</option><option>Verification</option><option>Other</option></select></label>
+  <label class="f">Transaction reference <span class="hint">(optional)</span><input id="tk-r"></label>
+  <label class="f">What happened?<textarea id="tk-m"></textarea></label>
+  <button class="btn btn-primary" data-close>Submit</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-gcdone"><div class="box stackv" style="text-align:center;justify-items:center">
+  <span class="stamp" style="width:80px;height:80px" data-i="clock" data-isz="lg"></span>
+  <h3>Card submitted</h3><p class="muted">Trade GC-4471 is being checked. We'll pay ₦118,000 to your naira wallet once it's approved, usually in 10 to 15 minutes.</p>
+  <button class="btn btn-primary btn-block" data-close>Got it</button>
+</div></div>
+
+<script src="assets/bitajo.js"></script>
+<script>
+{
+  const px = window.BITAJO_PX;
+  const A = [['BTC','Bitcoin','c-btc','₿',.0182,2.4,'#asset-btc'],['USDT','Tether','c-usdt','T',2140,0,'#wallets'],['ETH','Ethereum','c-eth','Ξ',.0291,-.8,'#wallets'],['SOL','Solana','c-sol','S',.0,5.1,'#wallets'],['USDC','USD Coin','c-usdc','$',0,0,'#wallets'],['BNB','BNB','c-bnb','B',0,1.2,'#wallets'],['TRX','Tron','c-trx','T',0,-1.6,'#wallets']];
+  const usd = v => '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('homeAssets').innerHTML = A.filter(a=>a[4]>0).concat([['USD','USD account','c-usd','$',391.56,0,'#usd-account'],['NGN','Naira','c-ngn','₦',184250,0,'#wallets']]).map(([c,n,cl,g,b,ch,h])=>{
+    const v = b*px[c];
+    return `<a class="li" href="${h}" style="text-decoration:none;color:inherit"><span class="coin ${cl}">${g}</span><div class="grow"><div class="t">${n}</div><div class="s num">${b.toLocaleString('en-US',{maximumFractionDigits:6})} ${c}</div></div><div class="r"><b class="num">${usd(v)}</b><div class="small ${ch>0?'up':ch<0?'down':'muted'}">${ch>0?'+':''}${ch}%</div></div></a>`}).join('');
+  document.getElementById('walletRows').innerHTML = A.map(([c,n,cl,g,b,ch,h])=>`<tr><td><a href="${h}" class="cellu" style="text-decoration:none;color:inherit"><span class="coin sm ${cl}">${g}</span><div><b>${n}</b><span>${c}</span></div></a></td><td class="n">${b.toLocaleString('en-US',{maximumFractionDigits:6})}</td><td class="n">${usd(px[c])}</td><td class="n"><b>${usd(b*px[c])}</b></td><td class="n ${ch>0?'up':ch<0?'down':'muted'}">${ch>0?'+':''}${ch}%</td><td class="n"><a class="btn btn-sm btn-ghost" href="#buy">Buy</a> <a class="btn btn-sm btn-ghost" href="#sell">Sell</a></td></tr>`).join('');
+  const T = [
+    ['minus','Sold USDT','Bank payout · GTBank','Dec 10, 11:02','Completed','+₦792,610.00','up'],
+    ['receive','Received BTC','Deposit · on-chain','Dec 10, 09:14','Completed','+0.0021 BTC','up'],
+    ['gift','Amazon gift card','$100 · USA e-code','Dec 10, 08:40','Pending','₦118,000.00','muted'],
+    ['send','Sent to @tundeb','@tag transfer','Dec 9, 19:22','Completed','−50.00 USDT',''],
+    ['card','Netflix.com','Virtual card','Dec 9, 07:00','Completed','−$15.49',''],
+    ['bolt','IKEDC token','Electricity','Dec 8, 18:31','Completed','−₦10,000.00',''],
+    ['building','Upwork Global Inc.','USD account · ACH','Dec 8, 15:05','Completed','+$320.00','up'],
+    ['send','To Chioma Nwosu','Bank · Access Bank','Dec 7, 12:40','Failed','−₦75,000.00','down'],
+    ['plus','Bought BTC','With naira','Dec 6, 10:11','Completed','+0.0050 BTC','up'],
+    ['phone','MTN airtime','0803 123 4567','Dec 5, 09:02','Completed','−₦2,000.00','']
+  ];
+  const pill = s => `<span class="pill ${s==='Completed'?'up':s==='Pending'?'warn':'down'}">${s}</span>`;
+  document.getElementById('txRows').innerHTML = T.map(t=>`<tr onclick="location.hash='receipt'" style="cursor:pointer"><td><div class="cellu"><span class="avatar" style="width:36px;height:36px"><svg class="i"><use href="#i-${t[0]}"/></svg></span><div><b>${t[1]}</b><span>${t[2]}</span></div></div></td><td class="num">${t[3]}</td><td>${pill(t[4])}</td><td class="n ${t[6]}"><b>${t[5]}</b></td></tr>`).join('');
+  document.getElementById('homeTx').innerHTML = T.slice(0,5).map(t=>`<a class="li" href="#receipt" style="text-decoration:none;color:inherit"><span class="avatar" style="width:36px;height:36px"><svg class="i"><use href="#i-${t[0]}"/></svg></span><div class="grow"><div class="t">${t[1]}</div><div class="s">${t[3]} · ${t[4]}</div></div><b class="num ${t[6]}">${t[5]}</b></a>`).join('');
+  document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+  const G = [['Amazon','#ff9900','₦1,180/$'],['Apple','#111111','₦1,240/$'],['Steam','#1b2838','₦1,150/$'],['Google Play','#01875f','₦980/$'],['Razer Gold','#00a339','₦1,120/$'],['Sephora','#000000','₦1,050/$'],['eBay','#e53238','₦1,010/$'],['Vanilla Visa','#2a3a8c','₦1,090/$']];
+  document.getElementById('gcGrid').innerHTML = G.map(([n,c,r],i)=>`<button class="gc" style="background:${c};${i===0?'outline:3px solid var(--brand);outline-offset:2px':''}"><b style="font:800 20px var(--display)">${n}</b><span style="opacity:.85;font-size:14px">From ${r}</span></button>`).join('');
+  // pseudo QR (illustrative)
+  let s=7, q='', n=25, cell=8; const rnd=()=> (s=s*16807%2147483647)/2147483647;
+  const finder=(x,y)=>`<rect x="${x}" y="${y}" width="56" height="56" fill="currentColor"/><rect x="${x+8}" y="${y+8}" width="40" height="40" fill="var(--bg)"/><rect x="${x+16}" y="${y+16}" width="24" height="24" fill="currentColor"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){ if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16)) continue; if(rnd()>.5) q+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="currentColor"/>`; }
+  document.getElementById('qr').innerHTML = `<svg viewBox="0 0 200 200" width="200" height="200">${q}${finder(0,0)}${finder(144,0)}${finder(0,144)}<rect x="84" y="84" width="32" height="32" rx="8" fill="var(--bg)"/><use href="#logo" x="88" y="88" width="24" height="24"/></svg>`;
+}
+</script>
+</body>
+</html>

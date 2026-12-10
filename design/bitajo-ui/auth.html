@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BITAJO sign up and KYC</title>
+<meta name="claude:search" content="Clickable prototype of BITAJO's sign up, log in, email verification, PIN creation, onboarding and identity verification (KYC) screens. Split layout with a form on one side and a cobalt brand panel on the other. Includes BVN or NIN entry, ID upload, selfie capture, proof of address, two-factor login and password reset.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/bitajo.css">
+</head>
+<body>
+<div class="authwrap">
+  <div class="authmain">
+    <div class="row between"><a href="site.html#home" class="logo" data-logo></a><a href="site.html#help" class="btn btn-ghost btn-sm" data-i="help">Help</a></div>
+
+    <!-- LOGIN -->
+    <section class="screen" id="login">
+      <form class="formbox" data-next="two-factor">
+        <div><h2>Welcome back</h2><p class="muted" style="margin-top:6px">Log in to your BITAJO account.</p></div>
+        <label class="f">Email or phone<input id="li-id" autocomplete="username" value="ada@example.com"></label>
+        <label class="f"><span class="row between">Password<a href="#forgot" class="small">Forgot?</a></span><input id="li-pw" type="password" autocomplete="current-password" value="password123"></label>
+        <label class="check"><input type="checkbox" id="li-rem" checked> Keep me logged in on this device</label>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Log in</button>
+        <div class="row" style="gap:10px"><div class="divider" style="flex:1;margin:0"></div><span class="small muted">or</span><div class="divider" style="flex:1;margin:0"></div></div>
+        <button type="button" class="btn btn-ghost btn-block" data-toast="Google sign-in" data-i="globe">Continue with Google</button>
+        <button type="button" class="btn btn-ghost btn-block" data-toast="Apple sign-in" data-i="phone">Continue with Apple</button>
+        <p class="small muted" style="text-align:center">New to BITAJO? <a href="#signup">Create an account</a></p>
+      </form>
+    </section>
+
+    <!-- 2FA -->
+    <section class="screen" id="two-factor">
+      <form class="formbox" onsubmit="location.href='app.html#home'">
+        <a href="#login" class="backlink" data-i="left">Back</a>
+        <div><h2>Two-step verification</h2><p class="muted" style="margin-top:6px">Enter the 6-digit code from your authenticator app.</p></div>
+        <div class="otp"><input inputmode="numeric" aria-label="Digit 1"><input inputmode="numeric" aria-label="Digit 2"><input inputmode="numeric" aria-label="Digit 3"><input inputmode="numeric" aria-label="Digit 4"><input inputmode="numeric" aria-label="Digit 5"><input inputmode="numeric" aria-label="Digit 6"></div>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Verify and continue</button>
+        <p class="small muted" style="text-align:center">Lost your device? <a href="site.html#help">Use a backup code</a></p>
+      </form>
+    </section>
+
+    <!-- SIGNUP -->
+    <section class="screen" id="signup">
+      <form class="formbox" data-next="verify">
+        <div class="progress"><i style="width:15%"></i></div>
+        <div><h2>Create your account</h2><p class="muted" style="margin-top:6px">Free to open. No monthly fees.</p></div>
+        <div class="seg" style="justify-self:start"><button type="button" class="on" data-seg="email">Email</button><button type="button" data-seg="phone">Phone</button></div>
+        <label class="f">Email address<input id="su-email" type="email" placeholder="you@example.com" required></label>
+        <label class="f">Phone number<div class="inputgrp"><span class="addon">NG +234</span><input id="su-phone" inputmode="tel" placeholder="803 000 0000"></div></label>
+        <label class="f">Password<input id="su-pw" type="password" required><span class="hint">At least 8 characters, one number and one symbol.</span></label>
+        <div class="row" style="gap:6px"><div class="bar" style="flex:1"><i style="width:75%;background:var(--up)"></i></div><span class="small up">Strong</span></div>
+        <label class="f">Referral code <span class="hint">(optional)</span><input id="su-ref" placeholder="e.g. ADA25"></label>
+        <label class="check"><input type="checkbox" id="su-terms" required> I agree to the <a href="site.html#legal">Terms</a> and <a href="site.html#legal">Privacy policy</a>.</label>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Create account</button>
+        <p class="small muted" style="text-align:center">Already have an account? <a href="#login">Log in</a></p>
+      </form>
+    </section>
+
+    <!-- VERIFY EMAIL -->
+    <section class="screen" id="verify">
+      <form class="formbox" data-next="create-pin">
+        <div class="progress"><i style="width:30%"></i></div>
+        <a href="#signup" class="backlink" data-i="left">Back</a>
+        <div><h2>Check your email</h2><p class="muted" style="margin-top:6px">We sent a 6-digit code to <b>ada@example.com</b>.</p></div>
+        <div class="otp"><input inputmode="numeric" aria-label="Digit 1"><input inputmode="numeric" aria-label="Digit 2"><input inputmode="numeric" aria-label="Digit 3"><input inputmode="numeric" aria-label="Digit 4"><input inputmode="numeric" aria-label="Digit 5"><input inputmode="numeric" aria-label="Digit 6"></div>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Verify</button>
+        <p class="small muted" style="text-align:center">Didn't get it? <a href="#verify" data-toast="New code sent">Resend in 0:45</a></p>
+      </form>
+    </section>
+
+    <!-- PIN -->
+    <section class="screen" id="create-pin">
+      <form class="formbox" data-next="profile">
+        <div class="progress"><i style="width:45%"></i></div>
+        <div><h2>Create a transaction PIN</h2><p class="muted" style="margin-top:6px">You'll use it to confirm every withdrawal, trade and transfer.</p></div>
+        <div class="otp"><input inputmode="numeric" type="password" aria-label="PIN 1"><input inputmode="numeric" type="password" aria-label="PIN 2"><input inputmode="numeric" type="password" aria-label="PIN 3"><input inputmode="numeric" type="password" aria-label="PIN 4"><input inputmode="numeric" type="password" aria-label="PIN 5"><input inputmode="numeric" type="password" aria-label="PIN 6"></div>
+        <label class="check"><input type="checkbox" id="pin-bio" checked> Also allow Face ID or fingerprint on mobile</label>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Set PIN</button>
+      </form>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" id="profile">
+      <form class="formbox" data-next="goals">
+        <div class="progress"><i style="width:60%"></i></div>
+        <div><h2>Tell us about you</h2><p class="muted" style="margin-top:6px">Use your name exactly as it appears on your ID.</p></div>
+        <div class="grid2" style="gap:12px"><label class="f">First name<input id="pf-first" value="Ada"></label><label class="f">Last name<input id="pf-last" value="Okafor"></label></div>
+        <label class="f">Date of birth<input id="pf-dob" type="date" value="1996-04-18"></label>
+        <label class="f">Country<select id="pf-country"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option></select></label>
+        <label class="f">Choose your @tag<div class="inputgrp"><span class="addon">@</span><input id="pf-tag" value="adaokafor"></div><span class="hint up">@adaokafor is available</span></label>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Continue</button>
+      </form>
+    </section>
+
+    <!-- GOALS -->
+    <section class="screen" id="goals">
+      <form class="formbox" data-next="kyc">
+        <div class="progress"><i style="width:75%"></i></div>
+        <div><h2>What will you use BITAJO for?</h2><p class="muted" style="margin-top:6px">Pick all that apply. We'll set up your home screen.</p></div>
+        <div class="stackv" style="gap:10px" data-choices data-multi>
+          <div class="choice on" data-choice><span class="coin c-usdt">T</span><div><b>Convert crypto to naira</b><div class="small muted">Sell USDT, BTC and more</div></div></div>
+          <div class="choice" data-choice><span class="coin c-usd">$</span><div><b>Receive USD from abroad</b><div class="small muted">Freelance and remote income</div></div></div>
+          <div class="choice on" data-choice><span class="avatar" data-i="card"></span><div><b>Pay online with a USD card</b><div class="small muted">Subscriptions, ads, shopping</div></div></div>
+          <div class="choice" data-choice><span class="avatar" data-i="gift"></span><div><b>Sell gift cards</b><div class="small muted">Amazon, Apple, Steam</div></div></div>
+          <div class="choice" data-choice><span class="avatar" data-i="piggy"></span><div><b>Save in dollars</b><div class="small muted">Vaults and auto-save</div></div></div>
+        </div>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Continue</button>
+      </form>
+    </section>
+
+    <!-- KYC OVERVIEW -->
+    <section class="screen" id="kyc">
+      <div class="formbox">
+        <div class="progress"><i style="width:85%"></i></div>
+        <div><h2>Verify your identity</h2><p class="muted" style="margin-top:6px">Required by law. It unlocks withdrawals and higher limits.</p></div>
+        <div class="list card">
+          <div class="li"><span class="stamp" style="width:40px;height:40px" data-i="check"></span><div class="grow"><div class="t">Tier 1: Basic</div><div class="s">Email, phone, PIN · ₦200k daily</div></div><span class="pill up">Done</span></div>
+          <div class="li"><span class="avatar" data-i="id"></span><div class="grow"><div class="t">Tier 2: Verified</div><div class="s">BVN or NIN, ID, selfie · ₦5m daily</div></div><span class="pill brand">Next</span></div>
+          <div class="li"><span class="avatar" data-i="home"></span><div class="grow"><div class="t">Tier 3: Pro</div><div class="s">Proof of address · ₦50m daily</div></div><span class="pill">Later</span></div>
+        </div>
+        <a href="#kyc-bvn" class="btn btn-primary btn-block" style="min-height:52px">Start Tier 2 (about 5 min)</a>
+        <a href="app.html#home" class="btn btn-ghost btn-block">Skip for now</a>
+      </div>
+    </section>
+
+    <!-- BVN -->
+    <section class="screen" id="kyc-bvn">
+      <form class="formbox" data-next="kyc-id">
+        <a href="#kyc" class="backlink" data-i="left">Verification</a>
+        <div><span class="small muted">Step 1 of 3</span><h2 style="margin-top:4px">Your BVN or NIN</h2><p class="muted" style="margin-top:6px">We only use it to confirm your name and date of birth. We never see your bank balance.</p></div>
+        <div class="seg" style="justify-self:start"><button type="button" class="on" data-seg="bvn">BVN</button><button type="button" data-seg="nin">NIN</button></div>
+        <label class="f">Bank Verification Number<input id="kyc-bvn-in" inputmode="numeric" maxlength="11" placeholder="11 digits"><span class="hint">Dial *565*0# on your registered line to get it.</span></label>
+        <div class="banner brand small"><span data-i="lock"></span>Encrypted and checked with NIBSS. Not shared with anyone else.</div>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Verify BVN</button>
+      </form>
+    </section>
+
+    <!-- ID UPLOAD -->
+    <section class="screen" id="kyc-id">
+      <form class="formbox" data-next="kyc-selfie">
+        <a href="#kyc-bvn" class="backlink" data-i="left">Back</a>
+        <div><span class="small muted">Step 2 of 3</span><h2 style="margin-top:4px">Upload a photo ID</h2></div>
+        <div class="stackv" style="gap:10px" data-choices>
+          <div class="choice on" data-choice><span class="avatar" data-i="id"></span><b>National ID card</b></div>
+          <div class="choice" data-choice><span class="avatar" data-i="globe"></span><b>International passport</b></div>
+          <div class="choice" data-choice><span class="avatar" data-i="card"></span><b>Driver's licence</b></div>
+          <div class="choice" data-choice><span class="avatar" data-i="file"></span><b>Voter's card</b></div>
+        </div>
+        <div class="grid2" style="gap:12px">
+          <label class="drop"><span data-i="upload" data-isz="lg"></span><b>Front</b><span class="small muted">JPG, PNG or PDF</span><input type="file" id="kyc-front" accept="image/*,.pdf" style="display:none"></label>
+          <label class="drop"><span data-i="upload" data-isz="lg"></span><b>Back</b><span class="small muted">JPG, PNG or PDF</span><input type="file" id="kyc-back" accept="image/*,.pdf" style="display:none"></label>
+        </div>
+        <ul class="small muted" style="margin:0;padding-left:18px"><li>All four corners visible</li><li>No glare or blur</li><li>Not expired</li></ul>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Continue</button>
+      </form>
+    </section>
+
+    <!-- SELFIE -->
+    <section class="screen" id="kyc-selfie">
+      <form class="formbox" data-next="kyc-review">
+        <a href="#kyc-id" class="backlink" data-i="left">Back</a>
+        <div><span class="small muted">Step 3 of 3</span><h2 style="margin-top:4px">Take a quick selfie</h2><p class="muted" style="margin-top:6px">Look straight at the camera, then slowly turn your head left and right.</p></div>
+        <div class="selfie"><span data-i="user" data-isz="lg" style="color:var(--brand);transform:scale(3)"></span></div>
+        <div class="row" style="justify-content:center;gap:16px;font-size:14px"><span class="pill up" data-i="check">Good light</span><span class="pill up" data-i="check">Face centred</span><span class="pill">No glasses</span></div>
+        <button class="btn btn-primary btn-block" style="min-height:52px" data-i="camera">Capture</button>
+      </form>
+    </section>
+
+    <!-- REVIEW / PENDING -->
+    <section class="screen" id="kyc-review">
+      <div class="formbox" style="text-align:center;justify-items:center">
+        <span class="stamp" style="width:88px;height:88px" data-i="clock" data-isz="lg"></span>
+        <h2>We're checking your details</h2>
+        <p class="muted">This usually takes about 5 minutes. We'll notify you as soon as you're verified. You can explore the app meanwhile.</p>
+        <div class="card soft timeline" style="text-align:left;width:100%">
+          <div class="ev"><i data-i="check"></i><div><b>BVN matched</b><div class="small muted">Name and date of birth confirmed</div></div></div>
+          <div class="ev"><i data-i="check"></i><div><b>ID uploaded</b><div class="small muted">National ID card</div></div></div>
+          <div class="ev"><i class="pending"></i><div><b>Face match</b><div class="small muted">In review</div></div></div>
+        </div>
+        <a href="#welcome" class="btn btn-primary btn-block" style="min-height:52px">Continue</a>
+      </div>
+    </section>
+
+    <!-- PROOF OF ADDRESS (TIER 3) -->
+    <section class="screen" id="kyc-address">
+      <form class="formbox" data-next="kyc-review">
+        <a href="app.html#account-settings" class="backlink" data-i="left">Settings</a>
+        <div><span class="small muted">Tier 3</span><h2 style="margin-top:4px">Proof of address</h2><p class="muted" style="margin-top:6px">A utility bill or bank statement from the last 3 months.</p></div>
+        <label class="f">Street address<input id="ad-street" value="14 Admiralty Way"></label>
+        <div class="grid2" style="gap:12px"><label class="f">City<input id="ad-city" value="Lekki"></label><label class="f">State<select id="ad-state"><option>Lagos</option><option>Abuja FCT</option><option>Rivers</option><option>Oyo</option></select></label></div>
+        <label class="drop"><span data-i="upload" data-isz="lg"></span><b>Upload document</b><span class="small muted">PDF or image, max 10 MB</span><input type="file" id="ad-doc" style="display:none"></label>
+        <label class="f">Source of funds<select id="ad-sof"><option>Salary / employment</option><option>Freelance / business income</option><option>Trading</option><option>Other</option></select></label>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Submit for review</button>
+      </form>
+    </section>
+
+    <!-- WELCOME -->
+    <section class="screen" id="welcome">
+      <div class="formbox" style="text-align:center;justify-items:center">
+        <span class="stamp" style="width:96px;height:96px" data-i="check" data-isz="lg"></span>
+        <h2>You're all set, Ada</h2>
+        <p class="muted">Fund your wallet to make your first trade. Invite a friend and you both earn $5 after their first trade.</p>
+        <div class="grid2" style="width:100%;gap:12px">
+          <a href="app.html#receive" class="card soft" style="text-decoration:none;color:inherit;text-align:left"><span data-i="receive" style="color:var(--brand)"></span><b style="display:block;margin-top:8px">Deposit crypto</b></a>
+          <a href="app.html#usd-account" class="card soft" style="text-decoration:none;color:inherit;text-align:left"><span data-i="building" style="color:var(--brand)"></span><b style="display:block;margin-top:8px">Get USD details</b></a>
+        </div>
+        <a href="app.html#home" class="btn btn-primary btn-block" style="min-height:52px">Go to dashboard</a>
+      </div>
+    </section>
+
+    <!-- FORGOT / RESET -->
+    <section class="screen" id="forgot">
+      <form class="formbox" data-next="reset">
+        <a href="#login" class="backlink" data-i="left">Back to log in</a>
+        <div><h2>Reset your password</h2><p class="muted" style="margin-top:6px">We'll email you a code to set a new one.</p></div>
+        <label class="f">Email address<input id="fg-email" type="email" value="ada@example.com"></label>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Send code</button>
+      </form>
+    </section>
+    <section class="screen" id="reset">
+      <form class="formbox" data-next="login" data-toast="Password updated. Log in again.">
+        <div><h2>Set a new password</h2></div>
+        <label class="f">Code from email<input id="rs-code" inputmode="numeric" placeholder="6 digits"></label>
+        <label class="f">New password<input id="rs-pw" type="password"></label>
+        <label class="f">Confirm password<input id="rs-pw2" type="password"></label>
+        <div class="banner small"><span data-i="alert"></span>For your safety, withdrawals pause for 24 hours after a password reset.</div>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Update password</button>
+      </form>
+    </section>
+
+    <!-- ADMIN LOGIN -->
+    <section class="screen" id="admin-login">
+      <form class="formbox" onsubmit="location.href='admin.html#overview'">
+        <span class="pill" style="justify-self:start" data-i="lock">Staff only</span>
+        <div><h2>BITAJO admin</h2><p class="muted" style="margin-top:6px">Sign in with your work account. Access is limited to the office network.</p></div>
+        <label class="f">Work email<input id="ad-email" type="email" value="femi@bitajo.com"></label>
+        <label class="f">Password<input id="ad-pw" type="password" value="password123"></label>
+        <label class="f">Authenticator code<input id="ad-otp" inputmode="numeric" placeholder="6 digits"></label>
+        <button class="btn btn-primary btn-block" style="min-height:52px">Sign in</button>
+        <p class="note">Every sign-in is recorded in the audit log.</p>
+      </form>
+    </section>
+
+    <p class="small muted" style="text-align:center">© 2026 BITAJO · <a href="site.html#legal">Privacy</a> · <a href="index.html">All screens</a></p>
+  </div>
+
+  <aside class="authside">
+    <a href="site.html#home" class="logo" style="color:#fff" data-logo></a>
+    <div style="display:grid;gap:24px">
+      <div class="vcard ink" style="transform:rotate(-5deg);max-width:340px"><div class="row between"><span style="font-weight:700">USD balance</span><span data-i="globe"></span></div><div style="font:800 34px/1 var(--display)">$4,286.40</div><div class="row between small"><span>@adaokafor</span><span>≈ ₦6.85m</span></div></div>
+      <div class="floatcard" style="position:static;width:max-content;max-width:100%"><span class="stamp" style="width:36px;height:36px" data-i="check"></span><div><b>₦798,400 paid to Access Bank</b><div class="muted small">3 minutes after selling 500 USDT</div></div></div>
+      <h2 style="color:#fff;max-width:14ch">Get paid in dollars. Spend in naira.</h2>
+      <p style="opacity:.85;max-width:40ch">Verification takes about 5 minutes. Your data is encrypted and only used to keep your account safe.</p>
+    </div>
+    <p class="small" style="opacity:.7">Sample figures for the prototype.</p>
+  </aside>
+</div>
+<script src="assets/bitajo.js"></script>
+</body>
+</html>
