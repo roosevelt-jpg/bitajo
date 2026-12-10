@@ -16,7 +16,7 @@ export const DEFAULT_GLOBALS: CmsGlobals = {
     ctaHref: "/signup",
   },
   footer: {
-    tagline: "Dollars, crypto and naira in one app.",
+    tagline: "Dollar, crypto and cedis/naira in one app.",
     columns: [
       {
         title: "Products",

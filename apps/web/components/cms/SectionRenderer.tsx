@@ -100,7 +100,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 <PhoneMockup />
                 {Array.isArray(d.floatingCards) ? (
                   <>
-                    <div className="floatcard" style={{ left: 0, top: "8%" }}>
+                    <div className="floatcard" style={{ left: "-8%", top: "42%" }}>
                       <span className="stamp" style={{ width: 36, height: 36 }}>
                         <Icon name="check" />
                       </span>
@@ -280,7 +280,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
             <div className="kv" style={{ marginTop: 14 }}>
               <div>
                 <span style={{ color: "#c9cdff" }}>Account name</span>
-                <b>Ada Okafor</b>
+                <b>Julian Hartwell</b>
               </div>
               <div>
                 <span style={{ color: "#c9cdff" }}>Account number</span>

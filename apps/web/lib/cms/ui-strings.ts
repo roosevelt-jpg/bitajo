@@ -10,7 +10,7 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
   "auth.signup.submit": { value: "Create account" },
   "auth.signup.haveAccount": { value: "Already have an account?" },
   "auth.signup.login": { value: "Log in" },
-  "auth.side.headline": { value: "Your dollars, crypto and naira in one app." },
+  "auth.side.headline": { value: "Your dollar, crypto and cedis/naira in one app." },
   "auth.side.body": {
     value: "Get paid globally, convert at clear rates, and cash out to local banks in minutes.",
   },

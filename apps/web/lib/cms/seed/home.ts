@@ -7,9 +7,9 @@ export const HOME_PAGE: CmsPage = {
   template: "MARKETING",
   status: "PUBLISHED",
   seo: {
-    title: "BITAJO — Your dollars, crypto and naira in one app",
+    title: "BITAJO — Your dollar, crypto and cedis/naira in one app",
     description:
-      "Get paid in USD, hold stablecoins, convert at clear rates and cash out to Nigerian banks in minutes.",
+      "Get paid in USD, hold stablecoins, convert at clear rates and cash out to Ghana or Nigeria in minutes.",
   },
   sections: [
     {
@@ -20,8 +20,8 @@ export const HOME_PAGE: CmsPage = {
       data: {
         background: "brand",
         badge: "New: virtual USD cards for online payments",
-        headline: "Your dollars, crypto and naira in one app.",
-        lead: "Get paid in USD, hold stablecoins, convert at clear rates and cash out to any Nigerian bank in minutes.",
+        headline: "Your dollar, crypto and cedis/naira in one app.",
+        lead: "Get paid in USD, hold stablecoins, convert at clear rates and cash out to Ghana or Nigeria in minutes.",
         primaryCta: { label: "Create free account", href: "/signup" },
         secondaryCta: { label: "See today's rates", href: "/rates" },
         trustPoints: [
@@ -115,8 +115,8 @@ export const HOME_PAGE: CmsPage = {
       data: {
         background: "lime",
         eyebrowPill: null,
-        heading: "A dollar card that works where naira cards don't.",
-        body: "Create a virtual USD card in seconds, fund it from crypto or naira, and freeze it with one tap.",
+        heading: "A dollar card that works where local cards don't.",
+        body: "Create a premium virtual USD card in seconds, fund it from crypto, cedis or naira, and freeze it with one tap.",
         ctas: [
           { label: "See card fees", href: "/card" },
           { label: "Get a card", href: "/signup" },

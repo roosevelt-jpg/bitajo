@@ -201,7 +201,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
     "card",
     "Card",
     "BITAJO USD card — virtual dollar payments",
-    "Create a virtual USD card in seconds and spend online.",
+    "Create a premium virtual USD card in seconds and spend online.",
     [
       {
         key: "card.hero",
@@ -211,7 +211,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         data: {
           background: "lime",
           heading: "The USD card for online payments.",
-          body: "Create it in seconds. Fund it from crypto, USD or naira. Spend anywhere Visa and Mastercard are accepted online.",
+          body: "Create a premium card in seconds. Fund it from crypto, USD, cedis or naira. Spend anywhere Visa and Mastercard are accepted online.",
           ctas: [{ label: "Get your card", href: "/signup" }],
           visual: "virtualCards",
           reverse: false,

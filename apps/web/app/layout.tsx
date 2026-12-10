@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     default: "BITAJO",
     template: "%s · BITAJO",
   },
-  description: "Your dollars, crypto and naira in one app.",
+  description: "Your dollar, crypto and cedis/naira in one app.",
   applicationName: "BITAJO",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

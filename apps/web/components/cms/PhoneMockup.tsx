@@ -1,5 +1,37 @@
 import { Icon, LogoMark } from "@/components/ui/Icon";
 
+const CARDHOLDER = "JULIAN HARTWELL";
+
+function CardChip() {
+  return (
+    <svg className="vcard-chip" viewBox="0 0 40 30" aria-hidden>
+      <rect x="0.5" y="0.5" width="39" height="29" rx="5" fill="url(#chipGrad)" stroke="#c9a227" strokeWidth="0.8" />
+      <path d="M0 10h40M0 20h40M14 0v30M26 0v30" stroke="#b8922a" strokeWidth="0.7" opacity="0.7" />
+      <defs>
+        <linearGradient id="chipGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f3e0a0" />
+          <stop offset="45%" stopColor="#d4af37" />
+          <stop offset="100%" stopColor="#8a6b1f" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+function Contactless() {
+  return (
+    <svg className="vcard-contactless" viewBox="0 0 24 24" aria-hidden>
+      <path
+        d="M8 8c2.2 2.2 2.2 5.8 0 8M11 5.5c3.6 3.6 3.6 9.4 0 13M14 3c5 5 5 13 0 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function PhoneMockup() {
   return (
     <div className="phone">
@@ -13,16 +45,16 @@ export function PhoneMockup() {
           <div className="row between">
             <div className="row" style={{ gap: 8 }}>
               <span className="avatar" style={{ width: 30, height: 30, fontSize: 11 }}>
-                AO
+                JH
               </span>
-              <b>Hi, Ada</b>
+              <b>Hi, Julian</b>
             </div>
             <Icon name="bell" />
           </div>
           <div className="balance" style={{ padding: 16, borderRadius: 20 }}>
             <div style={{ fontSize: 12, opacity: 0.8 }}>Total balance</div>
             <div style={{ font: "800 28px/1.1 var(--display)" }}>$4,286.40</div>
-            <div style={{ fontSize: 12, opacity: 0.8 }}>≈ ₦6,849,667.00</div>
+            <div style={{ fontSize: 12, opacity: 0.8 }}>≈ ₵66,440 · ₦6,849,667</div>
           </div>
           <div
             style={{
@@ -98,30 +130,46 @@ export function PhoneMockup() {
 export function VirtualCardsVisual() {
   return (
     <div className="vcards-stage">
-      <div className="vcard" style={{ transform: "rotate(-6deg)" }}>
+      <div className="vcard premium" style={{ transform: "rotate(-6deg)" }}>
+        <div className="vcard-shine" aria-hidden />
         <div className="row between">
           <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
             <LogoMark size={28} /> bitajo
           </span>
-          <span style={{ fontWeight: 700 }}>Virtual</span>
+          <span className="vcard-tier">Premium</span>
+        </div>
+        <div className="row" style={{ gap: 14, alignItems: "center", marginTop: 8 }}>
+          <CardChip />
+          <Contactless />
         </div>
         <div className="pan">5399 •••• •••• 2041</div>
-        <div className="row between small">
-          <span>ADA OKAFOR</span>
-          <span>VISA</span>
+        <div className="row between small vcard-footer">
+          <span>
+            <small className="vcard-label">Cardholder</small>
+            {CARDHOLDER}
+          </span>
+          <span className="vcard-network">VISA</span>
         </div>
       </div>
-      <div className="vcard ink vcards-offset">
+      <div className="vcard premium metal vcards-offset">
+        <div className="vcard-shine" aria-hidden />
         <div className="row between">
           <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
             <LogoMark size={28} /> bitajo
           </span>
-          <span style={{ fontWeight: 700 }}>USD</span>
+          <span className="vcard-tier gold">Metal</span>
+        </div>
+        <div className="row" style={{ gap: 14, alignItems: "center", marginTop: 8 }}>
+          <CardChip />
+          <Contactless />
         </div>
         <div className="pan">4111 •••• •••• 7720</div>
-        <div className="row between small">
-          <span>ADA OKAFOR</span>
-          <span>MASTERCARD</span>
+        <div className="row between small vcard-footer">
+          <span>
+            <small className="vcard-label">Cardholder</small>
+            {CARDHOLDER}
+          </span>
+          <span className="vcard-network">MASTERCARD</span>
         </div>
       </div>
     </div>
