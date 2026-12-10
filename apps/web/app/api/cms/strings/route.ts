@@ -2,14 +2,27 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getUiStringDefaults, listUiStrings } from "@/lib/cms/ui-strings";
 import { readStringOverrides, writeStringOverrides } from "@/lib/cms/strings-store";
+import {
+  prismaExtrasAvailable,
+  prismaGetUiStringOverrides,
+  prismaSaveUiStringOverrides,
+} from "@/lib/cms/prisma-extras";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  const overrides = readStringOverrides();
+  let overrides = readStringOverrides();
+  if (Object.keys(overrides).length === 0) {
+    const fromDb = await prismaGetUiStringOverrides();
+    if (Object.keys(fromDb).length > 0) {
+      writeStringOverrides(fromDb);
+      overrides = fromDb;
+    }
+  }
   return NextResponse.json({
     items: listUiStrings(overrides),
     overrides,
+    storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
   });
 }
 
@@ -38,10 +51,12 @@ export async function PUT(req: Request) {
   }
 
   writeStringOverrides(next);
+  const db = await prismaSaveUiStringOverrides(next, defaults);
   revalidatePath("/", "layout");
   revalidatePath("/admin/content/strings");
   return NextResponse.json({
     items: listUiStrings(next),
     overrides: next,
+    storage: db ? "prisma+file" : "file",
   });
 }

@@ -202,6 +202,14 @@ function writeMediaStore(store: MediaFile) {
   writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), "utf8");
 }
 
+/** Upsert a single asset record into the file overlay (used after Prisma hydrate/save). */
+export function putMediaAsset(asset: MediaAsset): MediaAsset {
+  const store = readMediaStore();
+  store.assets[asset.key] = asset;
+  writeMediaStore(store);
+  return asset;
+}
+
 export function listMediaAssets(filter?: {
   q?: string;
   folder?: string;

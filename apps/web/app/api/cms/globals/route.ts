@@ -2,14 +2,20 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { loadGlobals } from "@/lib/cms/load";
 import { getStoredGlobals, saveStoredGlobals } from "@/lib/cms/file-store";
+import { prismaExtrasAvailable, prismaGetGlobals, prismaSaveGlobals } from "@/lib/cms/prisma-extras";
 import type { CmsGlobals } from "@/lib/cms/types";
 
 export const runtime = "nodejs";
 
 export async function GET() {
+  const fromDb = await prismaGetGlobals();
+  if (fromDb && !getStoredGlobals()) {
+    saveStoredGlobals(fromDb);
+  }
   return NextResponse.json({
     globals: loadGlobals(),
-    persisted: Boolean(getStoredGlobals()),
+    persisted: Boolean(getStoredGlobals() || fromDb),
+    storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
   });
 }
 
@@ -19,6 +25,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "globals required" }, { status: 400 });
   }
   const saved = saveStoredGlobals(body.globals);
+  const db = await prismaSaveGlobals(body.globals);
   try {
     revalidateTag("globals");
   } catch {
@@ -38,5 +45,9 @@ export async function PUT(req: Request) {
   ]) {
     revalidatePath(`/${slug}`);
   }
-  return NextResponse.json({ globals: saved, persisted: true });
+  return NextResponse.json({
+    globals: saved,
+    persisted: true,
+    storage: db ? "prisma+file" : "file",
+  });
 }

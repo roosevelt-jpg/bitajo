@@ -7,11 +7,29 @@ import {
   type HelpCategory,
   type LegalDoc,
 } from "@/lib/cms/collections-store";
+import {
+  prismaExtrasAvailable,
+  prismaLoadCollections,
+  prismaSaveCollections,
+} from "@/lib/cms/prisma-extras";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 export const runtime = "nodejs";
 
+function collectionsFileExists() {
+  return existsSync(path.join(process.cwd(), ".data", "cms", "collections.json"));
+}
+
 export async function GET() {
-  return NextResponse.json(readCollections());
+  if (!collectionsFileExists()) {
+    const fromDb = await prismaLoadCollections();
+    if (fromDb) writeCollections(fromDb);
+  }
+  return NextResponse.json({
+    ...readCollections(),
+    storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
+  });
 }
 
 export async function PUT(req: Request) {
@@ -27,6 +45,7 @@ export async function PUT(req: Request) {
     legal: body.legal ?? current.legal,
   };
   writeCollections(next);
+  const db = await prismaSaveCollections(next);
   try {
     revalidateTag("globals");
   } catch {
@@ -39,5 +58,8 @@ export async function PUT(req: Request) {
     revalidatePath(`/legal/${slug}`);
   }
   revalidatePath("/admin/content/collections");
-  return NextResponse.json(next);
+  return NextResponse.json({
+    ...next,
+    storage: db ? "prisma+file" : "file",
+  });
 }

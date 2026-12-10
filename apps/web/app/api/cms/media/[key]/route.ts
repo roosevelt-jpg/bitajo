@@ -5,6 +5,7 @@ import {
   resetMediaAsset,
   restoreMediaVersion,
 } from "@/lib/cms/media-store";
+import { prismaExtrasAvailable, prismaSaveMediaAsset } from "@/lib/cms/prisma-extras";
 
 export const runtime = "nodejs";
 
@@ -15,7 +16,10 @@ export async function GET(
   const { key } = await ctx.params;
   const asset = getMediaAsset(decodeURIComponent(key));
   if (!asset) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json({ asset });
+  return NextResponse.json({
+    asset,
+    storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
+  });
 }
 
 export async function POST(
@@ -29,12 +33,16 @@ export async function POST(
     if (body.action === "reset") {
       const asset = resetMediaAsset(key);
       if (!asset) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      await prismaSaveMediaAsset(asset);
       try {
         revalidateTag(`media:${key}`);
       } catch {
         /* ignore */
       }
-      return NextResponse.json({ asset });
+      return NextResponse.json({
+        asset,
+        storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
+      });
     }
     if (body.action === "restore") {
       if (!body.versionId) {
@@ -42,12 +50,16 @@ export async function POST(
       }
       const asset = restoreMediaVersion(key, body.versionId);
       if (!asset) return NextResponse.json({ error: "Version not found" }, { status: 404 });
+      await prismaSaveMediaAsset(asset);
       try {
         revalidateTag(`media:${key}`);
       } catch {
         /* ignore */
       }
-      return NextResponse.json({ asset });
+      return NextResponse.json({
+        asset,
+        storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
+      });
     }
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (err) {
