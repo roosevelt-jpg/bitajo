@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
-import { PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { StatusMessage, SuccessMark } from "@/components/ui";
 
 export default function SupportPage() {
   const router = useRouter();
@@ -49,25 +49,28 @@ export default function SupportPage() {
   }
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Support"
-          subtitle="In-app tickets reach Bitajo ops — never send KYC over social DMs."
-          country={country}
-        />
-
+    <AppShell country={country} title="Support">
+      <div className="flow">
+        <h1 style={{ fontSize: 32 }}>Support</h1>
+        <p className="muted">Open a ticket — we reply in-app and by email.</p>
         {ticketId ? (
-          <div className="panel stack">
-            <SuccessMark label="Ticket opened" />
-            <p className="muted" style={{ textAlign: "center", margin: 0 }}>
-              {ticketId}
-            </p>
+          <div className="stub">
+            <div className="top">
+              <span className="stamp">✓</span>
+              <SuccessMark label="Ticket submitted" />
+              <p className="muted">{ticketId}</p>
+            </div>
+            <div className="perf" />
+            <div className="bot">
+              <button className="btn btn-primary btn-block" type="button" onClick={() => setTicketId(null)}>
+                New ticket
+              </button>
+            </div>
           </div>
         ) : (
-          <form className="panel stack" onSubmit={(e) => void onSubmit(e)}>
-            <div className="field">
-              <label htmlFor="subject">Subject</label>
+          <form className="stackv" onSubmit={(e) => void onSubmit(e)}>
+            <label className="f">
+              Subject
               <input
                 id="subject"
                 value={subject}
@@ -75,9 +78,9 @@ export default function SupportPage() {
                 required
                 minLength={3}
               />
-            </div>
-            <div className="field">
-              <label htmlFor="body">Details</label>
+            </label>
+            <label className="f">
+              Details
               <textarea
                 id="body"
                 rows={5}
@@ -86,29 +89,30 @@ export default function SupportPage() {
                 required
                 minLength={10}
               />
-            </div>
-            <button className="btn btn-block" type="submit">
+            </label>
+            <button className="btn btn-primary btn-block" style={{ minHeight: 54 }} type="submit">
               Submit ticket
             </button>
           </form>
         )}
-
         {tickets.length > 0 ? (
-          <div className="panel stack">
-            <strong>Your tickets</strong>
-            {tickets.map((t) => (
-              <div key={t.id} className="row">
-                <span>{t.subject}</span>
-                <span className="muted">
-                  {t.status} · {new Date(t.createdAt).toLocaleString()}
-                </span>
-              </div>
-            ))}
+          <div className="card">
+            <h3>Your tickets</h3>
+            <div className="list" style={{ marginTop: 6 }}>
+              {tickets.map((t) => (
+                <div key={t.id} className="li">
+                  <div className="grow">
+                    <div className="t">{t.subject}</div>
+                    <div className="s">{new Date(t.createdAt).toLocaleString()}</div>
+                  </div>
+                  <span className="pill">{t.status}</span>
+                </div>
+              ))}
+            </div>
           </div>
         ) : null}
-
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      </div>
     </AppShell>
   );
 }

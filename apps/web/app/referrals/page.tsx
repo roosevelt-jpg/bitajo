@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 export default function ReferralsPage() {
   const router = useRouter();
@@ -74,63 +74,64 @@ export default function ReferralsPage() {
   }
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Referrals"
-          subtitle="Invite friends — $5 USD after their first qualified deposit."
-          country={country}
-        />
-
-        {loading ? <LoadingBlock label="Loading…" /> : null}
-
-        {!loading ? (
-          <>
-            <div className="panel stack">
-              <span className="muted">Your invite code</span>
-              <code style={{ color: "var(--sand)", fontSize: "1.25rem" }}>{code ?? "—"}</code>
-              <p className="muted" style={{ margin: 0 }}>
-                Invited {invited}
-              </p>
-            </div>
-
-            <div className="panel stack">
-              <strong>Apply a code</strong>
+    <AppShell country={country} title="Rewards">
+      <div className="pagettl">
+        <div>
+          <h1>Rewards</h1>
+          <p>Invite friends — $5 USD after their first qualified deposit.</p>
+        </div>
+      </div>
+      {loading ? <LoadingBlock label="Loading…" /> : null}
+      {!loading ? (
+        <div className="panel2">
+          <div className="card" style={{ background: "var(--lime)", border: 0, color: "#0b0d17" }}>
+            <h3>Your invite code</h3>
+            <div style={{ font: "800 28px/1.2 var(--display)", marginTop: 10 }}>{code ?? "—"}</div>
+            <p style={{ marginTop: 8 }}>Invited {invited}</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ marginTop: 14 }}
+              onClick={() => code && void navigator.clipboard?.writeText(code)}
+            >
+              Copy invite code
+            </button>
+          </div>
+          <div className="card soft stackv">
+            <h3>Apply a code</h3>
+            <label className="f">
+              Code
               <input
                 value={applyCode}
                 onChange={(e) => setApplyCode(e.target.value)}
                 placeholder="BITAJO-XXXXXX"
               />
-              <button type="button" className="btn" onClick={() => void apply()}>
-                Apply
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={() => void simulateQualify()}>
-                Simulate qualify (demo)
-              </button>
-            </div>
-
+            </label>
+            <button type="button" className="btn btn-primary" onClick={() => void apply()}>
+              Apply
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void simulateQualify()}>
+              Simulate qualify (demo)
+            </button>
             {rewards.length > 0 ? (
-              <div className="stack" style={{ gap: 0 }}>
+              <div className="list" style={{ marginTop: 8 }}>
                 {rewards.map((r) => (
-                  <div
-                    key={r.id}
-                    className="row"
-                    style={{ padding: "0.75rem 0", borderBottom: "1px solid var(--border)" }}
-                  >
-                    <span>
-                      {formatMinor(r.amountMinor, r.assetCode)} {r.assetCode}
-                    </span>
-                    <span className="muted">{r.status}</span>
+                  <div key={r.id} className="li">
+                    <div className="grow">
+                      <div className="t">
+                        {formatMinor(r.amountMinor, r.assetCode)} {r.assetCode}
+                      </div>
+                    </div>
+                    <span className="pill">{r.status}</span>
                   </div>
                 ))}
               </div>
             ) : null}
-          </>
-        ) : null}
-
-        {message ? <SuccessMark label={message} /> : null}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+          </div>
+        </div>
+      ) : null}
+      {message ? <SuccessMark label={message} /> : null}
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }

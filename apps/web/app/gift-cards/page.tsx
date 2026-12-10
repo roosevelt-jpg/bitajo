@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { StatusMessage, SuccessMark } from "@/components/ui";
 
 const BRANDS = ["Amazon", "Apple", "Google Play", "Steam", "Xbox", "Nike"];
 
@@ -122,55 +122,60 @@ export default function GiftCardsPage() {
   }
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Gift cards"
-          subtitle={`Sell-first settle to ${settle}. Buy catalog via ${catalogProvider || "mock"} (Reloadly when live).`}
-          country={country}
-        />
+    <AppShell country={country} title="Gift cards">
+      <div className="pagettl">
+        <div>
+          <h1>Gift cards</h1>
+          <p>
+            Sell-first settle to {settle}. Buy catalog via {catalogProvider || "mock"} (Reloadly when
+            live).
+          </p>
+        </div>
+      </div>
 
-        <div className="panel stack">
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">Brand</span>
-            <select value={brand} onChange={(e) => setBrand(e.target.value)}>
-              {BRANDS.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
+      <div className="panel2">
+        <div className="card stackv">
+          <h3>Sell a gift card</h3>
+          <div className="grid2" style={{ gap: 10 }}>
+            {BRANDS.map((b) => (
+              <button
+                key={b}
+                type="button"
+                className={`gc${brand === b ? "" : ""}`}
+                onClick={() => setBrand(b)}
+                style={{
+                  background: brand === b ? "var(--brand)" : "var(--surface2)",
+                  color: brand === b ? "#fff" : "var(--ink)",
+                }}
+              >
+                <b>{b}</b>
+              </button>
+            ))}
+          </div>
+          <label className="f">
+            Face value (USD)
+            <input type="number" min={1} step={1} value={faceUsd} onChange={(e) => setFaceUsd(e.target.value)} />
           </label>
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">Face value (USD)</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={faceUsd}
-              onChange={(e) => setFaceUsd(e.target.value)}
-            />
-          </label>
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">Code / image ref</span>
+          <label className="f">
+            Code / image ref
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="AMZN-XXXX or review-me"
             />
           </label>
-          <button type="button" className="btn" disabled={busy} onClick={() => void sell()}>
+          <button type="button" className="btn btn-primary btn-block" disabled={busy} onClick={() => void sell()}>
             {busy ? "Submitting…" : "Sell gift card"}
           </button>
         </div>
 
-        <div className="panel stack">
-          <strong>Buy</strong>
+        <div className="card soft stackv">
+          <h3>Buy</h3>
           <p className="muted" style={{ margin: 0 }}>
             Catalog + purchase behind PARTNERS_MODE (mock default; Reloadly when live).
           </p>
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">Product</span>
+          <label className="f">
+            Product
             <select
               value={selectedProductId}
               onChange={(e) => {
@@ -178,9 +183,7 @@ export default function GiftCardsPage() {
                 setSelectedProductId(id);
                 const p = catalog.find((c) => c.productId === id);
                 if (p) {
-                  setBuyUnitPrice(
-                    String(p.fixedDenominations[0] ?? p.minAmount ?? 25),
-                  );
+                  setBuyUnitPrice(String(p.fixedDenominations[0] ?? p.minAmount ?? 25));
                 }
               }}
             >
@@ -190,18 +193,14 @@ export default function GiftCardsPage() {
                 catalog.map((p) => (
                   <option key={p.productId} value={p.productId}>
                     {p.brand} — {p.productName}
-                    {p.discountPercentage != null
-                      ? ` (−${p.discountPercentage}%)`
-                      : ""}
+                    {p.discountPercentage != null ? ` (−${p.discountPercentage}%)` : ""}
                   </option>
                 ))
               )}
             </select>
           </label>
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">
-              Unit price ({selected?.currencyCode ?? "USD"})
-            </span>
+          <label className="f">
+            Unit price ({selected?.currencyCode ?? "USD"})
             <input
               type="number"
               min={1}
@@ -211,13 +210,11 @@ export default function GiftCardsPage() {
             />
           </label>
           {selected?.fixedDenominations?.length ? (
-            <p className="muted" style={{ margin: 0 }}>
-              Fixed: {selected.fixedDenominations.join(", ")}
-            </p>
+            <p className="small muted">Fixed: {selected.fixedDenominations.join(", ")}</p>
           ) : null}
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost btn-block"
             disabled={!selectedProductId}
             onClick={() => void buyFromCatalog()}
           >
@@ -225,10 +222,10 @@ export default function GiftCardsPage() {
           </button>
           {buyMsg ? <StatusMessage kind="info">{buyMsg}</StatusMessage> : null}
         </div>
+      </div>
 
-        {result ? <SuccessMark label={result} /> : null}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      {result ? <SuccessMark label={result} /> : null}
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }

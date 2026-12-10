@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Plan = {
   id: string;
@@ -96,28 +96,35 @@ export default function SavingsPage() {
   }
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Auto savings"
-          subtitle="Schedule USD or BTC locks into held savings."
-          country={country}
-        />
-
-        <div className="panel stack">
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">Asset</span>
+    <AppShell country={country} title="Savings">
+      <div className="pagettl">
+        <div>
+          <h1>Savings</h1>
+          <p>Schedule USD or BTC locks into held savings.</p>
+        </div>
+      </div>
+      <div className="panel2">
+        <form
+          className="card stackv"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void create();
+          }}
+        >
+          <h3>New plan</h3>
+          <label className="f">
+            Asset
             <select value={asset} onChange={(e) => setAsset(e.target.value as "USD" | "BTC")}>
               <option value="USD">USD</option>
               <option value="BTC">BTC</option>
             </select>
           </label>
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">Amount</span>
+          <label className="f">
+            Amount
             <input type="number" min={0} step="any" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
-          <label className="stack" style={{ gap: "0.35rem" }}>
-            <span className="muted">Interval</span>
+          <label className="f">
+            Interval
             <select
               value={interval}
               onChange={(e) => setInterval(e.target.value as "daily" | "weekly" | "monthly")}
@@ -127,42 +134,38 @@ export default function SavingsPage() {
               <option value="monthly">Monthly</option>
             </select>
           </label>
-          <button type="button" className="btn" disabled={busy} onClick={() => void create()}>
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             Create plan
           </button>
-        </div>
-
-        {loading ? <LoadingBlock label="Loading plans…" /> : null}
-
-        {!loading && plans.length === 0 ? (
-          <p className="muted">No savings plans yet.</p>
-        ) : null}
-
-        {plans.map((p) => (
-          <div key={p.id} className="panel stack">
-            <div className="row">
-              <strong>
-                {formatMinor(p.amountMinor, p.assetCode)} {p.assetCode}
-              </strong>
-              <span className="badge">{p.status}</span>
+        </form>
+        <div className="stackv">
+          {loading ? <LoadingBlock label="Loading plans…" /> : null}
+          {!loading && plans.length === 0 ? <p className="muted">No savings plans yet.</p> : null}
+          {plans.map((p) => (
+            <div key={p.id} className="card stackv">
+              <div className="row between">
+                <strong>
+                  {formatMinor(p.amountMinor, p.assetCode)} {p.assetCode}
+                </strong>
+                <span className="pill">{p.status}</span>
+              </div>
+              <p className="muted" style={{ margin: 0 }}>
+                {p.interval} · next {new Date(p.nextRunAt).toLocaleString()}
+              </p>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy || p.status !== "ACTIVE"}
+                onClick={() => void run(p.id)}
+              >
+                Run now
+              </button>
             </div>
-            <p className="muted" style={{ margin: 0 }}>
-              {p.interval} · next {new Date(p.nextRunAt).toLocaleString()}
-            </p>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={busy || p.status !== "ACTIVE"}
-              onClick={() => void run(p.id)}
-            >
-              Run now
-            </button>
-          </div>
-        ))}
-
-        {message ? <SuccessMark label={message} /> : null}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+          ))}
+        </div>
+      </div>
+      {message ? <SuccessMark label={message} /> : null}
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }

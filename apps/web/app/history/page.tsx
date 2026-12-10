@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { EmptyState, LoadingBlock, PageHeader, StatusMessage } from "@/components/ui";
+import { EmptyState, LoadingBlock, StatusMessage } from "@/components/ui";
 
 type Item = {
   type: string;
@@ -40,92 +40,97 @@ export default function HistoryPage() {
   }, [router]);
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="History"
-          subtitle="Ledger-backed receipts for deposits, payouts, and converts."
-          country={country}
+    <AppShell country={country} title="Transactions">
+      <div className="pagettl">
+        <div>
+          <h1>Transactions</h1>
+          <p>Ledger-backed receipts for deposits, payouts, and converts.</p>
+        </div>
+      </div>
+
+      {loading ? <LoadingBlock label="Loading activity…" /> : null}
+
+      {!loading && items.length === 0 ? (
+        <EmptyState
+          title="No activity yet"
+          detail="Fund your wallet or convert to see immutable receipt IDs here."
         />
+      ) : null}
 
-        {loading ? <LoadingBlock label="Loading activity…" /> : null}
-
-        {!loading && items.length === 0 ? (
-          <EmptyState
-            title="No activity yet"
-            detail="Fund your wallet or convert to see immutable receipt IDs here."
-          />
-        ) : null}
-
-        {!loading && items.length > 0 ? (
-          <div className="stack" role="list">
+      {!loading && items.length > 0 ? (
+        <div className="card">
+          <div className="list">
             {items.map((item) => (
               <button
                 key={`${item.type}-${item.id}`}
                 type="button"
-                className="panel"
-                role="listitem"
+                className="li"
                 onClick={() => setSelected(item)}
                 style={{
+                  width: "100%",
                   textAlign: "left",
+                  font: "inherit",
                   color: "inherit",
+                  background: "transparent",
+                  border: 0,
                   cursor: "pointer",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "1rem",
                 }}
               >
-                <div>
-                  <strong style={{ textTransform: "capitalize" }}>
+                <span className="avatar">{item.type.slice(0, 2).toUpperCase()}</span>
+                <div className="grow">
+                  <div className="t" style={{ textTransform: "capitalize" }}>
                     {item.type}
                     {item.pair ? ` · ${item.pair}` : ""} · {item.assetCode}
-                  </strong>
-                  <div className="muted" style={{ fontSize: "0.85rem" }}>
-                    {new Date(item.createdAt).toLocaleString()}
                   </div>
+                  <div className="s">{new Date(item.createdAt).toLocaleString()}</div>
                 </div>
-                <div style={{ textAlign: "right" }}>
-                  <div>
+                <div className="r">
+                  <b className="num">
                     {formatMinor(item.amountMinor, item.assetCode)} {item.assetCode}
-                  </div>
-                  <div className="muted" style={{ fontSize: "0.85rem" }}>
-                    {item.status}
-                  </div>
+                  </b>
+                  <div className="s">{item.status}</div>
                 </div>
               </button>
             ))}
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        {selected ? (
-          <div className="panel stack" role="dialog" aria-label="Receipt detail">
-            <strong>Receipt</strong>
-            <div className="row">
-              <span className="muted">ID</span>
-              <code style={{ color: "var(--sand)" }}>{selected.id}</code>
+      {selected ? (
+        <div className="stub" role="dialog" aria-label="Receipt detail">
+          <div className="top">
+            <span className="stamp">✓</span>
+            <h3>Receipt</h3>
+            <p className="muted">{selected.type}</p>
+          </div>
+          <div className="perf" />
+          <div className="bot stackv">
+            <div className="kv">
+              <div>
+                <span>ID</span>
+                <b>
+                  <code>{selected.id}</code>
+                </b>
+              </div>
+              <div>
+                <span>Amount</span>
+                <b className="num">
+                  {formatMinor(selected.amountMinor, selected.assetCode)} {selected.assetCode}
+                </b>
+              </div>
+              <div>
+                <span>Status</span>
+                <b>{selected.status}</b>
+              </div>
             </div>
-            <div className="row">
-              <span className="muted">Type</span>
-              <span>{selected.type}</span>
-            </div>
-            <div className="row">
-              <span className="muted">Amount</span>
-              <span>
-                {formatMinor(selected.amountMinor, selected.assetCode)} {selected.assetCode}
-              </span>
-            </div>
-            <div className="row">
-              <span className="muted">Status</span>
-              <span>{selected.status}</span>
-            </div>
-            <button className="btn btn-ghost" type="button" onClick={() => setSelected(null)}>
+            <button className="btn btn-ghost btn-block" type="button" onClick={() => setSelected(null)}>
               Close
             </button>
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }

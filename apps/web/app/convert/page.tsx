@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { ASSET_SCALE, type AssetCode } from "@bitajo/shared";
-import { PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { StatusMessage, SuccessMark } from "@/components/ui";
 
 type Mode = "crypto" | "fiat";
 
@@ -161,22 +161,13 @@ export default function ConvertPage() {
         : homeFiat;
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Convert"
-          subtitle={
-            mode === "crypto"
-              ? `Quoted USDT → ${homeFiat} with firm TTL and ledger settlement.`
-              : `Quoted ${homeFiat}↔${foreignFiat} with firm TTL, PIN, and double-entry legs.`
-          }
-          country={country}
-        />
-
-        <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap" }}>
+    <AppShell country={country} title="Trade">
+      <div className="flow">
+        <h1 style={{ fontSize: 32 }}>Buy, sell and swap</h1>
+        <div className="seg" style={{ justifySelf: "start" }}>
           <button
-            className={mode === "crypto" ? "btn" : "btn btn-ghost"}
             type="button"
+            className={mode === "crypto" ? "on" : undefined}
             onClick={() => {
               setMode("crypto");
               setQuoteId(null);
@@ -186,8 +177,8 @@ export default function ConvertPage() {
             Crypto → {homeFiat}
           </button>
           <button
-            className={mode === "fiat" ? "btn" : "btn btn-ghost"}
             type="button"
+            className={mode === "fiat" ? "on" : undefined}
             disabled={!crossHold}
             onClick={() => {
               setMode("fiat");
@@ -200,13 +191,13 @@ export default function ConvertPage() {
         </div>
 
         {!crossHold ? (
-          <div className="panel stack">
+          <div className="card soft stackv">
             <p className="muted" style={{ margin: 0 }}>
               Hold both NGN and GHS on one account. Deposits and local bank payouts stay in your
               home currency ({homeFiat}).
             </p>
             <button
-              className="btn"
+              className="btn btn-primary"
               type="button"
               disabled={pending}
               onClick={() => void enableCrossHold()}
@@ -217,46 +208,37 @@ export default function ConvertPage() {
         ) : null}
 
         {receipt ? (
-          <div className="panel stack">
-            <SuccessMark label="Convert complete" />
-            <p className="muted" style={{ textAlign: "center", margin: 0 }}>
-              {receipt}
-            </p>
-            <button className="btn btn-ghost btn-block" type="button" onClick={() => setReceipt(null)}>
-              New convert
-            </button>
+          <div className="stub">
+            <div className="top">
+              <span className="stamp">✓</span>
+              <SuccessMark label="Convert complete" />
+              <p className="muted" style={{ margin: 0 }}>{receipt}</p>
+            </div>
+            <div className="perf" />
+            <div className="bot">
+              <button className="btn btn-primary btn-block" type="button" onClick={() => setReceipt(null)}>
+                New convert
+              </button>
+            </div>
           </div>
         ) : (
-          <div
-            className="panel stack"
-            style={{ outline: "2px solid rgba(61,220,151,0.22)" }}
-          >
-            <div className="row">
+          <div className="stackv">
+            <div className="row between">
               <strong>
                 {sellLabel} → {receiveHint}
               </strong>
               <span
-                className={quoteId ? "cta-pulse" : undefined}
+                className="pill brand"
                 aria-live="polite"
                 aria-label={quoteId ? `Quote expires in ${seconds} seconds` : "No active quote"}
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: "50%",
-                  border: "2px solid var(--mint)",
-                  display: "grid",
-                  placeItems: "center",
-                  fontSize: "0.85rem",
-                  color: "var(--mint)",
-                }}
               >
-                {quoteId ? seconds : "—"}
+                {quoteId ? `${seconds}s` : "—"}
               </span>
             </div>
 
             {mode === "fiat" ? (
-              <div className="field">
-                <label htmlFor="dir">Direction</label>
+              <label className="f">
+                Direction
                 <select
                   id="dir"
                   value={fiatDirection}
@@ -272,11 +254,11 @@ export default function ConvertPage() {
                     Sell {foreignFiat} → {homeFiat}
                   </option>
                 </select>
-              </div>
+              </label>
             ) : null}
 
-            <div className="field">
-              <label htmlFor="from">You sell ({sellLabel})</label>
+            <div className="amountbox">
+              <div className="small muted">You sell ({sellLabel})</div>
               <input
                 id="from"
                 inputMode="decimal"
@@ -285,14 +267,24 @@ export default function ConvertPage() {
               />
             </div>
             {toAmount && fromAmount ? (
-              <p className="muted" style={{ margin: 0 }}>
-                You receive {formatMinor(toAmount, toAsset as AssetCode)} {toAsset} for{" "}
-                {formatMinor(fromAmount, fromAsset as AssetCode)} {fromAsset}
-              </p>
+              <div className="card soft kv">
+                <div>
+                  <span>You receive</span>
+                  <b className="num">
+                    {formatMinor(toAmount, toAsset as AssetCode)} {toAsset}
+                  </b>
+                </div>
+                <div>
+                  <span>You sell</span>
+                  <b className="num">
+                    {formatMinor(fromAmount, fromAsset as AssetCode)} {fromAsset}
+                  </b>
+                </div>
+              </div>
             ) : null}
             {requiresPin ? (
-              <div className="field">
-                <label htmlFor="pin">Transaction PIN</label>
+              <label className="f">
+                Transaction PIN
                 <input
                   id="pin"
                   inputMode="numeric"
@@ -301,14 +293,14 @@ export default function ConvertPage() {
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   autoComplete="one-time-code"
                 />
-              </div>
+              </label>
             ) : null}
             {quoteId && seconds <= 0 ? (
               <StatusMessage kind="error">Quote expired — lock a new one.</StatusMessage>
             ) : null}
-            <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+            <div className="row">
               <button
-                className="btn"
+                className="btn btn-primary"
                 type="button"
                 disabled={pending || (mode === "fiat" && !crossHold)}
                 onClick={() => void lockQuote()}
@@ -316,14 +308,9 @@ export default function ConvertPage() {
                 {pending ? "Quoting…" : "Lock quote"}
               </button>
               <button
-                className="btn btn-ghost"
+                className="btn btn-lime"
                 type="button"
-                disabled={
-                  !quoteId ||
-                  seconds <= 0 ||
-                  pending ||
-                  (requiresPin && pin.length !== 6)
-                }
+                disabled={!quoteId || seconds <= 0 || pending || (requiresPin && pin.length !== 6)}
                 onClick={() => void accept()}
               >
                 Accept
@@ -332,7 +319,7 @@ export default function ConvertPage() {
           </div>
         )}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      </div>
     </AppShell>
   );
 }
