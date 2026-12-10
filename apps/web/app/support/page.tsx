@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
 import { PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
@@ -49,8 +49,7 @@ export default function SupportPage() {
   }
 
   return (
-    <main className="shell">
-      <AppNav country={country} />
+    <AppShell country={country}>
       <section className="rise stack">
         <PageHeader
           title="Support"
@@ -110,6 +109,6 @@ export default function SupportPage() {
 
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
@@ -47,8 +47,7 @@ export default function CheckoutMerchantPage() {
   }
 
   return (
-    <main className="shell">
-      <AppNav country={country} />
+    <AppShell country={country}>
       <section className="rise stack">
         <PageHeader
           title="Checkout"
@@ -91,6 +90,6 @@ export default function CheckoutMerchantPage() {
         ) : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

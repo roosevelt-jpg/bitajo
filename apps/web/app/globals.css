@@ -15,6 +15,106 @@
   animation: none;
 }
 
+.panel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 20px;
+}
+.stack {
+  display: grid;
+  gap: 14px;
+}
+.rise {
+  animation: fade 0.25s ease;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.status {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.status-error {
+  background: var(--down-soft);
+  color: var(--down);
+}
+.status-ok {
+  background: var(--up-soft);
+  color: var(--up);
+}
+.status-info {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.loading-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.success-check {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-size: 24px;
+  font-weight: 800;
+}
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+.quick-actions a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* Admin CMS chrome */
 .cms-admin {
   display: grid;

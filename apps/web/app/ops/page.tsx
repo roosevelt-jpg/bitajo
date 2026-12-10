@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor } from "@/lib/api";
 import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
@@ -146,8 +146,7 @@ export default function OpsPage() {
   }
 
   return (
-    <main className="shell">
-      <AppNav country={country} />
+    <AppShell country={country}>
       <section className="rise stack">
         <PageHeader
           title="Ops"
@@ -299,6 +298,6 @@ export default function OpsPage() {
         {message ? <SuccessMark label={message} /> : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

@@ -1,14 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AppShell } from "@/components/AppShell";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
-import { EmptyState, LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { EmptyState, LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { Icon } from "@/components/ui/Icon";
+import { t } from "@/lib/cms/ui-strings";
 
-export default function KycPage() {
+function KycInner() {
   const router = useRouter();
+  const params = useSearchParams();
+  const onboard = params.get("onboard") === "1";
   const [country, setCountry] = useState<"NG" | "GH">("NG");
   const [loading, setLoading] = useState(true);
   const [tier, setTier] = useState("L0");
@@ -93,6 +99,7 @@ export default function KycPage() {
       setCaseStatus(decided.case.status);
       setNote(`Approved to ${decided.kycTier}`);
       await refresh();
+      if (onboard) router.push("/onboarding/welcome");
     } catch (err) {
       setError(err instanceof Error ? err.message : "KYC submit failed");
     } finally {
@@ -100,87 +107,126 @@ export default function KycPage() {
     }
   }
 
-  return (
-    <main className="shell">
-      <AppNav country={country} />
-      <section className="rise stack">
-        <PageHeader
-          title="Identity verification"
-          subtitle={
-            country === "NG"
-              ? "Nigeria L1 uses NIN/BVN + government ID + liveness. L2 adds proof of address."
-              : "Ghana L1 prefers Ghana Card + liveness. L2 adds proof of address."
-          }
-          country={country}
-        />
+  const body = (
+    <div className={onboard ? "formbox" : "stackv"} style={onboard ? undefined : { gap: 18, maxWidth: 640 }}>
+      {onboard ? <div className="progress"><i style={{ width: "85%" }} /></div> : null}
+      <div>
+        <h2>{t("kyc.overview.title")}</h2>
+        <p className="muted" style={{ marginTop: 6 }}>
+          {t("kyc.overview.lead")}{" "}
+          {country === "NG"
+            ? "Nigeria L1 uses NIN/BVN + government ID + liveness."
+            : "Ghana L1 prefers Ghana Card + liveness."}
+        </p>
+      </div>
 
-        {loading ? <LoadingBlock label="Loading KYC status…" /> : null}
+      {loading ? <LoadingBlock label="Loading KYC status…" /> : null}
 
-        {!loading ? (
-          <div className="panel stack">
-            <div className="row">
-              <strong>Current tier</strong>
-              <span className="badge">{tier}</span>
-            </div>
-            {tier !== "L0" ? <SuccessMark label={`Verified ${tier}`} /> : null}
-            {caseStatus ? (
-              <div className="row">
-                <span className="muted">Latest case</span>
-                <span>{caseStatus}</span>
+      {!loading ? (
+        <>
+          <div className="list card">
+            <div className="li">
+              <span className="stamp" style={{ width: 40, height: 40 }}>
+                <Icon name="check" />
+              </span>
+              <div className="grow">
+                <div className="t">Tier 1: Basic</div>
+                <div className="s">Email, phone, PIN</div>
               </div>
-            ) : (
-              <EmptyState
-                title="No KYC case yet"
-                detail="Start L1 to unlock cards and higher limits."
-              />
-            )}
-            {docs.length > 0 ? (
-              <div>
-                <p className="muted" style={{ margin: "0 0 0.5rem" }}>
-                  Required documents
-                </p>
-                <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-                  {docs.map((d) => (
-                    <li key={d}>
-                      {d.replaceAll("_", " ")}
-                      {submitted.includes(d) ? " ✓" : ""}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {note ? <StatusMessage kind="info">{note}</StatusMessage> : null}
-            <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
-              <button className="btn" type="button" disabled={pending} onClick={() => void start("L1")}>
-                Start L1
-              </button>
-              <button
-                className="btn btn-ghost"
-                type="button"
-                disabled={pending}
-                onClick={() => void start("L2")}
-              >
-                Start L2
-              </button>
-              {caseId && caseStatus === "PENDING" ? (
-                <button
-                  className="btn"
-                  type="button"
-                  disabled={pending}
-                  onClick={() => void uploadAll()}
-                >
-                  {pending ? "Submitting…" : "Upload docs + auto-approve"}
-                </button>
-              ) : null}
+              <span className="pill up">Done</span>
             </div>
-            <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-              Mock vendor stores encrypted object keys only — never send IDs over social DMs.
-            </p>
+            <div className="li">
+              <span className="avatar">
+                <Icon name="id" />
+              </span>
+              <div className="grow">
+                <div className="t">Tier 2: Verified · {tier}</div>
+                <div className="s">
+                  {country === "NG" ? "BVN or NIN, ID, selfie" : "Ghana Card, ID, selfie"}
+                </div>
+              </div>
+              <span className={`pill${tier === "L0" ? " brand" : " up"}`}>
+                {tier === "L0" ? "Next" : tier}
+              </span>
+            </div>
+            <div className="li">
+              <span className="avatar">
+                <Icon name="home" />
+              </span>
+              <div className="grow">
+                <div className="t">Tier 3: Pro</div>
+                <div className="s">Proof of address</div>
+              </div>
+              <span className="pill">Later</span>
+            </div>
           </div>
-        ) : null}
 
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
-    </main>
+          {tier !== "L0" ? <SuccessMark label={`Verified ${tier}`} /> : null}
+          {caseStatus ? (
+            <div className="row between">
+              <span className="muted">Latest case</span>
+              <span>{caseStatus}</span>
+            </div>
+          ) : (
+            <EmptyState title="No KYC case yet" detail="Start L1 to unlock cards and higher limits." />
+          )}
+
+          {docs.length > 0 ? (
+            <div className="card soft">
+              <p className="muted" style={{ margin: "0 0 0.5rem" }}>
+                Required documents
+              </p>
+              <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
+                {docs.map((d) => (
+                  <li key={d}>
+                    {d.replaceAll("_", " ")}
+                    {submitted.includes(d) ? " ✓" : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {note ? <StatusMessage kind="info">{note}</StatusMessage> : null}
+
+          <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+            <button className="btn btn-primary" type="button" disabled={pending} onClick={() => void start("L1")}>
+              {t("kyc.overview.start")} (L1)
+            </button>
+            <button className="btn btn-ghost" type="button" disabled={pending} onClick={() => void start("L2")}>
+              Start L2
+            </button>
+            {caseId && caseStatus === "PENDING" ? (
+              <button className="btn btn-lime" type="button" disabled={pending} onClick={() => void uploadAll()}>
+                {pending ? "Submitting…" : "Upload docs + auto-approve"}
+              </button>
+            ) : null}
+          </div>
+
+          {onboard ? (
+            <Link href="/onboarding/welcome" className="btn btn-ghost btn-block">
+              {t("kyc.overview.skip")}
+            </Link>
+          ) : null}
+
+          <p className="note">
+            Mock vendor stores encrypted object keys only — never send IDs over social DMs.
+          </p>
+        </>
+      ) : null}
+
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
+    </div>
+  );
+
+  if (onboard) return <AuthShell>{body}</AuthShell>;
+  return <AppShell country={country}>{body}</AppShell>;
+}
+
+export default function KycPage() {
+  return (
+    <Suspense fallback={<LoadingBlock label="Loading KYC…" />}>
+      <KycInner />
+    </Suspense>
   );
 }

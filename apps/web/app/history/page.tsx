@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { EmptyState, LoadingBlock, PageHeader, StatusMessage } from "@/components/ui";
@@ -40,8 +40,7 @@ export default function HistoryPage() {
   }, [router]);
 
   return (
-    <main className="shell">
-      <AppNav country={country} />
+    <AppShell country={country}>
       <section className="rise stack">
         <PageHeader
           title="History"
@@ -127,6 +126,6 @@ export default function HistoryPage() {
 
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

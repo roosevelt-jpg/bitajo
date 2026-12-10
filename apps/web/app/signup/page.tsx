@@ -51,7 +51,7 @@ export default function SignupPage() {
       const userId = userIdFromAccessToken(session.accessToken);
       if (userId) saveUserId(userId);
       saveTokens(session.accessToken, session.refreshToken);
-      router.push("/security?onboard=1");
+      router.push("/signup/verify");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {

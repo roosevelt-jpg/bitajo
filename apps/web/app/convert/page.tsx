@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { ASSET_SCALE, type AssetCode } from "@bitajo/shared";
@@ -161,8 +161,7 @@ export default function ConvertPage() {
         : homeFiat;
 
   return (
-    <main className="shell">
-      <AppNav country={country} />
+    <AppShell country={country}>
       <section className="rise stack">
         <PageHeader
           title="Convert"
@@ -334,6 +333,6 @@ export default function ConvertPage() {
         )}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

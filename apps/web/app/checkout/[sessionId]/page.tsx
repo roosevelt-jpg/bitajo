@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
@@ -64,8 +64,7 @@ export default function CheckoutPayPage() {
   }
 
   return (
-    <main className="shell">
-      <AppNav country={country} />
+    <AppShell country={country}>
       <section className="rise stack">
         <PageHeader title="Pay" subtitle="Bitajo checkout widget" country={country} />
         {loading ? <LoadingBlock label="Loading checkout…" /> : null}
@@ -91,6 +90,6 @@ export default function CheckoutPayPage() {
         {done ? <SuccessMark label="Payment complete" /> : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

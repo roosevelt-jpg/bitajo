@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
@@ -74,8 +74,7 @@ export default function ReferralsPage() {
   }
 
   return (
-    <main className="shell">
-      <AppNav country={country} />
+    <AppShell country={country}>
       <section className="rise stack">
         <PageHeader
           title="Referrals"
@@ -132,6 +131,6 @@ export default function ReferralsPage() {
         {message ? <SuccessMark label={message} /> : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
       </section>
-    </main>
+    </AppShell>
   );
 }

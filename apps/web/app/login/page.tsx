@@ -68,7 +68,7 @@ export default function LoginPage() {
         <label className="f">
           <span className="row between">
             Password
-            <Link href="/support" className="small">
+            <Link href="/forgot" className="small">
               {t("auth.login.forgot")}
             </Link>
           </span>

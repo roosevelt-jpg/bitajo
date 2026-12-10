@@ -15,9 +15,60 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
     value: "Get paid globally, convert at clear rates, and cash out to local banks in minutes.",
   },
   "auth.help": { value: "Help" },
+  "auth.country.title": { value: "Where do you live?" },
+  "auth.country.lead": {
+    value: "Launch markets only. Your country locks KYC, phone prefix, and home currency.",
+  },
+  "auth.verify.title": { value: "Check your email" },
+  "auth.verify.lead": { value: "Enter the 6-digit code we sent you." },
+  "auth.verify.submit": { value: "Verify" },
+  "auth.verify.resend": { value: "Didn't get it? Resend" },
+  "auth.pin.title": { value: "Create a transaction PIN" },
+  "auth.pin.lead": {
+    value: "You'll use it to confirm every withdrawal, trade and transfer.",
+  },
+  "auth.pin.submit": { value: "Set PIN" },
+  "auth.profile.title": { value: "Tell us about you" },
+  "auth.profile.lead": { value: "Use your name exactly as it appears on your ID." },
+  "auth.profile.submit": { value: "Continue" },
+  "auth.goals.title": { value: "What will you use BITAJO for?" },
+  "auth.goals.lead": { value: "Pick all that apply. We'll set up your home screen." },
+  "auth.goals.submit": { value: "Continue" },
+  "auth.welcome.title": { value: "You're all set" },
+  "auth.welcome.lead": {
+    value: "Fund your wallet to make your first trade. Invite a friend and you both earn $5 after their first trade.",
+  },
+  "auth.welcome.cta": { value: "Go to dashboard" },
+  "auth.forgot.title": { value: "Reset your password" },
+  "auth.forgot.lead": { value: "We'll email you a code to set a new one." },
+  "auth.forgot.submit": { value: "Send code" },
+  "auth.security.title": { value: "Secure your account" },
+  "auth.security.lead": {
+    value: "Set a transaction PIN and turn on authenticator MFA.",
+  },
+  "kyc.overview.title": { value: "Verify your identity" },
+  "kyc.overview.lead": {
+    value: "Required by law. It unlocks withdrawals and higher limits.",
+  },
+  "kyc.overview.start": { value: "Start verification" },
+  "kyc.overview.skip": { value: "Skip for now" },
+  "app.search.placeholder": { value: "Search assets, transactions, people" },
+  "app.home.total": { value: "Total balance" },
+  "app.home.add": { value: "Add money" },
+  "app.home.cashout": { value: "Cash out" },
+  "app.home.send": { value: "Send" },
+  "app.home.assets": { value: "Your assets" },
+  "app.home.rates": { value: "Today's rates" },
+  "app.home.invite": { value: "Invite friends, earn $5 each" },
+  "app.home.inviteBody": {
+    value: "They get $5 too after their first trade of $50 or more.",
+  },
+  "app.home.kycBanner": {
+    value: "Verification unlocks withdrawals and higher limits.",
+  },
 };
 
 /** CMS UiString helper — falls back to defaultValue. */
-export function t(key: string): string {
-  return STRINGS[key]?.value ?? key;
+export function t(key: string, fallback?: string): string {
+  return STRINGS[key]?.value ?? fallback ?? key;
 }

@@ -2,10 +2,12 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/AppShell";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { t } from "@/lib/cms/ui-strings";
 
 function SecurityInner() {
   const router = useRouter();
@@ -58,128 +60,144 @@ function SecurityInner() {
     }
   }
 
-  return (
-    <main className="shell">
-      <AppNav country={country} />
-      <section className="rise stack">
-        <PageHeader
-          title="Security"
-          subtitle="Mandatory TOTP MFA shell — add Bitajo to your authenticator app."
-          country={country}
-        />
+  async function savePin() {
+    const userId = loadUserId();
+    if (!userId) return;
+    setPending(true);
+    setError(null);
+    try {
+      await api.setPin(userId, pin);
+      setPinSet(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "PIN failed");
+    } finally {
+      setPending(false);
+    }
+  }
 
-        <div className="panel stack">
-          <h2 style={{ margin: 0, fontSize: "1.1rem" }}>Transaction PIN</h2>
-          {pinSet ? (
-            <SuccessMark label="6-digit PIN set" />
+  function continueOnboard() {
+    router.push("/onboarding/profile");
+  }
+
+  const body = (
+    <div className={onboard ? "formbox" : "stackv"} style={onboard ? undefined : { gap: 18, maxWidth: 520 }}>
+      {onboard ? <div className="progress"><i style={{ width: "45%" }} /></div> : null}
+      <div>
+        <h2>{t("auth.security.title")}</h2>
+        <p className="muted" style={{ marginTop: 6 }}>
+          {t("auth.security.lead")}
+        </p>
+      </div>
+
+      <div className="card soft stackv" style={{ gap: 12 }}>
+        <h3 style={{ fontSize: 16 }}>Transaction PIN</h3>
+        {pinSet ? (
+          <SuccessMark label="6-digit PIN set" />
+        ) : (
+          <>
+            <p className="muted" style={{ margin: 0 }}>
+              {t("auth.pin.lead")}
+            </p>
+            <label className="f">
+              Create 6-digit PIN
+              <input
+                id="pin"
+                inputMode="numeric"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              />
+            </label>
+            <button
+              className="btn btn-primary"
+              type="button"
+              disabled={pending || pin.length !== 6}
+              onClick={() => void savePin()}
+            >
+              {t("auth.pin.submit")}
+            </button>
+          </>
+        )}
+      </div>
+
+      {enabled ? (
+        <div className="card soft stackv" style={{ gap: 12 }}>
+          <SuccessMark label="Authenticator enabled" />
+          <p className="muted" style={{ textAlign: "center", margin: 0 }}>
+            Withdrawals and new devices will require a step-up code.
+          </p>
+          {onboard ? (
+            <button className="btn btn-primary btn-block" type="button" onClick={continueOnboard}>
+              Continue
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <div className="card soft stackv" style={{ gap: 12 }}>
+          <p className="muted" style={{ margin: 0 }}>
+            Primary MFA is TOTP. SMS is fallback-only.
+          </p>
+          {!secret ? (
+            <button className="btn btn-primary" type="button" disabled={pending} onClick={() => void enroll()}>
+              {pending ? "Generating…" : "Enroll authenticator"}
+            </button>
           ) : (
             <>
-              <p className="muted" style={{ margin: 0 }}>
-                Required for bank payouts, crypto withdraw, transfers, and card top-ups.
+              <label className="f">
+                Secret (dev display)
+                <input id="secret" readOnly value={secret} />
+              </label>
+              <p className="small muted" style={{ margin: 0, wordBreak: "break-all" }}>
+                {otpauth}
               </p>
-              <div className="field">
-                <label htmlFor="pin">Create 6-digit PIN</label>
+              <label className="f">
+                Enter 6-digit code
                 <input
-                  id="pin"
+                  id="code"
                   inputMode="numeric"
-                  maxLength={6}
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
                 />
-              </div>
+              </label>
               <button
-                className="btn"
+                className="btn btn-primary"
                 type="button"
-                disabled={pending || pin.length !== 6}
-                onClick={() => {
-                  const userId = loadUserId();
-                  if (!userId) return;
-                  setPending(true);
-                  void api
-                    .setPin(userId, pin)
-                    .then(() => setPinSet(true))
-                    .catch((err) =>
-                      setError(err instanceof Error ? err.message : "PIN failed"),
-                    )
-                    .finally(() => setPending(false));
-                }}
+                disabled={pending || code.length < 6}
+                onClick={() => void confirm()}
               >
-                Save PIN
+                {pending ? "Confirming…" : "Confirm and enable"}
               </button>
             </>
           )}
+          {onboard ? (
+            <button
+              className="btn btn-ghost btn-block"
+              type="button"
+              onClick={() => {
+                if (pinSet) continueOnboard();
+                else router.push("/home");
+              }}
+            >
+              {pinSet ? "Continue without MFA" : "Skip for now"}
+            </button>
+          ) : null}
         </div>
-
-        {enabled ? (
-          <div className="panel stack">
-            <SuccessMark label="Authenticator enabled" />
-            <p className="muted" style={{ textAlign: "center", margin: 0 }}>
-              Withdrawals and new devices will require a step-up code.
-            </p>
-            {onboard ? (
-              <button className="btn btn-block" type="button" onClick={() => router.push("/kyc")}>
-                Continue to KYC
-              </button>
-            ) : null}
-          </div>
-        ) : (
-          <div className="panel stack">
-            <p className="muted" style={{ margin: 0 }}>
-              Primary MFA is TOTP. SMS is fallback-only and not used in this shell.
-            </p>
-            {!secret ? (
-              <button className="btn" type="button" disabled={pending} onClick={() => void enroll()}>
-                {pending ? "Generating…" : "Enroll authenticator"}
-              </button>
-            ) : (
-              <>
-                <div className="field">
-                  <label htmlFor="secret">Secret (dev display — encrypt via KMS in prod)</label>
-                  <input id="secret" readOnly value={secret} aria-describedby="otpauth-hint" />
-                </div>
-                <p
-                  id="otpauth-hint"
-                  className="muted"
-                  style={{ margin: 0, fontSize: "0.85rem", wordBreak: "break-all" }}
-                >
-                  {otpauth}
-                </p>
-                <div className="field">
-                  <label htmlFor="code">Enter 6-digit code</label>
-                  <input
-                    id="code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                  />
-                </div>
-                <button
-                  className="btn"
-                  type="button"
-                  disabled={pending || code.length < 6}
-                  onClick={() => void confirm()}
-                >
-                  {pending ? "Confirming…" : "Confirm and enable"}
-                </button>
-              </>
-            )}
-            {onboard && !enabled ? (
-              <button className="btn btn-ghost" type="button" onClick={() => router.push("/home")}>
-                Skip for now
-              </button>
-            ) : null}
-          </div>
-        )}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
-    </main>
+      )}
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
+    </div>
   );
+
+  if (onboard) {
+    return <AuthShell>{body}</AuthShell>;
+  }
+
+  return <AppShell country={country}>{body}</AppShell>;
 }
 
 export default function SecurityPage() {
   return (
-    <Suspense fallback={<main className="shell"><LoadingBlock label="Loading security…" /></main>}>
+    <Suspense fallback={<LoadingBlock label="Loading security…" />}>
       <SecurityInner />
     </Suspense>
   );
