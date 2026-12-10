@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { CmsGlobals } from "@/lib/cms/types";
+import { useCmsMe } from "@/components/admin/CmsRoleBadge";
 import { StatusMessage } from "@/components/ui";
+import { cmsFetch } from "@/lib/cms/cms-fetch";
+import type { CmsGlobals } from "@/lib/cms/types";
 
 export function GlobalsEditor({ initial }: { initial: CmsGlobals }) {
+  const { can } = useCmsMe();
+  const canEdit = can("edit_draft");
   const [globals, setGlobals] = useState<CmsGlobals>(initial);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -15,14 +19,13 @@ export function GlobalsEditor({ initial }: { initial: CmsGlobals }) {
     setToast(null);
     setError(null);
     try {
-      const res = await fetch("/api/cms/globals", {
+      const res = await cmsFetch("/api/cms/globals", {
         method: "PUT",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ globals }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? "Save failed");
-      setToast("Globals published");
+      setToast("Globals saved");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -44,8 +47,13 @@ export function GlobalsEditor({ initial }: { initial: CmsGlobals }) {
           <h1>Navigation and globals</h1>
           <p>Header, footer, announcement bar and contact details shown on every page.</p>
         </div>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void publish()}>
-          Publish
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || !canEdit}
+          onClick={() => void publish()}
+        >
+          Save
         </button>
       </div>
 

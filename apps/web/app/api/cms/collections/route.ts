@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { appendCmsAudit } from "@/lib/cms/cms-audit";
+import { requireCmsCapability } from "@/lib/cms/cms-auth";
 import {
   readCollections,
   writeCollections,
@@ -21,7 +23,10 @@ function collectionsFileExists() {
   return existsSync(path.join(process.cwd(), ".data", "cms", "collections.json"));
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const gate = requireCmsCapability(req, "read");
+  if ("error" in gate) return gate.error;
+
   if (!collectionsFileExists()) {
     const fromDb = await prismaLoadCollections();
     if (fromDb) writeCollections(fromDb);
@@ -33,16 +38,33 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  const gate = requireCmsCapability(req, "edit_draft");
+  if ("error" in gate) return gate.error;
+  const { actor } = gate;
+
   const body = (await req.json()) as {
     faqs?: FaqItem[];
     helpCategories?: HelpCategory[];
     legal?: Record<string, LegalDoc>;
   };
   const current = readCollections();
+  let legal = body.legal ?? current.legal;
+
+  const publishingLegal = Object.values(legal).some((d) => d.status === "PUBLISHED");
+  if (publishingLegal && !actor.capabilities.includes("edit_legal_publish")) {
+    // Content editors may save legal drafts only
+    legal = Object.fromEntries(
+      Object.entries(legal).map(([slug, doc]) => [
+        slug,
+        { ...doc, status: "DRAFT" as const },
+      ]),
+    );
+  }
+
   const next = {
     faqs: body.faqs ?? current.faqs,
     helpCategories: body.helpCategories ?? current.helpCategories,
-    legal: body.legal ?? current.legal,
+    legal,
   };
   writeCollections(next);
   const db = await prismaSaveCollections(next);
@@ -58,6 +80,15 @@ export async function PUT(req: Request) {
     revalidatePath(`/legal/${slug}`);
   }
   revalidatePath("/admin/content/collections");
+  appendCmsAudit({
+    actorRole: actor.role,
+    via: actor.via,
+    action: "cms.collections.save",
+    entityType: "cms_collections",
+    detail: {
+      legalForcedDraft: publishingLegal && !actor.capabilities.includes("edit_legal_publish"),
+    },
+  });
   return NextResponse.json({
     ...next,
     storage: db ? "prisma+file" : "file",

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
+import { appendCmsAudit } from "@/lib/cms/cms-audit";
+import { requireCmsCapability } from "@/lib/cms/cms-auth";
 import {
   getMediaAsset,
   resetMediaAsset,
@@ -10,9 +12,12 @@ import { prismaExtrasAvailable, prismaSaveMediaAsset } from "@/lib/cms/prisma-ex
 export const runtime = "nodejs";
 
 export async function GET(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ key: string }> },
 ) {
+  const gate = requireCmsCapability(req, "read");
+  if ("error" in gate) return gate.error;
+
   const { key } = await ctx.params;
   const asset = getMediaAsset(decodeURIComponent(key));
   if (!asset) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -26,6 +31,10 @@ export async function POST(
   req: Request,
   ctx: { params: Promise<{ key: string }> },
 ) {
+  const gate = requireCmsCapability(req, "manage_media");
+  if ("error" in gate) return gate.error;
+  const { actor } = gate;
+
   const { key: raw } = await ctx.params;
   const key = decodeURIComponent(raw);
   const body = (await req.json()) as { action?: "reset" | "restore"; versionId?: string };
@@ -39,6 +48,13 @@ export async function POST(
       } catch {
         /* ignore */
       }
+      appendCmsAudit({
+        actorRole: actor.role,
+        via: actor.via,
+        action: "cms.media.reset",
+        entityType: "cms_media",
+        entityId: key,
+      });
       return NextResponse.json({
         asset,
         storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
@@ -56,6 +72,14 @@ export async function POST(
       } catch {
         /* ignore */
       }
+      appendCmsAudit({
+        actorRole: actor.role,
+        via: actor.via,
+        action: "cms.media.restore",
+        entityType: "cms_media",
+        entityId: key,
+        detail: { versionId: body.versionId },
+      });
       return NextResponse.json({
         asset,
         storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",

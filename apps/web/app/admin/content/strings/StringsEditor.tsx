@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCmsMe } from "@/components/admin/CmsRoleBadge";
 import { StatusMessage } from "@/components/ui";
+import { cmsFetch } from "@/lib/cms/cms-fetch";
 
 type Row = {
   key: string;
@@ -12,6 +14,8 @@ type Row = {
 };
 
 export function StringsEditor() {
+  const { can } = useCmsMe();
+  const canEdit = can("edit_draft");
   const [items, setItems] = useState<Row[]>([]);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
@@ -24,7 +28,7 @@ export function StringsEditor() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/cms/strings");
+      const res = await cmsFetch("/api/cms/strings");
       const data = (await res.json()) as { items?: Row[]; error?: string };
       if (!res.ok) throw new Error(data.error ?? "Failed");
       const rows = data.items ?? [];
@@ -57,14 +61,13 @@ export function StringsEditor() {
     setBusy(true);
     setToast(null);
     try {
-      const res = await fetch("/api/cms/strings", {
+      const res = await cmsFetch("/api/cms/strings", {
         method: "PUT",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ overrides: draft }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? "Save failed");
-      setToast("UI strings published");
+      setToast("UI strings saved");
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
@@ -76,9 +79,8 @@ export function StringsEditor() {
   async function resetKey(key: string) {
     setBusy(true);
     try {
-      const res = await fetch("/api/cms/strings", {
+      const res = await cmsFetch("/api/cms/strings", {
         method: "PUT",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ resetKey: key }),
       });
       if (!res.ok) throw new Error("Reset failed");
@@ -98,8 +100,13 @@ export function StringsEditor() {
           <h1>UI strings</h1>
           <p>Auth, KYC and app copy served by <code>t()</code>. Overrides apply on next navigation.</p>
         </div>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void save()}>
-          Publish
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || !canEdit}
+          onClick={() => void save()}
+        >
+          Save
         </button>
       </div>
 
@@ -167,7 +174,7 @@ export function StringsEditor() {
                     <button
                       type="button"
                       className="btn btn-sm btn-ghost"
-                      disabled={busy || !r.overridden}
+                      disabled={busy || !canEdit || !r.overridden}
                       onClick={() => void resetKey(r.key)}
                     >
                       Reset

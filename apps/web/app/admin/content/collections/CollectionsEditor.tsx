@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useCmsMe } from "@/components/admin/CmsRoleBadge";
 import { StatusMessage } from "@/components/ui";
+import { cmsFetch } from "@/lib/cms/cms-fetch";
 
 type FaqItem = {
   id: string;
@@ -32,6 +34,9 @@ type LegalDoc = {
 };
 
 export function CollectionsEditor() {
+  const { can } = useCmsMe();
+  const canEdit = can("edit_draft");
+  const canPublishLegal = can("edit_legal_publish");
   const [tab, setTab] = useState<"faqs" | "help" | "legal">("faqs");
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [help, setHelp] = useState<HelpCategory[]>([]);
@@ -45,7 +50,7 @@ export function CollectionsEditor() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/cms/collections");
+      const res = await cmsFetch("/api/cms/collections");
       const data = (await res.json()) as {
         faqs: FaqItem[];
         helpCategories: HelpCategory[];
@@ -73,14 +78,26 @@ export function CollectionsEditor() {
     setBusy(true);
     setToast(null);
     try {
-      const res = await fetch("/api/cms/collections", {
+      const nextLegal = canPublishLegal
+        ? legal
+        : Object.fromEntries(
+            Object.entries(legal).map(([slug, doc]) => [
+              slug,
+              { ...doc, status: "DRAFT" as const },
+            ]),
+          );
+      const res = await cmsFetch("/api/cms/collections", {
         method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ faqs, helpCategories: help, legal }),
+        body: JSON.stringify({ faqs, helpCategories: help, legal: nextLegal }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; legal?: Record<string, LegalDoc> };
       if (!res.ok) throw new Error(data.error ?? "Save failed");
-      setToast("Collections published");
+      if (data.legal) setLegal(data.legal);
+      setToast(
+        canPublishLegal
+          ? "Collections saved"
+          : "Collections saved (legal kept as draft — publisher required)",
+      );
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
@@ -113,8 +130,13 @@ export function CollectionsEditor() {
           <h1>Collections</h1>
           <p>FAQs, help categories and legal docs shared across marketing pages.</p>
         </div>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void publish()}>
-          Publish
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || !canEdit}
+          onClick={() => void publish()}
+        >
+          Save
         </button>
       </div>
 
@@ -354,6 +376,10 @@ export function CollectionsEditor() {
                 Status
                 <select
                   value={doc.status}
+                  disabled={!canPublishLegal}
+                  title={
+                    canPublishLegal ? undefined : "Publisher (ADMIN) required to publish legal"
+                  }
                   onChange={(e) =>
                     setLegal({
                       ...legal,
@@ -364,8 +390,8 @@ export function CollectionsEditor() {
                     })
                   }
                 >
-                  <option value="PUBLISHED">Published</option>
                   <option value="DRAFT">Draft</option>
+                  <option value="PUBLISHED">Published</option>
                 </select>
               </label>
             </div>

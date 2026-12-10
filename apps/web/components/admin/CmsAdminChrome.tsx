@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CmsRoleBadge } from "@/components/admin/CmsRoleBadge";
 
 const LINKS = [
   { href: "/admin/content", label: "Pages" },
@@ -27,6 +28,7 @@ export function CmsAdminChrome({
         <p className="grp" style={{ fontSize: 12, color: "#6c7390", padding: "8px 12px" }}>
           Website content
         </p>
+        <CmsRoleBadge />
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
             {l.label}

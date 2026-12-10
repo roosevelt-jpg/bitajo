@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useCmsMe } from "@/components/admin/CmsRoleBadge";
 import { StatusMessage } from "@/components/ui";
+import { cmsFetch } from "@/lib/cms/cms-fetch";
 
 type Asset = {
   key: string;
@@ -19,6 +21,8 @@ type Asset = {
 };
 
 export function MediaLibraryClient() {
+  const { can } = useCmsMe();
+  const canManage = can("manage_media");
   const [items, setItems] = useState<Asset[]>([]);
   const [q, setQ] = useState("");
   const [folder, setFolder] = useState("");
@@ -38,7 +42,7 @@ export function MediaLibraryClient() {
       if (q) params.set("q", q);
       if (folder) params.set("folder", folder);
       if (seeded !== "all") params.set("seeded", seeded);
-      const res = await fetch(`/api/cms/media?${params}`);
+      const res = await cmsFetch(`/api/cms/media?${params}`);
       const data = (await res.json()) as { items?: Asset[]; error?: string };
       if (!res.ok) throw new Error(data.error ?? "Failed");
       setItems(data.items ?? []);
@@ -65,9 +69,8 @@ export function MediaLibraryClient() {
     if (!selected) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/cms/media", {
+      const res = await cmsFetch("/api/cms/media", {
         method: "PUT",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({
           key: selected.key,
           alt,
@@ -98,7 +101,7 @@ export function MediaLibraryClient() {
       form.set("key", selected.key);
       form.set("alt", alt);
       form.set("file", file);
-      const res = await fetch("/api/cms/media", { method: "POST", body: form });
+      const res = await cmsFetch("/api/cms/media", { method: "POST", body: form });
       const data = (await res.json()) as { asset?: Asset; error?: string };
       if (!res.ok) throw new Error(data.error ?? "Upload failed");
       setSelected(data.asset!);
@@ -115,9 +118,8 @@ export function MediaLibraryClient() {
     if (!selected) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/cms/media/${encodeURIComponent(selected.key)}`, {
+      const res = await cmsFetch(`/api/cms/media/${encodeURIComponent(selected.key)}`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "reset" }),
       });
       const data = (await res.json()) as { asset?: Asset; error?: string };
@@ -136,9 +138,8 @@ export function MediaLibraryClient() {
     if (!selected) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/cms/media/${encodeURIComponent(selected.key)}`, {
+      const res = await cmsFetch(`/api/cms/media/${encodeURIComponent(selected.key)}`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "restore", versionId }),
       });
       const data = (await res.json()) as { asset?: Asset; error?: string };
@@ -246,16 +247,24 @@ export function MediaLibraryClient() {
               <div className="muted">{selected.usage.join(" · ") || "—"}</div>
             </div>
             <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-              <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void saveMeta()}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={busy || !canManage}
+                onClick={() => void saveMeta()}
+              >
                 Save meta
               </button>
-              <label className="btn btn-primary btn-sm" style={{ cursor: "pointer" }}>
+              <label
+                className="btn btn-primary btn-sm"
+                style={{ cursor: canManage ? "pointer" : "not-allowed", opacity: canManage ? 1 : 0.5 }}
+              >
                 Replace
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/svg+xml"
                   style={{ display: "none" }}
-                  disabled={busy}
+                  disabled={busy || !canManage}
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     if (f) void replace(f);
@@ -266,7 +275,7 @@ export function MediaLibraryClient() {
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                disabled={busy || selected.url === selected.defaultUrl}
+                disabled={busy || !canManage || selected.url === selected.defaultUrl}
                 onClick={() => void resetDefault()}
               >
                 Reset to default
@@ -292,7 +301,7 @@ export function MediaLibraryClient() {
                       <button
                         type="button"
                         className="btn btn-sm btn-ghost"
-                        disabled={busy}
+                        disabled={busy || !canManage}
                         onClick={() => void restoreVersion(v.id)}
                       >
                         Restore

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { appendCmsAudit } from "@/lib/cms/cms-audit";
+import { requireCmsCapability } from "@/lib/cms/cms-auth";
 import { getUiStringDefaults, listUiStrings } from "@/lib/cms/ui-strings";
 import { readStringOverrides, writeStringOverrides } from "@/lib/cms/strings-store";
 import {
@@ -10,7 +12,10 @@ import {
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const gate = requireCmsCapability(req, "read");
+  if ("error" in gate) return gate.error;
+
   let overrides = readStringOverrides();
   if (Object.keys(overrides).length === 0) {
     const fromDb = await prismaGetUiStringOverrides();
@@ -27,6 +32,10 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  const gate = requireCmsCapability(req, "edit_draft");
+  if ("error" in gate) return gate.error;
+  const { actor } = gate;
+
   const body = (await req.json()) as {
     overrides?: Record<string, string>;
     resetKey?: string;
@@ -54,6 +63,17 @@ export async function PUT(req: Request) {
   const db = await prismaSaveUiStringOverrides(next, defaults);
   revalidatePath("/", "layout");
   revalidatePath("/admin/content/strings");
+  appendCmsAudit({
+    actorRole: actor.role,
+    via: actor.via,
+    action: body.resetAll
+      ? "cms.strings.reset_all"
+      : body.resetKey
+        ? "cms.strings.reset_key"
+        : "cms.strings.save",
+    entityType: "cms_strings",
+    entityId: body.resetKey,
+  });
   return NextResponse.json({
     items: listUiStrings(next),
     overrides: next,

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { appendCmsAudit } from "@/lib/cms/cms-audit";
+import { requireCmsCapability } from "@/lib/cms/cms-auth";
 import { loadPageForEdit, loadPageRaw } from "@/lib/cms/load";
 import {
   repoGetPage,
@@ -33,9 +35,12 @@ function revalidateMarketing(slug: string) {
 }
 
 export async function GET(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ slug: string }> },
 ) {
+  const gate = requireCmsCapability(req, "read");
+  if ("error" in gate) return gate.error;
+
   const { slug } = await ctx.params;
   const fromRepo = await repoGetPage(slug);
   const page = fromRepo ?? loadPageForEdit(slug);
@@ -55,6 +60,12 @@ export async function PUT(
   const body = (await req.json()) as Body;
   const action = body.action ?? "save";
 
+  const need =
+    action === "publish" || action === "schedule" ? "publish" : "edit_draft";
+  const gate = requireCmsCapability(req, need);
+  if ("error" in gate) return gate.error;
+  const { actor } = gate;
+
   if (action === "restore") {
     if (!body.revisionId) {
       return NextResponse.json({ error: "revisionId required" }, { status: 400 });
@@ -62,6 +73,14 @@ export async function PUT(
     const restored = await repoRestore(slug, body.revisionId);
     if (!restored) return NextResponse.json({ error: "Revision not found" }, { status: 404 });
     if (restored.page.status === "PUBLISHED") revalidateMarketing(slug);
+    appendCmsAudit({
+      actorRole: actor.role,
+      via: actor.via,
+      action: "cms.page.restore",
+      entityType: "cms_page",
+      entityId: slug,
+      detail: { revisionId: body.revisionId },
+    });
     return NextResponse.json({
       page: restored.page,
       revisions: await repoListRevisions(slug),
@@ -85,6 +104,11 @@ export async function PUT(
       return NextResponse.json({ error: "publishAt required" }, { status: 400 });
     }
     page = { ...page, status: "SCHEDULED", publishAt: body.publishAt };
+  } else if (action === "save") {
+    // Content editors may only save drafts — force DRAFT if they lack publish
+    if (!actor.capabilities.includes("publish") && page.status === "PUBLISHED") {
+      page = { ...page, status: "DRAFT" };
+    }
   }
 
   page = {
@@ -102,8 +126,17 @@ export async function PUT(
           ? "Saved draft"
           : "Saved");
 
-  const saved = await repoSavePage(page, { note });
+  const saved = await repoSavePage(page, { note, actorId: `cms:${actor.role}` });
   if (saved.page.status === "PUBLISHED") revalidateMarketing(slug);
+
+  appendCmsAudit({
+    actorRole: actor.role,
+    via: actor.via,
+    action: `cms.page.${action}`,
+    entityType: "cms_page",
+    entityId: slug,
+    detail: { status: saved.page.status },
+  });
 
   return NextResponse.json({
     page: saved.page,

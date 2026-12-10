@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
+import { appendCmsAudit } from "@/lib/cms/cms-audit";
+import { requireCmsCapability } from "@/lib/cms/cms-auth";
 import {
   getMediaAsset,
   listMediaAssets,
@@ -25,6 +27,9 @@ async function maybeHydrateFromPrisma() {
 }
 
 export async function GET(req: Request) {
+  const gate = requireCmsCapability(req, "read");
+  if ("error" in gate) return gate.error;
+
   await maybeHydrateFromPrisma();
   const url = new URL(req.url);
   const key = url.searchParams.get("key");
@@ -48,6 +53,10 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
+  const gate = requireCmsCapability(req, "manage_media");
+  if ("error" in gate) return gate.error;
+  const { actor } = gate;
+
   const body = (await req.json()) as { key?: string; alt?: string; tags?: string[] };
   if (!body.key) return NextResponse.json({ error: "key required" }, { status: 400 });
   const asset = updateMediaMeta(body.key, { alt: body.alt, tags: body.tags });
@@ -58,6 +67,13 @@ export async function PUT(req: Request) {
   } catch {
     /* ignore */
   }
+  appendCmsAudit({
+    actorRole: actor.role,
+    via: actor.via,
+    action: "cms.media.meta",
+    entityType: "cms_media",
+    entityId: body.key,
+  });
   return NextResponse.json({
     asset,
     storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",
@@ -65,6 +81,10 @@ export async function PUT(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const gate = requireCmsCapability(req, "manage_media");
+  if ("error" in gate) return gate.error;
+  const { actor } = gate;
+
   const form = await req.formData();
   const key = String(form.get("key") ?? "");
   const alt = form.get("alt") ? String(form.get("alt")) : undefined;
@@ -80,7 +100,7 @@ export async function POST(req: Request) {
       mime: file.type || "application/octet-stream",
       filename: file.name,
       alt,
-      actorId: "cms-editor",
+      actorId: `cms:${actor.role}`,
     });
     await prismaSaveMediaAsset(asset);
     try {
@@ -89,6 +109,13 @@ export async function POST(req: Request) {
     } catch {
       /* ignore */
     }
+    appendCmsAudit({
+      actorRole: actor.role,
+      via: actor.via,
+      action: "cms.media.replace",
+      entityType: "cms_media",
+      entityId: key,
+    });
     return NextResponse.json({
       asset,
       storage: (await prismaExtrasAvailable()) ? "prisma+file" : "file",

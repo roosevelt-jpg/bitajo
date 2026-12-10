@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useCmsMe } from "@/components/admin/CmsRoleBadge";
+import { cmsFetch } from "@/lib/cms/cms-fetch";
 import type { CmsPage } from "@/lib/cms/types";
 
 type Status = CmsPage["status"];
@@ -22,6 +24,10 @@ export function EditorClient({
   liveHref: string;
   initialRevisions?: Revision[];
 }) {
+  const { me, can } = useCmsMe();
+  const canEdit = can("edit_draft");
+  const canPublish = can("publish");
+
   const [page, setPage] = useState(initial);
   const [status, setStatus] = useState<Status>(initial.status);
   const [scheduleAt, setScheduleAt] = useState("");
@@ -33,6 +39,7 @@ export function EditorClient({
   );
 
   const visibleCount = useMemo(() => sections.filter((s) => s.visible).length, [sections]);
+  const draftPreviewHref = `/preview/${page.slug}`;
 
   async function persist(action: "save" | "publish" | "schedule" | "draft" | "restore", extra?: {
     revisionId?: string;
@@ -53,9 +60,8 @@ export function EditorClient({
                 : page.status,
         sections: sections.map((s, order) => ({ ...s, order })),
       };
-      const res = await fetch(`/api/cms/pages/${page.slug}`, {
+      const res = await cmsFetch(`/api/cms/pages/${page.slug}`, {
         method: "PUT",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({
           action,
           page: nextPage,
@@ -69,6 +75,8 @@ export function EditorClient({
         page?: CmsPage;
         revisions?: Revision[];
         storage?: string;
+        role?: string;
+        label?: string;
       };
       if (!res.ok) throw new Error(data.error ?? "Save failed");
       if (data.page) {
@@ -113,16 +121,25 @@ export function EditorClient({
             >
               {status}
             </span>
+            {me ? (
+              <>
+                {" "}
+                · <span className="muted small">{me.label}</span>
+              </>
+            ) : null}
           </p>
         </div>
         <div className="row">
+          <Link className="btn btn-ghost" href={draftPreviewHref} target="_blank">
+            Draft preview
+          </Link>
           <Link className="btn btn-ghost" href={liveHref} target="_blank">
-            Preview live
+            Live
           </Link>
           <button
             type="button"
             className="btn btn-ghost"
-            disabled={pending}
+            disabled={pending || !canEdit}
             onClick={() => void persist("draft")}
           >
             Save draft
@@ -130,7 +147,8 @@ export function EditorClient({
           <button
             type="button"
             className="btn btn-primary"
-            disabled={pending}
+            disabled={pending || !canPublish}
+            title={canPublish ? undefined : "Publisher (ADMIN) only"}
             onClick={() => void persist("publish")}
           >
             Publish now
@@ -141,6 +159,15 @@ export function EditorClient({
       {message ? (
         <div className="banner brand">
           <span style={{ flex: 1 }}>{message}</span>
+        </div>
+      ) : null}
+
+      {!canPublish && canEdit ? (
+        <div className="banner" style={{ marginBottom: 12 }}>
+          <span style={{ flex: 1 }}>
+            Content editor mode — you can save drafts and media. Publish / schedule needs a
+            publisher key.
+          </span>
         </div>
       ) : null}
 
@@ -158,7 +185,7 @@ export function EditorClient({
                   <button
                     type="button"
                     className="btn btn-sm btn-ghost"
-                    disabled={i === 0 || pending}
+                    disabled={i === 0 || pending || !canEdit}
                     onClick={() => move(s.key, -1)}
                   >
                     ↑
@@ -166,7 +193,7 @@ export function EditorClient({
                   <button
                     type="button"
                     className="btn btn-sm btn-ghost"
-                    disabled={i === sections.length - 1 || pending}
+                    disabled={i === sections.length - 1 || pending || !canEdit}
                     onClick={() => move(s.key, 1)}
                   >
                     ↓
@@ -174,7 +201,7 @@ export function EditorClient({
                   <button
                     type="button"
                     className={`btn btn-sm${s.visible ? " btn-ghost" : " btn-primary"}`}
-                    disabled={pending}
+                    disabled={pending || !canEdit}
                     onClick={() =>
                       setSections((list) =>
                         list.map((x) => (x.key === s.key ? { ...x, visible: !x.visible } : x)),
@@ -211,13 +238,15 @@ export function EditorClient({
               <input
                 type="datetime-local"
                 value={scheduleAt}
+                disabled={!canPublish}
                 onChange={(e) => setScheduleAt(e.target.value)}
               />
             </label>
             <button
               type="button"
               className="btn btn-ghost"
-              disabled={pending || !scheduleAt}
+              disabled={pending || !scheduleAt || !canPublish}
+              title={canPublish ? undefined : "Publisher (ADMIN) only"}
               onClick={() => void persist("schedule")}
             >
               Schedule publish
@@ -241,7 +270,7 @@ export function EditorClient({
                     <button
                       type="button"
                       className="btn btn-sm btn-ghost"
-                      disabled={pending}
+                      disabled={pending || !canEdit}
                       onClick={() => void persist("restore", { revisionId: r.id })}
                     >
                       Restore
@@ -256,15 +285,15 @@ export function EditorClient({
             <div className="kv" style={{ marginTop: 10 }}>
               <div>
                 <span>Content editor</span>
-                <b>Draft + media</b>
+                <b>ANALYST · drafts + media</b>
               </div>
               <div>
                 <span>Publisher</span>
-                <b>Publish / schedule</b>
+                <b>ADMIN · publish / schedule</b>
               </div>
               <div>
-                <span>Storage</span>
-                <b>File overlay → Prisma</b>
+                <span>Your role</span>
+                <b>{me?.label ?? "…"}</b>
               </div>
             </div>
           </div>
