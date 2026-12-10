@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/load";
+import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
 
 function fmtNgn(n: number) {
   return `₦${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
@@ -65,7 +65,11 @@ export function RateCalculator({
               onChange={(e) => setAmount(e.target.value)}
             />
             <span className="addon">
-              <select value={from} onChange={(e) => setFrom(e.target.value)} style={{ border: 0, background: "none", minHeight: 0, padding: 0, fontWeight: 700 }}>
+              <select
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                className="calc-select"
+              >
                 {fromAssets.map((a) => (
                   <option key={a}>{a}</option>
                 ))}
@@ -78,7 +82,11 @@ export function RateCalculator({
           <div className="inputgrp">
             <input readOnly tabIndex={-1} value={out} />
             <span className="addon">
-              <select value={to} onChange={(e) => setTo(e.target.value)} style={{ border: 0, background: "none", minHeight: 0, padding: 0, fontWeight: 700 }}>
+              <select
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                className="calc-select"
+              >
                 {toCurrencies.map((a) => (
                   <option key={a}>{a}</option>
                 ))}

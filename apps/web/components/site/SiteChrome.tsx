@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { Icon, Logo } from "@/components/ui/Icon";
 import type { CmsGlobals } from "@/lib/cms/types";
 
@@ -15,16 +16,7 @@ export function SiteHeader({ globals }: { globals: CmsGlobals }) {
   return (
     <>
       {showAnnouncement && announcement ? (
-        <div
-          className="announce"
-          style={{
-            background: "var(--ink)",
-            color: "#fff",
-            textAlign: "center",
-            padding: "10px 16px",
-            fontSize: 14,
-          }}
-        >
+        <div className="announce">
           <Link href={announcement.href} style={{ color: "inherit", textDecoration: "none" }}>
             {announcement.text}
           </Link>
@@ -43,6 +35,7 @@ export function SiteHeader({ globals }: { globals: CmsGlobals }) {
               {header.loginLabel}
             </Link>
           </nav>
+          <ThemeToggle />
           <Link className="btn btn-ghost hide-m" href={header.loginHref}>
             {header.loginLabel}
           </Link>
@@ -68,12 +61,12 @@ export function SiteCtaBand({ globals }: { globals: CmsGlobals }) {
   const { ctaBand } = globals;
   return (
     <div className="band" style={{ background: "var(--brand)", color: "#fff" }}>
-      <div className="wrap row between" style={{ gap: 24 }}>
+      <div className="wrap row between cta-store-row" style={{ gap: 24 }}>
         <div>
           <h2 style={{ color: "#fff" }}>{ctaBand.heading}</h2>
           <p style={{ opacity: 0.85, marginTop: 8 }}>{ctaBand.body}</p>
         </div>
-        <div className="row">
+        <div className="row" style={{ flexWrap: "wrap", gap: 10 }}>
           <a className="storebtn" href={globals.contact.appStoreUrl || "/signup"}>
             <Icon name="phone" className="i lg" />
             <span>

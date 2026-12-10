@@ -45,7 +45,15 @@ export function PhoneMockup() {
                     placeItems: "center",
                   }}
                 >
-                  <Icon name={label === "Buy" ? "receive" : label === "Sell" ? "send" : label.toLowerCase()} />
+                  <Icon
+                    name={
+                      label === "Buy"
+                        ? "plus"
+                        : label === "Sell"
+                          ? "minus"
+                          : label.toLowerCase()
+                    }
+                  />
                 </div>
                 {label}
               </div>
@@ -89,7 +97,7 @@ export function PhoneMockup() {
 
 export function VirtualCardsVisual() {
   return (
-    <div style={{ display: "grid", gap: 16, justifyItems: "center" }}>
+    <div className="vcards-stage">
       <div className="vcard" style={{ transform: "rotate(-6deg)" }}>
         <div className="row between">
           <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
@@ -103,10 +111,7 @@ export function VirtualCardsVisual() {
           <span>VISA</span>
         </div>
       </div>
-      <div
-        className="vcard ink"
-        style={{ transform: "rotate(4deg)", marginTop: -150, marginLeft: 120 }}
-      >
+      <div className="vcard ink vcards-offset">
         <div className="row between">
           <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
             <LogoMark size={28} /> bitajo

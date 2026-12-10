@@ -1,9 +1,24 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Manrope } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { THEME_BOOT_SCRIPT } from "@/components/site/ThemeToggle";
 import { readStringOverrides } from "@/lib/cms/strings-store";
 import { setUiStringOverrides } from "@/lib/cms/ui-strings";
 import "./bitajo.css";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +45,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#2433ff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2433ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0c14" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -39,14 +57,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const bootstrap = JSON.stringify(overrides).replace(/</g, "\\u003c");
 
   return (
-    <html lang="en" data-theme="light">
+    <html
+      lang="en"
+      className={`${inter.variable} ${manrope.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <script
           dangerouslySetInnerHTML={{
             __html: `globalThis.__BITAJO_UI_STRINGS__=${bootstrap};`,

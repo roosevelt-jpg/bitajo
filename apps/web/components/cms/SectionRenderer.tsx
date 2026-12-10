@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { loadFaqItems, loadHelpCategoryItems, SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/load";
+import { loadFaqItems, loadHelpCategoryItems } from "@/lib/cms/load";
+import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
 import type { CmsSection } from "@/lib/cms/types";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
 import { RateCalculator } from "./RateCalculator";
@@ -100,7 +101,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 <PhoneMockup />
                 {Array.isArray(d.floatingCards) ? (
                   <>
-                    <div className="floatcard" style={{ left: 0, top: "22%" }}>
+                    <div className="floatcard" style={{ left: 0, top: "8%" }}>
                       <span className="stamp" style={{ width: 36, height: 36 }}>
                         <Icon name="check" />
                       </span>
@@ -620,14 +621,14 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap panel2">
             <div className="tablewrap">
-              <table className="stack">
+              <table>
                 <thead>
                   <tr>
                     <th>Asset</th>
                     <th className="n">We buy at</th>
                     <th className="n">We sell at</th>
                     <th className="n">24h</th>
-                    <th />
+                    <th className="n">Trade</th>
                   </tr>
                 </thead>
                 <tbody>

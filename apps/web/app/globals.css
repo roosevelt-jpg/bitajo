@@ -1,8 +1,15 @@
 /* Next.js / app-shell extras on top of bitajo.css design tokens */
 
 :root {
-  --display: "Manrope", system-ui, sans-serif;
-  --text: "Inter", system-ui, sans-serif;
+  --display: var(--font-display), "Manrope", system-ui, sans-serif;
+  --text: var(--font-sans), "Inter", system-ui, sans-serif;
+}
+
+@media (max-width: 900px) {
+  .cta-store-row {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
 }
 
 /* Legacy app screens still use a few older class names — soft bridge */
