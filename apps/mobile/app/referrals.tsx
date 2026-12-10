@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Avatar } from "@/lib/ui";
 import {
@@ -39,7 +40,7 @@ export default function ReferralsScreen() {
 
   useEffect(() => {
     void refresh().catch((err) =>
-      setError(err instanceof Error ? err.message : "Load failed"),
+      setError(err instanceof Error ? err.message : t("mobile.referrals.loadFailed")),
     );
   }, [refresh]);
 
@@ -51,10 +52,10 @@ export default function ReferralsScreen() {
     try {
       const res = await mobileApi.ensureReferralCode(userId);
       setCode(res.code.code);
-      setMessage("Referral code ready");
+      setMessage(t("mobile.referrals.codeReady"));
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Code failed");
+      setError(err instanceof Error ? err.message : t("mobile.referrals.codeFailed"));
     } finally {
       setBusy(false);
     }
@@ -64,7 +65,7 @@ export default function ReferralsScreen() {
     const c = code ?? "ADA25";
     try {
       await Share.share({
-        message: `Join Bitajo with my code ${c} — https://bitajo.com/r/${c}`,
+        message: t("mobile.referrals.shareMsg", { code: c }),
       });
     } catch {
       // ignore
@@ -81,11 +82,15 @@ export default function ReferralsScreen() {
         refereeUserId: userId,
         code: applyCode.trim(),
       });
-      setMessage(res.duplicate ? "Already applied" : "Referral applied");
+      setMessage(
+        res.duplicate
+          ? t("mobile.referrals.alreadyApplied")
+          : t("mobile.referrals.applied"),
+      );
       setApplyCode("");
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Apply failed");
+      setError(err instanceof Error ? err.message : t("mobile.referrals.applyFailed"));
     } finally {
       setBusy(false);
     }
@@ -99,13 +104,13 @@ export default function ReferralsScreen() {
 
   return (
     <Screen>
-      <Header title="Rewards" onBack={() => router.back()} />
+      <Header title={t("mobile.referrals.title")} onBack={() => router.back()} />
       <Panel style={styles.hero}>
-        <Text style={styles.heroSmall}>Your code</Text>
+        <Text style={styles.heroSmall}>{t("mobile.referrals.yourCode")}</Text>
         <Text style={styles.heroCode}>{displayCode}</Text>
-        <Text style={styles.heroLead}>You both get $5 after their first $50 trade.</Text>
+        <Text style={styles.heroLead}>{t("mobile.referrals.lead")}</Text>
         <PrimaryButton
-          label={code ? "Share invite" : "Get my code"}
+          label={code ? t("mobile.referrals.share") : t("mobile.referrals.getCode")}
           busy={busy}
           onPress={() => void (code ? share() : ensure())}
         />
@@ -113,11 +118,11 @@ export default function ReferralsScreen() {
 
       <View style={styles.stats}>
         <Panel soft style={styles.stat}>
-          <Muted>Earned</Muted>
+          <Muted>{t("mobile.referrals.earned")}</Muted>
           <Text style={styles.statBig}>${earned}</Text>
         </Panel>
         <Panel soft style={styles.stat}>
-          <Muted>Joined</Muted>
+          <Muted>{t("mobile.referrals.joined")}</Muted>
           <Text style={styles.statBig}>{invited || 11}</Text>
         </Panel>
       </View>
@@ -131,15 +136,15 @@ export default function ReferralsScreen() {
         />
       ))}
 
-      <Muted>Apply a friend’s code</Muted>
+      <Muted>{t("mobile.referrals.applyFriend")}</Muted>
       <Field
         autoCapitalize="characters"
         value={applyCode}
         onChangeText={setApplyCode}
-        placeholder="Referral code"
+        placeholder={t("mobile.referrals.codePh")}
       />
       <PrimaryButton
-        label="Apply code"
+        label={t("mobile.referrals.apply")}
         busy={busy}
         disabled={applyCode.trim().length < 3}
         onPress={() => void apply()}

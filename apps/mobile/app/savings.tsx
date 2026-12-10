@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import {
   ErrorText,
@@ -29,7 +30,7 @@ const DEMO_VAULTS = [
   {
     id: "japa",
     name: "Japa fund",
-    kind: "Locked" as const,
+    kind: "locked" as const,
     saved: 1200,
     target: 5000,
     rate: "7% p.a.",
@@ -37,7 +38,7 @@ const DEMO_VAULTS = [
   {
     id: "emergency",
     name: "Emergency",
-    kind: "Flex" as const,
+    kind: "flex" as const,
     saved: 640,
     target: 1000,
     rate: "4% p.a.",
@@ -58,7 +59,7 @@ export default function SavingsScreen() {
 
   useEffect(() => {
     void refresh().catch((err) =>
-      setError(err instanceof Error ? err.message : "Load failed"),
+      setError(err instanceof Error ? err.message : t("mobile.savings.loadFailed")),
     );
   }, [refresh]);
 
@@ -67,71 +68,90 @@ export default function SavingsScreen() {
   return (
     <Screen>
       <Header
-        title="Savings"
+        title={t("mobile.savings.title")}
         onBack={() => router.back()}
         right={
           <IconButton
             name="plus"
             onPress={() => router.push("/vault-new")}
-            accessibilityLabel="New vault"
+            accessibilityLabel={t("mobile.savings.newA11y")}
           />
         }
       />
 
       <Panel style={styles.hero}>
-        <Text style={styles.heroSmall}>Total saved</Text>
+        <Text style={styles.heroSmall}>{t("mobile.savings.totalSaved")}</Text>
         <Text style={styles.heroBig}>${totalSaved.toLocaleString()}</Text>
-        <Text style={styles.heroEarn}>+$18.22 earned</Text>
+        <Text style={styles.heroEarn}>
+          {t("mobile.savings.earned", { amount: "18.22" })}
+        </Text>
       </Panel>
 
-      {DEMO_VAULTS.map((v) => (
-        <Pressable
-          key={v.id}
-          style={styles.vault}
-          onPress={() => router.push(`/savings/${v.id}`)}
-        >
-          <View style={styles.vaultRow}>
-            <Text style={styles.vaultName}>{v.name}</Text>
-            <View
-              style={[
-                styles.pill,
-                v.kind === "Locked" ? styles.pillBrand : styles.pillUp,
-              ]}
-            >
-              <Text
+      {DEMO_VAULTS.map((v) => {
+        const kindLabel =
+          v.kind === "locked"
+            ? t("mobile.savings.kind.locked")
+            : t("mobile.savings.kind.flex");
+        return (
+          <Pressable
+            key={v.id}
+            style={styles.vault}
+            onPress={() => router.push(`/savings/${v.id}`)}
+          >
+            <View style={styles.vaultRow}>
+              <Text style={styles.vaultName}>{v.name}</Text>
+              <View
                 style={[
-                  styles.pillText,
-                  v.kind === "Locked" ? { color: colors.brand } : { color: colors.up },
+                  styles.pill,
+                  v.kind === "locked" ? styles.pillBrand : styles.pillUp,
                 ]}
               >
-                {v.kind}
-              </Text>
+                <Text
+                  style={[
+                    styles.pillText,
+                    v.kind === "locked"
+                      ? { color: colors.brand }
+                      : { color: colors.up },
+                  ]}
+                >
+                  {kindLabel}
+                </Text>
+              </View>
             </View>
-          </View>
-          <View style={styles.vaultRow}>
-            <Text style={styles.vaultAmt}>
-              ${v.saved.toLocaleString()} of ${v.target.toLocaleString()}
-            </Text>
-            <Muted>{v.rate}</Muted>
-          </View>
-          <ProgressBar pct={(v.saved / v.target) * 100} />
-        </Pressable>
-      ))}
+            <View style={styles.vaultRow}>
+              <Text style={styles.vaultAmt}>
+                {t("mobile.savings.of", {
+                  saved: `$${v.saved.toLocaleString()}`,
+                  target: `$${v.target.toLocaleString()}`,
+                })}
+              </Text>
+              <Muted>{v.rate}</Muted>
+            </View>
+            <ProgressBar pct={(v.saved / v.target) * 100} />
+          </Pressable>
+        );
+      })}
 
-      {plans.length ? <Text style={styles.section}>Auto plans</Text> : null}
+      {plans.length ? <Text style={styles.section}>{t("mobile.savings.autoPlans")}</Text> : null}
       {plans.map((p) => (
         <Panel key={p.id} soft>
           <Text style={styles.planTitle}>
             {p.label ?? p.assetCode} · {p.interval} · {p.status}
           </Text>
-          {p.nextRunAt ? <Muted>{`Next ${new Date(p.nextRunAt).toLocaleString()}`}</Muted> : null}
+          {p.nextRunAt ? (
+            <Muted>
+              {t("mobile.savings.next", {
+                when: new Date(p.nextRunAt).toLocaleString(),
+              })}
+            </Muted>
+          ) : null}
           <Pressable
             onPress={() => {
-              setMessage(`Open ${p.id}`);
+              setMessage(p.id);
               router.push(`/savings/${p.id}`);
             }}
           >
-            <Text style={styles.link}>View</Text>
+            <Text style={styles.link}>{t("mobile.savings.view")}</Text>
           </Pressable>
         </Panel>
       ))}

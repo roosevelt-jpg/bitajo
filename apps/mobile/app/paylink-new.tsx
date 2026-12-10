@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import {
   Field,
   Header,
@@ -29,7 +30,7 @@ export default function PaylinkNewScreen() {
   async function shareUrl() {
     try {
       await Share.share({ message: url, url });
-      setMessage("Shared");
+      setMessage(t("mobile.paylinkNew.shared"));
     } catch {
       setMessage(url);
     }
@@ -46,22 +47,31 @@ export default function PaylinkNewScreen() {
 
   return (
     <Screen>
-      <Header title="New pay link" onBack={() => router.back()} />
-      <Field value={title} onChangeText={setTitle} placeholder="Title" />
+      <Header title={t("mobile.paylinkNew.title")} onBack={() => router.back()} />
+      <Field
+        value={title}
+        onChangeText={setTitle}
+        placeholder={t("mobile.paylinkNew.titlePh")}
+      />
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <Field
             keyboardType="decimal-pad"
             value={amount}
             onChangeText={setAmount}
-            placeholder="Amount"
+            placeholder={t("mobile.paylinkNew.amountPh")}
             editable={!flexible}
           />
         </View>
         <View style={styles.currencies}>
           {(["USD", "NGN", "USDT"] as const).map((c) => (
             <Pressable key={c} onPress={() => setCurrency(c)} style={styles.curBtn}>
-              <Text style={{ color: currency === c ? colors.brand : colors.muted, fontWeight: "700" }}>
+              <Text
+                style={{
+                  color: currency === c ? colors.brand : colors.muted,
+                  fontWeight: "700",
+                }}
+              >
                 {c}
               </Text>
             </Pressable>
@@ -70,17 +80,21 @@ export default function PaylinkNewScreen() {
       </View>
       <Pressable style={styles.check} onPress={() => setFlexible((v) => !v)}>
         <View style={[styles.box, flexible && styles.boxOn]} />
-        <Muted>Let payer choose amount</Muted>
+        <Muted>{t("mobile.paylinkNew.flexible")}</Muted>
       </Pressable>
       <Panel soft style={styles.urlRow}>
         <Text style={styles.url} numberOfLines={2}>
           {url}
         </Text>
         <Pressable onPress={() => void shareUrl()}>
-          <Text style={styles.copy}>Share</Text>
+          <Text style={styles.copy}>{t("mobile.paylinkNew.share")}</Text>
         </Pressable>
       </Panel>
-      <PrimaryButton label="Create and share" busy={busy} onPress={create} />
+      <PrimaryButton
+        label={t("mobile.paylinkNew.cta")}
+        busy={busy}
+        onPress={create}
+      />
       <OkText>{message}</OkText>
     </Screen>
   );

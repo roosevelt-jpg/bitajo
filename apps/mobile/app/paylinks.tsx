@@ -1,28 +1,28 @@
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Icon } from "@/lib/Icon";
+import { t, useAppConfig } from "@/lib/content";
 import { Header, IconButton, ListItem, Screen } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
-import { useAppConfig } from "@/lib/content";
 
 const LINKS = [
   {
     id: "1",
     title: "Logo design deposit",
     subtitle: "$150 · Paid",
-    status: "Paid" as const,
+    status: "paid" as const,
   },
   {
     id: "2",
     title: "Ankara tote bags",
     subtitle: "₦18,500 · 12 paid",
-    status: "Active" as const,
+    status: "active" as const,
   },
   {
     id: "3",
     title: "Tip jar",
     subtitle: "Any amount · 4 paid",
-    status: "Active" as const,
+    status: "active" as const,
   },
 ];
 
@@ -31,8 +31,8 @@ export default function PaylinksScreen() {
   if (!flags.paylinks) {
     return (
       <Screen>
-        <Header title="Pay links" onBack={() => router.back()} />
-        <Text style={styles.disabled}>Pay links are turned off in App Config.</Text>
+        <Header title={t("mobile.paylinks.title")} onBack={() => router.back()} />
+        <Text style={styles.disabled}>{t("mobile.paylinks.disabled")}</Text>
       </Screen>
     );
   }
@@ -40,46 +40,54 @@ export default function PaylinksScreen() {
   return (
     <Screen>
       <Header
-        title="Pay links"
+        title={t("mobile.paylinks.title")}
         onBack={() => router.back()}
         right={
           <IconButton
             name="plus"
             onPress={() => router.push("/paylink-new")}
-            accessibilityLabel="New pay link"
+            accessibilityLabel={t("mobile.paylinks.newA11y")}
           />
         }
       />
-      {LINKS.map((l) => (
-        <ListItem
-          key={l.id}
-          icon={
-            <View style={styles.ic}>
-              <Icon name="link" color={colors.ink} />
-            </View>
-          }
-          title={l.title}
-          subtitle={l.subtitle}
-          right={
-            <View
-              style={[
-                styles.pill,
-                l.status === "Paid" ? styles.pillUp : styles.pillBrand,
-              ]}
-            >
-              <Text
+      {LINKS.map((l) => {
+        const statusLabel =
+          l.status === "paid"
+            ? t("mobile.paylinks.status.paid")
+            : t("mobile.paylinks.status.active");
+        return (
+          <ListItem
+            key={l.id}
+            icon={
+              <View style={styles.ic}>
+                <Icon name="link" color={colors.ink} />
+              </View>
+            }
+            title={l.title}
+            subtitle={l.subtitle}
+            right={
+              <View
                 style={[
-                  styles.pillText,
-                  l.status === "Paid" ? { color: colors.up } : { color: colors.brand },
+                  styles.pill,
+                  l.status === "paid" ? styles.pillUp : styles.pillBrand,
                 ]}
               >
-                {l.status}
-              </Text>
-            </View>
-          }
-          onPress={() => router.push("/paylink-new")}
-        />
-      ))}
+                <Text
+                  style={[
+                    styles.pillText,
+                    l.status === "paid"
+                      ? { color: colors.up }
+                      : { color: colors.brand },
+                  ]}
+                >
+                  {statusLabel}
+                </Text>
+              </View>
+            }
+            onPress={() => router.push("/paylink-new")}
+          />
+        );
+      })}
     </Screen>
   );
 }

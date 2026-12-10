@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import {
   Field,
   Header,
@@ -26,32 +27,40 @@ export default function VaultNewScreen() {
 
   return (
     <Screen>
-      <Header title="New vault" onBack={() => router.back()} />
-      <Field value={name} onChangeText={setName} placeholder="Name" />
+      <Header title={t("mobile.vaultNew.title")} onBack={() => router.back()} />
+      <Field
+        value={name}
+        onChangeText={setName}
+        placeholder={t("mobile.vaultNew.namePh")}
+      />
       <Field
         keyboardType="decimal-pad"
         value={target}
         onChangeText={setTarget}
-        placeholder="Target amount (USD)"
+        placeholder={t("mobile.vaultNew.targetPh")}
       />
       <View style={styles.choices}>
         <Pressable
           style={[styles.choice, kind === "flex" && styles.choiceOn]}
           onPress={() => setKind("flex")}
         >
-          <Text style={styles.choiceTitle}>Flex</Text>
-          <Muted>4% p.a.</Muted>
+          <Text style={styles.choiceTitle}>{t("mobile.vaultNew.flex")}</Text>
+          <Muted>{t("mobile.vaultNew.flexRate")}</Muted>
         </Pressable>
         <Pressable
           style={[styles.choice, kind === "locked" && styles.choiceOn]}
           onPress={() => setKind("locked")}
         >
-          <Text style={styles.choiceTitle}>Locked</Text>
-          <Muted>up to 9%</Muted>
+          <Text style={styles.choiceTitle}>{t("mobile.vaultNew.locked")}</Text>
+          <Muted>{t("mobile.vaultNew.lockedRate")}</Muted>
         </Pressable>
       </View>
-      <Muted>Auto-save: $25 every week (editable after create)</Muted>
-      <PrimaryButton label="Create vault" busy={busy} onPress={create} />
+      <Muted>{t("mobile.vaultNew.autoSave")}</Muted>
+      <PrimaryButton
+        label={t("mobile.vaultNew.cta")}
+        busy={busy}
+        onPress={create}
+      />
     </Screen>
   );
 }
