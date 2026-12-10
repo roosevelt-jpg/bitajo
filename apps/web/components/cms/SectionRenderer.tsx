@@ -129,16 +129,27 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       );
 
     case "rateTicker": {
-      const assets = (d.assets as string[]) ?? [];
-      const items = assets
-        .map((c) => {
+      const assets = ((d.assets as string[]) ?? []).filter((c) =>
+        /^[A-Za-z0-9]{1,16}$/.test(c),
+      );
+      const ticks = [0, 1].flatMap((dup) =>
+        assets.map((c) => {
           const px = SAMPLE_PX[c] ?? 1;
-          return `<span><span class="coin sm c-${c.toLowerCase()}">${coinGlyph(c)}</span><b>${c}/NGN</b><span class="num">${fmtNgn(px * SAMPLE_NGN)}</span></span>`;
-        })
-        .join("");
+          return (
+            <span key={`${dup}-${c}`}>
+              <span className={coinClass(c)}>{coinGlyph(c)}</span>
+              <b>
+                {c}
+                /NGN
+              </b>
+              <span className="num">{fmtNgn(px * SAMPLE_NGN)}</span>
+            </span>
+          );
+        }),
+      );
       return (
-        <div className="ticker" aria-label="Sample rates">
-          <div className="track" dangerouslySetInnerHTML={{ __html: items + items }} />
+        <div className="ticker" aria-label="Indicative mid-market rates">
+          <div className="track">{ticks}</div>
         </div>
       );
     }

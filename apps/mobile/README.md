@@ -33,7 +33,7 @@ npm install --legacy-peer-deps --no-workspaces
 npx expo start
 ```
 
-Set `EXPO_PUBLIC_API_URL` (default `http://localhost:3001`).
+Set `EXPO_PUBLIC_API_URL` (default `http://localhost:3001`) and `EXPO_PUBLIC_WEB_URL` (default `http://localhost:3000`) so CMS strings and remote media sync from `GET /api/mobile/content`.
 
 ## Partners
 

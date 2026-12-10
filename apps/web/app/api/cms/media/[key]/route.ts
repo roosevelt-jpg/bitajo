@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache";
 import { appendCmsAudit } from "@/lib/cms/cms-audit";
 import { requireCmsCapability } from "@/lib/cms/cms-auth";
 import {
+  assertSafeMediaKey,
   getMediaAsset,
   resetMediaAsset,
   restoreMediaVersion,
@@ -18,8 +19,14 @@ export async function GET(
   const gate = requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
 
-  const { key } = await ctx.params;
-  const asset = getMediaAsset(decodeURIComponent(key));
+  const { key: raw } = await ctx.params;
+  let key: string;
+  try {
+    key = assertSafeMediaKey(decodeURIComponent(raw));
+  } catch {
+    return NextResponse.json({ error: "Invalid media key" }, { status: 400 });
+  }
+  const asset = getMediaAsset(key);
   if (!asset) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({
     asset,
@@ -36,7 +43,12 @@ export async function POST(
   const { actor } = gate;
 
   const { key: raw } = await ctx.params;
-  const key = decodeURIComponent(raw);
+  let key: string;
+  try {
+    key = assertSafeMediaKey(decodeURIComponent(raw));
+  } catch {
+    return NextResponse.json({ error: "Invalid media key" }, { status: 400 });
+  }
   const body = (await req.json()) as { action?: "reset" | "restore"; versionId?: string };
   try {
     if (body.action === "reset") {

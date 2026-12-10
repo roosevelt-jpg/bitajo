@@ -33,6 +33,49 @@ const STORE_PATH = path.join(DATA_DIR, "media.json");
 const UPLOAD_DIR = path.join(process.cwd(), "public", "cms-uploads");
 const SEED_DIR = path.join(process.cwd(), "public", "cms-media", "seed");
 
+/** Media keys: dotted segments only — no slashes, dots-as-path, or traversal. */
+const MEDIA_KEY_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
+
+export function assertSafeMediaKey(key: string): string {
+  const trimmed = key.trim();
+  if (
+    !trimmed ||
+    !MEDIA_KEY_RE.test(trimmed) ||
+    trimmed.includes("..") ||
+    trimmed.includes("/") ||
+    trimmed.includes("\\") ||
+    trimmed.includes("\0")
+  ) {
+    throw new Error("Invalid media key");
+  }
+  return trimmed;
+}
+
+function mediaFileSlug(key: string): string {
+  return assertSafeMediaKey(key).replace(/\./g, "_");
+}
+
+/** Strip active content from uploaded SVGs (scripts, handlers, dangerous URLs). */
+export function sanitizeSvgMarkup(raw: string): string {
+  let out = raw;
+  out = out.replace(
+    /<\s*(script|foreignObject|iframe|object|embed|link|meta|image)(\s[^>]*)?>[\s\S]*?<\s*\/\s*\1\s*>/gi,
+    "",
+  );
+  out = out.replace(
+    /<\s*(script|foreignObject|iframe|object|embed|link|meta)(\s[^>]*)?\/?\s*>/gi,
+    "",
+  );
+  out = out.replace(/\son[a-zA-Z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/g, "");
+  out = out.replace(
+    /(href|xlink:href|src|data)\s*=\s*(["'])\s*(javascript|data|vbscript)\s*:/gi,
+    "$1=$2#blocked:",
+  );
+  out = out.replace(/<\s*!DOCTYPE[\s\S]*?>/gi, "");
+  out = out.replace(/<\s*!ENTITY[\s\S]*?>/gi, "");
+  return out;
+}
+
 const SEED_DEFS: Array<{
   key: string;
   folder: string;
@@ -73,8 +116,8 @@ const SEED_DEFS: Array<{
     key: "coin.btc",
     folder: "coins",
     alt: "Bitcoin",
-    tags: ["coin", "btc"],
-    usage: ["Rates", "Assets"],
+    tags: ["coin", "btc", "mobile"],
+    usage: ["Rates", "Assets", "Mobile › Markets"],
     color: "#f7931a",
     label: "BTC",
   },
@@ -82,8 +125,8 @@ const SEED_DEFS: Array<{
     key: "coin.usdt",
     folder: "coins",
     alt: "Tether USDT",
-    tags: ["coin", "usdt"],
-    usage: ["Rates", "Assets"],
+    tags: ["coin", "usdt", "mobile"],
+    usage: ["Rates", "Assets", "Mobile › Markets"],
     color: "#26a17b",
     label: "USDT",
   },
@@ -91,8 +134,8 @@ const SEED_DEFS: Array<{
     key: "coin.eth",
     folder: "coins",
     alt: "Ethereum",
-    tags: ["coin", "eth"],
-    usage: ["Rates"],
+    tags: ["coin", "eth", "mobile"],
+    usage: ["Rates", "Mobile › Markets"],
     color: "#627eea",
     label: "ETH",
   },
@@ -122,6 +165,70 @@ const SEED_DEFS: Array<{
     usage: ["Login", "Sign up"],
     color: "#0b0d17",
     label: "auth",
+  },
+  // Mobile CMS keys — published to GET /api/mobile/content as remote urls
+  {
+    key: "mobile.intro.1.visual",
+    folder: "mobile",
+    alt: "Hold dollars and crypto",
+    tags: ["mobile", "onboarding"],
+    usage: ["Mobile › Onboarding 1"],
+    color: "#2433ff",
+    label: "hold",
+  },
+  {
+    key: "mobile.intro.2.visual",
+    folder: "mobile",
+    alt: "Cash out in minutes",
+    tags: ["mobile", "onboarding"],
+    usage: ["Mobile › Onboarding 2"],
+    color: "#0b0d17",
+    label: "cashout",
+  },
+  {
+    key: "mobile.intro.3.visual",
+    folder: "mobile",
+    alt: "Cards, bills and gift cards",
+    tags: ["mobile", "onboarding"],
+    usage: ["Mobile › Onboarding 3"],
+    color: "#d6ff3c",
+    label: "spend",
+  },
+  {
+    key: "mobile.kyc.selfie.frame",
+    folder: "mobile",
+    alt: "Selfie capture frame",
+    tags: ["mobile", "kyc"],
+    usage: ["Mobile › KYC selfie"],
+    color: "#2433ff",
+    label: "selfie",
+  },
+  {
+    key: "mobile.kyc.id.frame",
+    folder: "mobile",
+    alt: "ID capture frame",
+    tags: ["mobile", "kyc"],
+    usage: ["Mobile › KYC ID"],
+    color: "#0b0d17",
+    label: "ID",
+  },
+  {
+    key: "mobile.empty.history",
+    folder: "mobile",
+    alt: "No transactions yet",
+    tags: ["mobile", "empty"],
+    usage: ["Mobile › History empty"],
+    color: "#eef0ff",
+    label: "empty",
+  },
+  {
+    key: "logo.mark",
+    folder: "brand",
+    alt: "BITAJO mark",
+    tags: ["brand", "mobile"],
+    usage: ["Mobile › Brand", "Web › Logo"],
+    color: "#2433ff",
+    label: "BITAJO",
   },
 ];
 
@@ -232,24 +339,29 @@ export function listMediaAssets(filter?: {
 }
 
 export function getMediaAsset(key: string): MediaAsset | null {
-  return readMediaStore().assets[key] ?? null;
+  try {
+    return readMediaStore().assets[assertSafeMediaKey(key)] ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function updateMediaMeta(
   key: string,
   patch: { alt?: string; tags?: string[] },
 ): MediaAsset | null {
+  const safeKey = assertSafeMediaKey(key);
   const store = readMediaStore();
-  const asset = store.assets[key];
+  const asset = store.assets[safeKey];
   if (!asset) return null;
-  store.assets[key] = {
+  store.assets[safeKey] = {
     ...asset,
     alt: patch.alt ?? asset.alt,
     tags: patch.tags ?? asset.tags,
     updatedAt: new Date().toISOString(),
   };
   writeMediaStore(store);
-  return store.assets[key];
+  return store.assets[safeKey];
 }
 
 export function replaceMediaAsset(input: {
@@ -260,16 +372,17 @@ export function replaceMediaAsset(input: {
   alt?: string;
   actorId?: string;
 }): MediaAsset {
+  const safeKey = assertSafeMediaKey(input.key);
   const store = readMediaStore();
-  const existing = store.assets[input.key] ?? {
-    key: input.key,
+  const existing = store.assets[safeKey] ?? {
+    key: safeKey,
     url: "",
     defaultUrl: "",
     mime: input.mime,
     width: null,
     height: null,
     sizeBytes: 0,
-    alt: input.alt ?? input.key,
+    alt: input.alt ?? safeKey,
     folder: "uploads",
     tags: [],
     isSeeded: false,
@@ -296,15 +409,17 @@ export function replaceMediaAsset(input: {
           ? "webp"
           : "jpg";
   const versionId = `mv_${randomBytes(6).toString("hex")}`;
-  const rel = `/cms-uploads/${input.key.replace(/\./g, "_")}_${versionId}.${ext}`;
-  const abs = path.join(process.cwd(), "public", rel.replace(/^\//, ""));
-  mkdirSync(path.dirname(abs), { recursive: true });
+  const fileName = `${mediaFileSlug(safeKey)}_${versionId}.${ext}`;
+  const abs = path.resolve(UPLOAD_DIR, fileName);
+  const uploadRoot = path.resolve(UPLOAD_DIR);
+  if (abs !== uploadRoot && !abs.startsWith(uploadRoot + path.sep)) {
+    throw new Error("Invalid media path");
+  }
+  const rel = `/cms-uploads/${fileName}`;
 
   let body = input.buffer;
   if (input.mime === "image/svg+xml") {
-    // Basic sanitise: strip script tags
-    const text = body.toString("utf8").replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-    body = Buffer.from(text, "utf8");
+    body = Buffer.from(sanitizeSvgMarkup(body.toString("utf8")), "utf8");
   }
   writeFileSync(abs, body);
 
@@ -320,6 +435,7 @@ export function replaceMediaAsset(input: {
 
   const next: MediaAsset = {
     ...existing,
+    key: safeKey,
     url: rel,
     mime: input.mime,
     sizeBytes: body.byteLength,
@@ -332,14 +448,15 @@ export function replaceMediaAsset(input: {
   // First upload of non-seeded: defaultUrl locks to first file
   if (!existing.defaultUrl) next.defaultUrl = rel;
 
-  store.assets[input.key] = next;
+  store.assets[safeKey] = next;
   writeMediaStore(store);
   return next;
 }
 
 export function resetMediaAsset(key: string): MediaAsset | null {
+  const safeKey = assertSafeMediaKey(key);
   const store = readMediaStore();
-  const asset = store.assets[key];
+  const asset = store.assets[safeKey];
   if (!asset) return null;
   if (!asset.defaultUrl) throw new Error("No default to restore");
   if (asset.url !== asset.defaultUrl) {
@@ -352,14 +469,15 @@ export function resetMediaAsset(key: string): MediaAsset | null {
   }
   asset.url = asset.defaultUrl;
   asset.updatedAt = new Date().toISOString();
-  store.assets[key] = asset;
+  store.assets[safeKey] = asset;
   writeMediaStore(store);
   return asset;
 }
 
 export function restoreMediaVersion(key: string, versionId: string): MediaAsset | null {
+  const safeKey = assertSafeMediaKey(key);
   const store = readMediaStore();
-  const asset = store.assets[key];
+  const asset = store.assets[safeKey];
   if (!asset) return null;
   const ver = asset.versions.find((v) => v.id === versionId);
   if (!ver) return null;
@@ -373,7 +491,7 @@ export function restoreMediaVersion(key: string, versionId: string): MediaAsset 
   }
   asset.url = ver.url;
   asset.updatedAt = new Date().toISOString();
-  store.assets[key] = asset;
+  store.assets[safeKey] = asset;
   writeMediaStore(store);
   return asset;
 }

@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache";
 import { appendCmsAudit } from "@/lib/cms/cms-audit";
 import { requireCmsCapability } from "@/lib/cms/cms-auth";
 import {
+  assertSafeMediaKey,
   getMediaAsset,
   listMediaAssets,
   putMediaAsset,
@@ -59,11 +60,17 @@ export async function PUT(req: Request) {
 
   const body = (await req.json()) as { key?: string; alt?: string; tags?: string[] };
   if (!body.key) return NextResponse.json({ error: "key required" }, { status: 400 });
-  const asset = updateMediaMeta(body.key, { alt: body.alt, tags: body.tags });
+  let key: string;
+  try {
+    key = assertSafeMediaKey(body.key);
+  } catch {
+    return NextResponse.json({ error: "Invalid media key" }, { status: 400 });
+  }
+  const asset = updateMediaMeta(key, { alt: body.alt, tags: body.tags });
   if (!asset) return NextResponse.json({ error: "Not found" }, { status: 404 });
   await prismaSaveMediaAsset(asset);
   try {
-    revalidateTag(`media:${body.key}`);
+    revalidateTag(`media:${key}`);
   } catch {
     /* ignore */
   }
@@ -72,7 +79,7 @@ export async function PUT(req: Request) {
     via: actor.via,
     action: "cms.media.meta",
     entityType: "cms_media",
-    entityId: body.key,
+    entityId: key,
   });
   return NextResponse.json({
     asset,
@@ -86,11 +93,17 @@ export async function POST(req: Request) {
   const { actor } = gate;
 
   const form = await req.formData();
-  const key = String(form.get("key") ?? "");
+  const rawKey = String(form.get("key") ?? "");
   const alt = form.get("alt") ? String(form.get("alt")) : undefined;
   const file = form.get("file");
-  if (!key || !(file instanceof File)) {
+  if (!rawKey || !(file instanceof File)) {
     return NextResponse.json({ error: "key and file required" }, { status: 400 });
+  }
+  let key: string;
+  try {
+    key = assertSafeMediaKey(rawKey);
+  } catch {
+    return NextResponse.json({ error: "Invalid media key" }, { status: 400 });
   }
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
