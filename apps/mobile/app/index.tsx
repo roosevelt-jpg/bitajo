@@ -51,7 +51,7 @@ export default function BootScreen() {
         <BitajoMark size={84} />
         <Text style={styles.logo}>bitajo</Text>
       </View>
-      <Pressable style={styles.cta} onPress={() => router.replace("/welcome")}>
+      <Pressable style={styles.cta} onPress={() => router.replace("/onboarding")}>
         <Text style={styles.ctaText}>{t("mobile.splash.cta")}</Text>
       </Pressable>
     </View>

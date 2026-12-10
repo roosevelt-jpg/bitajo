@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
+import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
   Field,
@@ -11,6 +13,7 @@ import {
   Screen,
   Title,
 } from "@/lib/ui";
+import { colors } from "@/lib/theme";
 
 export default function DepositScreen() {
   const [amount, setAmount] = useState("1000");
@@ -58,11 +61,16 @@ export default function DepositScreen() {
 
   return (
     <Screen>
-      <Title>Add money</Title>
+      <Title>{t("mobile.deposit.title")}</Title>
       <Muted>Get a local virtual account or simulate a mock credit.</Muted>
-      <PrimaryButton label="Show virtual account" busy={busy} onPress={() => void ensureVa()} />
+      <PrimaryButton
+        label="Show virtual account"
+        busy={busy}
+        onPress={() => void ensureVa()}
+      />
       {va ? (
-        <Panel>
+        <Panel soft>
+          <Icon name="building" color={colors.brand} />
           <Muted>{va}</Muted>
         </Panel>
       ) : null}

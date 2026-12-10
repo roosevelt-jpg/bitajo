@@ -54,13 +54,17 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: "Sign in" }} />
         <Stack.Screen name="signup" options={{ title: "Create account", headerShown: false }} />
+        <Stack.Screen name="create-pin" options={{ headerShown: false }} />
+        <Stack.Screen name="biometrics" options={{ headerShown: false }} />
+        <Stack.Screen name="pin-unlock" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="more-services" options={{ title: "More", headerShown: false }} />
         <Stack.Screen name="deposit" options={{ title: "Deposit" }} />
-        <Stack.Screen name="withdraw" options={{ title: "Withdraw" }} />
+        <Stack.Screen name="withdraw" options={{ title: "Withdraw", headerShown: false }} />
         <Stack.Screen name="convert" options={{ title: "Convert" }} />
         <Stack.Screen name="send" options={{ title: "Send" }} />
         <Stack.Screen name="crypto-withdraw" options={{ title: "Crypto out" }} />

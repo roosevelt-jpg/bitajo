@@ -10,6 +10,7 @@ import {
   Screen,
   Title,
 } from "@/lib/ui";
+import { t } from "@/lib/content";
 
 export default function ConvertScreen() {
   const [amount, setAmount] = useState("10");
@@ -88,7 +89,7 @@ export default function ConvertScreen() {
 
   return (
     <Screen>
-      <Title>Convert</Title>
+      <Title>{t("mobile.convert.title")}</Title>
       <Muted>
         {mode === "crypto"
           ? `Sell USDT for ${homeFiat} (KYC L1+).`

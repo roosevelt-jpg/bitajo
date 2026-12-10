@@ -10,6 +10,7 @@ import {
   Screen,
   Title,
 } from "@/lib/ui";
+import { t } from "@/lib/content";
 
 export default function SendScreen() {
   const [handle, setHandle] = useState("");
@@ -59,7 +60,7 @@ export default function SendScreen() {
 
   return (
     <Screen>
-      <Title>Send</Title>
+      <Title>{t("mobile.send.title")}</Title>
       <Muted>Peer transfer to another Bitajo user (email or phone).</Muted>
       <Field
         autoCapitalize="none"

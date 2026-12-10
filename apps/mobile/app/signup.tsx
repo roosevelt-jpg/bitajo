@@ -48,7 +48,7 @@ export default function SignupScreen() {
         refreshToken: session.refreshToken,
         userId: id,
       });
-      router.replace("/kyc");
+      router.replace("/create-pin");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
