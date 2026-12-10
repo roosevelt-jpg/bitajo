@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
 
 const PROVIDERS = ["DStv", "GOtv", "Startimes"] as const;
 const BUNDLES = [
-  { id: "compact", label: "Compact", amount: 15700 },
-  { id: "confam", label: "Confam", amount: 9300 },
-  { id: "basic", label: "Basic", amount: 4200 },
+  { id: "compact", labelKey: "mobile.bills.cable.compact", amount: 15700 },
+  { id: "confam", labelKey: "mobile.bills.cable.confam", amount: 9300 },
+  { id: "basic", labelKey: "mobile.bills.cable.basic", amount: 4200 },
 ] as const;
 
 export default function CableTvScreen() {
@@ -17,14 +18,15 @@ export default function CableTvScreen() {
   const [smartcard, setSmartcard] = useState("1044123456");
   const [bundle, setBundle] = useState<(typeof BUNDLES)[number]>(BUNDLES[0]);
   const [pinOpen, setPinOpen] = useState(false);
+  const bundleLabel = t(bundle.labelKey);
 
   function confirm(_pin: string) {
     setPinOpen(false);
     router.replace({
       pathname: "/success",
       params: {
-        title: "TV paid",
-        body: `${provider} ${bundle.label} · ₦${bundle.amount.toLocaleString()}`,
+        title: t("mobile.bills.cable.success"),
+        body: `${provider} ${bundleLabel} · ₦${bundle.amount.toLocaleString()}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
     });
@@ -32,8 +34,8 @@ export default function CableTvScreen() {
 
   return (
     <Screen>
-      <Header title="Cable TV" onBack={() => router.back()} />
-      <Muted>Provider</Muted>
+      <Header title={t("mobile.bills.cable")} onBack={() => router.back()} />
+      <Muted>{t("mobile.bills.cable.provider")}</Muted>
       {PROVIDERS.map((p) => (
         <Pressable
           key={p}
@@ -47,7 +49,7 @@ export default function CableTvScreen() {
         value={smartcard}
         onChangeText={setSmartcard}
         keyboardType="number-pad"
-        placeholder="Smartcard number"
+        placeholder={t("mobile.bills.cable.smartcard")}
       />
       {BUNDLES.map((b) => (
         <Pressable
@@ -56,18 +58,18 @@ export default function CableTvScreen() {
           onPress={() => setBundle(b)}
         >
           <Text style={styles.choiceT}>
-            {b.label} · ₦{b.amount.toLocaleString()}
+            {t(b.labelKey)} · ₦{b.amount.toLocaleString()}
           </Text>
         </Pressable>
       ))}
       <PrimaryButton
-        label={`Pay ₦${bundle.amount.toLocaleString()}`}
+        label={t("mobile.bills.payCta", { amount: bundle.amount.toLocaleString() })}
         onPress={() => setPinOpen(true)}
       />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`${provider} ${bundle.label}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={`${provider} ${bundleLabel}`}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

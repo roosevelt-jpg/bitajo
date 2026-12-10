@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
@@ -25,7 +26,7 @@ export default function AirtimeScreen() {
     router.replace({
       pathname: "/success",
       params: {
-        title: "Airtime sent",
+        title: t("mobile.bills.airtime.success"),
         body: `₦${amount.toLocaleString()} to ${phone}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
@@ -34,7 +35,7 @@ export default function AirtimeScreen() {
 
   return (
     <Screen>
-      <Header title="Airtime" onBack={() => router.back()} />
+      <Header title={t("mobile.bills.airtime")} onBack={() => router.back()} />
       <View style={styles.nets}>
         {NETWORKS.map((n) => (
           <Pressable
@@ -49,7 +50,12 @@ export default function AirtimeScreen() {
           </Pressable>
         ))}
       </View>
-      <Field value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone" />
+      <Field
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        placeholder={t("mobile.bills.phone")}
+      />
       <View style={styles.amounts}>
         {AMOUNTS.map((a) => (
           <Pressable
@@ -63,15 +69,17 @@ export default function AirtimeScreen() {
           </Pressable>
         ))}
       </View>
-      <Muted>Pay from Naira wallet · ₦184,250</Muted>
+      <Muted>{t("mobile.bills.walletBal")}</Muted>
       <PrimaryButton
-        label={`Buy ₦${amount.toLocaleString()} airtime`}
+        label={t("mobile.bills.airtime.cta", { amount: amount.toLocaleString() })}
         onPress={() => setPinOpen(true)}
       />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Airtime ₦${amount.toLocaleString()}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.bills.airtime.pinSub", {
+          amount: amount.toLocaleString(),
+        })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

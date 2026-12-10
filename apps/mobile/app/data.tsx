@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
@@ -13,9 +14,9 @@ const NETWORKS = [
 ] as const;
 
 const PLANS = [
-  { id: "1gb", label: "1.5GB · 30 days", amount: 1000 },
-  { id: "3gb", label: "3GB · 30 days", amount: 2000 },
-  { id: "10gb", label: "10GB · 30 days", amount: 5000 },
+  { id: "1gb", labelKey: "mobile.bills.data.plan.1gb", amount: 1000 },
+  { id: "3gb", labelKey: "mobile.bills.data.plan.3gb", amount: 2000 },
+  { id: "10gb", labelKey: "mobile.bills.data.plan.10gb", amount: 5000 },
 ] as const;
 
 export default function DataScreen() {
@@ -23,14 +24,15 @@ export default function DataScreen() {
   const [phone, setPhone] = useState("0803 123 4567");
   const [plan, setPlan] = useState<(typeof PLANS)[number]>(PLANS[1]);
   const [pinOpen, setPinOpen] = useState(false);
+  const planLabel = t(plan.labelKey);
 
   function confirm(_pin: string) {
     setPinOpen(false);
     router.replace({
       pathname: "/success",
       params: {
-        title: "Data bought",
-        body: `${plan.label} on ${network.toUpperCase()} · ${phone}`,
+        title: t("mobile.bills.data.success"),
+        body: `${planLabel} on ${network.toUpperCase()} · ${phone}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
     });
@@ -38,7 +40,7 @@ export default function DataScreen() {
 
   return (
     <Screen>
-      <Header title="Data" onBack={() => router.back()} />
+      <Header title={t("mobile.bills.data")} onBack={() => router.back()} />
       <View style={styles.nets}>
         {NETWORKS.map((n) => (
           <Pressable
@@ -53,26 +55,31 @@ export default function DataScreen() {
           </Pressable>
         ))}
       </View>
-      <Field value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone" />
+      <Field
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        placeholder={t("mobile.bills.phone")}
+      />
       {PLANS.map((p) => (
         <Pressable
           key={p.id}
           style={[styles.plan, plan.id === p.id && styles.planOn]}
           onPress={() => setPlan(p)}
         >
-          <Text style={styles.planT}>{p.label}</Text>
+          <Text style={styles.planT}>{t(p.labelKey)}</Text>
           <Text style={styles.planA}>₦{p.amount.toLocaleString()}</Text>
         </Pressable>
       ))}
-      <Muted>Pay from Naira wallet</Muted>
+      <Muted>{t("mobile.bills.wallet")}</Muted>
       <PrimaryButton
-        label={`Buy ₦${plan.amount.toLocaleString()} data`}
+        label={t("mobile.bills.data.cta", { amount: plan.amount.toLocaleString() })}
         onPress={() => setPinOpen(true)}
       />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Buy ${plan.label}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.bills.data.pinSub", { plan: planLabel })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

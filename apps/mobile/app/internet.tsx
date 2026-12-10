@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
@@ -19,7 +20,7 @@ export default function InternetScreen() {
     router.replace({
       pathname: "/success",
       params: {
-        title: "Internet paid",
+        title: t("mobile.bills.internet.success"),
         body: `₦${naira.toLocaleString()} · ${isp} · ${account}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
@@ -28,8 +29,8 @@ export default function InternetScreen() {
 
   return (
     <Screen>
-      <Header title="Internet" onBack={() => router.back()} />
-      <Muted>Provider</Muted>
+      <Header title={t("mobile.bills.internet")} onBack={() => router.back()} />
+      <Muted>{t("mobile.bills.internet.provider")}</Muted>
       {ISPs.map((p) => (
         <Pressable
           key={p}
@@ -39,22 +40,29 @@ export default function InternetScreen() {
           <Text style={styles.choiceT}>{p}</Text>
         </Pressable>
       ))}
-      <Field value={account} onChangeText={setAccount} placeholder="Account / router ID" />
+      <Field
+        value={account}
+        onChangeText={setAccount}
+        placeholder={t("mobile.bills.internet.account")}
+      />
       <Field
         value={amount}
         onChangeText={setAmount}
         keyboardType="number-pad"
-        placeholder="Amount"
+        placeholder={t("mobile.bills.amount")}
       />
       <PrimaryButton
-        label={`Pay ₦${naira.toLocaleString()}`}
+        label={t("mobile.bills.payCta", { amount: naira.toLocaleString() })}
         disabled={naira <= 0}
         onPress={() => setPinOpen(true)}
       />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Pay ${isp} ₦${naira.toLocaleString()}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.bills.internet.pinSub", {
+          isp,
+          amount: naira.toLocaleString(),
+        })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

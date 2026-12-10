@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
@@ -19,7 +20,7 @@ export default function BettingScreen() {
     router.replace({
       pathname: "/success",
       params: {
-        title: "Wallet funded",
+        title: t("mobile.bills.betting.success"),
         body: `₦${naira.toLocaleString()} to ${bookie} · ${userId}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
@@ -28,8 +29,8 @@ export default function BettingScreen() {
 
   return (
     <Screen>
-      <Header title="Betting" onBack={() => router.back()} />
-      <Muted>Platform</Muted>
+      <Header title={t("mobile.bills.betting")} onBack={() => router.back()} />
+      <Muted>{t("mobile.bills.betting.platform")}</Muted>
       {BOOKIES.map((b) => (
         <Pressable
           key={b}
@@ -39,22 +40,30 @@ export default function BettingScreen() {
           <Text style={styles.choiceT}>{b}</Text>
         </Pressable>
       ))}
-      <Field value={userId} onChangeText={setUserId} autoCapitalize="characters" placeholder="User ID" />
+      <Field
+        value={userId}
+        onChangeText={setUserId}
+        autoCapitalize="characters"
+        placeholder={t("mobile.bills.betting.userId")}
+      />
       <Field
         value={amount}
         onChangeText={setAmount}
         keyboardType="number-pad"
-        placeholder="Amount"
+        placeholder={t("mobile.bills.amount")}
       />
       <PrimaryButton
-        label={`Fund ₦${naira.toLocaleString()}`}
+        label={t("mobile.bills.betting.cta", { amount: naira.toLocaleString() })}
         disabled={naira <= 0}
         onPress={() => setPinOpen(true)}
       />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Fund ${bookie} ₦${naira.toLocaleString()}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.bills.betting.pinSub", {
+          bookie,
+          amount: naira.toLocaleString(),
+        })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
 
-const DISTROS = ["Ikeja Electric (IKEDC)", "Eko Electric", "AEDC"] as const;
+const DISTROS = [
+  { id: "ikedc", key: "mobile.bills.electricity.ikedc" },
+  { id: "eko", key: "mobile.bills.electricity.eko" },
+  { id: "aedc", key: "mobile.bills.electricity.aedc" },
+] as const;
 
 export default function ElectricityScreen() {
   const [distro, setDistro] = useState<(typeof DISTROS)[number]>(DISTROS[0]);
@@ -14,14 +19,15 @@ export default function ElectricityScreen() {
   const [amount, setAmount] = useState("10000");
   const [pinOpen, setPinOpen] = useState(false);
   const naira = Number(amount.replace(/,/g, "")) || 0;
+  const distroLabel = t(distro.key);
 
   function confirm(_pin: string) {
     setPinOpen(false);
     router.replace({
       pathname: "/success",
       params: {
-        title: "Electricity paid",
-        body: `₦${naira.toLocaleString()} · ${distro}`,
+        title: t("mobile.bills.electricity.success"),
+        body: `₦${naira.toLocaleString()} · ${distroLabel}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
     });
@@ -29,44 +35,58 @@ export default function ElectricityScreen() {
 
   return (
     <Screen>
-      <Header title="Electricity" onBack={() => router.back()} />
-      <Muted>Distributor</Muted>
+      <Header title={t("mobile.bills.electricity")} onBack={() => router.back()} />
+      <Muted>{t("mobile.bills.electricity.distributor")}</Muted>
       {DISTROS.map((d) => (
         <Pressable
-          key={d}
-          style={[styles.choice, distro === d && styles.choiceOn]}
+          key={d.id}
+          style={[styles.choice, distro.id === d.id && styles.choiceOn]}
           onPress={() => setDistro(d)}
         >
-          <Text style={styles.choiceT}>{d}</Text>
+          <Text style={styles.choiceT}>{t(d.key)}</Text>
         </Pressable>
       ))}
       <View style={styles.seg}>
-        {(["Prepaid", "Postpaid"] as const).map((m) => (
+        {(
+          [
+            { id: "Prepaid" as const, key: "mobile.bills.electricity.prepaid" },
+            { id: "Postpaid" as const, key: "mobile.bills.electricity.postpaid" },
+          ] as const
+        ).map((m) => (
           <Pressable
-            key={m}
-            onPress={() => setMode(m)}
-            style={[styles.segBtn, mode === m && styles.segOn]}
+            key={m.id}
+            onPress={() => setMode(m.id)}
+            style={[styles.segBtn, mode === m.id && styles.segOn]}
           >
-            <Text style={[styles.segText, mode === m && { color: colors.brand }]}>{m}</Text>
+            <Text style={[styles.segText, mode === m.id && { color: colors.brand }]}>
+              {t(m.key)}
+            </Text>
           </Pressable>
         ))}
       </View>
-      <Field value={meter} onChangeText={setMeter} keyboardType="number-pad" placeholder="Meter" />
-      <Text style={styles.hint}>ADA OKAFOR · 14 Admiralty Way</Text>
+      <Field
+        value={meter}
+        onChangeText={setMeter}
+        keyboardType="number-pad"
+        placeholder={t("mobile.bills.electricity.meter")}
+      />
+      <Text style={styles.hint}>{t("mobile.bills.electricity.hint")}</Text>
       <Field
         value={amount}
         onChangeText={setAmount}
         keyboardType="number-pad"
-        placeholder="Amount"
+        placeholder={t("mobile.bills.amount")}
       />
       <PrimaryButton
-        label={`Pay ₦${naira.toLocaleString()}`}
+        label={t("mobile.bills.payCta", { amount: naira.toLocaleString() })}
         onPress={() => setPinOpen(true)}
       />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Electricity ₦${naira.toLocaleString()}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.bills.electricity.pinSub", {
+          amount: naira.toLocaleString(),
+        })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />
