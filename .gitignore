@@ -18,4 +18,5 @@ packages/db/prisma/*.db-journal
 .idea
 apps/mobile/secrets/
 apps/mobile/.expo/
+apps/web/.data/
 # Keep placeholder google-services.json; replace with real FCM before Play submit

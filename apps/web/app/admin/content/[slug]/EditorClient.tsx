@@ -4,83 +4,87 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CmsPage } from "@/lib/cms/types";
 
-type Status = "DRAFT" | "PUBLISHED" | "SCHEDULED";
+type Status = CmsPage["status"];
 
 type Revision = {
   id: string;
-  label: string;
-  at: string;
-  status: Status;
+  note: string;
+  createdAt: string;
+  createdById: string;
 };
 
 export function EditorClient({
-  page,
+  page: initial,
   liveHref,
+  initialRevisions = [],
 }: {
   page: CmsPage;
   liveHref: string;
+  initialRevisions?: Revision[];
 }) {
-  const [status, setStatus] = useState<Status>("PUBLISHED");
+  const [page, setPage] = useState(initial);
+  const [status, setStatus] = useState<Status>(initial.status);
   const [scheduleAt, setScheduleAt] = useState("");
   const [message, setMessage] = useState<string | null>(null);
-  const [revisions, setRevisions] = useState<Revision[]>([
-    {
-      id: "rev-seed",
-      label: "Seed publish",
-      at: new Date().toISOString(),
-      status: "PUBLISHED",
-    },
-  ]);
+  const [pending, setPending] = useState(false);
+  const [revisions, setRevisions] = useState<Revision[]>(initialRevisions);
   const [sections, setSections] = useState(
-    page.sections.map((s) => ({ ...s, visible: true })),
+    initial.sections.map((s) => ({ ...s })),
   );
 
   const visibleCount = useMemo(() => sections.filter((s) => s.visible).length, [sections]);
 
-  function saveDraft() {
-    setStatus("DRAFT");
-    setRevisions((r) => [
-      {
-        id: `rev-${Date.now()}`,
-        label: "Saved draft",
-        at: new Date().toISOString(),
-        status: "DRAFT",
-      },
-      ...r,
-    ]);
-    setMessage("Draft saved locally. Prisma persist wires next.");
-  }
-
-  function publishNow() {
-    setStatus("PUBLISHED");
-    setRevisions((r) => [
-      {
-        id: `rev-${Date.now()}`,
-        label: "Published",
-        at: new Date().toISOString(),
-        status: "PUBLISHED",
-      },
-      ...r,
-    ]);
-    setMessage("Marked published (seed still serves live until DB write path lands).");
-  }
-
-  function schedule() {
-    if (!scheduleAt) {
-      setMessage("Pick a schedule time first.");
-      return;
+  async function persist(action: "save" | "publish" | "schedule" | "draft" | "restore", extra?: {
+    revisionId?: string;
+    note?: string;
+  }) {
+    setPending(true);
+    setMessage(null);
+    try {
+      const nextPage: CmsPage = {
+        ...page,
+        status:
+          action === "publish"
+            ? "PUBLISHED"
+            : action === "draft"
+              ? "DRAFT"
+              : action === "schedule"
+                ? "SCHEDULED"
+                : page.status,
+        sections: sections.map((s, order) => ({ ...s, order })),
+      };
+      const res = await fetch(`/api/cms/pages/${page.slug}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action,
+          page: nextPage,
+          publishAt: scheduleAt || undefined,
+          revisionId: extra?.revisionId,
+          note: extra?.note,
+        }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        page?: CmsPage;
+        revisions?: Revision[];
+        storage?: string;
+      };
+      if (!res.ok) throw new Error(data.error ?? "Save failed");
+      if (data.page) {
+        setPage(data.page);
+        setStatus(data.page.status);
+        setSections(data.page.sections.slice().sort((a, b) => a.order - b.order));
+      }
+      if (data.revisions) setRevisions(data.revisions);
+      setMessage(
+        `${action} ok · storage ${data.storage ?? "file"} · ${data.page?.status ?? status}`,
+      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setPending(false);
     }
-    setStatus("SCHEDULED");
-    setRevisions((r) => [
-      {
-        id: `rev-${Date.now()}`,
-        label: `Scheduled ${scheduleAt}`,
-        at: new Date().toISOString(),
-        status: "SCHEDULED",
-      },
-      ...r,
-    ]);
-    setMessage(`Scheduled for ${scheduleAt}. Cron publish lands with Prisma.`);
   }
 
   function move(key: string, dir: -1 | 1) {
@@ -104,7 +108,9 @@ export function EditorClient({
           <h1>{page.title}</h1>
           <p>
             {visibleCount} visible sections · status{" "}
-            <span className={`pill${status === "PUBLISHED" ? " up" : status === "SCHEDULED" ? " brand" : ""}`}>
+            <span
+              className={`pill${status === "PUBLISHED" ? " up" : status === "SCHEDULED" ? " brand" : ""}`}
+            >
               {status}
             </span>
           </p>
@@ -113,10 +119,20 @@ export function EditorClient({
           <Link className="btn btn-ghost" href={liveHref} target="_blank">
             Preview live
           </Link>
-          <button type="button" className="btn btn-ghost" onClick={saveDraft}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={pending}
+            onClick={() => void persist("draft")}
+          >
             Save draft
           </button>
-          <button type="button" className="btn btn-primary" onClick={publishNow}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={pending}
+            onClick={() => void persist("publish")}
+          >
             Publish now
           </button>
         </div>
@@ -139,13 +155,18 @@ export function EditorClient({
                   <p className="muted small">order {i}</p>
                 </div>
                 <div className="row">
-                  <button type="button" className="btn btn-sm btn-ghost" disabled={i === 0} onClick={() => move(s.key, -1)}>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-ghost"
+                    disabled={i === 0 || pending}
+                    onClick={() => move(s.key, -1)}
+                  >
                     ↑
                   </button>
                   <button
                     type="button"
                     className="btn btn-sm btn-ghost"
-                    disabled={i === sections.length - 1}
+                    disabled={i === sections.length - 1 || pending}
                     onClick={() => move(s.key, 1)}
                   >
                     ↓
@@ -153,6 +174,7 @@ export function EditorClient({
                   <button
                     type="button"
                     className={`btn btn-sm${s.visible ? " btn-ghost" : " btn-primary"}`}
+                    disabled={pending}
                     onClick={() =>
                       setSections((list) =>
                         list.map((x) => (x.key === s.key ? { ...x, visible: !x.visible } : x)),
@@ -192,23 +214,41 @@ export function EditorClient({
                 onChange={(e) => setScheduleAt(e.target.value)}
               />
             </label>
-            <button type="button" className="btn btn-ghost" onClick={schedule}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={pending || !scheduleAt}
+              onClick={() => void persist("schedule")}
+            >
               Schedule publish
             </button>
           </div>
           <div className="card stackv">
             <h3>Revisions</h3>
-            <p className="small muted">Local session history until CmsPageRevision persist is wired.</p>
+            <p className="small muted">
+              Persisted to <code>.data/cms/pages.json</code> (Prisma when DATABASE_URL is set).
+            </p>
             <div className="list">
-              {revisions.map((r) => (
-                <div key={r.id} className="li">
-                  <div className="grow">
-                    <div className="t">{r.label}</div>
-                    <div className="s">{new Date(r.at).toLocaleString()}</div>
+              {revisions.length === 0 ? (
+                <p className="muted small">No revisions yet — save a draft to create one.</p>
+              ) : (
+                revisions.map((r) => (
+                  <div key={r.id} className="li">
+                    <div className="grow">
+                      <div className="t">{r.note}</div>
+                      <div className="s">{new Date(r.createdAt).toLocaleString()}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      disabled={pending}
+                      onClick={() => void persist("restore", { revisionId: r.id })}
+                    >
+                      Restore
+                    </button>
                   </div>
-                  <span className="pill">{r.status}</span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
           <div className="card">
@@ -223,8 +263,8 @@ export function EditorClient({
                 <b>Publish / schedule</b>
               </div>
               <div>
-                <span>Audit</span>
-                <b>Coming with Prisma writes</b>
+                <span>Storage</span>
+                <b>File overlay → Prisma</b>
               </div>
             </div>
           </div>

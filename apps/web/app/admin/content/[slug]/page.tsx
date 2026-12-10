@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadPage } from "@/lib/cms/load";
+import { listRevisions } from "@/lib/cms/file-store";
+import { loadPageForEdit } from "@/lib/cms/load";
 import { EditorClient } from "./EditorClient";
 
 export default async function AdminContentEditor({
@@ -9,8 +10,14 @@ export default async function AdminContentEditor({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const page = loadPage(slug);
+  const page = loadPageForEdit(slug);
   if (!page) notFound();
+  const revisions = listRevisions(slug).map((r) => ({
+    id: r.id,
+    note: r.note,
+    createdAt: r.createdAt,
+    createdById: r.createdById,
+  }));
 
   return (
     <div className="cms-admin">
@@ -23,8 +30,13 @@ export default async function AdminContentEditor({
         </Link>
         <Link href="/admin/content/strings">UI strings</Link>
         <Link href="/admin/content/media">Media</Link>
+        <Link href="/admin/ops">Ops hub</Link>
       </aside>
-      <EditorClient page={page} liveHref={slug === "home" ? "/" : `/${slug}`} />
+      <EditorClient
+        page={page}
+        liveHref={slug === "home" ? "/" : `/${slug}`}
+        initialRevisions={revisions}
+      />
     </div>
   );
 }
