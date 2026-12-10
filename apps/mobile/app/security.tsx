@@ -16,6 +16,7 @@ import {
   setHideBalances as persistHideBalances,
   subscribePrefs,
 } from "@/lib/prefs";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
@@ -47,7 +48,7 @@ export default function SecurityScreen() {
         const avail = await biometricsAvailable();
         setBioAvail(avail.hardware && avail.enrolled);
         const status = await mobileApi.pinStatus();
-        setMessage(status.set ? "PIN is set" : "PIN not set yet");
+        setMessage(status.set ? t("mobile.security.pinSet") : t("mobile.security.pinUnset"));
       } catch {
         // ignore
       }
@@ -77,16 +78,20 @@ export default function SecurityScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen>
-        <Header title="Security" onBack={() => router.back()} />
+        <Header title={t("mobile.security.title")} onBack={() => router.back()} />
         <Panel soft>
           <ToggleRow
-            label="Face ID"
+            label={t("mobile.security.faceId")}
             value={faceId}
             onChange={(v) => void toggleFace(v)}
           />
-          <ToggleRow label="Two-factor (authenticator)" value={totp} onChange={setTotp} />
           <ToggleRow
-            label="Hide balances on open"
+            label={t("mobile.security.totp")}
+            value={totp}
+            onChange={setTotp}
+          />
+          <ToggleRow
+            label={t("mobile.security.hideBalances")}
             value={hideBalances}
             onChange={(v) => {
               setHideBalances(v);
@@ -96,17 +101,17 @@ export default function SecurityScreen() {
         </Panel>
 
         <ListItem
-          title="Change PIN"
+          title={t("mobile.security.changePin")}
           right={<Icon name="right" color={colors.muted} size={16} />}
           onPress={() => router.push("/create-pin")}
         />
         <ListItem
-          title="Change password"
+          title={t("mobile.security.changePassword")}
           right={<Icon name="right" color={colors.muted} size={16} />}
           onPress={() => router.push("/forgot")}
         />
 
-        <Text style={styles.h3}>Devices</Text>
+        <Text style={styles.h3}>{t("mobile.security.devices")}</Text>
         <ListItem
           icon={
             <View style={styles.ic}>
@@ -117,7 +122,7 @@ export default function SecurityScreen() {
           subtitle="Lagos · this device"
           right={
             <View style={styles.pill}>
-              <Text style={styles.pillT}>Active</Text>
+              <Text style={styles.pillT}>{t("mobile.security.active")}</Text>
             </View>
           }
         />
@@ -132,11 +137,11 @@ export default function SecurityScreen() {
           right={
             <Pressable
               onPress={() => {
-                setToast("Logged out");
+                setToast(t("mobile.security.loggedOut"));
                 setTimeout(() => setToast(null), 1600);
               }}
             >
-              <Text style={styles.logout}>Log out</Text>
+              <Text style={styles.logout}>{t("mobile.security.logout")}</Text>
             </Pressable>
           }
         />

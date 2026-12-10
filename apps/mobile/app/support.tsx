@@ -9,8 +9,9 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
+import { t, useAppConfig } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
-import { Field, Header, Pill, Toast } from "@/lib/ui";
+import { Field, Header, Muted, Pill, Toast } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 type Msg = { id: string; from: "agent" | "me"; text: string };
@@ -29,19 +30,23 @@ const STARTER: Msg[] = [
   },
 ];
 
-const CHIPS = ["Withdrawal delay", "Wrong network", "Card declined"] as const;
-
 export default function SupportScreen() {
+  const config = useAppConfig();
   const [msgs, setMsgs] = useState<Msg[]>(STARTER);
   const [draft, setDraft] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const chips = [
+    t("mobile.support.chip.withdrawal"),
+    t("mobile.support.chip.network"),
+    t("mobile.support.chip.card"),
+  ];
 
   function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed) return;
     setMsgs((m) => [...m, { id: `m-${Date.now()}`, from: "me", text: trimmed }]);
     setDraft("");
-    setToast("Sent");
+    setToast(t("mobile.support.sent"));
     setTimeout(() => setToast(null), 1600);
   }
 
@@ -52,10 +57,11 @@ export default function SupportScreen() {
     >
       <View style={{ flex: 1 }}>
         <View style={styles.head}>
-          <Header title="Support" onBack={() => router.back()} />
+          <Header title={t("mobile.support.title")} onBack={() => router.back()} />
+          <Muted>{t("mobile.support.hours", { hours: config.supportHours })}</Muted>
         </View>
         <ScrollView contentContainerStyle={styles.thread}>
-          <Text style={styles.day}>Today</Text>
+          <Text style={styles.day}>{t("mobile.support.today")}</Text>
           {msgs.map((m) => (
             <View
               key={m.id}
@@ -67,7 +73,7 @@ export default function SupportScreen() {
             </View>
           ))}
           <View style={styles.chips}>
-            {CHIPS.map((c) => (
+            {chips.map((c) => (
               <Pill key={c} label={c} onPress={() => send(c)} />
             ))}
           </View>
@@ -79,11 +85,11 @@ export default function SupportScreen() {
           <Field
             value={draft}
             onChangeText={setDraft}
-            placeholder="Message"
+            placeholder={t("mobile.support.message")}
             style={{ flex: 1, marginBottom: 0 }}
           />
           <Pressable style={styles.send} onPress={() => send(draft)}>
-            <Text style={styles.sendT}>Send</Text>
+            <Text style={styles.sendT}>{t("mobile.support.send")}</Text>
           </Pressable>
         </View>
         <Toast message={toast} />
@@ -93,7 +99,7 @@ export default function SupportScreen() {
 }
 
 const styles = StyleSheet.create({
-  head: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+  head: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: 4 },
   thread: {
     padding: spacing.lg,
     gap: 10,
@@ -133,7 +139,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
-    backgroundColor: colors.bg,
   },
   attach: {
     width: 44,
@@ -145,10 +150,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   send: {
-    backgroundColor: colors.brand,
-    borderRadius: radius.pill,
-    paddingHorizontal: 16,
     minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand,
     alignItems: "center",
     justifyContent: "center",
   },

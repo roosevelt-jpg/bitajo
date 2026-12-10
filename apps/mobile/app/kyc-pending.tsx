@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { Button, Muted, Panel, PrimaryButton, Screen, Timeline } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
@@ -11,8 +12,8 @@ export default function KycPendingScreen() {
         <View style={styles.stamp}>
           <Icon name="clock" size={40} color={colors.brand} />
         </View>
-        <Text style={styles.h2}>{"We're checking your details"}</Text>
-        <Muted>Usually about 5 minutes. We will notify you.</Muted>
+        <Text style={styles.h2}>{t("mobile.kyc.pending.title")}</Text>
+        <Muted>{t("mobile.kyc.pending.body")}</Muted>
         <Panel soft style={styles.timeline}>
           <Timeline
             steps={[
@@ -23,9 +24,12 @@ export default function KycPendingScreen() {
           />
         </Panel>
       </View>
-      <PrimaryButton label="Go to home" onPress={() => router.replace("/(tabs)")} />
+      <PrimaryButton
+        label={t("mobile.kyc.pending.home")}
+        onPress={() => router.replace("/(tabs)")}
+      />
       <Button
-        label="Chat with support"
+        label={t("mobile.kyc.pending.chat")}
         variant="ghost"
         block
         onPress={() => router.push("/support")}

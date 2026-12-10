@@ -201,6 +201,40 @@ export const DEFAULT_STRINGS: Record<string, string> = {
   "mobile.giftcards.from": "From ₦1,000/$",
   "mobile.giftcards.empty": "No brands match that search.",
   "mobile.giftcards.sample": "View sample trade status",
+  "mobile.support.title": "Support",
+  "mobile.support.today": "Today",
+  "mobile.support.message": "Message",
+  "mobile.support.send": "Send",
+  "mobile.support.sent": "Sent",
+  "mobile.support.chip.withdrawal": "Withdrawal delay",
+  "mobile.support.chip.network": "Wrong network",
+  "mobile.support.chip.card": "Card declined",
+  "mobile.support.hours": "Hours: {hours}",
+  "mobile.security.title": "Security",
+  "mobile.security.faceId": "Face ID",
+  "mobile.security.totp": "Two-factor (authenticator)",
+  "mobile.security.hideBalances": "Hide balances on open",
+  "mobile.security.changePin": "Change PIN",
+  "mobile.security.changePassword": "Change password",
+  "mobile.security.devices": "Devices",
+  "mobile.security.active": "Active",
+  "mobile.security.logout": "Log out",
+  "mobile.security.loggedOut": "Logged out",
+  "mobile.security.pinSet": "PIN is set",
+  "mobile.security.pinUnset": "PIN not set yet",
+  "mobile.pin.confirm": "Confirm your PIN",
+  "mobile.pin.mismatch": "PINs don't match. Try again.",
+  "mobile.kyc.badge.done": "Done",
+  "mobile.kyc.badge.next": "Next",
+  "mobile.kyc.badge.later": "Later",
+  "mobile.kyc.pending.title": "We're checking your details",
+  "mobile.kyc.pending.body": "Usually about 5 minutes. We will notify you.",
+  "mobile.kyc.pending.home": "Go to home",
+  "mobile.kyc.pending.chat": "Chat with support",
+  "mobile.signup.ng": "Nigeria · +234",
+  "mobile.signup.gh": "Ghana · +233",
+  "mobile.bills.saved.mtn": "My MTN line",
+  "mobile.bills.saved.meter": "Home meter",
 };
 
 export const DEFAULT_QUICK_ACTIONS: QuickAction[] = [
@@ -312,4 +346,4 @@ export const DEFAULT_MEDIA: Record<string, MediaAsset> = {
   "coin.ETH": { alt: "ETH", width: 40, height: 40 },
 };
 
-export const CONTENT_HASH = "bundled-v5";
+export const CONTENT_HASH = "bundled-v6";

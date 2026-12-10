@@ -42,7 +42,7 @@ export default function KycIntroScreen() {
 
   return (
     <Screen>
-      <Header title="Verify identity" onBack={() => router.back()} />
+      <Header title={t("mobile.kyc.title")} onBack={() => router.back()} />
       <ProgressBar pct={80} />
       <Muted>{t("mobile.kyc.lead")}</Muted>
       <ListItem
@@ -53,7 +53,7 @@ export default function KycIntroScreen() {
         }
         title={t("mobile.kyc.tier1")}
         subtitle={t("mobile.kyc.tier1.limit")}
-        right={<Badge label="Done" tone="up" />}
+        right={<Badge label={t("mobile.kyc.badge.done")} tone="up" />}
       />
       <ListItem
         icon={
@@ -63,7 +63,7 @@ export default function KycIntroScreen() {
         }
         title={t("mobile.kyc.tier2")}
         subtitle={t("mobile.kyc.tier2.limit")}
-        right={<Badge label="Next" tone="brand" />}
+        right={<Badge label={t("mobile.kyc.badge.next")} tone="brand" />}
       />
       <ListItem
         icon={
@@ -73,7 +73,7 @@ export default function KycIntroScreen() {
         }
         title={t("mobile.kyc.tier3")}
         subtitle={t("mobile.kyc.tier3.limit")}
-        right={<Badge label="Later" />}
+        right={<Badge label={t("mobile.kyc.badge.later")} />}
       />
       <Button
         label={t("mobile.kyc.start")}

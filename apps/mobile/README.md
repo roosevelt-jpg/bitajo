@@ -40,3 +40,5 @@ eas submit --profile production --platform all
 Replace EAS `projectId` (app.json `extra.eas.projectId` + updates URL after `eas init`), Apple/Play credentials, and `google-services.json` before submit.
 
 `pnpm lint` typechecks and runs `react/jsx-no-literals` as warnings (see `.eslintrc.cjs`) until copy is fully CMS/`t()`-driven.
+
+CMS/prefs storage lives in `lib/kv.ts` (AsyncStorage). Swap the `backend` there to MMKV after `eas init` / native builds — callers stay the same.

@@ -80,7 +80,7 @@ export default function SignupScreen() {
             }}
           >
             <Text style={{ color: colors.ink, fontFamily: fonts.textSemi, fontWeight: "600" }}>
-              {c === "NG" ? "Nigeria · +234" : "Ghana · +233"}
+              {c === "NG" ? t("mobile.signup.ng") : t("mobile.signup.gh")}
             </Text>
           </Pressable>
         ))}

@@ -40,7 +40,7 @@ export default function BillsScreen() {
             <Text style={{ fontWeight: "800", color: "#000" }}>M</Text>
           </View>
         }
-        title="My MTN line"
+        title={t("mobile.bills.saved.mtn")}
         subtitle="0803 123 4567"
         right={<Text style={styles.pay}>{t("mobile.bills.pay")}</Text>}
         onPress={() => router.push("/airtime")}
@@ -51,7 +51,7 @@ export default function BillsScreen() {
             <Icon name="bolt" color={colors.ink} />
           </View>
         }
-        title="Home meter"
+        title={t("mobile.bills.saved.meter")}
         subtitle="IKEDC · 45071234589"
         right={<Text style={styles.pay}>{t("mobile.bills.pay")}</Text>}
         onPress={() => router.push("/electricity")}

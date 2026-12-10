@@ -22,7 +22,7 @@ export default function CreatePinScreen() {
       return;
     }
     if (pin !== first) {
-      setError("PINs don't match. Try again.");
+      setError(t("mobile.pin.mismatch"));
       setFirst(null);
       setTick((n) => n + 1);
       return;
@@ -34,7 +34,7 @@ export default function CreatePinScreen() {
   return (
     <Screen>
       <Header title="" onBack={() => router.back()} />
-      <Title>{first ? "Confirm your PIN" : t("mobile.pin.createTitle")}</Title>
+      <Title>{first ? t("mobile.pin.confirm") : t("mobile.pin.createTitle")}</Title>
       <Muted>{t("mobile.pin.createLead")}</Muted>
       <View key={tick} style={styles.pad}>
         <PinPad onComplete={(p) => void onComplete(p)} />
