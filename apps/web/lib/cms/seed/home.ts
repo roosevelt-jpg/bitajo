@@ -82,9 +82,24 @@ export const HOME_PAGE: CmsPage = {
         ctaLabel: "Lock this rate and start",
         ctaHref: "/signup",
         highlightRows: [
-          { symbol: "USDT", label: "USDT to Cedis", sublabel: "TRC20, ERC20, BEP20 → GHS" },
-          { symbol: "USDT", label: "USDT to Naira", sublabel: "TRC20, ERC20, BEP20 → NGN" },
-          { symbol: "USD", label: "USD account to Cedis", sublabel: "ACH and wire deposits" },
+          {
+            symbol: "USDT",
+            label: "USDT to Cedis",
+            sublabel: "TRC20, ERC20, BEP20 → GHS",
+            quote: "GHS",
+          },
+          {
+            symbol: "USDT",
+            label: "USDT to Naira",
+            sublabel: "TRC20, ERC20, BEP20 → NGN",
+            quote: "NGN",
+          },
+          {
+            symbol: "USD",
+            label: "USD account to Cedis",
+            sublabel: "ACH and wire deposits",
+            quote: "GHS",
+          },
         ],
         note: "Live mid-market rates refresh automatically. Spreads apply when you trade. Convert USDT to Cedis (GHS) or Naira in one tap.",
       },

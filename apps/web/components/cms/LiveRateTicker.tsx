@@ -3,6 +3,7 @@
 import { fmtFiat } from "@/lib/marketing-rates";
 import {
   assetBuyFiat,
+  displayConfig,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -24,12 +25,23 @@ function coinGlyph(symbol: string) {
   return map[symbol] ?? symbol[0];
 }
 
-const FIATS = ["GHS", "NGN"] as const;
-
-export function LiveRateTicker({ assets }: { assets: string[] }) {
+export function LiveRateTicker({
+  assets,
+  quoteCurrencies,
+}: {
+  assets?: string[];
+  /** Optional CMS override; otherwise admin Pricing → Display corridors */
+  quoteCurrencies?: string[];
+}) {
   const rates = useMarketingRates();
-  const safe = assets.filter((c) => /^[A-Za-z0-9]{1,16}$/.test(c));
-  const pairs = safe.flatMap((c) => FIATS.map((fiat) => ({ asset: c, fiat })));
+  const display = displayConfig(rates);
+  const fiats = (
+    quoteCurrencies?.length ? quoteCurrencies : display.quoteCurrencies
+  ).filter((c) => /^[A-Za-z]{2,8}$/.test(c));
+  const safe = (assets?.length ? assets : display.tickerAssets).filter((c) =>
+    /^[A-Za-z0-9]{1,16}$/.test(c),
+  );
+  const pairs = safe.flatMap((asset) => fiats.map((fiat) => ({ asset, fiat })));
   const ticks = [0, 1].flatMap((dup) =>
     pairs.map(({ asset, fiat }) => (
       <span key={`${dup}-${asset}-${fiat}`} className="tick-item">
@@ -38,7 +50,7 @@ export function LiveRateTicker({ assets }: { assets: string[] }) {
           {asset}/{fiat}
         </b>
         <span className="num rate-flash">
-          {fmtFiat(fiat, assetBuyFiat(rates, asset, fiat) || 1)}
+          {fmtFiat(fiat, assetBuyFiat(rates, asset, fiat) || 1, display)}
         </span>
       </span>
     )),
@@ -47,7 +59,7 @@ export function LiveRateTicker({ assets }: { assets: string[] }) {
   return (
     <div
       className="ticker"
-      aria-label="Live Cedis and Naira rates"
+      aria-label="Live rates"
       data-rates-source={rates.source}
       title={`Updated ${new Date(rates.updatedAt).toLocaleTimeString()}`}
     >

@@ -6,8 +6,8 @@ import { safeCmsHref } from "@/lib/cms/safe-href";
 import { fmtFiat } from "@/lib/marketing-rates";
 import {
   assetSellFiat,
-  assetSellNgn,
   assetUsd,
+  displayConfig,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -20,61 +20,46 @@ export function RateCalculator({
   note,
   compact,
 }: {
-  fromAssets: string[];
-  toCurrencies: string[];
-  defaultAmount: string;
+  fromAssets?: string[];
+  toCurrencies?: string[];
+  defaultAmount?: string;
   ctaLabel: string;
   ctaHref: string;
   note?: string;
   compact?: boolean;
 }) {
   const rates = useMarketingRates();
-  const [amount, setAmount] = useState(defaultAmount);
-  const [from, setFrom] = useState(fromAssets[0] ?? "USDT");
-  const [to, setTo] = useState(toCurrencies[0] ?? "GHS");
+  const display = displayConfig(rates);
+  const fromList = fromAssets?.length ? fromAssets : display.calculatorFromAssets;
+  const toList = toCurrencies?.length ? toCurrencies : display.calculatorToCurrencies;
+  const amountDefault = defaultAmount ?? display.calculatorDefaultAmount;
+
+  const [amount, setAmount] = useState(amountDefault);
+  const [from, setFrom] = useState(fromList[0] ?? "USDT");
+  const [to, setTo] = useState(toList[0] ?? display.defaultQuote);
   const [pulse, setPulse] = useState(false);
 
   useEffect(() => {
-    if (toCurrencies[0] && toCurrencies[0] !== to) {
-      setTo(toCurrencies[0]);
-    }
-    // Only follow preferred corridor from parent (Cedis/Naira toggle).
+    if (toList[0] && toList[0] !== to) setTo(toList[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toCurrencies[0]]);
+  }, [toList[0]]);
+
+  useEffect(() => {
+    if (!fromList.includes(from) && fromList[0]) setFrom(fromList[0]);
+  }, [fromList, from]);
 
   const { out, rateLine, live, outRaw } = useMemo(() => {
     const amt = Number(amount) || 0;
     const usdPx = assetUsd(rates, from) || 1;
-    const usd = usdPx * amt;
-    let outVal = usd;
-    let unit = 0;
-
-    if (to === "NGN") {
-      unit = assetSellNgn(rates, from) || assetSellFiat(rates, from, "NGN");
-      outVal = unit * amt;
-    } else if (to === "GHS") {
-      unit = assetSellFiat(rates, from, "GHS");
-      outVal = unit * amt;
-    } else if (to === "KES") {
-      unit = usdPx * 129;
-      outVal = usd * 129;
-    } else if (to === "USD") {
-      unit = usdPx;
-      outVal = usd;
-    }
-
-    const rate =
-      to === "USD"
-        ? `1 ${from} ≈ $${usdPx.toLocaleString("en-US", { maximumFractionDigits: 4 })}`
-        : `1 ${from} ≈ ${fmtFiat(to, unit || outVal / Math.max(amt, 1))}`;
-
+    const unit = assetSellFiat(rates, from, to);
+    const outVal = unit * amt;
     return {
-      out: fmtFiat(to, outVal),
-      rateLine: rate,
+      out: fmtFiat(to, outVal, display),
+      rateLine: `1 ${from} ≈ ${fmtFiat(to, unit || 0, display)}`,
       live: rates.source === "coingecko",
       outRaw: outVal,
     };
-  }, [amount, from, to, rates]);
+  }, [amount, from, to, rates, display]);
 
   useEffect(() => {
     setPulse(true);
@@ -103,7 +88,7 @@ export function RateCalculator({
                 onChange={(e) => setFrom(e.target.value)}
                 className="calc-select"
               >
-                {fromAssets.map((a) => (
+                {fromList.map((a) => (
                   <option key={a}>{a}</option>
                 ))}
               </select>
@@ -120,7 +105,7 @@ export function RateCalculator({
                 onChange={(e) => setTo(e.target.value)}
                 className="calc-select"
               >
-                {toCurrencies.map((a) => (
+                {toList.map((a) => (
                   <option key={a}>{a}</option>
                 ))}
               </select>

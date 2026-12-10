@@ -1,10 +1,10 @@
 "use client";
 
-import { fmtNgn } from "@/lib/marketing-rates";
+import { fmtFiat } from "@/lib/marketing-rates";
 import {
-  assetBuyNgn,
-  assetSellNgn,
-  assetUsd,
+  assetBuyFiat,
+  assetSellFiat,
+  displayConfig,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -26,50 +26,53 @@ function coinGlyph(symbol: string) {
   return map[symbol] ?? symbol[0];
 }
 
-function fmtGhs(n: number) {
-  return `GH₵${n.toLocaleString("en-US", {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  })}`;
-}
-
-function quoteLabel(
-  rates: ReturnType<typeof useMarketingRates>,
-  symbol: string,
+function resolveQuote(
   label: string,
   sublabel: string,
+  explicit: string | undefined,
+  defaultQuote: string,
+  quoteCurrencies: string[],
 ) {
+  if (explicit && /^[A-Za-z]{2,8}$/.test(explicit)) return explicit;
   const hay = `${label} ${sublabel}`.toLowerCase();
-  const wantsGhs = hay.includes("cedi") || hay.includes("ghs");
-  const usd = assetUsd(rates, symbol) || (symbol === "USD" ? 1 : 0);
-  if (wantsGhs) {
-    const ghsPerUsd = rates.usdGhsSell ?? rates.usdGhs;
-    if (symbol === "USD") return fmtGhs(ghsPerUsd);
-    return fmtGhs(usd * ghsPerUsd);
+  for (const code of quoteCurrencies) {
+    const lc = code.toLowerCase();
+    if (hay.includes(lc)) return code;
   }
-  // Customer converting crypto → fiat sees our buy (their sell).
-  const ngn = assetSellNgn(rates, symbol) || assetBuyNgn(rates, symbol) || 0;
-  return fmtNgn(ngn);
+  if (hay.includes("cedi")) return quoteCurrencies.find((c) => c === "GHS") ?? defaultQuote;
+  if (hay.includes("naira")) return quoteCurrencies.find((c) => c === "NGN") ?? defaultQuote;
+  return defaultQuote;
 }
 
 export function LiveRateHighlights({
   rows,
 }: {
-  rows: Array<{ symbol: string; label: string; sublabel: string }>;
+  rows: Array<{ symbol: string; label: string; sublabel: string; quote?: string }>;
 }) {
   const rates = useMarketingRates();
+  const display = displayConfig(rates);
   return (
     <div className="list rise-in" style={{ marginTop: 24 }}>
-      {rows.map((row, i) => (
-        <div className="li rate-row" key={`${row.symbol}-${row.label}-${i}`}>
-          <span className={coinClass(row.symbol)}>{coinGlyph(row.symbol)}</span>
-          <div className="grow">
-            <div className="t">{row.label}</div>
-            <div className="s">{row.sublabel}</div>
+      {rows.map((row, i) => {
+        const fiat = resolveQuote(
+          row.label,
+          row.sublabel,
+          row.quote,
+          display.defaultQuote,
+          display.quoteCurrencies,
+        );
+        const px = assetSellFiat(rates, row.symbol, fiat) || assetBuyFiat(rates, row.symbol, fiat);
+        return (
+          <div className="li rate-row" key={`${row.symbol}-${row.label}-${i}`}>
+            <span className={coinClass(row.symbol)}>{coinGlyph(row.symbol)}</span>
+            <div className="grow">
+              <div className="t">{row.label}</div>
+              <div className="s">{row.sublabel}</div>
+            </div>
+            <b className="num rate-flash">{fmtFiat(fiat, px || 0, display)}</b>
           </div>
-          <b className="num rate-flash">{quoteLabel(rates, row.symbol, row.label, row.sublabel)}</b>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -1,4 +1,8 @@
 import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
+import {
+  defaultRatesDisplay,
+  type RatesDisplayConfig,
+} from "@/lib/cms/pricing-types";
 
 /** CoinGecko ids for marketing mid-market quotes (no API key required). */
 export const COINGECKO_IDS: Record<string, string> = {
@@ -32,10 +36,9 @@ export type MarketingRatesPayload = {
   usdGhsBuy?: number;
   usdGhsSell?: number;
   pricingUpdatedAt?: string;
+  display: RatesDisplayConfig;
   assets: MarketingAssetRate[];
 };
-
-export type FiatQuote = "GHS" | "NGN";
 
 export function fallbackMarketingRates(): MarketingRatesPayload {
   const usdNgn = SAMPLE_NGN;
@@ -51,32 +54,30 @@ export function fallbackMarketingRates(): MarketingRatesPayload {
     updatedAt: new Date().toISOString(),
     usdNgn,
     usdGhs,
+    display: defaultRatesDisplay(),
     assets,
   };
 }
 
-export function fmtNgn(n: number) {
-  return `₦${n.toLocaleString("en-US", {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
+export function fmtFiat(
+  currency: string,
+  n: number,
+  display?: RatesDisplayConfig | null,
+) {
+  const symbols = display?.currencySymbols ?? defaultRatesDisplay().currencySymbols;
+  const prefix = symbols[currency] ?? `${currency} `;
+  const digits = currency === "USD" && n < 2 ? 4 : 2;
+  return `${prefix}${n.toLocaleString("en-US", {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: Math.min(2, digits),
   })}`;
 }
 
-export function fmtGhs(n: number) {
-  return `GH₵${n.toLocaleString("en-US", {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  })}`;
+/** @deprecated prefer fmtFiat */
+export function fmtNgn(n: number, display?: RatesDisplayConfig | null) {
+  return fmtFiat("NGN", n, display);
 }
 
-export function fmtFiat(currency: FiatQuote | string, n: number) {
-  if (currency === "GHS") return fmtGhs(n);
-  if (currency === "NGN") return fmtNgn(n);
-  if (currency === "USD") {
-    return `$${n.toLocaleString("en-US", {
-      maximumFractionDigits: 2,
-      minimumFractionDigits: 2,
-    })}`;
-  }
-  return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+export function fmtGhs(n: number, display?: RatesDisplayConfig | null) {
+  return fmtFiat("GHS", n, display);
 }

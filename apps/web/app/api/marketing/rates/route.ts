@@ -112,6 +112,7 @@ function withMarkups(
     usdGhsBuy: applyBuySpread(usdGhsMid, fx.usdGhsBuyMarkupPct),
     usdGhsSell: applySellSpread(usdGhsMid, fx.usdGhsSellMarkupPct),
     pricingUpdatedAt: pricing.updatedAt,
+    display: pricing.display,
     assets,
   };
 }

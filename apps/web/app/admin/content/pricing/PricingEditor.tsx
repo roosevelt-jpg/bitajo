@@ -7,9 +7,11 @@ import { cmsFetch } from "@/lib/cms/cms-fetch";
 import {
   applyBuySpread,
   applySellSpread,
+  defaultRatesDisplay,
   type AssetMarkup,
   type FxControl,
   type PricingConfig,
+  type RatesDisplayConfig,
 } from "@/lib/cms/pricing-types";
 
 function pct(n: number) {
@@ -26,10 +28,35 @@ function money(n: number, digits = 2) {
 export function PricingEditor({ initial }: { initial: PricingConfig }) {
   const { can } = useCmsMe();
   const canEdit = can("edit_draft");
-  const [config, setConfig] = useState<PricingConfig>(initial);
+  const [config, setConfig] = useState<PricingConfig>(() => ({
+    ...initial,
+    display: initial.display ?? defaultRatesDisplay(),
+  }));
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  function patchDisplay(patch: Partial<RatesDisplayConfig>) {
+    setConfig((c) => ({
+      ...c,
+      display: {
+        ...(c.display ?? defaultRatesDisplay()),
+        ...patch,
+        currencyLabels: {
+          ...(c.display ?? defaultRatesDisplay()).currencyLabels,
+          ...(patch.currencyLabels ?? {}),
+        },
+        currencySymbols: {
+          ...(c.display ?? defaultRatesDisplay()).currencySymbols,
+          ...(patch.currencySymbols ?? {}),
+        },
+        extraFxPerUsd: {
+          ...(c.display ?? defaultRatesDisplay()).extraFxPerUsd,
+          ...(patch.extraFxPerUsd ?? {}),
+        },
+      },
+    }));
+  }
 
   const preview = useMemo(() => {
     const mid = config.fx.usdNgnMid;
@@ -63,12 +90,18 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
           defaultSellSpreadPct: config.defaultSellSpreadPct,
           fx: config.fx,
           assets: config.assets,
+          display: config.display,
         }),
       });
       const data = (await res.json()) as { config?: PricingConfig; error?: string };
       if (!res.ok) throw new Error(data.error ?? "Save failed");
-      if (data.config) setConfig(data.config);
-      setToast("Pricing & FX saved — live rates pick this up within ~45s");
+      if (data.config) {
+        setConfig({
+          ...data.config,
+          display: data.config.display ?? defaultRatesDisplay(),
+        });
+      }
+      setToast("Pricing, FX & display saved — live site picks this up within ~45s");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -82,8 +115,8 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
         <div>
           <h1 className="gradient-text">Pricing & FX</h1>
           <p>
-            Set buy/sell markups and FX controls. Marketing rates use mid-market + these spreads —
-            that margin is your profit.
+            Markups, FX, and which corridors/assets the public site shows — nothing is hardcoded in
+            the UI; change it here or in page sections.
           </p>
         </div>
         <button
@@ -158,6 +191,150 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
               <span className="hint">Taken when customer sells crypto to you</span>
             </label>
           </div>
+        </div>
+      </div>
+
+      <div className="card stackv" style={{ marginBottom: 20 }}>
+        <h3>Public display (corridors & calculator)</h3>
+        <p className="small muted" style={{ marginTop: 0 }}>
+          Controls the ticker pairs, rates-table toggles, symbols, and calculator defaults site-wide.
+          Page CMS sections can still override per-block lists.
+        </p>
+        <div className="grid2">
+          <label className="f">
+            Quote currencies (comma-separated)
+            <input
+              value={(config.display?.quoteCurrencies ?? []).join(", ")}
+              disabled={!canEdit}
+              onChange={(e) =>
+                patchDisplay({
+                  quoteCurrencies: e.target.value
+                    .split(",")
+                    .map((s) => s.trim().toUpperCase())
+                    .filter(Boolean),
+                })
+              }
+              placeholder="GHS, NGN"
+            />
+          </label>
+          <label className="f">
+            Default quote
+            <select
+              value={config.display?.defaultQuote ?? "GHS"}
+              disabled={!canEdit}
+              onChange={(e) => patchDisplay({ defaultQuote: e.target.value })}
+            >
+              {(config.display?.quoteCurrencies ?? ["GHS", "NGN"]).map((c) => (
+                <option key={c} value={c}>
+                  {config.display?.currencyLabels?.[c] ?? c}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="f">
+            Ticker assets
+            <input
+              value={(config.display?.tickerAssets ?? []).join(", ")}
+              disabled={!canEdit}
+              onChange={(e) =>
+                patchDisplay({
+                  tickerAssets: e.target.value
+                    .split(",")
+                    .map((s) => s.trim().toUpperCase())
+                    .filter(Boolean),
+                })
+              }
+            />
+          </label>
+          <label className="f">
+            Calculator default amount
+            <input
+              value={config.display?.calculatorDefaultAmount ?? "500"}
+              disabled={!canEdit}
+              onChange={(e) => patchDisplay({ calculatorDefaultAmount: e.target.value })}
+            />
+          </label>
+          <label className="f">
+            Calculator from assets
+            <input
+              value={(config.display?.calculatorFromAssets ?? []).join(", ")}
+              disabled={!canEdit}
+              onChange={(e) =>
+                patchDisplay({
+                  calculatorFromAssets: e.target.value
+                    .split(",")
+                    .map((s) => s.trim().toUpperCase())
+                    .filter(Boolean),
+                })
+              }
+            />
+          </label>
+          <label className="f">
+            Calculator to currencies
+            <input
+              value={(config.display?.calculatorToCurrencies ?? []).join(", ")}
+              disabled={!canEdit}
+              onChange={(e) =>
+                patchDisplay({
+                  calculatorToCurrencies: e.target.value
+                    .split(",")
+                    .map((s) => s.trim().toUpperCase())
+                    .filter(Boolean),
+                })
+              }
+            />
+          </label>
+          <label className="f">
+            Currency labels (JSON)
+            <textarea
+              rows={3}
+              value={JSON.stringify(config.display?.currencyLabels ?? {}, null, 0)}
+              disabled={!canEdit}
+              onChange={(e) => {
+                try {
+                  patchDisplay({
+                    currencyLabels: JSON.parse(e.target.value) as Record<string, string>,
+                  });
+                } catch {
+                  /* keep typing */
+                }
+              }}
+            />
+          </label>
+          <label className="f">
+            Currency symbols (JSON)
+            <textarea
+              rows={3}
+              value={JSON.stringify(config.display?.currencySymbols ?? {}, null, 0)}
+              disabled={!canEdit}
+              onChange={(e) => {
+                try {
+                  patchDisplay({
+                    currencySymbols: JSON.parse(e.target.value) as Record<string, string>,
+                  });
+                } catch {
+                  /* keep typing */
+                }
+              }}
+            />
+          </label>
+          <label className="f">
+            Extra FX per USD (JSON, e.g. KES)
+            <textarea
+              rows={2}
+              value={JSON.stringify(config.display?.extraFxPerUsd ?? {}, null, 0)}
+              disabled={!canEdit}
+              onChange={(e) => {
+                try {
+                  patchDisplay({
+                    extraFxPerUsd: JSON.parse(e.target.value) as Record<string, number>,
+                  });
+                } catch {
+                  /* keep typing */
+                }
+              }}
+            />
+          </label>
         </div>
       </div>
 

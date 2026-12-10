@@ -163,7 +163,15 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       const assets = ((d.assets as string[]) ?? []).filter((c) =>
         /^[A-Za-z0-9]{1,16}$/.test(c),
       );
-      return <LiveRateTicker assets={assets} />;
+      const quoteCurrencies = ((d.quoteCurrencies as string[]) ?? []).filter((c) =>
+        /^[A-Za-z]{2,8}$/.test(c),
+      );
+      return (
+        <LiveRateTicker
+          assets={assets.length ? assets : undefined}
+          quoteCurrencies={quoteCurrencies.length ? quoteCurrencies : undefined}
+        />
+      );
     }
 
     case "rateCalculator":
@@ -193,9 +201,17 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               ) : null}
             </div>
             <RateCalculator
-              fromAssets={(d.fromAssets as string[]) ?? ["USDT"]}
-              toCurrencies={(d.toCurrencies as string[]) ?? ["GHS", "NGN"]}
-              defaultAmount={String(d.defaultAmount ?? "500")}
+              fromAssets={
+                Array.isArray(d.fromAssets) && (d.fromAssets as string[]).length
+                  ? (d.fromAssets as string[])
+                  : undefined
+              }
+              toCurrencies={
+                Array.isArray(d.toCurrencies) && (d.toCurrencies as string[]).length
+                  ? (d.toCurrencies as string[])
+                  : undefined
+              }
+              defaultAmount={d.defaultAmount != null ? String(d.defaultAmount) : undefined}
               ctaLabel={String(d.ctaLabel)}
               ctaHref={String(d.ctaHref)}
             />
@@ -612,10 +628,13 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
 
     case "ratesTable": {
       const assets = (d.assets as string[]) ?? [];
+      const quoteCurrencies = ((d.quoteCurrencies as string[]) ?? []).filter((c) =>
+        /^[A-Za-z]{2,8}$/.test(c),
+      );
       const calc = d.calculator as {
-        defaultAmount: string;
-        fromAssets: string[];
-        toCurrencies: string[];
+        defaultAmount?: string;
+        fromAssets?: string[];
+        toCurrencies?: string[];
         ctaLabel: string;
         ctaHref: string;
         note?: string;
@@ -624,7 +643,8 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap panel2">
             <LiveRatesTable
-              assets={assets}
+              assets={assets.length ? assets : undefined}
+              quoteCurrencies={quoteCurrencies.length ? quoteCurrencies : undefined}
               ctaLabel={String(d.ctaLabel ?? "Trade")}
               ctaHref={String(d.ctaHref ?? "/signup")}
               calculator={calc}

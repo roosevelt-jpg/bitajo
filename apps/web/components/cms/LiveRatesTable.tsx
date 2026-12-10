@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RateCalculator } from "@/components/cms/RateCalculator";
-import { fmtFiat, type FiatQuote } from "@/lib/marketing-rates";
+import { fmtFiat } from "@/lib/marketing-rates";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import {
   assetBuyFiat,
   assetChange,
   assetSellFiat,
+  displayConfig,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -39,63 +40,81 @@ export function LiveRatesTable({
   assets,
   ctaLabel,
   ctaHref,
+  quoteCurrencies,
   calculator,
 }: {
-  assets: string[];
+  assets?: string[];
   ctaLabel: string;
   ctaHref: string;
-  calculator: {
-    defaultAmount: string;
-    fromAssets: string[];
-    toCurrencies: string[];
+  quoteCurrencies?: string[];
+  calculator?: {
+    defaultAmount?: string;
+    fromAssets?: string[];
+    toCurrencies?: string[];
     ctaLabel: string;
     ctaHref: string;
     note?: string;
   };
 }) {
   const rates = useMarketingRates();
-  const safe = assets.filter((c) => /^[A-Za-z0-9]{1,16}$/.test(c));
-  const preferred = (calculator.toCurrencies?.[0] === "NGN" ? "NGN" : "GHS") as FiatQuote;
-  const [fiat, setFiat] = useState<FiatQuote>(preferred);
+  const display = displayConfig(rates);
+  const corridors = (
+    quoteCurrencies?.length ? quoteCurrencies : display.quoteCurrencies
+  ).filter((c) => /^[A-Za-z]{2,8}$/.test(c));
+  const safe = (assets?.length ? assets : display.tickerAssets).filter((c) =>
+    /^[A-Za-z0-9]{1,16}$/.test(c),
+  );
+
+  const initialFiat =
+    corridors.find((c) => c === display.defaultQuote) ?? corridors[0] ?? display.defaultQuote;
+  const [fiat, setFiat] = useState(initialFiat);
+
+  const activeFiat = corridors.includes(fiat) ? fiat : initialFiat;
+
+  const calcTo = useMemo(() => {
+    const fromCalc = calculator?.toCurrencies?.length
+      ? calculator.toCurrencies
+      : display.calculatorToCurrencies;
+    const rest = fromCalc.filter((c) => c !== activeFiat);
+    return [activeFiat, ...rest];
+  }, [activeFiat, calculator?.toCurrencies, display.calculatorToCurrencies]);
 
   return (
     <>
       <div className="row between" style={{ marginBottom: 12 }}>
         <p className="muted small" style={{ margin: 0 }}>
-          Quotes for Ghana (Cedis) and Nigeria (Naira)
+          Quote currency is set in Admin → Pricing &amp; FX → Display
         </p>
-        <div className="seg" role="group" aria-label="Quote currency">
-          <button
-            type="button"
-            className={fiat === "GHS" ? "on" : undefined}
-            onClick={() => setFiat("GHS")}
-          >
-            Cedis (GHS)
-          </button>
-          <button
-            type="button"
-            className={fiat === "NGN" ? "on" : undefined}
-            onClick={() => setFiat("NGN")}
-          >
-            Naira (NGN)
-          </button>
-        </div>
+        {corridors.length > 1 ? (
+          <div className="seg" role="group" aria-label="Quote currency">
+            {corridors.map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={activeFiat === code ? "on" : undefined}
+                onClick={() => setFiat(code)}
+              >
+                {display.currencyLabels[code] ?? code}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
       <div className="tablewrap rise-in">
         <table>
           <thead>
             <tr>
               <th>Asset</th>
-              <th className="n">We buy ({fiat})</th>
-              <th className="n">We sell ({fiat})</th>
+              <th className="n">We buy ({activeFiat})</th>
+              <th className="n">We sell ({activeFiat})</th>
               <th className="n">24h</th>
               <th className="n">Trade</th>
             </tr>
           </thead>
           <tbody>
             {safe.map((c) => {
-              const buy = assetSellFiat(rates, c, fiat);
-              const sell = assetBuyFiat(rates, c, fiat);
+              const buy = assetSellFiat(rates, c, activeFiat);
+              const sell = assetBuyFiat(rates, c, activeFiat);
               const ch = assetChange(rates, c);
               const chClass = ch > 0 ? "up" : ch < 0 ? "down" : "muted";
               return (
@@ -106,16 +125,16 @@ export function LiveRatesTable({
                       <div>
                         <b>{c}</b>
                         <span>
-                          {c}/{fiat}
+                          {c}/{activeFiat}
                         </span>
                       </div>
                     </div>
                   </td>
-                  <td className="n rate-flash" data-l={`We buy (${fiat})`}>
-                    {fmtFiat(fiat, buy || 1)}
+                  <td className="n rate-flash" data-l={`We buy (${activeFiat})`}>
+                    {fmtFiat(activeFiat, buy || 1, display)}
                   </td>
-                  <td className="n rate-flash" data-l={`We sell (${fiat})`}>
-                    {fmtFiat(fiat, sell || 1)}
+                  <td className="n rate-flash" data-l={`We sell (${activeFiat})`}>
+                    {fmtFiat(activeFiat, sell || 1, display)}
                   </td>
                   <td className={`n ${chClass}`} data-l="24h">
                     {fmtPct(ch)}
@@ -131,23 +150,21 @@ export function LiveRatesTable({
           </tbody>
         </table>
         <p className="small muted" style={{ margin: "10px 16px 14px" }}>
-          Live mid + admin markup · {fiat === "GHS" ? "Cedis" : "Naira"} · {rates.source} ·{" "}
-          {new Date(rates.updatedAt).toLocaleTimeString()}
+          Live mid + admin markup · {display.currencyLabels[activeFiat] ?? activeFiat} ·{" "}
+          {rates.source} · {new Date(rates.updatedAt).toLocaleTimeString()}
         </p>
       </div>
-      <RateCalculator
-        compact
-        fromAssets={calculator.fromAssets}
-        toCurrencies={
-          fiat === "GHS"
-            ? ["GHS", "NGN", ...(calculator.toCurrencies ?? []).filter((c) => c !== "GHS" && c !== "NGN")]
-            : ["NGN", "GHS", ...(calculator.toCurrencies ?? []).filter((c) => c !== "GHS" && c !== "NGN")]
-        }
-        defaultAmount={calculator.defaultAmount}
-        ctaLabel={calculator.ctaLabel}
-        ctaHref={calculator.ctaHref}
-        note={calculator.note}
-      />
+      {calculator ? (
+        <RateCalculator
+          compact
+          fromAssets={calculator.fromAssets ?? display.calculatorFromAssets}
+          toCurrencies={calcTo}
+          defaultAmount={calculator.defaultAmount ?? display.calculatorDefaultAmount}
+          ctaLabel={calculator.ctaLabel}
+          ctaHref={calculator.ctaHref}
+          note={calculator.note}
+        />
+      ) : null}
     </>
   );
 }
