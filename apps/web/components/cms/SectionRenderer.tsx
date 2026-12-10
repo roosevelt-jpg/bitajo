@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { loadFaqItems, loadHelpCategoryItems } from "@/lib/cms/load";
 import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
 import type { CmsSection } from "@/lib/cms/types";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
@@ -470,15 +469,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       );
 
     case "faqList": {
-      const inline = (d.items as Array<{ question: string; answer: string }> | undefined) ?? [];
-      const fromCollection = d.fromCollection;
-      const collectionItems =
-        fromCollection === "home"
-          ? loadFaqItems({ homeOnly: true })
-          : fromCollection
-            ? loadFaqItems()
-            : [];
-      const faqItems = collectionItems.length > 0 ? collectionItems : inline;
+      const faqItems = (d.items as Array<{ question: string; answer: string }> | undefined) ?? [];
       return (
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap grid2" style={{ gap: 48 }}>
@@ -680,11 +671,9 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
     }
 
     case "helpCategories": {
-      const inline =
+      const helpItems =
         (d.items as Array<{ iconKey: string; title: string; subtitle: string }> | undefined) ??
         [];
-      const helpItems =
-        d.fromCollection || inline.length === 0 ? loadHelpCategoryItems() : inline;
       return (
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap">

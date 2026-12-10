@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MarketingPageView } from "@/components/cms/MarketingPage";
 import { cmsFetch } from "@/lib/cms/cms-fetch";
+import { hydratePageSections } from "@/lib/cms/hydrate-sections";
 import type { CmsGlobals, CmsPage } from "@/lib/cms/types";
 
 export function DraftPreviewClient({ slug }: { slug: string }) {
@@ -17,27 +18,43 @@ export function DraftPreviewClient({ slug }: { slug: string }) {
     void (async () => {
       setLoading(true);
       try {
-        const [pageRes, globalsRes] = await Promise.all([
+        const [pageRes, globalsRes, collectionsRes] = await Promise.all([
           cmsFetch(`/api/cms/pages/${encodeURIComponent(slug)}`),
           cmsFetch("/api/cms/globals"),
+          cmsFetch("/api/cms/collections"),
         ]);
         const pageData = (await pageRes.json()) as { page?: CmsPage; error?: string };
         const globalsData = (await globalsRes.json()) as {
           globals?: CmsGlobals;
           error?: string;
         };
+        const collectionsData = (await collectionsRes.json()) as {
+          faqs?: Array<{ question: string; answer: string; showOnHome?: boolean; visible?: boolean }>;
+          helpCategories?: Array<{ iconKey: string; title: string; subtitle: string }>;
+          error?: string;
+        };
         if (!pageRes.ok) throw new Error(pageData.error ?? "Failed to load page");
         if (!globalsRes.ok) throw new Error(globalsData.error ?? "Failed to load globals");
         if (!pageData.page || !globalsData.globals) throw new Error("Missing preview data");
         if (!cancelled) {
-          // Preview as it would look when published: visible sections only
-          const previewPage: CmsPage = {
-            ...pageData.page,
-            sections: pageData.page.sections
-              .filter((s) => s.visible)
-              .slice()
-              .sort((a, b) => a.order - b.order),
-          };
+          const faqs = (collectionsData.faqs ?? [])
+            .filter((f) => f.visible !== false)
+            .map((f) => ({
+              question: f.question,
+              answer: f.answer,
+              showOnHome: Boolean(f.showOnHome),
+            }));
+          const help = collectionsData.helpCategories ?? [];
+          const previewPage = hydratePageSections(
+            {
+              ...pageData.page,
+              sections: pageData.page.sections
+                .filter((s) => s.visible)
+                .slice()
+                .sort((a, b) => a.order - b.order),
+            },
+            { faqs, help },
+          );
           setPage(previewPage);
           setGlobals(globalsData.globals);
           setError(null);
