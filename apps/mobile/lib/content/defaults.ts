@@ -30,6 +30,17 @@ export type MobileAppConfig = {
   androidStoreUrl?: string;
 };
 
+export type MobileBanner = {
+  id: string;
+  placement: "mobile.home" | "mobile.cards" | "mobile.giftcards";
+  title: string;
+  body: string;
+  route?: string;
+  tone?: "brand" | "lime" | "warn";
+  visible: boolean;
+  order: number;
+};
+
 export const DEFAULT_STRINGS: Record<string, string> = {
   "mobile.splash.cta": "Tap to continue",
   "mobile.welcome.headline": "Your dollars, crypto and naira in one app.",
@@ -166,4 +177,37 @@ export const DEFAULT_CONFIG: MobileAppConfig = {
   androidStoreUrl: "https://play.google.com/store/apps/details?id=app.bitajo.mobile",
 };
 
-export const CONTENT_HASH = "bundled-v1";
+export const DEFAULT_BANNERS: MobileBanner[] = [
+  {
+    id: "home-kyc",
+    placement: "mobile.home",
+    title: "Finish verification",
+    body: "Unlock withdrawals and higher limits in about 5 minutes.",
+    route: "/kyc-intro",
+    tone: "brand",
+    visible: true,
+    order: 1,
+  },
+  {
+    id: "cards-fund",
+    placement: "mobile.cards",
+    title: "Fund your card",
+    body: "Top up from USDT in seconds.",
+    route: "/card-fund",
+    tone: "lime",
+    visible: true,
+    order: 1,
+  },
+  {
+    id: "gc-rates",
+    placement: "mobile.giftcards",
+    title: "Stronger gift card rates",
+    body: "Amazon and Apple trades clearing in under 15 minutes.",
+    route: "/gift-cards",
+    tone: "brand",
+    visible: true,
+    order: 1,
+  },
+];
+
+export const CONTENT_HASH = "bundled-v2";

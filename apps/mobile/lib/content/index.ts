@@ -1,11 +1,13 @@
 import { kvGetJson, kvSetJson } from "@/lib/kv";
 import {
   CONTENT_HASH,
+  DEFAULT_BANNERS,
   DEFAULT_CONFIG,
   DEFAULT_ONBOARDING,
   DEFAULT_QUICK_ACTIONS,
   DEFAULT_STRINGS,
   type MobileAppConfig,
+  type MobileBanner,
   type OnboardingSlide,
   type QuickAction,
 } from "./defaults";
@@ -15,16 +17,18 @@ type ContentBundle = {
   strings: Record<string, string>;
   onboarding: OnboardingSlide[];
   quickActions: QuickAction[];
+  banners: MobileBanner[];
   config: MobileAppConfig;
 };
 
-const CACHE_KEY = "mobile-content-v1";
+const CACHE_KEY = "mobile-content-v2";
 
 let cache: ContentBundle = {
   hash: CONTENT_HASH,
   strings: { ...DEFAULT_STRINGS },
   onboarding: [...DEFAULT_ONBOARDING],
   quickActions: [...DEFAULT_QUICK_ACTIONS],
+  banners: [...DEFAULT_BANNERS],
   config: { ...DEFAULT_CONFIG, featureFlags: { ...DEFAULT_CONFIG.featureFlags } },
 };
 
@@ -51,6 +55,14 @@ export function useOnboarding(): OnboardingSlide[] {
   return cache.onboarding.filter((s) => s.visible).sort((a, b) => a.order - b.order);
 }
 
+export function useBanner(placement: MobileBanner["placement"]): MobileBanner | null {
+  return (
+    cache.banners
+      .filter((b) => b.placement === placement && b.visible)
+      .sort((a, b) => a.order - b.order)[0] ?? null
+  );
+}
+
 export function useAppConfig(): MobileAppConfig {
   return cache.config;
 }
@@ -68,6 +80,7 @@ export function applyContent(bundle: Partial<ContentBundle> & { hash?: string })
   if (bundle.strings) cache.strings = { ...DEFAULT_STRINGS, ...bundle.strings };
   if (bundle.onboarding) cache.onboarding = bundle.onboarding;
   if (bundle.quickActions) cache.quickActions = bundle.quickActions;
+  if (bundle.banners) cache.banners = bundle.banners;
   if (bundle.config) cache.config = bundle.config;
   if (bundle.hash) cache.hash = bundle.hash;
   void kvSetJson(CACHE_KEY, {
@@ -75,6 +88,7 @@ export function applyContent(bundle: Partial<ContentBundle> & { hash?: string })
     strings: cache.strings,
     onboarding: cache.onboarding,
     quickActions: cache.quickActions,
+    banners: cache.banners,
     config: cache.config,
   } satisfies ContentBundle);
 }

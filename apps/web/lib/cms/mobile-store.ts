@@ -36,9 +36,21 @@ export type MobileAppConfig = {
   androidStoreUrl?: string;
 };
 
+export type MobileBanner = {
+  id: string;
+  placement: "mobile.home" | "mobile.cards" | "mobile.giftcards";
+  title: string;
+  body: string;
+  route?: string;
+  tone?: "brand" | "lime" | "warn";
+  visible: boolean;
+  order: number;
+};
+
 export type MobileCmsState = {
   onboarding: MobileOnboardingSlide[];
   quickActions: MobileQuickAction[];
+  banners: MobileBanner[];
   config: MobileAppConfig;
 };
 
@@ -54,14 +66,26 @@ export const MOBILE_ROUTES = [
   "/withdraw",
   "/convert",
   "/gift-cards",
+  "/giftcards",
   "/bills",
   "/airtime",
+  "/data",
   "/electricity",
+  "/cable-tv",
+  "/betting",
+  "/internet",
   "/savings",
   "/paylinks",
   "/markets",
   "/usd",
+  "/usd-account",
   "/cards",
+  "/card-create",
+  "/send-crypto",
+  "/send-tag",
+  "/send-bank",
+  "/deposit-ngn",
+  "/kyc-intro",
   "/history",
   "/notifications",
   "/more-services",
@@ -110,6 +134,38 @@ export const DEFAULT_MOBILE_STATE: MobileCmsState = {
     { id: "qa-receive", placement: "actionsSheet", label: "Receive", iconKey: "receive", route: "/receive/USDT", order: 5, visible: true },
     { id: "qa-scan", placement: "actionsSheet", label: "Scan", iconKey: "qr", route: "/scan", order: 6, visible: true },
   ],
+  banners: [
+    {
+      id: "home-kyc",
+      placement: "mobile.home",
+      title: "Finish verification",
+      body: "Unlock withdrawals and higher limits in about 5 minutes.",
+      route: "/kyc-intro",
+      tone: "brand",
+      visible: true,
+      order: 1,
+    },
+    {
+      id: "cards-fund",
+      placement: "mobile.cards",
+      title: "Fund your card",
+      body: "Top up from USDT in seconds.",
+      route: "/card-fund",
+      tone: "lime",
+      visible: true,
+      order: 1,
+    },
+    {
+      id: "gc-rates",
+      placement: "mobile.giftcards",
+      title: "Stronger gift card rates",
+      body: "Amazon and Apple trades clearing in under 15 minutes.",
+      route: "/gift-cards",
+      tone: "brand",
+      visible: true,
+      order: 1,
+    },
+  ],
   config: {
     minSupportedVersion: "1.0.0",
     latestVersion: "1.0.0",
@@ -143,6 +199,9 @@ export function readMobileCms(): MobileCmsState {
       quickActions: parsed.quickActions?.length
         ? parsed.quickActions
         : structuredClone(DEFAULT_MOBILE_STATE.quickActions),
+      banners: parsed.banners?.length
+        ? parsed.banners
+        : structuredClone(DEFAULT_MOBILE_STATE.banners),
       config: {
         ...structuredClone(DEFAULT_MOBILE_STATE.config),
         ...(parsed.config ?? {}),

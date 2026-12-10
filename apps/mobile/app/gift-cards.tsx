@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { useBanner } from "@/lib/content";
 import {
+  Banner,
   Field,
   Header,
   Muted,
@@ -22,11 +24,20 @@ const BRANDS: Array<{ name: string; color: string }> = [
 
 export default function GiftCardsScreen() {
   const [q, setQ] = useState("");
+  const banner = useBanner("mobile.giftcards");
   const list = BRANDS.filter((b) => b.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <Screen>
       <Header title="Sell gift cards" onBack={() => router.back()} />
+      {banner ? (
+        <Banner
+          title={banner.title}
+          body={banner.body}
+          tone={banner.tone}
+          onPress={() => (banner.route ? router.push(banner.route as never) : undefined)}
+        />
+      ) : null}
       <Field
         value={q}
         onChangeText={setQ}

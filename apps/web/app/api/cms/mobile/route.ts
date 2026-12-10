@@ -40,6 +40,7 @@ export async function PUT(req: Request) {
           ? a.route
           : "/more-services",
       })),
+      banners: body.banners ?? current.banners,
       config: {
         ...current.config,
         ...(body.config ?? {}),

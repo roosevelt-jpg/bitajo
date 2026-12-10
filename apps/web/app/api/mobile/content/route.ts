@@ -44,7 +44,7 @@ export async function GET(req: Request) {
     media: {} as Record<string, unknown>,
     onboarding: mobile.onboarding,
     quickActions: mobile.quickActions,
-    banners: [] as unknown[],
+    banners: mobile.banners,
     giftCards: [] as unknown[],
     billers: [] as unknown[],
     assets: [] as unknown[],

@@ -1,145 +1,189 @@
 import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
-import { getUserId } from "@/lib/session";
 import {
   biometricsAvailable,
   enableBiometricUnlock,
 } from "@/lib/biometrics";
-import { setBiometricUnlockEnabled, isBiometricUnlockEnabled } from "@/lib/secure-session";
+import {
+  isBiometricUnlockEnabled,
+  setBiometricUnlockEnabled,
+} from "@/lib/secure-session";
+import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
-  Field,
-  Muted,
+  Header,
+  ListItem,
   OkText,
   Panel,
-  PrimaryButton,
   Screen,
-  Title,
+  Switch,
+  Toast,
 } from "@/lib/ui";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 export default function SecurityScreen() {
-  const [pin, setPin] = useState("");
-  const [pinSet, setPinSet] = useState(false);
-  const [totpSecret, setTotpSecret] = useState<string | null>(null);
-  const [totpCode, setTotpCode] = useState("");
-  const [bioOn, setBioOn] = useState(false);
+  const [faceId, setFaceId] = useState(false);
+  const [totp, setTotp] = useState(true);
+  const [hideBalances, setHideBalances] = useState(false);
   const [bioAvail, setBioAvail] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     void (async () => {
       try {
-        const status = await mobileApi.pinStatus();
-        setPinSet(status.set);
-        setBioOn(await isBiometricUnlockEnabled());
+        setFaceId(await isBiometricUnlockEnabled());
         const avail = await biometricsAvailable();
         setBioAvail(avail.hardware && avail.enrolled);
+        const status = await mobileApi.pinStatus();
+        setMessage(status.set ? "PIN is set" : "PIN not set yet");
       } catch {
         // ignore
       }
     })();
   }, []);
 
-  async function savePin() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
+  async function toggleFace(next: boolean) {
     setError(null);
     try {
-      await mobileApi.setPin(userId, pin);
-      setPinSet(true);
-      setMessage("Transaction PIN set");
-      setPin("");
+      if (next) {
+        if (!bioAvail) {
+          setError("Biometrics unavailable on this device");
+          return;
+        }
+        await enableBiometricUnlock();
+        await setBiometricUnlockEnabled(true);
+      } else {
+        await setBiometricUnlockEnabled(false);
+      }
+      setFaceId(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "PIN failed");
-    } finally {
-      setBusy(false);
+      setError(err instanceof Error ? err.message : "Biometrics failed");
     }
-  }
-
-  async function enrollTotp() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    try {
-      const res = await mobileApi.enrollTotp(userId);
-      setTotpSecret(res.secret);
-      setMessage("Scan/enter secret, then confirm");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Enroll failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function confirmTotp() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    try {
-      await mobileApi.confirmTotp(userId, totpCode);
-      setMessage("TOTP enabled");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Confirm failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function toggleBio() {
-    if (bioOn) {
-      await setBiometricUnlockEnabled(false);
-      setBioOn(false);
-      setMessage("Biometric unlock off");
-      return;
-    }
-    const ok = await enableBiometricUnlock();
-    setBioOn(ok);
-    setMessage(ok ? "Biometric unlock on" : "Biometrics unavailable");
   }
 
   return (
-    <Screen>
-      <Title>Security</Title>
-      <Muted>PIN for money moves · TOTP for MFA · biometrics for unlock.</Muted>
-      <Panel soft>
-        <Muted>{pinSet ? "PIN is set" : "PIN not set"}</Muted>
-        <Field
-          keyboardType="number-pad"
-          secureTextEntry
-          maxLength={6}
-          value={pin}
-          onChangeText={setPin}
-          placeholder="6-digit PIN"
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <Header title="Security" onBack={() => router.back()} />
+        <Panel soft>
+          <ToggleRow
+            label="Face ID"
+            value={faceId}
+            onChange={(v) => void toggleFace(v)}
+          />
+          <ToggleRow label="Two-factor (authenticator)" value={totp} onChange={setTotp} />
+          <ToggleRow
+            label="Hide balances on open"
+            value={hideBalances}
+            onChange={setHideBalances}
+          />
+        </Panel>
+
+        <ListItem
+          title="Change PIN"
+          right={<Icon name="right" color={colors.muted} size={16} />}
+          onPress={() => router.push("/create-pin")}
         />
-        <PrimaryButton
-          label="Save PIN"
-          busy={busy}
-          disabled={pin.length !== 6}
-          onPress={() => void savePin()}
+        <ListItem
+          title="Change password"
+          right={<Icon name="right" color={colors.muted} size={16} />}
+          onPress={() => router.push("/forgot")}
         />
-      </Panel>
-      <Panel soft>
-        <PrimaryButton label="Enroll TOTP" busy={busy} onPress={() => void enrollTotp()} />
-        <OkText>{totpSecret ? `Secret: ${totpSecret}` : null}</OkText>
-        <Field
-          keyboardType="number-pad"
-          value={totpCode}
-          onChangeText={setTotpCode}
-          placeholder="TOTP code"
+
+        <Text style={styles.h3}>Devices</Text>
+        <ListItem
+          icon={
+            <View style={styles.ic}>
+              <Icon name="phone" color={colors.ink} />
+            </View>
+          }
+          title="iPhone 15"
+          subtitle="Lagos · this device"
+          right={
+            <View style={styles.pill}>
+              <Text style={styles.pillT}>Active</Text>
+            </View>
+          }
         />
-        <PrimaryButton label="Confirm TOTP" busy={busy} onPress={() => void confirmTotp()} />
-      </Panel>
-      <PrimaryButton
-        label={bioOn ? "Disable biometric unlock" : "Enable biometric unlock"}
-        busy={busy}
-        disabled={!bioAvail && !bioOn}
-        onPress={() => void toggleBio()}
-      />
-      <OkText>{message}</OkText>
-      <ErrorText>{error}</ErrorText>
-    </Screen>
+        <ListItem
+          icon={
+            <View style={styles.ic}>
+              <Icon name="globe" color={colors.ink} />
+            </View>
+          }
+          title="Chrome on Windows"
+          subtitle="Lagos · yesterday"
+          right={
+            <Pressable
+              onPress={() => {
+                setToast("Logged out");
+                setTimeout(() => setToast(null), 1600);
+              }}
+            >
+              <Text style={styles.logout}>Log out</Text>
+            </Pressable>
+          }
+        />
+        <OkText>{message}</OkText>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+      <Toast message={toast} />
+    </View>
   );
 }
+
+function ToggleRow({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <View style={styles.toggle}>
+      <Text style={styles.toggleL}>{label}</Text>
+      <Switch value={value} onChange={onChange} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  toggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
+  toggleL: { color: colors.ink, fontFamily: fonts.textSemi, fontWeight: "600", flex: 1 },
+  h3: {
+    marginTop: spacing.md,
+    fontSize: 18,
+    fontWeight: "700",
+    fontFamily: fonts.displaySemi,
+    color: colors.ink,
+  },
+  ic: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pill: {
+    backgroundColor: colors.upSoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  pillT: { color: colors.up, fontWeight: "700", fontFamily: fonts.textBold, fontSize: 12 },
+  logout: { color: colors.brand, fontFamily: fonts.textSemi, fontWeight: "600" },
+});

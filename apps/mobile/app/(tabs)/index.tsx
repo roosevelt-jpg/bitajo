@@ -10,7 +10,7 @@ import {
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { mobileApi } from "@/lib/api";
-import { t, useQuickActions, syncMobileContent } from "@/lib/content";
+import { t, useBanner, useQuickActions, syncMobileContent } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
 import { getUserId } from "@/lib/session";
 import {
@@ -35,6 +35,7 @@ export default function HomeTab() {
   const [refreshing, setRefreshing] = useState(false);
   const [hidden, setHidden] = useState(false);
   const actions = useQuickActions("home");
+  const homeBanner = useBanner("mobile.home");
 
   const refresh = useCallback(async () => {
     const id = getUserId();
@@ -137,11 +138,16 @@ export default function HomeTab() {
           ))}
         </View>
 
-        <Banner
-          title="Finish verification"
-          body="Unlock withdrawals and higher limits in about 5 minutes."
-          onPress={() => router.push("/kyc-intro")}
-        />
+        {homeBanner ? (
+          <Banner
+            title={homeBanner.title}
+            body={homeBanner.body}
+            tone={homeBanner.tone}
+            onPress={() =>
+              homeBanner.route ? router.push(homeBanner.route as never) : undefined
+            }
+          />
+        ) : null}
 
         <ErrorText>{error}</ErrorText>
 

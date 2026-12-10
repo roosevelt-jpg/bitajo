@@ -1,167 +1,156 @@
-import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
-import { mobileApi } from "@/lib/api";
-import { getUserId } from "@/lib/session";
-import { useAppConfig } from "@/lib/content";
-import { Icon } from "@/lib/Icon";
+import { useState } from "react";
 import {
-  ErrorText,
-  Field,
-  Header,
-  ListItem,
-  Muted,
-  OkText,
-  Panel,
-  PrimaryButton,
-  Screen,
-} from "@/lib/ui";
-import { colors, fonts, spacing } from "@/lib/theme";
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { router } from "expo-router";
+import { Icon } from "@/lib/Icon";
+import { Field, Header, Pill, Toast } from "@/lib/ui";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
+
+type Msg = { id: string; from: "agent" | "me"; text: string };
+
+const STARTER: Msg[] = [
+  { id: "1", from: "agent", text: "Hi Ada, how can we help?" },
+  {
+    id: "2",
+    from: "me",
+    text: "My Amazon card trade is still pending.",
+  },
+  {
+    id: "3",
+    from: "agent",
+    text: "Trade GC-4471 is with a reviewer. You'll be paid within 10 minutes.",
+  },
+];
+
+const CHIPS = ["Withdrawal delay", "Wrong network", "Card declined"] as const;
 
 export default function SupportScreen() {
-  const config = useAppConfig();
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
-  const [tickets, setTickets] = useState<
-    Array<{ id: string; subject: string; status: string; createdAt: string }>
-  >([]);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>(STARTER);
+  const [draft, setDraft] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    const userId = getUserId();
-    if (!userId) return;
-    const res = await mobileApi.listSupportTickets(userId);
-    setTickets(res.items);
-  }, []);
-
-  useEffect(() => {
-    void refresh().catch((err) =>
-      setError(err instanceof Error ? err.message : "Load failed"),
-    );
-  }, [refresh]);
-
-  async function create() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await mobileApi.createSupportTicket({
-        userId,
-        subject: subject.trim(),
-        body: body.trim(),
-      });
-      setMessage(`Ticket ${res.ticket.id} · ${res.ticket.status}`);
-      setSubject("");
-      setBody("");
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
-    } finally {
-      setBusy(false);
-    }
+  function send(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setMsgs((m) => [...m, { id: `m-${Date.now()}`, from: "me", text: trimmed }]);
+    setDraft("");
+    setToast("Sent");
+    setTimeout(() => setToast(null), 1600);
   }
 
   return (
-    <Screen>
-      <Header title="Support" onBack={() => router.back()} />
-      <Panel soft>
-        <View style={styles.hoursRow}>
-          <View style={styles.hoursIc}>
-            <Icon name="chat" color={colors.brand} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.hoursTitle}>We're here</Text>
-            <Muted>{config.supportHours}</Muted>
-          </View>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={{ flex: 1 }}>
+        <View style={styles.head}>
+          <Header title="Support" onBack={() => router.back()} />
         </View>
-      </Panel>
-
-      <Text style={styles.section}>New ticket</Text>
-      <Field value={subject} onChangeText={setSubject} placeholder="Subject" />
-      <Field
-        value={body}
-        onChangeText={setBody}
-        placeholder="How can we help?"
-        multiline
-        style={{ minHeight: 100, textAlignVertical: "top" }}
-      />
-      <PrimaryButton
-        label="Submit ticket"
-        busy={busy}
-        disabled={!subject.trim() || !body.trim()}
-        onPress={() => void create()}
-      />
-      <OkText>{message}</OkText>
-
-      {tickets.length ? <Text style={styles.section}>Your tickets</Text> : null}
-      {tickets.map((t) => (
-        <ListItem
-          key={t.id}
-          icon={
-            <View style={styles.ticketIc}>
-              <Icon name="ticket" color={colors.ink} />
+        <ScrollView contentContainerStyle={styles.thread}>
+          <Text style={styles.day}>Today</Text>
+          {msgs.map((m) => (
+            <View
+              key={m.id}
+              style={[styles.bubble, m.from === "me" ? styles.me : styles.agent]}
+            >
+              <Text style={[styles.bubbleT, m.from === "me" && { color: "#fff" }]}>
+                {m.text}
+              </Text>
             </View>
-          }
-          title={t.subject}
-          subtitle={`${t.status} · ${new Date(t.createdAt).toLocaleString()}`}
-        />
-      ))}
-      <ErrorText>{error}</ErrorText>
-
-      <Pressable style={styles.faq} onPress={() => router.push("/security")}>
-        <Icon name="help" color={colors.brand} />
-        <Text style={styles.faqText}>Security & FAQs</Text>
-        <Icon name="right" color={colors.muted} size={16} />
-      </Pressable>
-    </Screen>
+          ))}
+          <View style={styles.chips}>
+            {CHIPS.map((c) => (
+              <Pill key={c} label={c} onPress={() => send(c)} />
+            ))}
+          </View>
+        </ScrollView>
+        <View style={styles.composer}>
+          <Pressable style={styles.attach} accessibilityLabel="Attach">
+            <Icon name="plus" color={colors.ink} />
+          </Pressable>
+          <Field
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="Message"
+            style={{ flex: 1, marginBottom: 0 }}
+          />
+          <Pressable style={styles.send} onPress={() => send(draft)}>
+            <Text style={styles.sendT}>Send</Text>
+          </Pressable>
+        </View>
+        <Toast message={toast} />
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  hoursRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  hoursIc: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.brandSoft,
-    alignItems: "center",
-    justifyContent: "center",
+  head: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+  thread: {
+    padding: spacing.lg,
+    gap: 10,
+    paddingBottom: 24,
+    flexGrow: 1,
+    justifyContent: "flex-end",
   },
-  hoursTitle: {
-    color: colors.ink,
-    fontWeight: "700",
-    fontFamily: fonts.textBold,
-    marginBottom: 2,
+  day: {
+    textAlign: "center",
+    color: colors.muted,
+    fontFamily: fonts.text,
+    fontSize: 12,
+    marginBottom: 8,
   },
-  section: {
-    marginTop: spacing.sm,
-    color: colors.ink,
-    fontWeight: "700",
-    fontFamily: fonts.displaySemi,
-    fontSize: 16,
+  bubble: {
+    maxWidth: "80%",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 18,
   },
-  ticketIc: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  agent: {
+    alignSelf: "flex-start",
     backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
+    borderBottomLeftRadius: 4,
   },
-  faq: {
-    marginTop: spacing.md,
+  me: {
+    alignSelf: "flex-end",
+    backgroundColor: colors.brand,
+    borderBottomRightRadius: 4,
+  },
+  bubbleT: { color: colors.ink, fontFamily: fonts.text, lineHeight: 20 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  composer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingVertical: 14,
+    gap: 8,
+    padding: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
+    backgroundColor: colors.bg,
   },
-  faqText: {
-    flex: 1,
-    color: colors.ink,
-    fontFamily: fonts.textSemi,
-    fontWeight: "600",
+  attach: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
   },
+  send: {
+    backgroundColor: colors.brand,
+    borderRadius: radius.pill,
+    paddingHorizontal: 16,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sendT: { color: colors.onBrand, fontWeight: "700", fontFamily: fonts.textBold },
 });

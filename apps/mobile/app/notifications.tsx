@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { Icon, type IconName } from "@/lib/Icon";
@@ -11,6 +11,8 @@ const SAMPLE: Array<{
   title: string;
   subtitle: string;
   tone?: "up" | "warn";
+  filter: string;
+  href: string;
 }> = [
   {
     id: "1",
@@ -18,12 +20,16 @@ const SAMPLE: Array<{
     title: "₦792,610 paid to GTBank",
     subtitle: "9 min ago",
     tone: "up",
+    filter: "Transactions",
+    href: "/receipt/BTJ-24D9-7781",
   },
   {
     id: "2",
     icon: "receive",
     title: "You received 0.0021 BTC",
     subtitle: "2 h ago",
+    filter: "Transactions",
+    href: "/receipt/BTJ-BTC-0914",
   },
   {
     id: "3",
@@ -31,23 +37,33 @@ const SAMPLE: Array<{
     title: "New login on Chrome",
     subtitle: "Yesterday · Not you?",
     tone: "warn",
+    filter: "Security",
+    href: "/security",
   },
   {
     id: "4",
     icon: "gift",
     title: "Gift card approved",
     subtitle: "Dec 7",
+    filter: "Offers",
+    href: "/giftcards/trade/GC-4471",
   },
   {
     id: "5",
     icon: "trend",
     title: "BTC passed $95,000",
     subtitle: "Dec 6",
+    filter: "Offers",
+    href: "/markets",
   },
 ];
 
 export default function NotificationsScreen() {
   const [filter, setFilter] = useState("All");
+  const rows = useMemo(
+    () => SAMPLE.filter((n) => filter === "All" || n.filter === filter),
+    [filter],
+  );
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
@@ -57,7 +73,7 @@ export default function NotificationsScreen() {
           <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
         ))}
       </View>
-      {SAMPLE.map((n) => (
+      {rows.map((n) => (
         <ListItem
           key={n.id}
           icon={
@@ -78,7 +94,7 @@ export default function NotificationsScreen() {
           }
           title={n.title}
           subtitle={n.subtitle}
-          onPress={() => router.push("/history")}
+          onPress={() => router.push(n.href as never)}
         />
       ))}
     </ScrollView>

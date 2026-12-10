@@ -382,6 +382,34 @@ export function EmptyState({
   );
 }
 
+export function Switch({
+  value,
+  onChange,
+}: {
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <Pressable
+      onPress={() => onChange(!value)}
+      style={[styles.switchTrack, value && styles.switchOn]}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+    >
+      <View style={[styles.switchThumb, value && styles.switchThumbOn]} />
+    </Pressable>
+  );
+}
+
+export function Toast({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <View style={styles.toast}>
+      <Text style={styles.toastText}>{message}</Text>
+    </View>
+  );
+}
+
 /** Navigate helper used by screens that still hardcode destinations. */
 export function go(path: string) {
   router.push(path as never);
@@ -550,5 +578,37 @@ const styles = StyleSheet.create({
     fontFamily: fonts.text,
     textAlign: "center",
     maxWidth: 280,
+  },
+  switchTrack: {
+    width: 48,
+    height: 28,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface2,
+    padding: 3,
+    justifyContent: "center",
+  },
+  switchOn: { backgroundColor: colors.brand },
+  switchThumb: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.bg,
+  },
+  switchThumbOn: { alignSelf: "flex-end" },
+  toast: {
+    position: "absolute",
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: 28,
+    backgroundColor: colors.ink,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+  },
+  toastText: {
+    color: "#fff",
+    textAlign: "center",
+    fontFamily: fonts.textSemi,
+    fontWeight: "600",
   },
 });

@@ -1,8 +1,8 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { t } from "@/lib/content";
+import { t, useBanner } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
-import { Muted, Title } from "@/lib/ui";
+import { Banner, Muted, Title } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 const LINKS = [
@@ -13,10 +13,19 @@ const LINKS = [
 ];
 
 export default function CardsTab() {
+  const banner = useBanner("mobile.cards");
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
       <Title>{t("mobile.cards.title")}</Title>
       <Muted>Cards, bills, gift cards, and USD rails.</Muted>
+      {banner ? (
+        <Banner
+          title={banner.title}
+          body={banner.body}
+          tone={banner.tone}
+          onPress={() => (banner.route ? router.push(banner.route as never) : undefined)}
+        />
+      ) : null}
       <Pressable style={styles.create} onPress={() => router.push("/card-create")}>
         <Icon name="plus" color={colors.onBrand} />
         <Text style={styles.createText}>{t("mobile.cards.create")}</Text>

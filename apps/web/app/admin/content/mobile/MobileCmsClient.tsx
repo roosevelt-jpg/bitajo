@@ -48,6 +48,7 @@ export function MobileCmsClient() {
       setState({
         onboarding: mobile.onboarding,
         quickActions: mobile.quickActions,
+        banners: mobile.banners ?? [],
         config: mobile.config,
       });
       setRoutes(mobile.routes ?? []);
