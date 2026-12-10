@@ -65,8 +65,8 @@ export default function AssetScreen() {
         <Kv label="24h range" value={asset.range24h} />
       </Panel>
       <View style={styles.actions}>
-        <Button label="Buy" variant="primary" onPress={() => router.push("/convert")} />
-        <Button label="Sell" variant="ghost" onPress={() => router.push("/withdraw")} />
+        <Button label="Buy" variant="primary" onPress={() => router.push("/buy")} />
+        <Button label="Sell" variant="ghost" onPress={() => router.push("/sell")} />
         <Button
           label="Receive"
           variant="ghost"

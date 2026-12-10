@@ -10,7 +10,7 @@ export default function BiometricsScreen() {
   async function enable() {
     const bio = await biometricsAvailable();
     if (bio.hardware && bio.enrolled) await enableBiometricUnlock();
-    router.replace("/kyc");
+    router.replace("/notif-permission");
   }
 
   return (
@@ -31,7 +31,7 @@ export default function BiometricsScreen() {
       />
       <Button
         label={t("mobile.biometrics.skip")}
-        onPress={() => router.replace("/kyc")}
+        onPress={() => router.replace("/notif-permission")}
         variant="ghost"
         block
       />

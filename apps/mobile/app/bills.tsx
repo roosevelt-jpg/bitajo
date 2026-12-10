@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
+import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
   Field,
+  Header,
+  ListItem,
   Muted,
   OkText,
   PrimaryButton,
   Screen,
-  Title,
 } from "@/lib/ui";
-import { colors } from "@/lib/theme";
+import { colors, fonts } from "@/lib/theme";
 
 export default function BillsScreen() {
   const [catalog, setCatalog] = useState<
@@ -65,8 +68,31 @@ export default function BillsScreen() {
 
   return (
     <Screen>
-      <Title>Bills</Title>
-      <Muted>Pay NG/GH utilities (mock billers by default).</Muted>
+      <Header title="Bills" onBack={() => router.back()} />
+      <ListItem
+        icon={
+          <View style={styles.ic}>
+            <Icon name="phone" color={colors.ink} />
+          </View>
+        }
+        title="Airtime and data"
+        subtitle="MTN, Airtel, Glo, 9mobile"
+        right={<Icon name="right" color={colors.muted} size={16} />}
+        onPress={() => router.push("/airtime")}
+      />
+      <ListItem
+        icon={
+          <View style={styles.ic}>
+            <Icon name="bolt" color={colors.ink} />
+          </View>
+        }
+        title="Electricity"
+        subtitle="IKEDC, Eko, AEDC"
+        right={<Icon name="right" color={colors.muted} size={16} />}
+        onPress={() => router.push("/electricity")}
+      />
+
+      <Muted>Other billers</Muted>
       {catalog.slice(0, 8).map((b) => (
         <Pressable key={b.billerId} onPress={() => setBillerId(b.billerId)}>
           <Text
@@ -74,6 +100,7 @@ export default function BillsScreen() {
               color: billerId === b.billerId ? colors.brand : colors.ink,
               paddingVertical: 10,
               fontWeight: billerId === b.billerId ? "700" : "500",
+              fontFamily: fonts.textSemi,
             }}
           >
             {b.name} · {b.category}
@@ -93,3 +120,14 @@ export default function BillsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  ic: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

@@ -103,20 +103,20 @@ export const DEFAULT_STRINGS: Record<string, string> = {
 };
 
 export const DEFAULT_QUICK_ACTIONS: QuickAction[] = [
-  { id: "buy", placement: "home", label: "Buy", iconKey: "plus", route: "/convert", order: 1, visible: true },
-  { id: "sell", placement: "home", label: "Sell", iconKey: "minus", route: "/withdraw", order: 2, visible: true },
+  { id: "buy", placement: "home", label: "Buy", iconKey: "plus", route: "/buy", order: 1, visible: true },
+  { id: "sell", placement: "home", label: "Sell", iconKey: "minus", route: "/sell", order: 2, visible: true },
   { id: "send", placement: "home", label: "Send", iconKey: "send", route: "/send", order: 3, visible: true },
-  { id: "swap", placement: "home", label: "Swap", iconKey: "swap", route: "/convert", order: 4, visible: true },
+  { id: "swap", placement: "home", label: "Swap", iconKey: "swap", route: "/swap", order: 4, visible: true },
   { id: "giftcards", placement: "home", label: "Gift cards", iconKey: "gift", route: "/gift-cards", order: 5, visible: true },
   { id: "bills", placement: "home", label: "Bills", iconKey: "bolt", route: "/bills", order: 6, visible: true },
   { id: "save", placement: "home", label: "Save", iconKey: "piggy", route: "/savings", order: 7, visible: true },
   { id: "more", placement: "home", label: "More", iconKey: "more", route: "/more-services", order: 8, visible: true },
-  { id: "qa-buy", placement: "actionsSheet", label: "Buy", iconKey: "plus", route: "/convert", order: 1, visible: true },
-  { id: "qa-sell", placement: "actionsSheet", label: "Sell", iconKey: "minus", route: "/withdraw", order: 2, visible: true },
-  { id: "qa-swap", placement: "actionsSheet", label: "Swap", iconKey: "swap", route: "/convert", order: 3, visible: true },
+  { id: "qa-buy", placement: "actionsSheet", label: "Buy", iconKey: "plus", route: "/buy", order: 1, visible: true },
+  { id: "qa-sell", placement: "actionsSheet", label: "Sell", iconKey: "minus", route: "/sell", order: 2, visible: true },
+  { id: "qa-swap", placement: "actionsSheet", label: "Swap", iconKey: "swap", route: "/swap", order: 3, visible: true },
   { id: "qa-send", placement: "actionsSheet", label: "Send", iconKey: "send", route: "/send", order: 4, visible: true },
-  { id: "qa-receive", placement: "actionsSheet", label: "Receive", iconKey: "receive", route: "/deposit", order: 5, visible: true },
-  { id: "qa-scan", placement: "actionsSheet", label: "Scan", iconKey: "qr", route: "/history", order: 6, visible: true },
+  { id: "qa-receive", placement: "actionsSheet", label: "Receive", iconKey: "receive", route: "/receive/USDT", order: 5, visible: true },
+  { id: "qa-scan", placement: "actionsSheet", label: "Scan", iconKey: "qr", route: "/scan", order: 6, visible: true },
 ];
 
 export const DEFAULT_ONBOARDING: OnboardingSlide[] = [

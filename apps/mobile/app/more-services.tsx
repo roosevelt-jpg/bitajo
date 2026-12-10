@@ -5,9 +5,10 @@ import { Header } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
-  { href: "/deposit", label: "Add money", icon: "plus" },
-  { href: "/withdraw", label: "Cash out", icon: "minus" },
-  { href: "/convert", label: "Convert", icon: "swap" },
+  { href: "/add-money", label: "Add money", icon: "plus" },
+  { href: "/buy", label: "Buy", icon: "plus" },
+  { href: "/sell", label: "Sell", icon: "minus" },
+  { href: "/swap", label: "Swap", icon: "swap" },
   { href: "/send", label: "Send", icon: "send" },
   { href: "/crypto-withdraw", label: "Crypto out", icon: "send" },
   { href: "/gift-cards", label: "Gift cards", icon: "gift" },

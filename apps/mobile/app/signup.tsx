@@ -48,7 +48,10 @@ export default function SignupScreen() {
         refreshToken: session.refreshToken,
         userId: id,
       });
-      router.replace("/create-pin");
+      router.replace({
+        pathname: "/otp",
+        params: { phone: phone.trim() || undefined },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {

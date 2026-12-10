@@ -43,7 +43,7 @@ export default function WalletsTab() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
       <View style={styles.head}>
         <Text style={styles.title}>{t("mobile.wallets.title")}</Text>
-        <IconButton name="plus" onPress={() => router.push("/deposit")} accessibilityLabel="Add" />
+        <IconButton name="plus" onPress={() => router.push("/add-money")} accessibilityLabel="Add" />
       </View>
 
       <View style={styles.total}>

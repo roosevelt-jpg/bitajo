@@ -63,13 +63,21 @@ export default function RootLayout() {
         <Stack.Screen name="login" options={{ title: "Sign in" }} />
         <Stack.Screen name="forgot" options={{ headerShown: false }} />
         <Stack.Screen name="signup" options={{ title: "Create account", headerShown: false }} />
+        <Stack.Screen name="otp" options={{ headerShown: false }} />
         <Stack.Screen name="create-pin" options={{ headerShown: false }} />
         <Stack.Screen name="biometrics" options={{ headerShown: false }} />
+        <Stack.Screen name="notif-permission" options={{ headerShown: false }} />
+        <Stack.Screen name="profile-setup" options={{ headerShown: false }} />
         <Stack.Screen name="pin-unlock" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="more-services" options={{ title: "More", headerShown: false }} />
+        <Stack.Screen name="add-money" options={{ headerShown: false }} />
         <Stack.Screen name="deposit" options={{ title: "Deposit" }} />
         <Stack.Screen name="withdraw" options={{ title: "Withdraw", headerShown: false }} />
+        <Stack.Screen name="buy" options={{ headerShown: false }} />
+        <Stack.Screen name="buy-review" options={{ headerShown: false }} />
+        <Stack.Screen name="sell" options={{ headerShown: false }} />
+        <Stack.Screen name="swap" options={{ headerShown: false }} />
         <Stack.Screen name="convert" options={{ title: "Convert", headerShown: false }} />
         <Stack.Screen name="send" options={{ title: "Send", headerShown: false }} />
         <Stack.Screen name="success" options={{ headerShown: false }} />
@@ -80,7 +88,9 @@ export default function RootLayout() {
         <Stack.Screen name="markets" options={{ headerShown: false }} />
         <Stack.Screen name="history" options={{ title: "History" }} />
         <Stack.Screen name="cards" options={{ title: "Cards" }} />
-        <Stack.Screen name="bills" options={{ title: "Bills" }} />
+        <Stack.Screen name="bills" options={{ title: "Bills", headerShown: false }} />
+        <Stack.Screen name="airtime" options={{ headerShown: false }} />
+        <Stack.Screen name="electricity" options={{ headerShown: false }} />
         <Stack.Screen name="gift-cards" options={{ title: "Gift cards" }} />
         <Stack.Screen name="usd" options={{ title: "USD account" }} />
         <Stack.Screen name="kyc" options={{ title: "KYC", headerShown: false }} />
