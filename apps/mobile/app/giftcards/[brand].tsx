@@ -45,11 +45,11 @@ export default function GiftcardSellScreen() {
         idempotencyKey: `m-gc-${Date.now()}`,
       });
       router.replace({
-        pathname: "/success",
+        pathname: "/giftcards/trade/[id]",
         params: {
-          title: "Card submitted",
-          body: `${name} $${face} · ${res.order.status} · est. ₦${get.toLocaleString()}`,
-          receipt: "/gift-cards",
+          id: res.order.id,
+          amount: String(get),
+          brand: name,
         },
       });
     } catch (err) {

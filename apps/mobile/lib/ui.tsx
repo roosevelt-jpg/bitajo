@@ -327,6 +327,34 @@ export function Pill({
   );
 }
 
+/** Soft promo / alert strip used on home and spend surfaces. */
+export function Banner({
+  title,
+  body,
+  tone = "brand",
+  onPress,
+}: {
+  title: string;
+  body?: string;
+  tone?: "brand" | "lime" | "warn";
+  onPress?: () => void;
+}) {
+  const bg =
+    tone === "lime" ? colors.lime : tone === "warn" ? colors.warnSoft : colors.brandSoft;
+  const fg = tone === "lime" ? colors.limeInk : tone === "warn" ? colors.warn : colors.brand;
+  const content = (
+    <View style={[styles.banner, { backgroundColor: bg }]}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[styles.bannerTitle, { color: fg }]}>{title}</Text>
+        {body ? <Text style={[styles.bannerBody, { color: colors.ink }]}>{body}</Text> : null}
+      </View>
+      {onPress ? <Icon name="right" size={16} color={fg} /> : null}
+    </View>
+  );
+  if (!onPress) return content;
+  return <Pressable onPress={onPress}>{content}</Pressable>;
+}
+
 /** Navigate helper used by screens that still hardcode destinations. */
 export function go(path: string) {
   router.push(path as never);
@@ -459,4 +487,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   pillText: { fontSize: 13, fontWeight: "600", color: colors.muted, fontFamily: fonts.textSemi },
+  banner: {
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  bannerTitle: { fontWeight: "700", fontFamily: fonts.textBold, fontSize: 14 },
+  bannerBody: { fontFamily: fonts.text, fontSize: 13, opacity: 0.9 },
 });

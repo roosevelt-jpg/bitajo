@@ -27,7 +27,7 @@ export default function ProfileSetupScreen() {
       <Field value={dob} onChangeText={setDob} placeholder="Date of birth" />
       <Field value={tag} onChangeText={setTag} autoCapitalize="none" placeholder="@tag" />
       <Text style={styles.hint}>Available</Text>
-      <PrimaryButton label="Continue" onPress={() => router.replace("/kyc")} />
+      <PrimaryButton label="Continue" onPress={() => router.replace("/kyc-intro")} />
     </Screen>
   );
 }

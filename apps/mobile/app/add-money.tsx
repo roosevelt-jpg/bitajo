@@ -12,7 +12,7 @@ const OPTIONS: Array<{ href: string; title: string; sub: string; icon: IconName 
     icon: "wallet",
   },
   {
-    href: "/deposit",
+    href: "/deposit-ngn",
     title: "Naira bank transfer",
     sub: "Your dedicated account",
     icon: "building",

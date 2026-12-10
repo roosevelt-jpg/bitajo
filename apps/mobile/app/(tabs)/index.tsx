@@ -15,6 +15,7 @@ import { Icon, type IconName } from "@/lib/Icon";
 import { getUserId } from "@/lib/session";
 import {
   Avatar,
+  Banner,
   ErrorText,
   IconButton,
   ListItem,
@@ -114,7 +115,7 @@ export default function HomeTab() {
             {crossHold ? ` · hold ${foreignFiat}` : ""}
           </Text>
           <View style={styles.ctaRow}>
-            <Pressable style={styles.ctaPrimary} onPress={() => router.push("/deposit")}>
+            <Pressable style={styles.ctaPrimary} onPress={() => router.push("/add-money")}>
               <Icon name="plus" size={16} color={colors.onBrand} />
               <Text style={styles.ctaPrimaryText}>{t("mobile.home.add")}</Text>
             </Pressable>
@@ -135,6 +136,12 @@ export default function HomeTab() {
             />
           ))}
         </View>
+
+        <Banner
+          title="Finish verification"
+          body="Unlock withdrawals and higher limits in about 5 minutes."
+          onPress={() => router.push("/kyc-intro")}
+        />
 
         <ErrorText>{error}</ErrorText>
 
@@ -164,7 +171,12 @@ export default function HomeTab() {
           title="Amazon gift card"
           subtitle="Pending"
           right={<Text style={styles.amt}>₦118,000</Text>}
-          onPress={() => router.push("/gift-cards")}
+          onPress={() =>
+            router.push({
+              pathname: "/giftcards/trade/[id]",
+              params: { id: "GC-4471", amount: "118000", brand: "Amazon" },
+            })
+          }
         />
       </ScrollView>
     </SafeAreaView>

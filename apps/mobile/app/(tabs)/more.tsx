@@ -6,7 +6,7 @@ import { endSession, getUserId } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
 
 const LINKS = [
-  { href: "/kyc", title: "KYC", sub: "Verify identity for higher limits" },
+  { href: "/kyc-intro", title: "KYC", sub: "Verify identity for higher limits" },
   { href: "/security", title: "Security", sub: "PIN, TOTP, biometrics" },
   { href: "/savings", title: "Savings", sub: "Pause, run, unlock auto plans" },
   { href: "/referrals", title: "Referrals", sub: "Invite, apply codes & rewards" },

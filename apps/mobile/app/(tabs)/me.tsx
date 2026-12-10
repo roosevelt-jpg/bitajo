@@ -9,7 +9,7 @@ import { getRefreshToken, mobileApi } from "@/lib/api";
 
 const LINKS = [
   { href: "/personal", title: "Personal details", sub: "Name, email, phone, @tag", icon: "user" as const },
-  { href: "/kyc", title: "Verification", sub: "KYC tiers and limits", icon: "id" as const },
+  { href: "/kyc-intro", title: "Verification", sub: "KYC tiers and limits", icon: "id" as const },
   { href: "/banks", title: "Bank accounts", sub: "Payout destinations", icon: "building" as const },
   { href: "/security", title: "Security", sub: "PIN, TOTP, biometrics", icon: "shield" as const },
   { href: "/notif-settings", title: "Notifications", sub: "Deposits, logins, prices", icon: "bell" as const },
