@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { getAsset } from "@/lib/assets";
+import { t } from "@/lib/content";
 import { Sparkline } from "@/lib/Sparkline";
 import { Button, Header, IconButton, Muted, Panel, Screen } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
@@ -38,7 +39,7 @@ export default function AssetScreen() {
           maximumFractionDigits: 0,
         })}{" "}
         ({up ? "+" : ""}
-        {asset.changePct.toFixed(1)}%) today
+        {asset.changePct.toFixed(1)}%) {t("mobile.asset.today")}
       </Text>
       <Sparkline points={asset.spark} color={asset.color} />
       <View style={styles.seg}>
@@ -50,7 +51,7 @@ export default function AssetScreen() {
       </View>
       <Panel soft style={styles.bal}>
         <View>
-          <Muted>Your balance</Muted>
+          <Muted>{t("mobile.asset.balance")}</Muted>
           <Text style={styles.balAmt}>
             {asset.balance.toLocaleString(undefined, { maximumFractionDigits: 6 })} {asset.symbol}
           </Text>
@@ -60,15 +61,23 @@ export default function AssetScreen() {
         </Text>
       </Panel>
       <Panel soft>
-        <Kv label="Market cap" value={asset.marketCap} />
-        <Kv label="24h volume" value={asset.volume24h} />
-        <Kv label="24h range" value={asset.range24h} />
+        <Kv label={t("mobile.asset.marketCap")} value={asset.marketCap} />
+        <Kv label={t("mobile.asset.volume")} value={asset.volume24h} />
+        <Kv label={t("mobile.asset.range")} value={asset.range24h} />
       </Panel>
       <View style={styles.actions}>
-        <Button label="Buy" variant="primary" onPress={() => router.push("/buy")} />
-        <Button label="Sell" variant="ghost" onPress={() => router.push("/sell")} />
         <Button
-          label="Receive"
+          label={t("mobile.asset.buy")}
+          variant="primary"
+          onPress={() => router.push("/buy")}
+        />
+        <Button
+          label={t("mobile.asset.sell")}
+          variant="ghost"
+          onPress={() => router.push("/sell")}
+        />
+        <Button
+          label={t("mobile.asset.receive")}
           variant="ghost"
           onPress={() => router.push(`/receive/${asset.symbol}`)}
         />

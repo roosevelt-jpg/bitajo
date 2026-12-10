@@ -36,7 +36,7 @@ export default function WithdrawScreen() {
       const res = await mobileApi.nameEnquiry({ userId, bankCode, accountNumber });
       setAccountName(res.accountName);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Name enquiry failed");
+      setError(err instanceof Error ? err.message : t("mobile.withdraw.enquiryFailed"));
     } finally {
       setBusy(false);
     }
@@ -60,7 +60,7 @@ export default function WithdrawScreen() {
       });
       setMessage(`${res.payout.id} · ${res.payout.status}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Withdraw failed");
+      setError(err instanceof Error ? err.message : t("mobile.withdraw.failed"));
     } finally {
       setBusy(false);
     }
@@ -69,7 +69,7 @@ export default function WithdrawScreen() {
   async function faceConfirm() {
     const unlocked = await unlockWithBiometrics();
     if (!unlocked) {
-      setError("Biometrics failed");
+      setError(t("mobile.withdraw.bioFailed"));
       return;
     }
     // Face ID unlocks the device gate; still need a server-verified PIN in production.
@@ -82,21 +82,29 @@ export default function WithdrawScreen() {
       <Screen>
         <Header title={t("mobile.withdraw.title")} onBack={() => router.back()} />
         <Title>{t("mobile.withdraw.title")}</Title>
-        <Muted>Local bank payout — KYC L1 + PIN required.</Muted>
-        <Field value={bankCode} onChangeText={setBankCode} placeholder="Bank code" />
+        <Muted>{t("mobile.withdraw.lead")}</Muted>
+        <Field
+          value={bankCode}
+          onChangeText={setBankCode}
+          placeholder={t("mobile.withdraw.bankCode")}
+        />
         <Field
           value={accountNumber}
           onChangeText={setAccountNumber}
-          placeholder="Account number"
+          placeholder={t("mobile.withdraw.account")}
           keyboardType="number-pad"
         />
-        <PrimaryButton label="Name enquiry" busy={busy} onPress={() => void enquire()} />
+        <PrimaryButton
+          label={t("mobile.withdraw.enquiry")}
+          busy={busy}
+          onPress={() => void enquire()}
+        />
         <OkText>{accountName}</OkText>
         <Field
           keyboardType="decimal-pad"
           value={amount}
           onChangeText={setAmount}
-          placeholder="Amount"
+          placeholder={t("mobile.withdraw.amount")}
         />
         <PrimaryButton
           label={t("mobile.withdraw.title")}

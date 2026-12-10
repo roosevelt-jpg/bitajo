@@ -2,8 +2,16 @@ import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { MARKET_ASSETS } from "@/lib/assets";
+import { t } from "@/lib/content";
 import { Field, Header, ListItem, Pill, Screen } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
+
+const FILTERS = [
+  { id: "All", key: "mobile.markets.filter.all" },
+  { id: "Watchlist", key: "mobile.markets.filter.watchlist" },
+  { id: "Gainers", key: "mobile.markets.filter.gainers" },
+  { id: "Stablecoins", key: "mobile.markets.filter.stable" },
+] as const;
 
 export default function MarketsScreen() {
   const [q, setQ] = useState("");
@@ -25,11 +33,21 @@ export default function MarketsScreen() {
 
   return (
     <Screen>
-      <Header title="Markets" onBack={() => router.back()} />
-      <Field value={q} onChangeText={setQ} placeholder="Search assets" autoCapitalize="none" />
+      <Header title={t("mobile.markets.title")} onBack={() => router.back()} />
+      <Field
+        value={q}
+        onChangeText={setQ}
+        placeholder={t("mobile.markets.search")}
+        autoCapitalize="none"
+      />
       <View style={styles.chips}>
-        {["All", "Watchlist", "Gainers", "Stablecoins"].map((f) => (
-          <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
+        {FILTERS.map((f) => (
+          <Pill
+            key={f.id}
+            label={t(f.key)}
+            active={filter === f.id}
+            onPress={() => setFilter(f.id)}
+          />
         ))}
       </View>
       {rows.map((a) => {
@@ -44,7 +62,7 @@ export default function MarketsScreen() {
               </View>
             }
             title={a.symbol}
-            subtitle="Sell rate"
+            subtitle={t("mobile.markets.sellRate")}
             right={
               <View style={{ alignItems: "flex-end" }}>
                 <Text style={styles.price}>
@@ -66,7 +84,7 @@ export default function MarketsScreen() {
           />
         );
       })}
-      <Text style={styles.note}>Sample rates.</Text>
+      <Text style={styles.note}>{t("mobile.markets.note")}</Text>
     </Screen>
   );
 }
@@ -80,7 +98,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  mark: { fontWeight: "800", fontFamily: fonts.displayExtra },
-  price: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textSemi },
-  note: { color: colors.muted, fontFamily: fonts.text, fontSize: 12, marginTop: spacing.sm },
+  mark: { fontWeight: "800", fontFamily: fonts.displaySemi },
+  price: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textBold },
+  note: { color: colors.muted, fontFamily: fonts.text, marginTop: spacing.sm, fontSize: 12 },
 });

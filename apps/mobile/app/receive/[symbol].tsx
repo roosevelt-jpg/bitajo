@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { getAsset } from "@/lib/assets";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { QRCode } from "@/lib/QRCode";
 import { Button, Header, Muted, Panel, Screen, Segmented } from "@/lib/ui";
@@ -25,7 +26,10 @@ export default function ReceiveScreen() {
 
   return (
     <Screen>
-      <Header title={`Receive ${asset.symbol}`} onBack={() => router.back()} />
+      <Header
+        title={t("mobile.receive.title", { symbol: asset.symbol })}
+        onBack={() => router.back()}
+      />
       <Segmented
         options={[...NETWORKS]}
         value={network}
@@ -42,7 +46,7 @@ export default function ReceiveScreen() {
       </Text>
       <View style={styles.actions}>
         <Button
-          label={copied ? "Copied" : "Copy"}
+          label={copied ? t("mobile.receive.copied") : t("mobile.receive.copy")}
           icon="copy"
           variant="primary"
           onPress={() => {
@@ -51,7 +55,7 @@ export default function ReceiveScreen() {
           }}
         />
         <Button
-          label="Share"
+          label={t("mobile.receive.share")}
           icon="send"
           variant="ghost"
           onPress={() => void Share.share({ message: `${asset.symbol} ${network}: ${address}` })}
@@ -59,7 +63,9 @@ export default function ReceiveScreen() {
       </View>
       <View style={styles.warn}>
         <Icon name="alert" color={colors.warn} size={16} />
-        <Muted>{`Only send ${asset.symbol} on ${network}. Minimum 5 ${asset.symbol}.`}</Muted>
+        <Muted>
+          {t("mobile.receive.warn", { symbol: asset.symbol, network })}
+        </Muted>
       </View>
     </Screen>
   );

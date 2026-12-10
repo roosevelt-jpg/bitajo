@@ -59,7 +59,7 @@ export default function ConvertScreen() {
       setForeignFiat(data.foreignFiat);
       setMode("fiat");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Cross-hold failed");
+      setError(err instanceof Error ? err.message : t("mobile.convert.crossFailed"));
     } finally {
       setBusy(false);
     }
@@ -94,13 +94,13 @@ export default function ConvertScreen() {
       router.push({
         pathname: "/success",
         params: {
-          title: "Converted!",
+          title: t("mobile.convert.success"),
           body: summary,
           receipt: `/receipt/BTJ-${Date.now()}`,
         },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Convert failed");
+      setError(err instanceof Error ? err.message : t("mobile.convert.failed"));
     } finally {
       setBusy(false);
     }
@@ -109,7 +109,7 @@ export default function ConvertScreen() {
   async function faceConfirm() {
     const unlocked = await unlockWithBiometrics();
     if (!unlocked) {
-      setError("Biometrics failed");
+      setError(t("mobile.convert.bioFailed"));
       return;
     }
     await run("000000");
@@ -121,18 +121,27 @@ export default function ConvertScreen() {
         <Title>{t("mobile.convert.title")}</Title>
         <Muted>
           {mode === "crypto"
-            ? `Sell USDT for ${homeFiat} (KYC L1+).`
-            : `Sell ${pair.replace("/", " → ")} with PIN (KYC L1+).`}
+            ? t("mobile.convert.cryptoLead", { fiat: homeFiat })
+            : t("mobile.convert.fiatLead", {
+                pair: pair.replace("/", " → "),
+              })}
         </Muted>
         {!crossHold ? (
           <PrimaryButton
-            label={`Enable ${foreignFiat} cross-hold`}
+            label={t("mobile.convert.enableCross", { fiat: foreignFiat })}
             busy={busy}
             onPress={() => void enableCrossHold()}
           />
         ) : (
           <PrimaryButton
-            label={mode === "crypto" ? `Switch to ${homeFiat}↔${foreignFiat}` : "Switch to crypto"}
+            label={
+              mode === "crypto"
+                ? t("mobile.convert.switchFiat", {
+                    home: homeFiat,
+                    foreign: foreignFiat,
+                  })
+                : t("mobile.convert.switchCrypto")
+            }
             busy={false}
             onPress={() => setMode(mode === "crypto" ? "fiat" : "crypto")}
           />
@@ -145,18 +154,22 @@ export default function ConvertScreen() {
                 v.includes("foreign_to_home") ? "foreign_to_home" : "home_to_foreign",
               )
             }
-            placeholder="home_to_foreign | foreign_to_home"
+            placeholder={t("mobile.convert.directionPh")}
           />
         ) : null}
         <Field
           keyboardType="decimal-pad"
           value={amount}
           onChangeText={setAmount}
-          placeholder={mode === "crypto" ? "USDT amount" : "Fiat amount"}
+          placeholder={
+            mode === "crypto"
+              ? t("mobile.convert.usdtAmount")
+              : t("mobile.convert.fiatAmount")
+          }
         />
-        <Muted>Pair: {pair}</Muted>
+        <Muted>{t("mobile.convert.pair", { pair })}</Muted>
         <PrimaryButton
-          label="Quote + accept"
+          label={t("mobile.convert.cta")}
           busy={busy}
           onPress={() => void run()}
         />
@@ -166,7 +179,7 @@ export default function ConvertScreen() {
       <PinConfirmSheet
         visible={pinOpen}
         title={t("mobile.pin.confirmTitle")}
-        subtitle={`Convert ${amount} · ${pair}`}
+        subtitle={t("mobile.convert.pinSub", { amount, pair })}
         onCancel={() => setPinOpen(false)}
         onConfirm={(pin) => void run(pin)}
         faceId={() => void faceConfirm()}
