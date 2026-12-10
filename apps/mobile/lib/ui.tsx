@@ -355,6 +355,33 @@ export function Banner({
   return <Pressable onPress={onPress}>{content}</Pressable>;
 }
 
+export function EmptyState({
+  icon = "list",
+  title,
+  body,
+  actionLabel,
+  onAction,
+}: {
+  icon?: IconName;
+  title: string;
+  body?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <View style={styles.empty}>
+      <View style={styles.emptyIc}>
+        <Icon name={icon} color={colors.muted} size={28} />
+      </View>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      {body ? <Text style={styles.emptyBody}>{body}</Text> : null}
+      {actionLabel && onAction ? (
+        <Button label={actionLabel} onPress={onAction} variant="ghost" />
+      ) : null}
+    </View>
+  );
+}
+
 /** Navigate helper used by screens that still hardcode destinations. */
 export function go(path: string) {
   router.push(path as never);
@@ -496,4 +523,32 @@ const styles = StyleSheet.create({
   },
   bannerTitle: { fontWeight: "700", fontFamily: fonts.textBold, fontSize: 14 },
   bannerBody: { fontFamily: fonts.text, fontSize: 13, opacity: 0.9 },
+  empty: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: spacing.xl,
+    gap: 8,
+  },
+  emptyIc: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  emptyTitle: {
+    color: colors.ink,
+    fontWeight: "700",
+    fontFamily: fonts.displaySemi,
+    fontSize: 18,
+    textAlign: "center",
+  },
+  emptyBody: {
+    color: colors.muted,
+    fontFamily: fonts.text,
+    textAlign: "center",
+    maxWidth: 280,
+  },
 });

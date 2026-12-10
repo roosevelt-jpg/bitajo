@@ -1,34 +1,139 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
 import { t } from "@/lib/content";
-import { Icon } from "@/lib/Icon";
-import { ErrorText, ListItem, Muted, Pill, PrimaryButton, Title } from "@/lib/ui";
+import { Icon, type IconName } from "@/lib/Icon";
+import {
+  EmptyState,
+  ErrorText,
+  Field,
+  Header,
+  ListItem,
+  Muted,
+  Pill,
+} from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
+type Row = {
+  id: string;
+  title: string;
+  subtitle: string;
+  amount: string;
+  tone?: "up" | "down" | "muted";
+  icon: IconName;
+  href: string;
+  group: string;
+  filter: string;
+};
+
+const DEMO: Row[] = [
+  {
+    id: "d1",
+    title: "Sold USDT",
+    subtitle: "11:02 · GTBank",
+    amount: "+₦792,610",
+    tone: "up",
+    icon: "minus",
+    href: "/receipt/BTJ-24D9-7781",
+    group: "Today",
+    filter: "Trades",
+  },
+  {
+    id: "d2",
+    title: "Received BTC",
+    subtitle: "09:14",
+    amount: "+0.0021 BTC",
+    tone: "up",
+    icon: "receive",
+    href: "/receipt/BTJ-BTC-0914",
+    group: "Today",
+    filter: "Transfers",
+  },
+  {
+    id: "d3",
+    title: "Amazon gift card",
+    subtitle: "08:40 · Pending",
+    amount: "₦118,000",
+    icon: "gift",
+    href: "/giftcards/trade/GC-4471",
+    group: "Today",
+    filter: "Cards",
+  },
+  {
+    id: "d4",
+    title: "To @tundeb",
+    subtitle: "19:22",
+    amount: "−50 USDT",
+    icon: "send",
+    href: "/receipt/BTJ-TAG-1922",
+    group: "Yesterday",
+    filter: "Transfers",
+  },
+  {
+    id: "d5",
+    title: "Netflix.com",
+    subtitle: "07:00",
+    amount: "−$15.49",
+    icon: "card",
+    href: "/receipt/BTJ-CARD-0700",
+    group: "Yesterday",
+    filter: "Cards",
+  },
+  {
+    id: "d6",
+    title: "To Chioma Nwosu",
+    subtitle: "Failed · refunded",
+    amount: "−₦75,000",
+    tone: "down",
+    icon: "send",
+    href: "/receipt/BTJ-BANK-FAIL",
+    group: "Yesterday",
+    filter: "Transfers",
+  },
+];
+
 export default function HistoryScreen() {
-  const [items, setItems] = useState<
-    Array<{
-      id: string;
-      type: string;
-      status: string;
-      amountMinor?: string;
-      assetCode?: string;
-      createdAt: string;
-    }>
-  >([]);
+  const [items, setItems] = useState<Row[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("All");
+  const [q, setQ] = useState("");
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
-    if (!userId) return;
+    if (!userId) {
+      setItems(DEMO);
+      return;
+    }
     try {
       const res = await mobileApi.history(userId);
-      setItems(res.items);
+      if (!res.items.length) {
+        setItems(DEMO);
+      } else {
+        setItems(
+          res.items.map((item) => ({
+            id: `${item.type}-${item.id}`,
+            title: `${item.type} · ${item.status}`,
+            subtitle: new Date(item.createdAt).toLocaleString(),
+            amount:
+              item.amountMinor && item.assetCode
+                ? `${(Number(item.amountMinor) / 100).toLocaleString()} ${item.assetCode}`
+                : "—",
+            icon: item.type.toLowerCase().includes("deposit")
+              ? "receive"
+              : item.type.toLowerCase().includes("payout")
+                ? "send"
+                : "swap",
+            href: `/receipt/${item.id}`,
+            group: "Recent",
+            filter: "All",
+          })),
+        );
+      }
       setError(null);
     } catch (err) {
+      setItems(DEMO);
       setError(err instanceof Error ? err.message : "History failed");
     }
   }, []);
@@ -37,50 +142,76 @@ export default function HistoryScreen() {
     void refresh();
   }, [refresh]);
 
-  const filtered =
-    filter === "All"
-      ? items
-      : items.filter((i) => i.type.toLowerCase().includes(filter.toLowerCase()));
+  const filtered = useMemo(() => {
+    return items.filter((i) => {
+      if (filter !== "All" && i.filter !== filter) return false;
+      if (!q.trim()) return true;
+      const hay = `${i.title} ${i.subtitle} ${i.amount}`.toLowerCase();
+      return hay.includes(q.trim().toLowerCase());
+    });
+  }, [items, filter, q]);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, Row[]>();
+    for (const row of filtered) {
+      const list = map.get(row.group) ?? [];
+      list.push(row);
+      map.set(row.group, list);
+    }
+    return [...map.entries()];
+  }, [filtered]);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
-      <Title>{t("mobile.history.title")}</Title>
-      <Muted>Deposits, payouts, converts, transfers, crypto.</Muted>
+      <Header
+        title={t("mobile.history.title")}
+        onBack={() => router.back()}
+        right={
+          <Icon name="filter" color={colors.ink} />
+        }
+      />
+      <Field value={q} onChangeText={setQ} placeholder="Search" autoCapitalize="none" />
       <View style={styles.chips}>
-        {["All", "Trade", "Transfer", "Card", "Bill"].map((f) => (
+        {["All", "Trades", "Transfers", "Cards", "Bills"].map((f) => (
           <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
         ))}
       </View>
-      <PrimaryButton label="Refresh" onPress={() => void refresh()} />
-      {filtered.map((item) => (
-        <ListItem
-          key={`${item.type}-${item.id}`}
-          icon={
-            <View style={styles.ic}>
-              <Icon
-                name={
-                  item.type.toLowerCase().includes("deposit")
-                    ? "receive"
-                    : item.type.toLowerCase().includes("payout")
-                      ? "send"
-                      : "swap"
-                }
-                color={colors.ink}
-              />
-            </View>
-          }
-          title={`${item.type} · ${item.status}`}
-          subtitle={new Date(item.createdAt).toLocaleString()}
-          right={
-            <Text style={styles.amount}>
-              {item.amountMinor && item.assetCode
-                ? `${(Number(item.amountMinor) / 100).toLocaleString()} ${item.assetCode}`
-                : "—"}
-            </Text>
-          }
-        />
+      {groups.map(([group, rows]) => (
+        <View key={group} style={{ gap: 4 }}>
+          <Muted>{group}</Muted>
+          {rows.map((item) => (
+            <ListItem
+              key={item.id}
+              icon={
+                <View style={styles.ic}>
+                  <Icon name={item.icon} color={colors.ink} />
+                </View>
+              }
+              title={item.title}
+              subtitle={item.subtitle}
+              right={
+                <Text
+                  style={[
+                    styles.amount,
+                    item.tone === "up" && { color: colors.up },
+                    item.tone === "down" && { color: colors.down },
+                  ]}
+                >
+                  {item.amount}
+                </Text>
+              }
+              onPress={() => router.push(item.href as never)}
+            />
+          ))}
+        </View>
       ))}
-      {filtered.length === 0 ? <Muted>No activity yet</Muted> : null}
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon="list"
+          title="No activity yet"
+          body="Trades, transfers, and bills will show up here."
+        />
+      ) : null}
       <ErrorText>{error}</ErrorText>
     </ScrollView>
   );
@@ -100,7 +231,6 @@ const styles = StyleSheet.create({
   amount: {
     color: colors.ink,
     fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-    fontFamily: fonts.displaySemi,
+    fontFamily: fonts.textBold,
   },
 });

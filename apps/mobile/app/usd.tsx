@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
@@ -7,12 +7,12 @@ import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
   Field,
+  Header,
   Muted,
   OkText,
   Panel,
   PrimaryButton,
   Screen,
-  Title,
 } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
@@ -29,7 +29,7 @@ export default function UsdScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function ensure() {
+  const ensure = useCallback(async () => {
     const userId = getUserId();
     if (!userId) return;
     setBusy(true);
@@ -43,7 +43,11 @@ export default function UsdScreen() {
     } finally {
       setBusy(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    void ensure();
+  }, [ensure]);
 
   async function simulate() {
     const userId = getUserId();
@@ -66,9 +70,7 @@ export default function UsdScreen() {
 
   return (
     <Screen>
-      <Title>USD account</Title>
-      <Muted>Receive ACH/wire details (mock until live rails).</Muted>
-      <PrimaryButton label="Show receive account" busy={busy} onPress={() => void ensure()} />
+      <Header title="USD account" onBack={() => router.back()} />
       {details ? (
         <Panel
           style={{
@@ -85,21 +87,28 @@ export default function UsdScreen() {
           <Kv label="Holder" value={details.accountName} />
           <Kv label="Account no." value={details.accountNumber} />
           <Kv label="ACH routing" value={details.routingNumber} />
+          <Kv label="Wire routing" value={details.routingNumber} />
           {details.swiftCode ? <Kv label="SWIFT" value={details.swiftCode} /> : null}
           <Kv label="Bank" value={details.bankName} />
         </Panel>
-      ) : null}
+      ) : (
+        <Muted>Loading receive account…</Muted>
+      )}
       {details ? (
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable style={styles.ghostBtn}>
+          <Pressable
+            style={styles.ghostBtn}
+            onPress={() => setMessage(`Ready · ${details.accountNumber}`)}
+          >
             <Icon name="copy" size={16} color={colors.ink} />
             <Text style={styles.ghostText}>Copy all</Text>
           </Pressable>
-          <Pressable style={styles.primaryBtn} onPress={() => router.push("/convert")}>
+          <Pressable style={styles.primaryBtn} onPress={() => router.push("/sell")}>
             <Text style={styles.primaryText}>To naira</Text>
           </Pressable>
         </View>
       ) : null}
+      <PrimaryButton label="Refresh account" busy={busy} onPress={() => void ensure()} />
 
       <Muted>Sandbox: simulate inbound USD</Muted>
       <Field

@@ -18,7 +18,7 @@ const OPTIONS: Array<{ href: string; title: string; sub: string; icon: IconName 
     icon: "building",
   },
   {
-    href: "/crypto-withdraw",
+    href: "/send-crypto",
     title: "To a crypto wallet",
     sub: "Network fee applies",
     icon: "wallet",

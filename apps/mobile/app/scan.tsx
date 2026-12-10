@@ -1,10 +1,30 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Icon } from "@/lib/Icon";
-import { Button } from "@/lib/ui";
-import { fonts, radius, spacing } from "@/lib/theme";
+import { Button, Field } from "@/lib/ui";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 export default function ScanScreen() {
+  const [manual, setManual] = useState(false);
+  const [payload, setPayload] = useState("");
+
+  function continueWith(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    if (trimmed.startsWith("@") || trimmed.includes("bitajo.me/")) {
+      router.replace({
+        pathname: "/send-tag",
+        params: { tag: trimmed.replace(/^@/, "").replace(/.*\//, "") },
+      });
+      return;
+    }
+    router.replace({
+      pathname: "/send-crypto",
+      params: { address: trimmed },
+    });
+  }
+
   return (
     <View style={styles.root}>
       <View style={styles.top}>
@@ -24,12 +44,35 @@ export default function ScanScreen() {
         <Text style={styles.hint}>Point at a BITAJO or wallet QR code</Text>
       </View>
       <View style={styles.foot}>
-        <Button
-          label="Show my code"
-          variant="lime"
-          block
-          onPress={() => router.replace("/receive/USDT")}
-        />
+        {manual ? (
+          <>
+            <Field
+              value={payload}
+              onChangeText={setPayload}
+              autoCapitalize="none"
+              placeholder="Paste address or @tag"
+              style={{ backgroundColor: "#fff" }}
+            />
+            <Button
+              label="Continue"
+              variant="lime"
+              block
+              onPress={() => continueWith(payload)}
+            />
+          </>
+        ) : (
+          <>
+            <Button
+              label="Enter code manually"
+              variant="lime"
+              block
+              onPress={() => setManual(true)}
+            />
+            <Pressable onPress={() => router.replace("/receive/USDT")}>
+              <Text style={styles.showCode}>Show my code</Text>
+            </Pressable>
+          </>
+        )}
       </View>
     </View>
   );
@@ -70,5 +113,12 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.85)",
     fontFamily: fonts.text,
   },
-  foot: { padding: spacing.lg, paddingBottom: 40 },
+  foot: { padding: spacing.lg, paddingBottom: 40, gap: 10 },
+  showCode: {
+    color: "#fff",
+    textAlign: "center",
+    fontFamily: fonts.textSemi,
+    fontWeight: "600",
+    paddingVertical: 12,
+  },
 });

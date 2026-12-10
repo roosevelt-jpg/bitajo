@@ -86,13 +86,14 @@ export default function RootLayout() {
         <Stack.Screen name="send" options={{ title: "Send", headerShown: false }} />
         <Stack.Screen name="send-tag" options={{ headerShown: false }} />
         <Stack.Screen name="send-bank" options={{ headerShown: false }} />
+        <Stack.Screen name="send-crypto" options={{ headerShown: false }} />
         <Stack.Screen name="success" options={{ headerShown: false }} />
-        <Stack.Screen name="crypto-withdraw" options={{ title: "Crypto out" }} />
+        <Stack.Screen name="crypto-withdraw" options={{ headerShown: false }} />
         <Stack.Screen name="scan" options={{ headerShown: false }} />
         <Stack.Screen name="receive/[symbol]" options={{ headerShown: false }} />
         <Stack.Screen name="asset/[symbol]" options={{ headerShown: false }} />
         <Stack.Screen name="markets" options={{ headerShown: false }} />
-        <Stack.Screen name="history" options={{ title: "History" }} />
+        <Stack.Screen name="history" options={{ headerShown: false }} />
         <Stack.Screen name="cards" options={{ title: "Cards" }} />
         <Stack.Screen name="card-create" options={{ headerShown: false }} />
         <Stack.Screen name="card-fund" options={{ headerShown: false }} />
@@ -104,10 +105,12 @@ export default function RootLayout() {
         <Stack.Screen name="cable-tv" options={{ headerShown: false }} />
         <Stack.Screen name="betting" options={{ headerShown: false }} />
         <Stack.Screen name="internet" options={{ headerShown: false }} />
-        <Stack.Screen name="gift-cards" options={{ title: "Gift cards" }} />
+        <Stack.Screen name="gift-cards" options={{ headerShown: false }} />
+        <Stack.Screen name="giftcards/index" options={{ headerShown: false }} />
         <Stack.Screen name="giftcards/[brand]" options={{ headerShown: false }} />
         <Stack.Screen name="giftcards/trade/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="usd" options={{ title: "USD account" }} />
+        <Stack.Screen name="usd" options={{ headerShown: false }} />
+        <Stack.Screen name="usd-account" options={{ headerShown: false }} />
         <Stack.Screen name="kyc" options={{ title: "KYC", headerShown: false }} />
         <Stack.Screen name="kyc-intro" options={{ headerShown: false }} />
         <Stack.Screen name="kyc-bvn" options={{ headerShown: false }} />

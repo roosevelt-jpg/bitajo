@@ -10,7 +10,7 @@ const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/sell", label: "Sell", icon: "minus" },
   { href: "/swap", label: "Swap", icon: "swap" },
   { href: "/send", label: "Send", icon: "send" },
-  { href: "/crypto-withdraw", label: "Crypto out", icon: "send" },
+  { href: "/send-crypto", label: "Crypto out", icon: "send" },
   { href: "/gift-cards", label: "Gift cards", icon: "gift" },
   { href: "/bills", label: "Bills", icon: "bolt" },
   { href: "/savings", label: "Savings", icon: "piggy" },

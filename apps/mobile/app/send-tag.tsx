@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
 import { Avatar } from "@/lib/ui";
@@ -18,7 +18,8 @@ import {
 import { colors, fonts, spacing } from "@/lib/theme";
 
 export default function SendTagScreen() {
-  const [tag, setTag] = useState("tundeb");
+  const params = useLocalSearchParams<{ tag?: string }>();
+  const [tag, setTag] = useState(params.tag ?? "tundeb");
   const [resolved, setResolved] = useState<{ name: string; email: string } | null>({
     name: "Tunde Bakare",
     email: "verified",
