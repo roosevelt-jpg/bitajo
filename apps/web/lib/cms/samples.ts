@@ -1,4 +1,4 @@
-/** Sample FX used by ticker/calculator until live pricing API is wired.
+/** Fallback FX when /api/marketing/rates cannot reach CoinGecko.
  * Client-safe — do not import node/fs modules from here.
  */
 export const SAMPLE_PX: Record<string, number> = {

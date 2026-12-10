@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
+import { LiveRateHighlights } from "./LiveRateHighlights";
+import { LiveRateTicker } from "./LiveRateTicker";
+import { LiveRatesTable } from "./LiveRatesTable";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
 import { RateCalculator } from "./RateCalculator";
 
@@ -20,10 +22,6 @@ function featureStyle(style: string): CSSProperties {
   if (style === "lime") return { background: "var(--lime)", color: "#0b0d17" };
   if (style === "ink") return { background: "#0b0d17", color: "#fff" };
   return {};
-}
-
-function fmtNgn(n: number) {
-  return `₦${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
 }
 
 function coinClass(symbol: string) {
@@ -133,26 +131,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       const assets = ((d.assets as string[]) ?? []).filter((c) =>
         /^[A-Za-z0-9]{1,16}$/.test(c),
       );
-      const ticks = [0, 1].flatMap((dup) =>
-        assets.map((c) => {
-          const px = SAMPLE_PX[c] ?? 1;
-          return (
-            <span key={`${dup}-${c}`}>
-              <span className={coinClass(c)}>{coinGlyph(c)}</span>
-              <b>
-                {c}
-                /NGN
-              </b>
-              <span className="num">{fmtNgn(px * SAMPLE_NGN)}</span>
-            </span>
-          );
-        }),
-      );
-      return (
-        <div className="ticker" aria-label="Indicative mid-market rates">
-          <div className="track">{ticks}</div>
-        </div>
-      );
+      return <LiveRateTicker assets={assets} />;
     }
 
     case "rateCalculator":
@@ -165,26 +144,15 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 {String(d.body)}
               </p>
               {Array.isArray(d.highlightRows) ? (
-                <div className="list" style={{ marginTop: 24 }}>
-                  {(
+                <LiveRateHighlights
+                  rows={
                     d.highlightRows as Array<{
                       symbol: string;
                       label: string;
                       sublabel: string;
                     }>
-                  ).map((row) => (
-                    <div className="li" key={row.symbol}>
-                      <span className={coinClass(row.symbol)}>{coinGlyph(row.symbol)}</span>
-                      <div className="grow">
-                        <div className="t">{row.label}</div>
-                        <div className="s">{row.sublabel}</div>
-                      </div>
-                      <b className="num">
-                        {fmtNgn((SAMPLE_PX[row.symbol] ?? 1) * SAMPLE_NGN)}
-                      </b>
-                    </div>
-                  ))}
-                </div>
+                  }
+                />
               ) : null}
               {d.note ? (
                 <p className="note" style={{ marginTop: 10 }}>
@@ -623,59 +591,11 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       return (
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap panel2">
-            <div className="tablewrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Asset</th>
-                    <th className="n">We buy at</th>
-                    <th className="n">We sell at</th>
-                    <th className="n">24h</th>
-                    <th className="n">Trade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {assets.map((c) => {
-                    const px = SAMPLE_PX[c] ?? 1;
-                    return (
-                      <tr key={c}>
-                        <td data-l="Asset">
-                          <div className="cellu">
-                            <span className={coinClass(c)}>{coinGlyph(c)}</span>
-                            <div>
-                              <b>{c}</b>
-                              <span>{c}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="n" data-l="We buy at">
-                          {fmtNgn(px * SAMPLE_NGN * 0.992)}
-                        </td>
-                        <td className="n" data-l="We sell at">
-                          {fmtNgn(px * SAMPLE_NGN * 1.008)}
-                        </td>
-                        <td className="n muted" data-l="24h">
-                          0.0%
-                        </td>
-                        <td className="n">
-                          <Link className="btn btn-sm btn-ghost" href={safeCmsHref(d.ctaHref ?? "/signup")}>
-                            {String(d.ctaLabel ?? "Trade")}
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <RateCalculator
-              compact
-              fromAssets={calc.fromAssets}
-              toCurrencies={calc.toCurrencies}
-              defaultAmount={calc.defaultAmount}
-              ctaLabel={calc.ctaLabel}
-              ctaHref={calc.ctaHref}
-              note={calc.note}
+            <LiveRatesTable
+              assets={assets}
+              ctaLabel={String(d.ctaLabel ?? "Trade")}
+              ctaHref={String(d.ctaHref ?? "/signup")}
+              calculator={calc}
             />
           </div>
         </div>

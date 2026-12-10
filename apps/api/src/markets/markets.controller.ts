@@ -7,7 +7,7 @@ import { MarketsService } from "./markets.service";
 export class MarketsController {
   constructor(private readonly markets: MarketsService) {}
 
-  /** Public price board for mobile Markets + asset detail. */
+  /** Public price board for mobile Markets + marketing (live mid-market). */
   @Get("rates")
   rates() {
     return this.markets.ratesSnapshot();

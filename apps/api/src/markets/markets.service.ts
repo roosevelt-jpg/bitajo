@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { readOpsConfig } from "../ops/ops-config-store";
+import { fetchLivePrices } from "./live-prices";
 
 const FALLBACK_USD: Record<string, number> = {
   BTC: 96420,
@@ -8,12 +9,18 @@ const FALLBACK_USD: Record<string, number> = {
   USDT: 1,
   USDC: 1,
   USD: 1,
+  BNB: 610,
+  TRX: 0.24,
 };
 
 @Injectable()
 export class MarketsService {
-  ratesSnapshot() {
+  async ratesSnapshot() {
     const rates = readOpsConfig().rates;
+    const live = await fetchLivePrices();
+    const liveBySymbol = new Map(
+      (live?.assets ?? []).map((a) => [a.symbol.toUpperCase(), a] as const),
+    );
     const byAsset = new Map(
       rates.crypto.map((c) => [c.asset.toUpperCase(), c] as const),
     );
@@ -21,14 +28,19 @@ export class MarketsService {
     const symbols = new Set<string>([
       ...Object.keys(FALLBACK_USD),
       ...rates.crypto.map((c) => c.asset.toUpperCase()),
+      ...(live?.assets.map((a) => a.symbol) ?? []),
     ]);
+
+    const usdNgn = live?.usdNgn ?? rates.usdNgnBase;
 
     const assets = [...symbols]
       .filter((s) => s !== "USD" && s !== "NGN" && s !== "GHS")
       .sort()
       .map((symbol) => {
         const row = byAsset.get(symbol);
+        const liveRow = liveBySymbol.get(symbol);
         const priceUsd =
+          liveRow?.priceUsd ??
           row?.marketUsd ??
           (symbol === "BTC" ? rates.btcUsd : undefined) ??
           (symbol === "USDT" ? rates.usdtUsd : undefined) ??
@@ -37,8 +49,9 @@ export class MarketsService {
         return {
           symbol,
           priceUsd,
-          changePct: 0,
-          live: row?.live ?? priceUsd > 0,
+          priceNgn: liveRow?.priceNgn ?? priceUsd * usdNgn,
+          changePct: liveRow?.changePct ?? 0,
+          live: Boolean(liveRow) || (row?.live ?? priceUsd > 0),
           buySpreadPct: row?.buySpreadPct ?? null,
           sellSpreadPct: row?.sellSpreadPct ?? null,
         };
@@ -46,10 +59,11 @@ export class MarketsService {
 
     return {
       base: "USD",
-      updatedAt: rates.updatedAt,
-      usdNgn: rates.usdNgnBase,
-      btcUsd: rates.btcUsd,
-      usdtUsd: rates.usdtUsd,
+      source: live ? "coingecko+ops" : "ops",
+      updatedAt: live?.updatedAt ?? rates.updatedAt,
+      usdNgn,
+      btcUsd: liveBySymbol.get("BTC")?.priceUsd ?? rates.btcUsd,
+      usdtUsd: liveBySymbol.get("USDT")?.priceUsd ?? rates.usdtUsd,
       assets,
       fx: rates.fx,
     };

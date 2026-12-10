@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
 import { safeCmsHref } from "@/lib/cms/safe-href";
-
-function fmtNgn(n: number) {
-  return `₦${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
-}
+import { fmtNgn } from "@/lib/marketing-rates";
+import { assetNgn, assetUsd, useMarketingRates } from "@/lib/use-marketing-rates";
 
 export function RateCalculator({
   fromAssets,
@@ -26,19 +23,30 @@ export function RateCalculator({
   note?: string;
   compact?: boolean;
 }) {
+  const rates = useMarketingRates();
   const [amount, setAmount] = useState(defaultAmount);
   const [from, setFrom] = useState(fromAssets[0] ?? "USDT");
   const [to, setTo] = useState(toCurrencies[0] ?? "NGN");
 
-  const { out, rateLine } = useMemo(() => {
+  const { out, rateLine, live } = useMemo(() => {
     const amt = Number(amount) || 0;
-    const usd = (SAMPLE_PX[from] ?? 1) * amt;
-    const outVal =
-      to === "USD" ? usd : to === "GHS" ? usd * 15.2 : to === "KES" ? usd * 129 : usd * SAMPLE_NGN;
+    const usdPx = assetUsd(rates, from) || 1;
+    const usd = usdPx * amt;
+    let outVal = usd;
+    if (to === "NGN") outVal = (assetNgn(rates, from) || usdPx * rates.usdNgn) * amt;
+    else if (to === "GHS") outVal = usd * rates.usdGhs;
+    else if (to === "KES") outVal = usd * 129;
+    else if (to === "USD") outVal = usd;
+
     const rate =
       to === "USD"
-        ? `1 ${from} ≈ $${SAMPLE_PX[from] ?? 1}`
-        : `1 ${from} ≈ ${fmtNgn((SAMPLE_PX[from] ?? 1) * SAMPLE_NGN)} (sample)`;
+        ? `1 ${from} ≈ $${usdPx.toLocaleString("en-US", { maximumFractionDigits: 4 })}`
+        : to === "GHS"
+          ? `1 ${from} ≈ GH₵${(usdPx * rates.usdGhs).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
+          : to === "KES"
+            ? `1 ${from} ≈ KSh${(usdPx * 129).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
+            : `1 ${from} ≈ ${fmtNgn(assetNgn(rates, from) || usdPx * rates.usdNgn)}`;
+
     const formatted =
       to === "USD"
         ? `$${outVal.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
@@ -47,14 +55,15 @@ export function RateCalculator({
           : to === "KES"
             ? `KSh${outVal.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
             : fmtNgn(outVal);
-    return { out: formatted, rateLine: rate };
-  }, [amount, from, to]);
+
+    return { out: formatted, rateLine: rate, live: rates.source === "coingecko" };
+  }, [amount, from, to, rates]);
 
   return (
     <form className="calc" onSubmit={(e) => e.preventDefault()}>
       <div className="row between">
         <h3>{compact ? "Convert" : "Rate calculator"}</h3>
-        <span className="pill up">Live</span>
+        <span className={live ? "pill up" : "pill"}>{live ? "Live" : "Cached"}</span>
       </div>
       <div className="stackv" style={{ marginTop: 18 }}>
         <label className="f">
@@ -100,7 +109,11 @@ export function RateCalculator({
           <div className="big num">{out}</div>
           <div className="small muted">{rateLine}</div>
         </div>
-        <Link className="btn btn-primary btn-block" href={safeCmsHref(ctaHref)} style={{ minHeight: 52 }}>
+        <Link
+          className="btn btn-primary btn-block"
+          href={safeCmsHref(ctaHref)}
+          style={{ minHeight: 52 }}
+        >
           {ctaLabel}
         </Link>
         {note ? <p className="note">{note}</p> : null}

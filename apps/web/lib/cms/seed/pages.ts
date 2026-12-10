@@ -191,7 +191,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
             toCurrencies: ["NGN", "GHS", "KES", "USD"],
             ctaLabel: "Start trading",
             ctaHref: "/signup",
-            note: "Indicative mid-market rates. Live quotes apply when you trade.",
+            note: "Live mid-market rates refresh automatically. Spreads apply when you trade.",
           },
         },
       },
