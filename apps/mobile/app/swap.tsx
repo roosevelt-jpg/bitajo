@@ -50,7 +50,7 @@ export default function SwapScreen() {
     router.replace({
       pathname: "/success",
       params: {
-        title: "Swap complete",
+        title: t("mobile.swap.success"),
         body: `${from} ${fromAsset} → ${to.toFixed(2)} ${toAsset}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },

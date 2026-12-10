@@ -101,7 +101,10 @@ export default function SendBankScreen() {
       </Pressable>
       <Panel soft>
         <Row label={t("mobile.send.bank.youSend")} value={`₦${naira.toLocaleString()}`} />
-        <Row label={t("mobile.send.bank.arrives")} value="About 5 min" />
+        <Row
+          label={t("mobile.send.bank.arrives")}
+          value={t("mobile.send.bank.arrivesValue")}
+        />
       </Panel>
       <PrimaryButton
         label={`Send ₦${naira.toLocaleString()}`}

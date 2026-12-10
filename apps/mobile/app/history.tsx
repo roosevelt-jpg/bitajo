@@ -30,71 +30,81 @@ type Row = {
   filter: string;
 };
 
-const DEMO: Row[] = [
-  {
-    id: "d1",
-    title: "Sold USDT",
-    subtitle: "11:02 · GTBank",
-    amount: "+₦792,610",
-    tone: "up",
-    icon: "minus",
-    href: "/receipt/BTJ-24D9-7781",
-    group: "Today",
-    filter: "Trades",
-  },
-  {
-    id: "d2",
-    title: "Received BTC",
-    subtitle: "09:14",
-    amount: "+0.0021 BTC",
-    tone: "up",
-    icon: "receive",
-    href: "/receipt/BTJ-BTC-0914",
-    group: "Today",
-    filter: "Transfers",
-  },
-  {
-    id: "d3",
-    title: "Amazon gift card",
-    subtitle: "08:40 · Pending",
-    amount: "₦118,000",
-    icon: "gift",
-    href: "/giftcards/trade/GC-4471",
-    group: "Today",
-    filter: "Cards",
-  },
-  {
-    id: "d4",
-    title: "To @tundeb",
-    subtitle: "19:22",
-    amount: "−50 USDT",
-    icon: "send",
-    href: "/receipt/BTJ-TAG-1922",
-    group: "Yesterday",
-    filter: "Transfers",
-  },
-  {
-    id: "d5",
-    title: "Netflix.com",
-    subtitle: "07:00",
-    amount: "−$15.49",
-    icon: "card",
-    href: "/receipt/BTJ-CARD-0700",
-    group: "Yesterday",
-    filter: "Cards",
-  },
-  {
-    id: "d6",
-    title: "To Chioma Nwosu",
-    subtitle: "Failed · refunded",
-    amount: "−₦75,000",
-    tone: "down",
-    icon: "send",
-    href: "/receipt/BTJ-BANK-FAIL",
-    group: "Yesterday",
-    filter: "Transfers",
-  },
-];
+const FILTERS = [
+  { id: "All", key: "mobile.history.filter.all" },
+  { id: "Trades", key: "mobile.history.filter.trades" },
+  { id: "Transfers", key: "mobile.history.filter.transfers" },
+  { id: "Cards", key: "mobile.history.filter.cards" },
+  { id: "Bills", key: "mobile.history.filter.bills" },
+] as const;
+
+function demoRows(): Row[] {
+  return [
+    {
+      id: "d1",
+      title: t("mobile.history.demo.soldUsdt"),
+      subtitle: "11:02 · GTBank",
+      amount: "+₦792,610",
+      tone: "up",
+      icon: "minus",
+      href: "/receipt/BTJ-24D9-7781",
+      group: t("mobile.history.group.today"),
+      filter: "Trades",
+    },
+    {
+      id: "d2",
+      title: t("mobile.history.demo.receivedBtc"),
+      subtitle: "09:14",
+      amount: "+0.0021 BTC",
+      tone: "up",
+      icon: "receive",
+      href: "/receipt/BTJ-BTC-0914",
+      group: t("mobile.history.group.today"),
+      filter: "Transfers",
+    },
+    {
+      id: "d3",
+      title: t("mobile.history.demo.amazon"),
+      subtitle: `08:40 · ${t("mobile.history.demo.pending")}`,
+      amount: "₦118,000",
+      icon: "gift",
+      href: "/giftcards/trade/GC-4471",
+      group: t("mobile.history.group.today"),
+      filter: "Cards",
+    },
+    {
+      id: "d4",
+      title: t("mobile.history.demo.toTag"),
+      subtitle: "19:22",
+      amount: "−50 USDT",
+      icon: "send",
+      href: "/receipt/BTJ-TAG-1922",
+      group: t("mobile.history.group.yesterday"),
+      filter: "Transfers",
+    },
+    {
+      id: "d5",
+      title: t("mobile.history.demo.netflix"),
+      subtitle: "07:00",
+      amount: "−$15.49",
+      icon: "card",
+      href: "/receipt/BTJ-CARD-0700",
+      group: t("mobile.history.group.yesterday"),
+      filter: "Cards",
+    },
+    {
+      id: "d6",
+      title: t("mobile.history.demo.toBank"),
+      subtitle: t("mobile.history.demo.failed"),
+      amount: "−₦75,000",
+      tone: "down",
+      icon: "send",
+      href: "/receipt/BTJ-BANK-FAIL",
+      group: t("mobile.history.group.yesterday"),
+      filter: "Transfers",
+    },
+  ];
+}
 
 export default function HistoryScreen() {
   const [items, setItems] = useState<Row[]>([]);
@@ -107,14 +117,14 @@ export default function HistoryScreen() {
     const userId = getUserId();
     setLoading(true);
     if (!userId) {
-      setItems(DEMO);
+      setItems(demoRows());
       setLoading(false);
       return;
     }
     try {
       const res = await mobileApi.history(userId);
       if (!res.items.length) {
-        setItems(DEMO);
+        setItems(demoRows());
       } else {
         setItems(
           res.items.map((item) => ({
@@ -131,14 +141,14 @@ export default function HistoryScreen() {
                 ? "send"
                 : "swap",
             href: `/receipt/${item.id}`,
-            group: "Recent",
+            group: t("mobile.history.group.recent"),
             filter: "All",
           })),
         );
       }
       setError(null);
     } catch (err) {
-      setItems(DEMO);
+      setItems(demoRows());
       setError(err instanceof Error ? err.message : "History failed");
     } finally {
       setLoading(false);
@@ -182,8 +192,13 @@ export default function HistoryScreen() {
         autoCapitalize="none"
       />
       <View style={styles.chips}>
-        {["All", "Trades", "Transfers", "Cards", "Bills"].map((f) => (
-          <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
+        {FILTERS.map((f) => (
+          <Pill
+            key={f.id}
+            label={t(f.key)}
+            active={filter === f.id}
+            onPress={() => setFilter(f.id)}
+          />
         ))}
       </View>
       {loading ? <SkeletonList rows={5} /> : null}

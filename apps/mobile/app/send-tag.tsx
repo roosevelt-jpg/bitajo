@@ -39,7 +39,7 @@ export default function SendTagScreen() {
       setResolved({ name: res.email.split("@")[0] ?? tag, email: res.email });
     } catch (err) {
       setResolved(null);
-      setError(err instanceof Error ? err.message : "Lookup failed");
+      setError(err instanceof Error ? err.message : t("mobile.send.tag.lookupFailed"));
     } finally {
       setBusy(false);
     }
@@ -64,13 +64,13 @@ export default function SendTagScreen() {
       router.replace({
         pathname: "/success",
         params: {
-          title: "Sent!",
+          title: t("mobile.send.tag.success"),
           body: `${amount} USDT to @${tag} · ${res.transfer.status}${note ? ` · ${note}` : ""}`,
           receipt: `/receipt/BTJ-${Date.now()}`,
         },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Send failed");
+      setError(err instanceof Error ? err.message : t("mobile.send.tag.sendFailed"));
     } finally {
       setBusy(false);
     }
@@ -103,13 +103,17 @@ export default function SendTagScreen() {
       ) : null}
       <Text style={styles.amount}>{amount || "0"}</Text>
       <Muted>USDT</Muted>
-      <Field value={note} onChangeText={setNote} placeholder="Add a note (optional)" />
+      <Field
+        value={note}
+        onChangeText={setNote}
+        placeholder={t("mobile.send.tag.note")}
+      />
       <Keypad
         onDigit={(d) => setAmount((a) => (a === "0" ? d : a + d).slice(0, 10))}
         onDelete={() => setAmount((a) => a.slice(0, -1) || "0")}
       />
       <PrimaryButton
-        label="Send free"
+        label={t("mobile.send.tag.cta")}
         busy={busy}
         disabled={!resolved || !Number(amount)}
         onPress={() => setPinOpen(true)}
@@ -117,8 +121,8 @@ export default function SendTagScreen() {
       <ErrorText>{error}</ErrorText>
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Send ${amount} USDT to @${tag}`}
+        title={t("mobile.send.tag.pinTitle")}
+        subtitle={t("mobile.send.tag.pinSub", { amount, tag })}
         onCancel={() => setPinOpen(false)}
         onConfirm={(pin) => void send(pin)}
       />

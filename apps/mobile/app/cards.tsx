@@ -93,13 +93,13 @@ export default function CardsScreen() {
 
   async function revealDetails() {
     setError(null);
-    const ok = await authenticateSensitive("Show card details");
+    const ok = await authenticateSensitive(t("mobile.cards.revealPrompt"));
     if (!ok) {
-      setError("Face ID required to view card details");
+      setError(t("mobile.cards.faceRequired"));
       return;
     }
     setRevealed(true);
-    setMessage("Card details visible for 30 seconds");
+    setMessage(t("mobile.cards.revealed"));
   }
 
   async function freeze() {
@@ -342,24 +342,28 @@ export default function CardsScreen() {
             >
               <Tile
                 icon="plus"
-                label="Fund"
+                label={t("mobile.cards.fund")}
                 onPress={() =>
                   router.push({ pathname: "/card-fund", params: { id: active.id } })
                 }
               />
               <Tile
                 icon="lock"
-                label={active.status === "FROZEN" ? "Unfreeze" : "Freeze"}
+                label={
+                  active.status === "FROZEN"
+                    ? t("mobile.cards.unfreeze")
+                    : t("mobile.cards.freeze")
+                }
                 onPress={() => void freeze()}
               />
               <Tile
                 icon="eye"
-                label={revealed ? `${revealLeft}s` : "Details"}
+                label={revealed ? `${revealLeft}s` : t("mobile.cards.details")}
                 onPress={() => void revealDetails()}
               />
               <Tile
                 icon="gear"
-                label="Settings"
+                label={t("mobile.cards.settings")}
                 onPress={() =>
                   router.push({ pathname: "/card-settings", params: { id: active.id } })
                 }
@@ -370,58 +374,70 @@ export default function CardsScreen() {
               keyboardType="decimal-pad"
               value={topUpAmount}
               onChangeText={setTopUpAmount}
-              placeholder="Top-up / 3DS USD"
+              placeholder={t("mobile.cards.topupPh")}
             />
             <PrimaryButton
-              label={`Fund $${topUpAmount}`}
+              label={t("mobile.cards.fundCta", { amount: topUpAmount })}
               busy={busy}
               onPress={() => setPinOpen(true)}
             />
 
-            <Muted>Spending controls</Muted>
+            <Muted>{t("mobile.cards.controls")}</Muted>
             <Field
               keyboardType="decimal-pad"
               value={dailyLimit}
               onChangeText={setDailyLimit}
-              placeholder="Daily limit USD"
+              placeholder={t("mobile.cards.dailyPh")}
             />
             <Field
               keyboardType="decimal-pad"
               value={monthlyLimit}
               onChangeText={setMonthlyLimit}
-              placeholder="Monthly limit USD"
+              placeholder={t("mobile.cards.monthlyPh")}
             />
-            <PrimaryButton label="Save limits" busy={busy} onPress={() => void saveControls()} />
+            <PrimaryButton
+              label={t("mobile.cards.saveLimits")}
+              busy={busy}
+              onPress={() => void saveControls()}
+            />
             <View style={{ flexDirection: "row", gap: 12, justifyContent: "center" }}>
               <GhostButton
-                label={active.onlineEnabled !== false ? "Disable online" : "Enable online"}
+                label={
+                  active.onlineEnabled !== false
+                    ? t("mobile.cards.disableOnline")
+                    : t("mobile.cards.enableOnline")
+                }
                 onPress={() => void toggleChannel("online")}
               />
               <GhostButton
-                label={active.atmEnabled !== false ? "Disable ATM" : "Enable ATM"}
+                label={
+                  active.atmEnabled !== false
+                    ? t("mobile.cards.disableAtm")
+                    : t("mobile.cards.enableAtm")
+                }
                 onPress={() => void toggleChannel("atm")}
               />
             </View>
 
-            <Muted>Card PIN (4–12 digits)</Muted>
+            <Muted>{t("mobile.cards.pinLabel")}</Muted>
             <Field
               keyboardType="number-pad"
               secureTextEntry
               maxLength={12}
               value={cardPin}
               onChangeText={setCardPin}
-              placeholder="Card PIN block"
+              placeholder={t("mobile.cards.pinPh")}
             />
             <PrimaryButton
-              label="Set card PIN"
+              label={t("mobile.cards.setPin")}
               busy={busy}
               disabled={cardPin.length < 4}
               onPress={() => void setPinBlock()}
             />
 
-            <Muted>3-D Secure challenge</Muted>
+            <Muted>{t("mobile.cards.tds")}</Muted>
             <PrimaryButton
-              label="Create 3DS challenge"
+              label={t("mobile.cards.create3ds")}
               busy={busy}
               onPress={() => void start3ds()}
             />
@@ -429,11 +445,14 @@ export default function CardsScreen() {
               <View style={{ gap: 8 }}>
                 <Muted>{`Challenge ${challengeId}`}</Muted>
                 <PrimaryButton
-                  label="Approve 3DS"
+                  label={t("mobile.cards.approve3ds")}
                   busy={busy}
                   onPress={() => void resolve3ds(true)}
                 />
-                <GhostButton label="Reject 3DS" onPress={() => void resolve3ds(false)} />
+                <GhostButton
+                  label={t("mobile.cards.reject3ds")}
+                  onPress={() => void resolve3ds(false)}
+                />
               </View>
             ) : null}
           </>

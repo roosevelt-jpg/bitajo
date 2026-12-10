@@ -42,7 +42,7 @@ export default function SellScreen() {
     router.replace({
       pathname: "/success",
       params: {
-        title: "Sell submitted",
+        title: t("mobile.sell.success"),
         body: `${amount} USDT → ₦${receive.toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
@@ -90,17 +90,20 @@ export default function SellScreen() {
         style={[styles.choice, payout === "bank" && styles.choiceOn]}
         onPress={() => setPayout("bank")}
       >
-        <Text style={styles.choiceT}>GTBank •••• 6789 · Ada Okafor</Text>
+        <Text style={styles.choiceT}>{t("mobile.sell.payout.bank")}</Text>
       </Pressable>
       <Pressable
         style={[styles.choice, payout === "wallet" && styles.choiceOn]}
         onPress={() => setPayout("wallet")}
       >
-        <Text style={styles.choiceT}>Naira wallet (instant)</Text>
+        <Text style={styles.choiceT}>{t("mobile.sell.payout.wallet")}</Text>
       </Pressable>
       <Panel soft>
         <Row label={t("mobile.buy.rate")} value={`₦${RATE.toLocaleString()} / USDT`} />
-        <Row label={t("mobile.send.bank.arrives")} value="About 5 min" />
+        <Row
+          label={t("mobile.send.bank.arrives")}
+          value={t("mobile.send.bank.arrivesValue")}
+        />
         <Row
           label={t("mobile.buy.quoteExpires")}
           value={`0:${String(seconds).padStart(2, "0")}`}
@@ -114,7 +117,7 @@ export default function SellScreen() {
       <PinConfirmSheet
         visible={pinOpen}
         title={t("mobile.pin.confirmTitle")}
-        subtitle={`Sell ${amount} USDT`}
+        subtitle={t("mobile.sell.pinSub", { amount })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

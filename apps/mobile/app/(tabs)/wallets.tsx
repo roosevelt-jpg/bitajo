@@ -15,7 +15,7 @@ export default function WalletsTab() {
   >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [seg, setSeg] = useState<"Assets" | "Fiat" | "Savings">("Assets");
+  const [seg, setSeg] = useState<"assets" | "fiat" | "savings">("assets");
 
   const refresh = useCallback(async () => {
     const id = getUserId();
@@ -29,7 +29,7 @@ export default function WalletsTab() {
       setBalances(data.balances);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load");
+      setError(err instanceof Error ? err.message : t("mobile.wallets.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -51,41 +51,52 @@ export default function WalletsTab() {
       </View>
 
       <View style={styles.total}>
-        <Muted>Total</Muted>
+        <Muted>{t("mobile.wallets.total")}</Muted>
         <Text style={styles.totalAmt}>
           ${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </Text>
         <View style={styles.split}>
           <View>
-            <Muted>Crypto</Muted>
+            <Muted>{t("mobile.wallets.crypto")}</Muted>
             <Text style={styles.splitAmt}>$3,894</Text>
           </View>
           <View>
-            <Muted>USD</Muted>
+            <Muted>{t("mobile.wallets.usd")}</Muted>
             <Text style={styles.splitAmt}>$391</Text>
           </View>
           <View>
-            <Muted>Naira</Muted>
+            <Muted>{t("mobile.wallets.naira")}</Muted>
             <Text style={styles.splitAmt}>₦184k</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.seg}>
-        {(["Assets", "Fiat", "Savings"] as const).map((s) => (
-          <Pill key={s} label={s} active={seg === s} onPress={() => setSeg(s)} />
+        {(
+          [
+            { id: "assets" as const, key: "mobile.wallets.seg.assets" },
+            { id: "fiat" as const, key: "mobile.wallets.seg.fiat" },
+            { id: "savings" as const, key: "mobile.wallets.seg.savings" },
+          ] as const
+        ).map((s) => (
+          <Pill
+            key={s.id}
+            label={t(s.key)}
+            active={seg === s.id}
+            onPress={() => setSeg(s.id)}
+          />
         ))}
       </View>
       <ErrorText>{error}</ErrorText>
       {loading ? <SkeletonList rows={4} /> : null}
 
-      {!loading && seg === "Savings" ? (
+      {!loading && seg === "savings" ? (
         <Pressable style={styles.link} onPress={() => router.push("/savings")}>
-          <Text style={styles.linkText}>Open savings</Text>
+          <Text style={styles.linkText}>{t("mobile.wallets.openSavings")}</Text>
         </Pressable>
       ) : null}
 
-      {!loading && seg === "Fiat" ? (
+      {!loading && seg === "fiat" ? (
         <>
           <ListItem
             icon={
@@ -93,8 +104,8 @@ export default function WalletsTab() {
                 <Text style={styles.mark}>$</Text>
               </View>
             }
-            title="USD"
-            subtitle="Receive account"
+            title={t("mobile.wallets.usd")}
+            subtitle={t("mobile.wallets.usd.sub")}
             right={<Text style={styles.amt}>$391.56</Text>}
             onPress={() => router.push("/usd")}
           />
@@ -105,14 +116,14 @@ export default function WalletsTab() {
               </View>
             }
             title="NGN"
-            subtitle="Naira wallet"
+            subtitle={t("mobile.wallets.ngn.sub")}
             right={<Text style={styles.amt}>₦184,250</Text>}
             onPress={() => router.push("/deposit")}
           />
         </>
       ) : null}
 
-      {!loading && seg === "Assets"
+      {!loading && seg === "assets"
         ? (balances.length
             ? balances.map((b) => {
                 const meta = MARKET_ASSETS.find((a) => a.symbol === b.assetCode);
