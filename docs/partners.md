@@ -7,7 +7,7 @@ Bitajo talks to banks, custodians, and card programs through `@bitajo/partners`.
 
 | Variable | Effect |
 |---|---|
-| `PARTNERS_MODE` | Global default: `mock` (ship default) or `live` |
+| `PARTNERS_MODE` | Global default: `mock` (ship default) or `live`. **Host env flag only** — do not store as an App Secret. |
 | `FIAT_ADAPTER_MODE` | Override NG/GH fiat only |
 | `CUSTODIAN_ADAPTER_MODE` | Override crypto custodian only |
 | `CARD_ADAPTER_MODE` | Override virtual-card program only |
