@@ -34,8 +34,8 @@ jobs:
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
 
-      - name: Build shared + db (emit types for workspace dependents)
-        run: pnpm --filter @bitajo/shared --filter @bitajo/db run build
+      - name: Build shared + partners + db (emit types for workspace dependents)
+        run: pnpm --filter @bitajo/shared --filter @bitajo/partners --filter @bitajo/db run build
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
 

@@ -13,7 +13,7 @@
     "dev:api": "pnpm --filter @bitajo/api dev",
     "dev:web": "pnpm --filter @bitajo/web dev",
     "lint": "pnpm -r run lint",
-    "typecheck": "pnpm --filter @bitajo/shared --filter @bitajo/db run build && pnpm -r run typecheck",
+    "typecheck": "pnpm --filter @bitajo/shared --filter @bitajo/partners --filter @bitajo/db run build && pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "test:ledger": "pnpm --filter @bitajo/api test -- ledger",
     "db:generate": "pnpm --filter @bitajo/db generate",
