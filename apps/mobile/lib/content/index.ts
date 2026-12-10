@@ -52,6 +52,10 @@ export function useAppConfig(): MobileAppConfig {
   return cache.config;
 }
 
+export function getAppConfig(): MobileAppConfig {
+  return cache.config;
+}
+
 export function getContentHash() {
   return cache.hash;
 }

@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { router } from "expo-router";
 import { bootstrapSession, establishSession } from "@/lib/session";
 import { unlockWithBiometrics } from "@/lib/biometrics";
-import { syncMobileContent, t } from "@/lib/content";
+import { getAppConfig, syncMobileContent, t } from "@/lib/content";
 import { BitajoMark } from "@/lib/Icon";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
@@ -12,7 +12,11 @@ export default function BootScreen() {
 
   useEffect(() => {
     void (async () => {
-      void syncMobileContent();
+      await syncMobileContent();
+      if (getAppConfig().maintenanceMode) {
+        router.replace("/maintenance");
+        return;
+      }
       try {
         const unlocked = await unlockWithBiometrics();
         if (unlocked) {

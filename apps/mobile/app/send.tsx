@@ -61,7 +61,7 @@ export default function SendScreen() {
         params: {
           title: "Sent!",
           body: `${amount} ${asset} to ${handle.trim()} · ${res.transfer.status}`,
-          receipt: "/history",
+          receipt: `/receipt/BTJ-${Date.now()}`,
         },
       });
     } catch (err) {

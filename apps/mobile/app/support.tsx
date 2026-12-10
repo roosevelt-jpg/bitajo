@@ -1,19 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
+import { useAppConfig } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
   Field,
+  Header,
+  ListItem,
   Muted,
   OkText,
+  Panel,
   PrimaryButton,
   Screen,
-  Title,
 } from "@/lib/ui";
-import { colors } from "@/lib/theme";
+import { colors, fonts, spacing } from "@/lib/theme";
 
 export default function SupportScreen() {
+  const config = useAppConfig();
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [tickets, setTickets] = useState<
@@ -60,8 +66,20 @@ export default function SupportScreen() {
 
   return (
     <Screen>
-      <Title>Support</Title>
-      <Muted>Open a ticket — agents follow up in ops.</Muted>
+      <Header title="Support" onBack={() => router.back()} />
+      <Panel soft>
+        <View style={styles.hoursRow}>
+          <View style={styles.hoursIc}>
+            <Icon name="chat" color={colors.brand} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.hoursTitle}>We're here</Text>
+            <Muted>{config.supportHours}</Muted>
+          </View>
+        </View>
+      </Panel>
+
+      <Text style={styles.section}>New ticket</Text>
       <Field value={subject} onChangeText={setSubject} placeholder="Subject" />
       <Field
         value={body}
@@ -77,17 +95,73 @@ export default function SupportScreen() {
         onPress={() => void create()}
       />
       <OkText>{message}</OkText>
+
+      {tickets.length ? <Text style={styles.section}>Your tickets</Text> : null}
       {tickets.map((t) => (
-        <View key={t.id} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <Text style={{ color: colors.text, fontWeight: "600" }}>
-            {t.subject} · {t.status}
-          </Text>
-          <Text style={{ color: colors.muted }}>
-            {new Date(t.createdAt).toLocaleString()}
-          </Text>
-        </View>
+        <ListItem
+          key={t.id}
+          icon={
+            <View style={styles.ticketIc}>
+              <Icon name="ticket" color={colors.ink} />
+            </View>
+          }
+          title={t.subject}
+          subtitle={`${t.status} · ${new Date(t.createdAt).toLocaleString()}`}
+        />
       ))}
       <ErrorText>{error}</ErrorText>
+
+      <Pressable style={styles.faq} onPress={() => router.push("/security")}>
+        <Icon name="help" color={colors.brand} />
+        <Text style={styles.faqText}>Security & FAQs</Text>
+        <Icon name="right" color={colors.muted} size={16} />
+      </Pressable>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hoursRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  hoursIc: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.brandSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hoursTitle: {
+    color: colors.ink,
+    fontWeight: "700",
+    fontFamily: fonts.textBold,
+    marginBottom: 2,
+  },
+  section: {
+    marginTop: spacing.sm,
+    color: colors.ink,
+    fontWeight: "700",
+    fontFamily: fonts.displaySemi,
+    fontSize: 16,
+  },
+  ticketIc: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  faq: {
+    marginTop: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 14,
+  },
+  faqText: {
+    flex: 1,
+    color: colors.ink,
+    fontFamily: fonts.textSemi,
+    fontWeight: "600",
+  },
+});

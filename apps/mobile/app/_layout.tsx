@@ -76,7 +76,11 @@ export default function RootLayout() {
         <Stack.Screen name="usd" options={{ title: "USD account" }} />
         <Stack.Screen name="kyc" options={{ title: "KYC", headerShown: false }} />
         <Stack.Screen name="security" options={{ title: "Security" }} />
-        <Stack.Screen name="support" options={{ title: "Support" }} />
+        <Stack.Screen name="support" options={{ title: "Support", headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="offline" options={{ headerShown: false }} />
+        <Stack.Screen name="maintenance" options={{ headerShown: false }} />
+        <Stack.Screen name="receipt/[ref]" options={{ headerShown: false }} />
         <Stack.Screen name="savings" options={{ title: "Savings" }} />
         <Stack.Screen name="referrals" options={{ title: "Referrals" }} />
         <Stack.Screen name="business" options={{ title: "Business" }} />

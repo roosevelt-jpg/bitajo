@@ -93,7 +93,11 @@ export default function ConvertScreen() {
       setQuote(summary);
       router.push({
         pathname: "/success",
-        params: { title: "Converted!", body: summary, receipt: "/history" },
+        params: {
+          title: "Converted!",
+          body: summary,
+          receipt: `/receipt/BTJ-${Date.now()}`,
+        },
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Convert failed");

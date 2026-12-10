@@ -95,7 +95,7 @@ export default function HomeTab() {
             <IconButton
               name="bell"
               badge
-              onPress={() => router.push("/history")}
+              onPress={() => router.push("/notifications")}
               accessibilityLabel="Notifications"
             />
           </View>
