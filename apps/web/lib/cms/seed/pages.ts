@@ -357,14 +357,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "white",
-          items: [
-            { iconKey: "user", title: "Account and verification", subtitle: "KYC tiers, BVN, limits" },
-            { iconKey: "swap", title: "Trading", subtitle: "Rates, networks, deposits" },
-            { iconKey: "send", title: "Withdrawals", subtitle: "Bank payouts, delays" },
-            { iconKey: "card", title: "Cards", subtitle: "Funding, declines, freeze" },
-            { iconKey: "gift", title: "Gift cards", subtitle: "Rates, rejections" },
-            { iconKey: "shield", title: "Security", subtitle: "2FA, PIN, lost phone" },
-          ],
+          fromCollection: true,
+          items: [],
         },
       },
       {
@@ -376,12 +370,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           background: "white",
           heading: null,
           body: null,
-          items: [
-            { question: "I sent crypto on the wrong network. What now?", answer: "Contact support with the transaction hash. Some networks can be recovered for a fee; others cannot." },
-            { question: "Why is my withdrawal pending?", answer: "Large or first-time withdrawals may be reviewed. You'll get a notification once it's approved, usually within 30 minutes." },
-            { question: "How do I raise my limits?", answer: "Go to Settings, then Verification, and complete the next tier." },
-            { question: "Can I reverse a transfer to the wrong bank account?", answer: "Bank transfers are final. Contact support right away and we'll ask the receiving bank to return it." },
-          ],
+          fromCollection: "all",
+          items: [],
         },
       },
     ],

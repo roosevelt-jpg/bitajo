@@ -178,27 +178,8 @@ export const HOME_PAGE: CmsPage = {
         heading: "Questions people ask first.",
         body: "More in the help centre.",
         helpHref: "/help",
-        items: [
-          {
-            question: "How long does a naira payout take?",
-            answer:
-              "Most payouts reach Nigerian banks in about 5 minutes. Some banks take up to 30 minutes at busy times.",
-          },
-          {
-            question: "What do I need to verify my account?",
-            answer:
-              "Your BVN or NIN, a government ID and a selfie. Higher limits ask for proof of address.",
-          },
-          {
-            question: "What are the fees?",
-            answer:
-              "Trades include a small spread shown in the rate. Network fees for crypto withdrawals are shown before you confirm. See pricing.",
-          },
-          {
-            question: "Which networks do you support for USDT?",
-            answer: "TRC20, ERC20, BEP20 and Solana. Always match the network when sending.",
-          },
-        ],
+        fromCollection: "home",
+        items: [],
       },
     },
   ],

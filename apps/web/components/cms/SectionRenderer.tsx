@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/load";
+import { loadFaqItems, loadHelpCategoryItems, SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/load";
 import type { CmsSection } from "@/lib/cms/types";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
 import { RateCalculator } from "./RateCalculator";
@@ -468,7 +468,16 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         </div>
       );
 
-    case "faqList":
+    case "faqList": {
+      const inline = (d.items as Array<{ question: string; answer: string }> | undefined) ?? [];
+      const fromCollection = d.fromCollection;
+      const collectionItems =
+        fromCollection === "home"
+          ? loadFaqItems({ homeOnly: true })
+          : fromCollection
+            ? loadFaqItems()
+            : [];
+      const faqItems = collectionItems.length > 0 ? collectionItems : inline;
       return (
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap grid2" style={{ gap: 48 }}>
@@ -482,7 +491,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               ) : null}
             </div>
             <div className="faq">
-              {(d.items as Array<{ question: string; answer: string }>).map((item, i) => (
+              {faqItems.map((item, i) => (
                 <details key={item.question} open={i === 0}>
                   <summary>{item.question}</summary>
                   <p>{item.answer}</p>
@@ -492,6 +501,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
           </div>
         </div>
       );
+    }
 
     case "pageHeader":
       return (
@@ -665,14 +675,17 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       );
     }
 
-    case "helpCategories":
+    case "helpCategories": {
+      const inline =
+        (d.items as Array<{ iconKey: string; title: string; subtitle: string }> | undefined) ??
+        [];
+      const helpItems =
+        d.fromCollection || inline.length === 0 ? loadHelpCategoryItems() : inline;
       return (
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap">
             <div className="grid3">
-              {(
-                d.items as Array<{ iconKey: string; title: string; subtitle: string }>
-              ).map((item) => (
+              {helpItems.map((item) => (
                 <Link className="hublink" href="/help" key={item.title}>
                   <Icon name={item.iconKey} />
                   <span>
@@ -685,6 +698,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
           </div>
         </div>
       );
+    }
 
     case "contactForm":
       return (

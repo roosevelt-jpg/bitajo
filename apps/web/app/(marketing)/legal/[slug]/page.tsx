@@ -63,6 +63,12 @@ export default async function LegalDocPage({
           </div>
           <article className="legal">
             <h2 style={{ marginBottom: 12 }}>{doc.title}</h2>
+            {"version" in doc && doc.version ? (
+              <p className="small muted" style={{ marginBottom: 16 }}>
+                Version {doc.version}
+                {"effectiveAt" in doc && doc.effectiveAt ? ` · effective ${doc.effectiveAt}` : ""}
+              </p>
+            ) : null}
             {doc.sections.map((s) => (
               <div key={s.heading}>
                 <h3>{s.heading}</h3>

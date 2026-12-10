@@ -1,3 +1,9 @@
+import {
+  getLegalDoc,
+  listFaqs,
+  listHelpCategories,
+  listLegalDocs,
+} from "./collections-store";
 import { DEFAULT_GLOBALS } from "./globals";
 import { getStoredGlobals, getStoredPage, listStoredPages } from "./file-store";
 import { LEGAL_DOCS, SEED_PAGES } from "./seed/pages";
@@ -83,11 +89,43 @@ export function loadGlobals(): CmsGlobals {
 }
 
 export function loadLegal(slug: string) {
-  return LEGAL_DOCS[slug] ?? null;
+  const fromCollection = getLegalDoc(slug);
+  if (fromCollection && fromCollection.status === "PUBLISHED") {
+    return {
+      slug: fromCollection.slug,
+      title: fromCollection.title,
+      sections: fromCollection.sections,
+      version: fromCollection.version,
+      effectiveAt: fromCollection.effectiveAt,
+    };
+  }
+  const seed = LEGAL_DOCS[slug];
+  return seed
+    ? { slug: seed.slug, title: seed.title, sections: seed.sections }
+    : null;
 }
 
 export function listLegal() {
+  const docs = listLegalDocs().filter((d) => d.status === "PUBLISHED");
+  if (docs.length > 0) {
+    return docs.map((d) => ({ slug: d.slug, title: d.title }));
+  }
   return Object.values(LEGAL_DOCS).map((d) => ({ slug: d.slug, title: d.title }));
+}
+
+export function loadFaqItems(opts?: { homeOnly?: boolean }) {
+  return listFaqs({ homeOnly: opts?.homeOnly, visibleOnly: true }).map((f) => ({
+    question: f.question,
+    answer: f.answer,
+  }));
+}
+
+export function loadHelpCategoryItems() {
+  return listHelpCategories().map((c) => ({
+    iconKey: c.iconKey,
+    title: c.title,
+    subtitle: c.subtitle,
+  }));
 }
 
 /** Sample FX used by ticker/calculator until live pricing API is wired. */

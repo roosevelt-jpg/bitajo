@@ -24,6 +24,7 @@ const SECTIONS = [
   { href: "/ops", title: "Live ops console", body: "Full interactive console in the app shell." },
   { href: "/admin/content", title: "CMS pages", body: "Marketing drafts, publish, revisions." },
   { href: "/admin/content/globals", title: "CMS globals", body: "Header, announcement, footer, store links." },
+  { href: "/admin/content/collections", title: "CMS collections", body: "FAQs, help topics, and legal documents." },
 ];
 
 export default function AdminOpsHub() {
