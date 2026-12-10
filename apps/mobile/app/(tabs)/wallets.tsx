@@ -6,13 +6,14 @@ import { MARKET_ASSETS } from "@/lib/assets";
 import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
-import { ErrorText, IconButton, ListItem, Muted, Pill } from "@/lib/ui";
+import { ErrorText, IconButton, ListItem, Muted, Pill, SkeletonList } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 export default function WalletsTab() {
   const [balances, setBalances] = useState<
     Array<{ assetCode: string; available: number; isForeignFiat?: boolean }>
   >([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [seg, setSeg] = useState<"Assets" | "Fiat" | "Savings">("Assets");
 
@@ -22,12 +23,15 @@ export default function WalletsTab() {
       router.replace("/login");
       return;
     }
+    setLoading(true);
     try {
       const data = await mobileApi.balances(id);
       setBalances(data.balances);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -73,14 +77,15 @@ export default function WalletsTab() {
         ))}
       </View>
       <ErrorText>{error}</ErrorText>
+      {loading ? <SkeletonList rows={4} /> : null}
 
-      {seg === "Savings" ? (
+      {!loading && seg === "Savings" ? (
         <Pressable style={styles.link} onPress={() => router.push("/savings")}>
           <Text style={styles.linkText}>Open savings</Text>
         </Pressable>
       ) : null}
 
-      {seg === "Fiat" ? (
+      {!loading && seg === "Fiat" ? (
         <>
           <ListItem
             icon={
@@ -107,7 +112,7 @@ export default function WalletsTab() {
         </>
       ) : null}
 
-      {seg === "Assets"
+      {!loading && seg === "Assets"
         ? (balances.length
             ? balances.map((b) => {
                 const meta = MARKET_ASSETS.find((a) => a.symbol === b.assetCode);

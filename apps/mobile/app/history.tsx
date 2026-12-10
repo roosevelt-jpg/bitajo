@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { CmsImage } from "@/lib/CmsImage";
 import { getUserId } from "@/lib/session";
 import { t } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
@@ -13,6 +14,7 @@ import {
   ListItem,
   Muted,
   Pill,
+  SkeletonList,
 } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
@@ -96,14 +98,17 @@ const DEMO: Row[] = [
 
 export default function HistoryScreen() {
   const [items, setItems] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("All");
   const [q, setQ] = useState("");
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
+    setLoading(true);
     if (!userId) {
       setItems(DEMO);
+      setLoading(false);
       return;
     }
     try {
@@ -135,6 +140,8 @@ export default function HistoryScreen() {
     } catch (err) {
       setItems(DEMO);
       setError(err instanceof Error ? err.message : "History failed");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -166,51 +173,60 @@ export default function HistoryScreen() {
       <Header
         title={t("mobile.history.title")}
         onBack={() => router.back()}
-        right={
-          <Icon name="filter" color={colors.ink} />
-        }
+        right={<Icon name="filter" color={colors.ink} />}
       />
-      <Field value={q} onChangeText={setQ} placeholder="Search" autoCapitalize="none" />
+      <Field
+        value={q}
+        onChangeText={setQ}
+        placeholder={t("mobile.history.search")}
+        autoCapitalize="none"
+      />
       <View style={styles.chips}>
         {["All", "Trades", "Transfers", "Cards", "Bills"].map((f) => (
           <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
         ))}
       </View>
-      {groups.map(([group, rows]) => (
-        <View key={group} style={{ gap: 4 }}>
-          <Muted>{group}</Muted>
-          {rows.map((item) => (
-            <ListItem
-              key={item.id}
-              icon={
-                <View style={styles.ic}>
-                  <Icon name={item.icon} color={colors.ink} />
-                </View>
-              }
-              title={item.title}
-              subtitle={item.subtitle}
-              right={
-                <Text
-                  style={[
-                    styles.amount,
-                    item.tone === "up" && { color: colors.up },
-                    item.tone === "down" && { color: colors.down },
-                  ]}
-                >
-                  {item.amount}
-                </Text>
-              }
-              onPress={() => router.push(item.href as never)}
-            />
-          ))}
+      {loading ? <SkeletonList rows={5} /> : null}
+      {!loading
+        ? groups.map(([group, rows]) => (
+            <View key={group} style={{ gap: 4 }}>
+              <Muted>{group}</Muted>
+              {rows.map((item) => (
+                <ListItem
+                  key={item.id}
+                  icon={
+                    <View style={styles.ic}>
+                      <Icon name={item.icon} color={colors.ink} />
+                    </View>
+                  }
+                  title={item.title}
+                  subtitle={item.subtitle}
+                  right={
+                    <Text
+                      style={[
+                        styles.amount,
+                        item.tone === "up" && { color: colors.up },
+                        item.tone === "down" && { color: colors.down },
+                      ]}
+                    >
+                      {item.amount}
+                    </Text>
+                  }
+                  onPress={() => router.push(item.href as never)}
+                />
+              ))}
+            </View>
+          ))
+        : null}
+      {!loading && filtered.length === 0 ? (
+        <View style={styles.empty}>
+          <CmsImage k="mobile.empty.history" height={120} />
+          <EmptyState
+            icon="list"
+            title={t("mobile.history.empty.title")}
+            body={t("mobile.history.empty.body")}
+          />
         </View>
-      ))}
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon="list"
-          title="No activity yet"
-          body="Trades, transfers, and bills will show up here."
-        />
       ) : null}
       <ErrorText>{error}</ErrorText>
     </ScrollView>
@@ -233,4 +249,5 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontFamily: fonts.textBold,
   },
+  empty: { alignItems: "center", gap: spacing.sm, paddingTop: spacing.md },
 });

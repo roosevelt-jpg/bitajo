@@ -120,7 +120,42 @@ export const DEFAULT_STRINGS: Record<string, string> = {
   "mobile.convert.title": "Convert",
   "mobile.send.title": "Send",
   "mobile.history.title": "History",
+  "mobile.history.search": "Search",
+  "mobile.history.empty.title": "No activity yet",
+  "mobile.history.empty.body": "Trades, transfers, and bills will show up here.",
   "mobile.offline.retry": "Try again",
+  "mobile.onboarding.continue": "Continue",
+  "mobile.onboarding.start": "Get started",
+  "mobile.onboarding.skip": "Skip",
+  "mobile.buy.title": "Buy crypto",
+  "mobile.buy.youPay": "You pay",
+  "mobile.buy.youGet": "You get",
+  "mobile.buy.review": "Review",
+  "mobile.buy.rate": "Rate",
+  "mobile.buy.fee": "Fee",
+  "mobile.buy.feeIncluded": "Included",
+  "mobile.buy.quoteExpires": "Quote expires",
+  "mobile.sell.title": "Sell crypto",
+  "mobile.sell.youSell": "You sell",
+  "mobile.sell.youReceive": "You receive",
+  "mobile.sell.payout": "Pay out to",
+  "mobile.sell.cta": "Sell {amount} USDT",
+  "mobile.swap.title": "Swap",
+  "mobile.swap.from": "From",
+  "mobile.swap.to": "To",
+  "mobile.swap.cta": "Swap now",
+  "mobile.send.bank.title": "Bank transfer",
+  "mobile.send.bank.bank": "Bank",
+  "mobile.send.bank.account": "Account number",
+  "mobile.send.bank.amount": "Amount",
+  "mobile.send.bank.narration": "What's it for?",
+  "mobile.send.bank.save": "Save beneficiary",
+  "mobile.send.bank.resolving": "Looking up account…",
+  "mobile.send.bank.youSend": "You send",
+  "mobile.send.bank.arrives": "Arrives",
+  "mobile.send.tag.title": "Send to @tag",
+  "mobile.send.tag.verified": "Verified",
+  "mobile.chip.max": "Max",
 };
 
 export const DEFAULT_QUICK_ACTIONS: QuickAction[] = [
@@ -232,4 +267,4 @@ export const DEFAULT_MEDIA: Record<string, MediaAsset> = {
   "coin.ETH": { alt: "ETH", width: 40, height: 40 },
 };
 
-export const CONTENT_HASH = "bundled-v3";
+export const CONTENT_HASH = "bundled-v4";

@@ -51,10 +51,34 @@ export function t(key: string, vars?: Record<string, string | number>): string {
   );
 }
 
+const FLAG_BY_ROUTE: Record<string, string> = {
+  "/buy": "buy",
+  "/sell": "sell",
+  "/swap": "swap",
+  "/gift-cards": "giftcards",
+  "/giftcards": "giftcards",
+  "/bills": "bills",
+  "/savings": "savings",
+  "/paylinks": "paylinks",
+  "/card-create": "cards",
+  "/cards": "cards",
+};
+
 export function useQuickActions(placement: QuickAction["placement"]): QuickAction[] {
+  const flags = cache.config.featureFlags;
   return cache.quickActions
     .filter((a) => a.placement === placement && a.visible)
+    .filter((a) => {
+      const flag = FLAG_BY_ROUTE[a.route];
+      if (!flag) return true;
+      return flags[flag] !== false;
+    })
     .sort((a, b) => a.order - b.order);
+}
+
+/** True when a product surface is enabled in AppConfig. */
+export function isFeatureEnabled(flag: string): boolean {
+  return cache.config.featureFlags[flag] !== false;
 }
 
 export function useOnboarding(): OnboardingSlide[] {

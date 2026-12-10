@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Avatar } from "@/lib/ui";
 import { Icon } from "@/lib/Icon";
@@ -77,7 +78,7 @@ export default function SendTagScreen() {
 
   return (
     <Screen>
-      <Header title="Send to @tag" onBack={() => router.back()} />
+      <Header title={t("mobile.send.tag.title")} onBack={() => router.back()} />
       <View style={styles.tagRow}>
         <Text style={styles.addon}>@</Text>
         <Field
@@ -95,7 +96,7 @@ export default function SendTagScreen() {
             <Text style={styles.name}>{resolved.name}</Text>
             <View style={styles.verified}>
               <Icon name="check" size={14} color={colors.up} />
-              <Text style={styles.verifiedText}>Verified</Text>
+              <Text style={styles.verifiedText}>{t("mobile.send.tag.verified")}</Text>
             </View>
           </View>
         </Panel>

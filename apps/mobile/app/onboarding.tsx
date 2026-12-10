@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CmsImage } from "@/lib/CmsImage";
-import { useOnboarding } from "@/lib/content";
+import { t, useOnboarding } from "@/lib/content";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 export default function OnboardingScreen() {
@@ -36,11 +36,13 @@ export default function OnboardingScreen() {
       <View style={styles.foot}>
         <Pressable style={styles.primary} onPress={next}>
           <Text style={styles.primaryText}>
-            {i < slides.length - 1 ? "Continue" : "Get started"}
+            {i < slides.length - 1
+              ? t("mobile.onboarding.continue")
+              : t("mobile.onboarding.start")}
           </Text>
         </Pressable>
         <Pressable onPress={() => router.replace("/welcome")}>
-          <Text style={styles.skip}>Skip</Text>
+          <Text style={styles.skip}>{t("mobile.onboarding.skip")}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { isFeatureEnabled, t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { AmountBox, AssetSelect, Chips, Header, Panel, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
@@ -21,6 +22,10 @@ export default function BuyScreen() {
   const get = payNum / RATE;
 
   useEffect(() => {
+    if (!isFeatureEnabled("buy")) router.replace("/(tabs)");
+  }, []);
+
+  useEffect(() => {
     const id = setInterval(() => setSeconds((s) => (s <= 1 ? 28 : s - 1)), 1000);
     return () => clearInterval(id);
   }, []);
@@ -31,10 +36,10 @@ export default function BuyScreen() {
 
   return (
     <Screen>
-      <Header title="Buy crypto" onBack={() => router.back()} />
+      <Header title={t("mobile.buy.title")} onBack={() => router.back()} />
       <AssetSelect assets={ASSETS} value={asset} onChange={setAsset} />
       <AmountBox
-        label="You pay"
+        label={t("mobile.buy.youPay")}
         prefix="₦"
         value={pay}
         onChangeText={setPay}
@@ -47,7 +52,7 @@ export default function BuyScreen() {
           { id: "25", label: "25%" },
           { id: "50", label: "50%" },
           { id: "75", label: "75%" },
-          { id: "100", label: "Max" },
+          { id: "100", label: t("mobile.chip.max") },
         ]}
         value={
           payNum === Math.round((BALANCE * 25) / 100)
@@ -67,14 +72,18 @@ export default function BuyScreen() {
           <Icon name="swap" color={colors.ink} />
         </View>
       </View>
-      <AmountBox label="You get" value={get.toFixed(2)} suffix={asset} />
+      <AmountBox label={t("mobile.buy.youGet")} value={get.toFixed(2)} suffix={asset} />
       <Panel soft>
-        <Row label="Rate" value={`1 ${asset} = ₦${RATE.toLocaleString()}`} />
-        <Row label="Fee" value="Included" />
-        <Row label="Quote expires" value={`0:${String(seconds).padStart(2, "0")}`} up />
+        <Row label={t("mobile.buy.rate")} value={`1 ${asset} = ₦${RATE.toLocaleString()}`} />
+        <Row label={t("mobile.buy.fee")} value={t("mobile.buy.feeIncluded")} />
+        <Row
+          label={t("mobile.buy.quoteExpires")}
+          value={`0:${String(seconds).padStart(2, "0")}`}
+          up
+        />
       </Panel>
       <PrimaryButton
-        label="Review"
+        label={t("mobile.buy.review")}
         onPress={() =>
           router.push({
             pathname: "/buy-review",

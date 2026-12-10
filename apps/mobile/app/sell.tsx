@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { isFeatureEnabled, t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import {
   AmountBox,
@@ -22,6 +23,10 @@ export default function SellScreen() {
   const [seconds, setSeconds] = useState(28);
   const [pinOpen, setPinOpen] = useState(false);
   const receive = useMemo(() => (Number(amount) || 0) * RATE, [amount]);
+
+  useEffect(() => {
+    if (!isFeatureEnabled("sell")) router.replace("/(tabs)");
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setSeconds((s) => (s <= 1 ? 28 : s - 1)), 1000);
@@ -46,9 +51,9 @@ export default function SellScreen() {
 
   return (
     <Screen>
-      <Header title="Sell crypto" onBack={() => router.back()} />
+      <Header title={t("mobile.sell.title")} onBack={() => router.back()} />
       <AmountBox
-        label="You sell"
+        label={t("mobile.sell.youSell")}
         value={amount}
         onChangeText={setAmount}
         suffix="USDT"
@@ -59,7 +64,7 @@ export default function SellScreen() {
           { id: "25", label: "25%" },
           { id: "50", label: "50%" },
           { id: "75", label: "75%" },
-          { id: "100", label: "Max" },
+          { id: "100", label: t("mobile.chip.max") },
         ]}
         value={
           Number(amount) === Math.round((AVAILABLE * 25) / 100)
@@ -75,12 +80,12 @@ export default function SellScreen() {
         onChange={(id) => setPct(Number(id))}
       />
       <AmountBox
-        label="You receive"
+        label={t("mobile.sell.youReceive")}
         value={receive.toLocaleString(undefined, { maximumFractionDigits: 0 })}
         prefix="₦"
         suffix="NGN"
       />
-      <Muted>Pay out to</Muted>
+      <Muted>{t("mobile.sell.payout")}</Muted>
       <Pressable
         style={[styles.choice, payout === "bank" && styles.choiceOn]}
         onPress={() => setPayout("bank")}
@@ -94,14 +99,21 @@ export default function SellScreen() {
         <Text style={styles.choiceT}>Naira wallet (instant)</Text>
       </Pressable>
       <Panel soft>
-        <Row label="Rate" value={`₦${RATE.toLocaleString()} / USDT`} />
-        <Row label="Arrives" value="About 5 min" />
-        <Row label="Quote expires" value={`0:${String(seconds).padStart(2, "0")}`} up />
+        <Row label={t("mobile.buy.rate")} value={`₦${RATE.toLocaleString()} / USDT`} />
+        <Row label={t("mobile.send.bank.arrives")} value="About 5 min" />
+        <Row
+          label={t("mobile.buy.quoteExpires")}
+          value={`0:${String(seconds).padStart(2, "0")}`}
+          up
+        />
       </Panel>
-      <PrimaryButton label={`Sell ${amount || "0"} USDT`} onPress={() => setPinOpen(true)} />
+      <PrimaryButton
+        label={t("mobile.sell.cta", { amount: amount || "0" })}
+        onPress={() => setPinOpen(true)}
+      />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
+        title={t("mobile.pin.confirmTitle")}
         subtitle={`Sell ${amount} USDT`}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}

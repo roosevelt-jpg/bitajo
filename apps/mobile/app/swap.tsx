@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { isFeatureEnabled, t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { PinConfirmSheet } from "@/lib/pin";
 import {
@@ -31,6 +32,10 @@ export default function SwapScreen() {
   const to = (Number(from) || 0) * (fromAsset === "BTC" ? BTC_USDT : 3200);
 
   useEffect(() => {
+    if (!isFeatureEnabled("swap")) router.replace("/(tabs)");
+  }, []);
+
+  useEffect(() => {
     const id = setInterval(() => setSeconds((s) => (s <= 1 ? 28 : s - 1)), 1000);
     return () => clearInterval(id);
   }, []);
@@ -54,7 +59,7 @@ export default function SwapScreen() {
 
   return (
     <Screen>
-      <Header title="Swap" onBack={() => router.back()} />
+      <Header title={t("mobile.swap.title")} onBack={() => router.back()} />
       <AssetSelect
         assets={ASSETS}
         value={fromAsset}
@@ -64,7 +69,7 @@ export default function SwapScreen() {
         }}
       />
       <AmountBox
-        label="From"
+        label={t("mobile.swap.from")}
         value={from}
         onChangeText={setFrom}
         suffix={fromAsset}
@@ -75,7 +80,7 @@ export default function SwapScreen() {
           { id: "25", label: "25%" },
           { id: "50", label: "50%" },
           { id: "75", label: "75%" },
-          { id: "100", label: "Max" },
+          { id: "100", label: t("mobile.chip.max") },
         ]}
         onChange={(id) => setPct(Number(id))}
       />
@@ -84,21 +89,25 @@ export default function SwapScreen() {
           <Icon name="swap" color={colors.ink} />
         </View>
       </View>
-      <AmountBox label="To" value={to.toFixed(2)} suffix={toAsset} />
+      <AmountBox label={t("mobile.swap.to")} value={to.toFixed(2)} suffix={toAsset} />
       <Panel soft>
         <Row
-          label="Rate"
+          label={t("mobile.buy.rate")}
           value={`1 ${fromAsset} = ${
             fromAsset === "BTC" ? BTC_USDT.toLocaleString() : "3,200"
           } ${toAsset}`}
         />
-        <Row label="Fee" value="Included" />
-        <Row label="Quote expires" value={`0:${String(seconds).padStart(2, "0")}`} up />
+        <Row label={t("mobile.buy.fee")} value={t("mobile.buy.feeIncluded")} />
+        <Row
+          label={t("mobile.buy.quoteExpires")}
+          value={`0:${String(seconds).padStart(2, "0")}`}
+          up
+        />
       </Panel>
-      <PrimaryButton label="Swap now" onPress={() => setPinOpen(true)} />
+      <PrimaryButton label={t("mobile.swap.cta")} onPress={() => setPinOpen(true)} />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
+        title={t("mobile.pin.confirmTitle")}
         subtitle={`Swap ${fromAsset} → ${toAsset}`}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
