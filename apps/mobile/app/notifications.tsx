@@ -1,11 +1,19 @@
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
 import { Header, ListItem, Pill } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 
-const SAMPLE: Array<{
+const FILTERS = [
+  { id: "All", key: "mobile.notifications.filter.all" },
+  { id: "Transactions", key: "mobile.notifications.filter.tx" },
+  { id: "Security", key: "mobile.notifications.filter.security" },
+  { id: "Offers", key: "mobile.notifications.filter.offers" },
+] as const;
+
+function sampleRows(): Array<{
   id: string;
   icon: IconName;
   title: string;
@@ -13,64 +21,72 @@ const SAMPLE: Array<{
   tone?: "up" | "warn";
   filter: string;
   href: string;
-}> = [
-  {
-    id: "1",
-    icon: "check",
-    title: "₦792,610 paid to GTBank",
-    subtitle: "9 min ago",
-    tone: "up",
-    filter: "Transactions",
-    href: "/receipt/BTJ-24D9-7781",
-  },
-  {
-    id: "2",
-    icon: "receive",
-    title: "You received 0.0021 BTC",
-    subtitle: "2 h ago",
-    filter: "Transactions",
-    href: "/receipt/BTJ-BTC-0914",
-  },
-  {
-    id: "3",
-    icon: "shield",
-    title: "New login on Chrome",
-    subtitle: "Yesterday · Not you?",
-    tone: "warn",
-    filter: "Security",
-    href: "/security",
-  },
-  {
-    id: "4",
-    icon: "gift",
-    title: "Gift card approved",
-    subtitle: "Dec 7",
-    filter: "Offers",
-    href: "/giftcards/trade/GC-4471",
-  },
-  {
-    id: "5",
-    icon: "trend",
-    title: "BTC passed $95,000",
-    subtitle: "Dec 6",
-    filter: "Offers",
-    href: "/markets",
-  },
-];
+}> {
+  return [
+    {
+      id: "1",
+      icon: "check",
+      title: t("mobile.notifications.demo.paid"),
+      subtitle: t("mobile.notifications.demo.paid.sub"),
+      tone: "up",
+      filter: "Transactions",
+      href: "/receipt/BTJ-24D9-7781",
+    },
+    {
+      id: "2",
+      icon: "receive",
+      title: t("mobile.notifications.demo.btc"),
+      subtitle: t("mobile.notifications.demo.btc.sub"),
+      filter: "Transactions",
+      href: "/receipt/BTJ-BTC-0914",
+    },
+    {
+      id: "3",
+      icon: "shield",
+      title: t("mobile.notifications.demo.login"),
+      subtitle: t("mobile.notifications.demo.login.sub"),
+      tone: "warn",
+      filter: "Security",
+      href: "/security",
+    },
+    {
+      id: "4",
+      icon: "gift",
+      title: t("mobile.notifications.demo.gc"),
+      subtitle: t("mobile.notifications.demo.gc.sub"),
+      filter: "Offers",
+      href: "/giftcards/trade/GC-4471",
+    },
+    {
+      id: "5",
+      icon: "trend",
+      title: t("mobile.notifications.demo.btcPrice"),
+      subtitle: t("mobile.notifications.demo.btcPrice.sub"),
+      filter: "Offers",
+      href: "/markets",
+    },
+  ];
+}
 
 export default function NotificationsScreen() {
   const [filter, setFilter] = useState("All");
+  const sample = useMemo(() => sampleRows(), []);
   const rows = useMemo(
-    () => SAMPLE.filter((n) => filter === "All" || n.filter === filter),
-    [filter],
+    () => sample.filter((n) => filter === "All" || n.filter === filter),
+    [filter, sample],
   );
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
-      <Header title="Notifications" onBack={() => router.back()} />
+      <Header title={t("mobile.notifications.title")} onBack={() => router.back()} />
       <View style={styles.chips}>
-        {["All", "Transactions", "Security", "Offers"].map((f) => (
-          <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
+        {FILTERS.map((f) => (
+          <Pill
+            key={f.id}
+            label={t(f.key)}
+            active={filter === f.id}
+            onPress={() => setFilter(f.id)}
+          />
         ))}
       </View>
       {rows.map((n) => (

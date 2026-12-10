@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
 import {
@@ -37,9 +38,9 @@ export default function UsdScreen() {
     try {
       const res = await mobileApi.ensureUsdAccount(userId);
       setDetails(res);
-      setMessage("Receive account ready");
+      setMessage(t("mobile.usd.ready"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "USD account failed");
+      setError(err instanceof Error ? err.message : t("mobile.usd.failed"));
     } finally {
       setBusy(false);
     }
@@ -62,7 +63,7 @@ export default function UsdScreen() {
       });
       setMessage(`Inbound ${res.deposit.id} · ${res.deposit.status}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Simulate failed");
+      setError(err instanceof Error ? err.message : t("mobile.usd.simFailed"));
     } finally {
       setBusy(false);
     }
@@ -70,7 +71,7 @@ export default function UsdScreen() {
 
   return (
     <Screen>
-      <Header title="USD account" onBack={() => router.back()} />
+      <Header title={t("mobile.usd.title")} onBack={() => router.back()} />
       {details ? (
         <Panel
           style={{
@@ -80,19 +81,21 @@ export default function UsdScreen() {
           }}
         >
           <View>
-            <Text style={styles.smallOnBrand}>Available</Text>
+            <Text style={styles.smallOnBrand}>{t("mobile.usd.available")}</Text>
             <Text style={styles.bigOnBrand}>$391.56</Text>
           </View>
           <View style={styles.divider} />
-          <Kv label="Holder" value={details.accountName} />
-          <Kv label="Account no." value={details.accountNumber} />
-          <Kv label="ACH routing" value={details.routingNumber} />
-          <Kv label="Wire routing" value={details.routingNumber} />
-          {details.swiftCode ? <Kv label="SWIFT" value={details.swiftCode} /> : null}
-          <Kv label="Bank" value={details.bankName} />
+          <Kv label={t("mobile.usd.holder")} value={details.accountName} />
+          <Kv label={t("mobile.usd.accountNo")} value={details.accountNumber} />
+          <Kv label={t("mobile.usd.ach")} value={details.routingNumber} />
+          <Kv label={t("mobile.usd.wire")} value={details.routingNumber} />
+          {details.swiftCode ? (
+            <Kv label={t("mobile.usd.swift")} value={details.swiftCode} />
+          ) : null}
+          <Kv label={t("mobile.usd.bank")} value={details.bankName} />
         </Panel>
       ) : (
-        <Muted>Loading receive account…</Muted>
+        <Muted>{t("mobile.usd.loading")}</Muted>
       )}
       {details ? (
         <View style={{ flexDirection: "row", gap: 10 }}>
@@ -101,23 +104,31 @@ export default function UsdScreen() {
             onPress={() => setMessage(`Ready · ${details.accountNumber}`)}
           >
             <Icon name="copy" size={16} color={colors.ink} />
-            <Text style={styles.ghostText}>Copy all</Text>
+            <Text style={styles.ghostText}>{t("mobile.usd.copyAll")}</Text>
           </Pressable>
           <Pressable style={styles.primaryBtn} onPress={() => router.push("/sell")}>
-            <Text style={styles.primaryText}>To naira</Text>
+            <Text style={styles.primaryText}>{t("mobile.usd.toNaira")}</Text>
           </Pressable>
         </View>
       ) : null}
-      <PrimaryButton label="Refresh account" busy={busy} onPress={() => void ensure()} />
+      <PrimaryButton
+        label={t("mobile.usd.refresh")}
+        busy={busy}
+        onPress={() => void ensure()}
+      />
 
-      <Muted>Sandbox: simulate inbound USD</Muted>
+      <Muted>{t("mobile.usd.sandbox")}</Muted>
       <Field
         keyboardType="decimal-pad"
         value={simAmount}
         onChangeText={setSimAmount}
-        placeholder="USD amount"
+        placeholder={t("mobile.usd.amountPh")}
       />
-      <PrimaryButton label="Simulate inbound" busy={busy} onPress={() => void simulate()} />
+      <PrimaryButton
+        label={t("mobile.usd.simulate")}
+        busy={busy}
+        onPress={() => void simulate()}
+      />
 
       <OkText>{message}</OkText>
       <ErrorText>{error}</ErrorText>

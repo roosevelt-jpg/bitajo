@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
 import { PinConfirmSheet } from "@/lib/pin";
@@ -53,7 +54,7 @@ export default function GiftcardSellScreen() {
         },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Submit failed");
+      setError(err instanceof Error ? err.message : t("mobile.giftcards.sell.failed"));
     } finally {
       setBusy(false);
     }
@@ -67,30 +68,37 @@ export default function GiftcardSellScreen() {
           <Pill key={c} label={c} active={country === c} onPress={() => setCountry(c)} />
         ))}
       </View>
-      <Muted>{`Country: ${country} · E-code`}</Muted>
+      <Muted>{t("mobile.giftcards.sell.country", { country })}</Muted>
       <Field
         value={face}
         onChangeText={setFace}
         keyboardType="decimal-pad"
-        placeholder="Card value"
+        placeholder={t("mobile.giftcards.sell.value")}
       />
       <Field
         value={code}
         onChangeText={setCode}
         autoCapitalize="characters"
-        placeholder="XXXX-XXXXXX-XXXX"
+        placeholder={t("mobile.giftcards.sell.code")}
       />
       <View style={styles.drop}>
         <Icon name="camera" size={28} color={colors.muted} />
-        <Text style={styles.dropT}>Add card photos</Text>
-        <Muted>Front and back</Muted>
+        <Text style={styles.dropT}>{t("mobile.giftcards.sell.photos")}</Text>
+        <Muted>{t("mobile.giftcards.sell.photos.sub")}</Muted>
       </View>
       <Panel soft>
-        <Row label="Rate" value={`₦${RATE.toLocaleString()} / $`} />
-        <Row label="You get" value={`₦${get.toLocaleString()}`} big />
+        <Row
+          label={t("mobile.giftcards.sell.rate")}
+          value={`₦${RATE.toLocaleString()} / $`}
+        />
+        <Row
+          label={t("mobile.giftcards.sell.youGet")}
+          value={`₦${get.toLocaleString()}`}
+          big
+        />
       </Panel>
       <PrimaryButton
-        label="Submit card"
+        label={t("mobile.giftcards.sell.submit")}
         busy={busy}
         disabled={!Number(face)}
         onPress={() => setPinOpen(true)}
@@ -98,8 +106,8 @@ export default function GiftcardSellScreen() {
       <ErrorText>{error}</ErrorText>
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Sell ${name} $${face}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.giftcards.sell.pinSub", { brand: name, amount: face })}
         onCancel={() => setPinOpen(false)}
         onConfirm={(pin) => void submit(pin)}
       />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
 import { PinConfirmSheet } from "@/lib/pin";
@@ -53,13 +54,13 @@ export default function SendCryptoScreen() {
       router.replace({
         pathname: "/success",
         params: {
-          title: "Crypto sent",
+          title: t("mobile.send.crypto.success"),
           body: `${theyGet} ${asset} · ${res.withdrawal.status}`,
           receipt: `/receipt/BTJ-${Date.now()}`,
         },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Send failed");
+      setError(err instanceof Error ? err.message : t("mobile.send.crypto.failed"));
     } finally {
       setBusy(false);
     }
@@ -67,10 +68,10 @@ export default function SendCryptoScreen() {
 
   return (
     <Screen>
-      <Header title="Send crypto" onBack={() => router.back()} />
+      <Header title={t("mobile.send.crypto.title")} onBack={() => router.back()} />
       <View style={styles.g2}>
         <View style={{ flex: 1 }}>
-          <Muted>Asset</Muted>
+          <Muted>{t("mobile.send.crypto.asset")}</Muted>
           {ASSETS.map((a) => (
             <Pressable
               key={a}
@@ -82,7 +83,7 @@ export default function SendCryptoScreen() {
           ))}
         </View>
         <View style={{ flex: 1 }}>
-          <Muted>Network</Muted>
+          <Muted>{t("mobile.send.crypto.network")}</Muted>
           {NETWORKS.map((n) => (
             <Pressable
               key={n}
@@ -94,14 +95,14 @@ export default function SendCryptoScreen() {
           ))}
         </View>
       </View>
-      <Muted>Address</Muted>
+      <Muted>{t("mobile.send.crypto.address")}</Muted>
       <View style={styles.addrRow}>
         <Field
           value={address}
           onChangeText={setAddress}
           autoCapitalize="none"
           style={{ flex: 1, borderWidth: 0 }}
-          placeholder="Wallet address"
+          placeholder={t("mobile.send.crypto.addressPh")}
         />
         <Pressable style={styles.scan} onPress={() => router.push("/scan")} accessibilityLabel="Scan">
           <Icon name="qr" color={colors.ink} />
@@ -111,18 +112,15 @@ export default function SendCryptoScreen() {
         value={amount}
         onChangeText={setAmount}
         keyboardType="decimal-pad"
-        placeholder="Amount"
+        placeholder={t("mobile.send.crypto.amount")}
       />
-      <Banner
-        title="Wrong-network transfers may be lost."
-        tone="warn"
-      />
+      <Banner title={t("mobile.send.crypto.warn")} tone="warn" />
       <Panel soft>
-        <Row label="Network fee" value={`${fee} ${asset}`} />
-        <Row label="They get" value={`${theyGet} ${asset}`} />
+        <Row label={t("mobile.send.crypto.fee")} value={`${fee} ${asset}`} />
+        <Row label={t("mobile.send.crypto.theyGet")} value={`${theyGet} ${asset}`} />
       </Panel>
       <PrimaryButton
-        label="Send"
+        label={t("mobile.send.crypto.cta")}
         busy={busy}
         disabled={!address.trim() || sendAmt <= 0}
         onPress={() => setPinOpen(true)}
@@ -130,8 +128,12 @@ export default function SendCryptoScreen() {
       <ErrorText>{error}</ErrorText>
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Send ${sendAmt} ${asset} via ${network}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.send.crypto.pinSub", {
+          amount: sendAmt,
+          asset,
+          network,
+        })}
         onCancel={() => setPinOpen(false)}
         onConfirm={(pin) => void send(pin)}
       />

@@ -1,33 +1,34 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
 import { Header } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
-const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
-  { href: "/add-money", label: "Add money", icon: "plus" },
-  { href: "/buy", label: "Buy", icon: "plus" },
-  { href: "/sell", label: "Sell", icon: "minus" },
-  { href: "/swap", label: "Swap", icon: "swap" },
-  { href: "/send", label: "Send", icon: "send" },
-  { href: "/send-crypto", label: "Crypto out", icon: "send" },
-  { href: "/gift-cards", label: "Gift cards", icon: "gift" },
-  { href: "/bills", label: "Bills", icon: "bolt" },
-  { href: "/savings", label: "Savings", icon: "piggy" },
-  { href: "/paylinks", label: "Pay links", icon: "link" },
-  { href: "/markets", label: "Markets", icon: "trend" },
-  { href: "/usd", label: "USD account", icon: "building" },
-  { href: "/referrals", label: "Rewards", icon: "star" },
-  { href: "/history", label: "History", icon: "list" },
-  { href: "/scan", label: "Scan to pay", icon: "qr" },
-  { href: "/support", label: "Support", icon: "chat" },
-  { href: "/settings", label: "Settings", icon: "gear" },
+const ITEMS: Array<{ href: string; labelKey: string; icon: IconName }> = [
+  { href: "/add-money", labelKey: "mobile.more.svc.add", icon: "plus" },
+  { href: "/buy", labelKey: "mobile.more.svc.buy", icon: "plus" },
+  { href: "/sell", labelKey: "mobile.more.svc.sell", icon: "minus" },
+  { href: "/swap", labelKey: "mobile.more.svc.swap", icon: "swap" },
+  { href: "/send", labelKey: "mobile.more.svc.send", icon: "send" },
+  { href: "/send-crypto", labelKey: "mobile.more.svc.crypto", icon: "send" },
+  { href: "/gift-cards", labelKey: "mobile.more.svc.giftcards", icon: "gift" },
+  { href: "/bills", labelKey: "mobile.more.svc.bills", icon: "bolt" },
+  { href: "/savings", labelKey: "mobile.more.svc.savings", icon: "piggy" },
+  { href: "/paylinks", labelKey: "mobile.more.svc.paylinks", icon: "link" },
+  { href: "/markets", labelKey: "mobile.more.svc.markets", icon: "trend" },
+  { href: "/usd", labelKey: "mobile.more.svc.usd", icon: "building" },
+  { href: "/referrals", labelKey: "mobile.more.svc.rewards", icon: "star" },
+  { href: "/history", labelKey: "mobile.more.svc.history", icon: "list" },
+  { href: "/scan", labelKey: "mobile.more.svc.scan", icon: "qr" },
+  { href: "/support", labelKey: "mobile.more.svc.support", icon: "chat" },
+  { href: "/settings", labelKey: "mobile.more.svc.settings", icon: "gear" },
 ];
 
 export default function MoreServicesScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
-      <Header title="More" onBack={() => router.back()} />
+      <Header title={t("mobile.more.title")} onBack={() => router.back()} />
       <View style={styles.grid}>
         {ITEMS.map((item) => (
           <Pressable
@@ -38,7 +39,7 @@ export default function MoreServicesScreen() {
             <View style={styles.ic}>
               <Icon name={item.icon} color={colors.ink} />
             </View>
-            <Text style={styles.label}>{item.label}</Text>
+            <Text style={styles.label}>{t(item.labelKey)}</Text>
           </Pressable>
         ))}
       </View>
