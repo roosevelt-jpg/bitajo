@@ -235,6 +235,37 @@ export const DEFAULT_STRINGS: Record<string, string> = {
   "mobile.signup.gh": "Ghana · +233",
   "mobile.bills.saved.mtn": "My MTN line",
   "mobile.bills.saved.meter": "Home meter",
+  "mobile.send.option.tag": "To a BITAJO user",
+  "mobile.send.option.tag.sub": "Free and instant with @tag",
+  "mobile.send.option.bank": "To a bank account",
+  "mobile.send.option.bank.sub": "Any Nigerian bank · ₦50",
+  "mobile.send.option.crypto": "To a crypto wallet",
+  "mobile.send.option.crypto.sub": "Network fee applies",
+  "mobile.send.recent": "Recent",
+  "mobile.notif.title": "Know the moment money lands",
+  "mobile.notif.lead": "Get alerts for deposits, payouts, logins and price moves.",
+  "mobile.notif.allow": "Allow notifications",
+  "mobile.notif.later": "Maybe later",
+  "mobile.forgot.title": "Reset password",
+  "mobile.forgot.lead": "We'll send a code to your email.",
+  "mobile.forgot.warn": "Withdrawals pause for 24 hours after a reset.",
+  "mobile.forgot.send": "Send code",
+  "mobile.forgot.sent": "Check your inbox for a reset code.",
+  "mobile.forgot.back": "Back to sign in",
+  "mobile.support.demo.agent1": "Hi Ada, how can we help?",
+  "mobile.support.demo.me1": "My Amazon card trade is still pending.",
+  "mobile.support.demo.agent2":
+    "Trade GC-4471 is with a reviewer. You'll be paid within 10 minutes.",
+  "mobile.security.device.phone": "iPhone 15",
+  "mobile.security.device.phone.sub": "Lagos · this device",
+  "mobile.security.device.web": "Chrome on Windows",
+  "mobile.security.device.web.sub": "Lagos · yesterday",
+  "mobile.kyc.step.bvn": "BVN matched",
+  "mobile.kyc.step.id": "ID uploaded",
+  "mobile.kyc.step.face": "Face match",
+  "mobile.kyc.step.face.sub": "In review",
+  "mobile.security.bio.unavailable": "Biometrics unavailable on this device",
+  "mobile.security.bio.failed": "Biometrics failed",
 };
 
 export const DEFAULT_QUICK_ACTIONS: QuickAction[] = [
@@ -346,4 +377,4 @@ export const DEFAULT_MEDIA: Record<string, MediaAsset> = {
   "coin.ETH": { alt: "ETH", width: 40, height: 40 },
 };
 
-export const CONTENT_HASH = "bundled-v6";
+export const CONTENT_HASH = "bundled-v7";

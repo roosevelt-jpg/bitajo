@@ -16,23 +16,13 @@ import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 type Msg = { id: string; from: "agent" | "me"; text: string };
 
-const STARTER: Msg[] = [
-  { id: "1", from: "agent", text: "Hi Ada, how can we help?" },
-  {
-    id: "2",
-    from: "me",
-    text: "My Amazon card trade is still pending.",
-  },
-  {
-    id: "3",
-    from: "agent",
-    text: "Trade GC-4471 is with a reviewer. You'll be paid within 10 minutes.",
-  },
-];
-
 export default function SupportScreen() {
   const config = useAppConfig();
-  const [msgs, setMsgs] = useState<Msg[]>(STARTER);
+  const [msgs, setMsgs] = useState<Msg[]>(() => [
+    { id: "1", from: "agent", text: t("mobile.support.demo.agent1") },
+    { id: "2", from: "me", text: t("mobile.support.demo.me1") },
+    { id: "3", from: "agent", text: t("mobile.support.demo.agent2") },
+  ]);
   const [draft, setDraft] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const chips = [

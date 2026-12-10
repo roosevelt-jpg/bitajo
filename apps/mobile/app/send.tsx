@@ -1,26 +1,32 @@
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
 import { Avatar, Header, ListItem, Screen } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
-const OPTIONS: Array<{ href: string; title: string; sub: string; icon: IconName }> = [
+const OPTIONS: Array<{
+  href: string;
+  titleKey: string;
+  subKey: string;
+  icon: IconName;
+}> = [
   {
     href: "/send-tag",
-    title: "To a BITAJO user",
-    sub: "Free and instant with @tag",
+    titleKey: "mobile.send.option.tag",
+    subKey: "mobile.send.option.tag.sub",
     icon: "users",
   },
   {
     href: "/send-bank",
-    title: "To a bank account",
-    sub: "Any Nigerian bank · ₦50",
+    titleKey: "mobile.send.option.bank",
+    subKey: "mobile.send.option.bank.sub",
     icon: "building",
   },
   {
     href: "/send-crypto",
-    title: "To a crypto wallet",
-    sub: "Network fee applies",
+    titleKey: "mobile.send.option.crypto",
+    subKey: "mobile.send.option.crypto.sub",
     icon: "wallet",
   },
 ];
@@ -30,7 +36,7 @@ const RECENT = ["CN", "KA", "TB", "IB"];
 export default function SendHubScreen() {
   return (
     <Screen>
-      <Header title="Send" onBack={() => router.back()} />
+      <Header title={t("mobile.send.title")} onBack={() => router.back()} />
       {OPTIONS.map((o) => (
         <ListItem
           key={o.href}
@@ -39,13 +45,13 @@ export default function SendHubScreen() {
               <Icon name={o.icon} color={colors.ink} />
             </View>
           }
-          title={o.title}
-          subtitle={o.sub}
+          title={t(o.titleKey)}
+          subtitle={t(o.subKey)}
           right={<Icon name="right" color={colors.muted} size={16} />}
           onPress={() => router.push(o.href as never)}
         />
       ))}
-      <Text style={styles.h3}>Recent</Text>
+      <Text style={styles.h3}>{t("mobile.send.recent")}</Text>
       <View style={styles.recent}>
         {RECENT.map((r) => (
           <ListItem

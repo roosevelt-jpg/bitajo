@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { registerForPushNotificationsAsync } from "@/lib/push";
 import { Icon } from "@/lib/Icon";
 import { Button, Muted, Screen, Title } from "@/lib/ui";
@@ -21,12 +22,17 @@ export default function NotifPermissionScreen() {
         <View style={styles.stamp}>
           <Icon name="bell" size={40} color={colors.brand} />
         </View>
-        <Title>Know the moment money lands</Title>
-        <Muted>Get alerts for deposits, payouts, logins and price moves.</Muted>
+        <Title>{t("mobile.notif.title")}</Title>
+        <Muted>{t("mobile.notif.lead")}</Muted>
       </View>
-      <Button label="Allow notifications" onPress={() => void allow()} variant="primary" block />
       <Button
-        label="Maybe later"
+        label={t("mobile.notif.allow")}
+        onPress={() => void allow()}
+        variant="primary"
+        block
+      />
+      <Button
+        label={t("mobile.notif.later")}
         onPress={() => router.replace("/profile-setup")}
         variant="ghost"
         block

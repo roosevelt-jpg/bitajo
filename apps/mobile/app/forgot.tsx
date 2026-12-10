@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { Field, Header, Muted, OkText, PrimaryButton, Screen, Title } from "@/lib/ui";
 import { colors, radius, spacing } from "@/lib/theme";
@@ -21,23 +22,26 @@ export default function ForgotScreen() {
   return (
     <Screen>
       <Header title="" onBack={() => router.back()} />
-      <Title>Reset password</Title>
-      <Muted>We'll send a code to your email.</Muted>
+      <Title>{t("mobile.forgot.title")}</Title>
+      <Muted>{t("mobile.forgot.lead")}</Muted>
       <Field
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         keyboardType="email-address"
-        placeholder="Email"
+        placeholder={t("mobile.login.email")}
       />
       <View style={styles.warn}>
         <Icon name="alert" color={colors.warn} size={16} />
-        <Muted>Withdrawals pause for 24 hours after a reset.</Muted>
+        <Muted>{t("mobile.forgot.warn")}</Muted>
       </View>
-      <PrimaryButton label="Send code" busy={busy} onPress={send} />
-      <OkText>{sent ? "Check your inbox for a reset code." : null}</OkText>
+      <PrimaryButton label={t("mobile.forgot.send")} busy={busy} onPress={send} />
+      <OkText>{sent ? t("mobile.forgot.sent") : null}</OkText>
       {sent ? (
-        <PrimaryButton label="Back to sign in" onPress={() => router.replace("/login")} />
+        <PrimaryButton
+          label={t("mobile.forgot.back")}
+          onPress={() => router.replace("/login")}
+        />
       ) : null}
     </Screen>
   );

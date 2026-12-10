@@ -17,9 +17,13 @@ export default function KycPendingScreen() {
         <Panel soft style={styles.timeline}>
           <Timeline
             steps={[
-              { label: "BVN matched", done: true },
-              { label: "ID uploaded", done: true },
-              { label: "Face match", pending: true, sub: "In review" },
+              { label: t("mobile.kyc.step.bvn"), done: true },
+              { label: t("mobile.kyc.step.id"), done: true },
+              {
+                label: t("mobile.kyc.step.face"),
+                pending: true,
+                sub: t("mobile.kyc.step.face.sub"),
+              },
             ]}
           />
         </Panel>

@@ -61,7 +61,7 @@ export default function SecurityScreen() {
     try {
       if (next) {
         if (!bioAvail) {
-          setError("Biometrics unavailable on this device");
+          setError(t("mobile.security.bio.unavailable"));
           return;
         }
         await enableBiometricUnlock();
@@ -71,7 +71,9 @@ export default function SecurityScreen() {
       }
       setFaceId(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Biometrics failed");
+      setError(
+        err instanceof Error ? err.message : t("mobile.security.bio.failed"),
+      );
     }
   }
 
@@ -118,8 +120,8 @@ export default function SecurityScreen() {
               <Icon name="phone" color={colors.ink} />
             </View>
           }
-          title="iPhone 15"
-          subtitle="Lagos · this device"
+          title={t("mobile.security.device.phone")}
+          subtitle={t("mobile.security.device.phone.sub")}
           right={
             <View style={styles.pill}>
               <Text style={styles.pillT}>{t("mobile.security.active")}</Text>
@@ -132,8 +134,8 @@ export default function SecurityScreen() {
               <Icon name="globe" color={colors.ink} />
             </View>
           }
-          title="Chrome on Windows"
-          subtitle="Lagos · yesterday"
+          title={t("mobile.security.device.web")}
+          subtitle={t("mobile.security.device.web.sub")}
           right={
             <Pressable
               onPress={() => {
