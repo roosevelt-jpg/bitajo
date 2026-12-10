@@ -8,14 +8,16 @@ import { endSession, getUserId } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
 
 const LINKS = [
-  { href: "/kyc", title: "KYC", sub: "Verify identity for higher limits", icon: "id" as const },
+  { href: "/personal", title: "Personal details", sub: "Name, email, phone, @tag", icon: "user" as const },
+  { href: "/kyc", title: "Verification", sub: "KYC tiers and limits", icon: "id" as const },
+  { href: "/banks", title: "Bank accounts", sub: "Payout destinations", icon: "building" as const },
   { href: "/security", title: "Security", sub: "PIN, TOTP, biometrics", icon: "shield" as const },
-  { href: "/savings", title: "Savings", sub: "Pause, run, unlock auto plans", icon: "piggy" as const },
+  { href: "/notif-settings", title: "Notifications", sub: "Deposits, logins, prices", icon: "bell" as const },
   { href: "/referrals", title: "Rewards", sub: "Invite friends, earn $5 each", icon: "star" as const },
   { href: "/paylinks", title: "Pay links", sub: "Create and share payment links", icon: "link" as const },
-  { href: "/business", title: "Business", sub: "Orgs, KYB, API keys, webhooks", icon: "building" as const },
-  { href: "/ops", title: "Ops", sub: "Staff flags, fraud queue, screening", icon: "gear" as const },
-  { href: "/support", title: "Support", sub: "Tickets & help", icon: "chat" as const },
+  { href: "/savings", title: "Savings", sub: "Vaults and auto plans", icon: "piggy" as const },
+  { href: "/support", title: "Help and support", sub: "Tickets & hours", icon: "help" as const },
+  { href: "/legal", title: "Legal", sub: "Terms, privacy, licences", icon: "file" as const },
   { href: "/settings", title: "Settings", sub: "Country, app & session", icon: "gear" as const },
 ] as const;
 

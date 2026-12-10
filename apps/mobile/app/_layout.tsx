@@ -61,6 +61,7 @@ export default function RootLayout() {
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: "Sign in" }} />
+        <Stack.Screen name="forgot" options={{ headerShown: false }} />
         <Stack.Screen name="signup" options={{ title: "Create account", headerShown: false }} />
         <Stack.Screen name="create-pin" options={{ headerShown: false }} />
         <Stack.Screen name="biometrics" options={{ headerShown: false }} />
@@ -73,6 +74,10 @@ export default function RootLayout() {
         <Stack.Screen name="send" options={{ title: "Send", headerShown: false }} />
         <Stack.Screen name="success" options={{ headerShown: false }} />
         <Stack.Screen name="crypto-withdraw" options={{ title: "Crypto out" }} />
+        <Stack.Screen name="scan" options={{ headerShown: false }} />
+        <Stack.Screen name="receive/[symbol]" options={{ headerShown: false }} />
+        <Stack.Screen name="asset/[symbol]" options={{ headerShown: false }} />
+        <Stack.Screen name="markets" options={{ headerShown: false }} />
         <Stack.Screen name="history" options={{ title: "History" }} />
         <Stack.Screen name="cards" options={{ title: "Cards" }} />
         <Stack.Screen name="bills" options={{ title: "Bills" }} />
@@ -80,6 +85,10 @@ export default function RootLayout() {
         <Stack.Screen name="usd" options={{ title: "USD account" }} />
         <Stack.Screen name="kyc" options={{ title: "KYC", headerShown: false }} />
         <Stack.Screen name="security" options={{ title: "Security" }} />
+        <Stack.Screen name="personal" options={{ headerShown: false }} />
+        <Stack.Screen name="banks" options={{ headerShown: false }} />
+        <Stack.Screen name="notif-settings" options={{ headerShown: false }} />
+        <Stack.Screen name="legal" options={{ headerShown: false }} />
         <Stack.Screen name="support" options={{ title: "Support", headerShown: false }} />
         <Stack.Screen name="notifications" options={{ headerShown: false }} />
         <Stack.Screen name="offline" options={{ headerShown: false }} />

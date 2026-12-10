@@ -91,7 +91,7 @@ export default function HomeTab() {
             </View>
           </View>
           <View style={styles.topActions}>
-            <IconButton name="qr" onPress={() => router.push("/deposit")} accessibilityLabel="Scan" />
+            <IconButton name="qr" onPress={() => router.push("/scan")} accessibilityLabel="Scan" />
             <IconButton
               name="bell"
               badge

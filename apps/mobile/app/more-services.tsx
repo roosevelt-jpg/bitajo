@@ -14,11 +14,13 @@ const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/bills", label: "Bills", icon: "bolt" },
   { href: "/savings", label: "Savings", icon: "piggy" },
   { href: "/paylinks", label: "Pay links", icon: "link" },
+  { href: "/markets", label: "Markets", icon: "trend" },
   { href: "/usd", label: "USD account", icon: "building" },
   { href: "/referrals", label: "Rewards", icon: "star" },
-  { href: "/support", label: "Support", icon: "chat" },
   { href: "/history", label: "History", icon: "list" },
-  { href: "/notifications", label: "Alerts", icon: "bell" },
+  { href: "/scan", label: "Scan to pay", icon: "qr" },
+  { href: "/support", label: "Support", icon: "chat" },
+  { href: "/settings", label: "Settings", icon: "gear" },
 ];
 
 export default function MoreServicesScreen() {
