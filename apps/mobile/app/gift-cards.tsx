@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { useBanner } from "@/lib/content";
+import { isFeatureEnabled, t, useBanner } from "@/lib/content";
 import {
   Banner,
   Field,
@@ -27,9 +27,13 @@ export default function GiftCardsScreen() {
   const banner = useBanner("mobile.giftcards");
   const list = BRANDS.filter((b) => b.name.toLowerCase().includes(q.trim().toLowerCase()));
 
+  useEffect(() => {
+    if (!isFeatureEnabled("giftcards")) router.replace("/(tabs)");
+  }, []);
+
   return (
     <Screen>
-      <Header title="Sell gift cards" onBack={() => router.back()} />
+      <Header title={t("mobile.giftcards.title")} onBack={() => router.back()} />
       {banner ? (
         <Banner
           title={banner.title}
@@ -41,7 +45,7 @@ export default function GiftCardsScreen() {
       <Field
         value={q}
         onChangeText={setQ}
-        placeholder="Search cards"
+        placeholder={t("mobile.giftcards.search")}
         autoCapitalize="none"
       />
       <View style={styles.grid}>
@@ -57,13 +61,13 @@ export default function GiftCardsScreen() {
             }
           >
             <Text style={styles.name}>{b.name}</Text>
-            <Text style={styles.sub}>From ₦1,000/$</Text>
+            <Text style={styles.sub}>{t("mobile.giftcards.from")}</Text>
           </Pressable>
         ))}
       </View>
-      {list.length === 0 ? <Muted>No brands match that search.</Muted> : null}
+      {list.length === 0 ? <Muted>{t("mobile.giftcards.empty")}</Muted> : null}
       <Pressable onPress={() => router.push("/giftcards/trade/GC-4471")}>
-        <Muted>View sample trade status</Muted>
+        <Muted>{t("mobile.giftcards.sample")}</Muted>
       </Pressable>
     </Screen>
   );

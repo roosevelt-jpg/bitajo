@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
-import { Icon } from "@/lib/Icon";
+import { Icon, type IconName } from "@/lib/Icon";
 import { Avatar, Muted, PrimaryButton, Switch, Title } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { endSession, getUserId } from "@/lib/session";
@@ -14,20 +14,81 @@ import {
   setColorScheme,
   subscribeTheme,
 } from "@/lib/theme-mode";
+import { installedAppVersion } from "@/lib/version";
 
-const LINKS = [
-  { href: "/personal", title: "Personal details", sub: "Name, email, phone, @tag", icon: "user" as const },
-  { href: "/kyc-intro", title: "Verification", sub: "KYC tiers and limits", icon: "id" as const },
-  { href: "/banks", title: "Bank accounts", sub: "Payout destinations", icon: "building" as const },
-  { href: "/security", title: "Security", sub: "PIN, TOTP, biometrics", icon: "shield" as const },
-  { href: "/notif-settings", title: "Notifications", sub: "Deposits, logins, prices", icon: "bell" as const },
-  { href: "/referrals", title: "Rewards", sub: "Invite friends, earn $5 each", icon: "star" as const },
-  { href: "/paylinks", title: "Pay links", sub: "Create and share payment links", icon: "link" as const },
-  { href: "/savings", title: "Savings", sub: "Vaults and auto plans", icon: "piggy" as const },
-  { href: "/support", title: "Help and support", sub: "Tickets & hours", icon: "help" as const },
-  { href: "/legal", title: "Legal", sub: "Terms, privacy, licences", icon: "file" as const },
-  { href: "/settings", title: "Settings", sub: "Country, app & session", icon: "gear" as const },
-] as const;
+const LINKS: Array<{
+  href: string;
+  titleKey: string;
+  subKey: string;
+  icon: IconName;
+}> = [
+  {
+    href: "/personal",
+    titleKey: "mobile.me.link.personal",
+    subKey: "mobile.me.link.personal.sub",
+    icon: "user",
+  },
+  {
+    href: "/kyc-intro",
+    titleKey: "mobile.me.link.kyc",
+    subKey: "mobile.me.link.kyc.sub",
+    icon: "id",
+  },
+  {
+    href: "/banks",
+    titleKey: "mobile.me.link.banks",
+    subKey: "mobile.me.link.banks.sub",
+    icon: "building",
+  },
+  {
+    href: "/security",
+    titleKey: "mobile.me.link.security",
+    subKey: "mobile.me.link.security.sub",
+    icon: "shield",
+  },
+  {
+    href: "/notif-settings",
+    titleKey: "mobile.me.link.notifs",
+    subKey: "mobile.me.link.notifs.sub",
+    icon: "bell",
+  },
+  {
+    href: "/referrals",
+    titleKey: "mobile.me.link.rewards",
+    subKey: "mobile.me.link.rewards.sub",
+    icon: "star",
+  },
+  {
+    href: "/paylinks",
+    titleKey: "mobile.me.link.paylinks",
+    subKey: "mobile.me.link.paylinks.sub",
+    icon: "link",
+  },
+  {
+    href: "/savings",
+    titleKey: "mobile.me.link.savings",
+    subKey: "mobile.me.link.savings.sub",
+    icon: "piggy",
+  },
+  {
+    href: "/support",
+    titleKey: "mobile.me.link.support",
+    subKey: "mobile.me.link.support.sub",
+    icon: "help",
+  },
+  {
+    href: "/legal",
+    titleKey: "mobile.me.link.legal",
+    subKey: "mobile.me.link.legal.sub",
+    icon: "file",
+  },
+  {
+    href: "/settings",
+    titleKey: "mobile.me.link.settings",
+    subKey: "mobile.me.link.settings.sub",
+    icon: "gear",
+  },
+];
 
 export default function MeTab() {
   const [, setTick] = useState(0);
@@ -55,7 +116,6 @@ export default function MeTab() {
   async function toggleDark(next: boolean) {
     await setColorScheme(next ? "dark" : "light");
     setDark(next);
-    // Remount tab tree so StyleSheets pick up mutated tokens.
     router.replace("/(tabs)/me");
   }
 
@@ -64,7 +124,7 @@ export default function MeTab() {
       <View style={styles.head}>
         <Avatar initials="AO" size={64} />
         <Title>{t("mobile.me.title")}</Title>
-        <Muted>Identity, security, and account tools.</Muted>
+        <Muted>{t("mobile.me.lead")}</Muted>
       </View>
       {LINKS.map((l) => (
         <Pressable key={l.href} style={styles.card} onPress={() => router.push(l.href)}>
@@ -72,18 +132,18 @@ export default function MeTab() {
             <Icon name={l.icon} color={colors.ink} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>{l.title}</Text>
-            <Text style={styles.cardSub}>{l.sub}</Text>
+            <Text style={styles.cardTitle}>{t(l.titleKey)}</Text>
+            <Text style={styles.cardSub}>{t(l.subKey)}</Text>
           </View>
           <Icon name="right" color={colors.muted} />
         </Pressable>
       ))}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Dark mode</Text>
+        <Text style={styles.cardTitle}>{t("mobile.me.dark")}</Text>
         <Switch value={dark || getColorScheme() === "dark"} onChange={(v) => void toggleDark(v)} />
       </View>
-      <PrimaryButton label="Sign out" onPress={() => void logout()} />
-      <Muted>Version 1.0.0</Muted>
+      <PrimaryButton label={t("mobile.me.signOut")} onPress={() => void logout()} />
+      <Muted>{`Version ${installedAppVersion()}`}</Muted>
     </ScrollView>
   );
 }

@@ -76,7 +76,7 @@ export default function LoginScreen() {
         value={password}
         onChangeText={setPassword}
       />
-      <GhostButton label="Forgot password?" onPress={() => router.push("/forgot")} />
+      <GhostButton label={t("mobile.login.forgot")} onPress={() => router.push("/forgot")} />
       <Field
         keyboardType="number-pad"
         placeholder={t("mobile.login.totp")}
