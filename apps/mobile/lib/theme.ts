@@ -42,7 +42,8 @@ export const dark = {
   warnSoft: "#3a2a10",
 } as const;
 
-export type ThemeColors = typeof light;
+/** Mutable string palette so light/dark can share one `colors` object. */
+export type ThemeColors = { -readonly [K in keyof typeof light]: string };
 
 /** Active palette — light matches the prototype default. */
 export const colors: ThemeColors & {

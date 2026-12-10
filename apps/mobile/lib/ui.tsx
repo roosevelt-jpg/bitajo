@@ -355,6 +355,176 @@ export function Banner({
   return <Pressable onPress={onPress}>{content}</Pressable>;
 }
 
+export function Coin({
+  mark,
+  color,
+  size = 40,
+}: {
+  mark: string;
+  color: string;
+  size?: number;
+}) {
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: color,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text style={{ color: "#fff", fontWeight: "800", fontFamily: fonts.textBold, fontSize: size * 0.4 }}>
+        {mark.slice(0, 2)}
+      </Text>
+    </View>
+  );
+}
+
+export function Segmented({
+  options,
+  value,
+  onChange,
+}: {
+  options: string[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <View style={styles.seg}>
+      {options.map((o) => (
+        <Pressable
+          key={o}
+          onPress={() => onChange(o)}
+          style={[styles.segBtn, value === o && styles.segOn]}
+        >
+          <Text style={[styles.segText, value === o && { color: colors.brand }]}>{o}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export function AmountBox({
+  label,
+  value,
+  onChangeText,
+  suffix,
+  hint,
+  prefix,
+  keyboardType = "decimal-pad",
+}: {
+  label: string;
+  value: string;
+  onChangeText?: (v: string) => void;
+  suffix?: string;
+  hint?: string;
+  prefix?: string;
+  keyboardType?: TextInputProps["keyboardType"];
+}) {
+  return (
+    <View style={[styles.panel, { backgroundColor: colors.surface, borderWidth: 0, gap: 6 }]}>
+      <Text style={{ color: colors.muted, fontFamily: fonts.text }}>{label}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        {prefix ? (
+          <Text style={{ fontSize: 28, fontWeight: "800", color: colors.ink, fontFamily: fonts.displayExtra }}>
+            {prefix}
+          </Text>
+        ) : null}
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          editable={Boolean(onChangeText)}
+          keyboardType={keyboardType}
+          placeholderTextColor={colors.muted}
+          style={{
+            flex: 1,
+            fontSize: 28,
+            fontWeight: "800",
+            color: colors.ink,
+            fontFamily: fonts.displayExtra,
+            padding: 0,
+          }}
+        />
+        {suffix ? (
+          <Text style={{ color: colors.muted, fontWeight: "700", fontFamily: fonts.textBold }}>{suffix}</Text>
+        ) : null}
+      </View>
+      {hint ? <Text style={{ color: colors.muted, fontFamily: fonts.text, fontSize: 12 }}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+export function Timeline({
+  steps,
+}: {
+  steps: Array<{ label: string; done?: boolean; pending?: boolean; sub?: string }>;
+}) {
+  return (
+    <View style={{ gap: 2 }}>
+      {steps.map((s) => (
+        <View key={s.label} style={styles.timelineRow}>
+          <View
+            style={[
+              styles.timelineDot,
+              s.done
+                ? { backgroundColor: colors.upSoft }
+                : s.pending
+                  ? { backgroundColor: colors.surface2, borderWidth: 2, borderColor: colors.brand }
+                  : { backgroundColor: colors.surface2, borderWidth: 2, borderColor: colors.line },
+            ]}
+          >
+            {s.done ? <Icon name="check" size={14} color={colors.up} /> : null}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.ink, fontWeight: "700", fontFamily: fonts.textBold }}>{s.label}</Text>
+            {s.sub ? <Text style={{ color: colors.muted, fontFamily: fonts.text, fontSize: 12 }}>{s.sub}</Text> : null}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function ReceiptStub({
+  title,
+  amount,
+  status,
+  rows,
+}: {
+  title: string;
+  amount: string;
+  status?: string;
+  rows: Array<{ label: string; value: string }>;
+}) {
+  return (
+    <View style={styles.stub}>
+      <View style={styles.stubTop}>
+        <View style={styles.stubStamp}>
+          <Icon name="check" color={colors.up} size={28} />
+        </View>
+        <Text style={{ color: colors.muted, fontFamily: fonts.text }}>{title}</Text>
+        <Text style={styles.stubAmt}>{amount}</Text>
+        {status ? (
+          <View style={styles.stubPill}>
+            <Text style={styles.stubPillT}>{status}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.stubPerf} />
+      <View style={{ padding: spacing.lg, gap: 2 }}>
+        {rows.map((r) => (
+          <View key={r.label} style={styles.stubRow}>
+            <Text style={{ color: colors.muted, fontFamily: fonts.text }}>{r.label}</Text>
+            <Text style={{ color: colors.ink, fontWeight: "700", fontFamily: fonts.textSemi }}>{r.value}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export function EmptyState({
   icon = "list",
   title,
@@ -610,5 +780,69 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontFamily: fonts.textSemi,
     fontWeight: "600",
+  },
+  seg: { flexDirection: "row", flexWrap: "wrap", gap: 6, alignSelf: "flex-start" },
+  segBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+  },
+  segOn: { backgroundColor: colors.brandSoft },
+  segText: { color: colors.muted, fontFamily: fonts.textSemi, fontWeight: "600" },
+  timelineRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+    paddingVertical: 10,
+  },
+  timelineDot: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stub: {
+    backgroundColor: colors.bg,
+    borderRadius: radius.lg,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  stubTop: { alignItems: "center", gap: 8, padding: spacing.lg },
+  stubStamp: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.upSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stubAmt: {
+    fontSize: 32,
+    fontWeight: "800",
+    color: colors.ink,
+    fontFamily: fonts.displayExtra,
+  },
+  stubPill: {
+    backgroundColor: colors.upSoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  stubPillT: { color: colors.up, fontWeight: "700", fontFamily: fonts.textBold, fontSize: 12 },
+  stubPerf: {
+    borderStyle: "dashed",
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginHorizontal: spacing.md,
+  },
+  stubRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
   },
 });

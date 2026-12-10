@@ -6,12 +6,13 @@ import { StatusMessage } from "@/components/ui";
 import { cmsFetch } from "@/lib/cms/cms-fetch";
 import type {
   MobileAppConfig,
+  MobileBanner,
   MobileCmsState,
   MobileOnboardingSlide,
   MobileQuickAction,
 } from "@/lib/cms/mobile-store";
 
-type Tab = "strings" | "onboarding" | "actions" | "config";
+type Tab = "strings" | "onboarding" | "actions" | "banners" | "config";
 
 type StringRow = {
   key: string;
@@ -144,13 +145,24 @@ export function MobileCmsClient() {
     );
   }
 
+  function updateBanner(id: string, patch: Partial<MobileBanner>) {
+    setState((s) =>
+      s
+        ? {
+            ...s,
+            banners: s.banners.map((b) => (b.id === id ? { ...b, ...patch } : b)),
+          }
+        : s,
+    );
+  }
+
   return (
     <>
       <div className="pagettl">
         <div>
           <h1>Mobile app</h1>
           <p>
-            CMS for Expo: strings, onboarding, quick actions, and AppConfig. Served by{" "}
+            CMS for Expo: strings, onboarding, quick actions, banners, and AppConfig. Served by{" "}
             <code>GET /api/mobile/content</code>.
           </p>
         </div>
@@ -173,6 +185,7 @@ export function MobileCmsClient() {
             ["strings", "Strings"],
             ["onboarding", "Onboarding"],
             ["actions", "Quick actions"],
+            ["banners", "Banners"],
             ["config", "App config"],
           ] as const
         ).map(([id, label]) => (
@@ -386,6 +399,100 @@ export function MobileCmsClient() {
                         checked={a.visible}
                         disabled={!canEdit}
                         onChange={(e) => updateAction(a.id, { visible: e.target.checked })}
+                      />
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+
+      {tab === "banners" && state ? (
+        <div className="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Placement</th>
+                <th>Title</th>
+                <th>Body</th>
+                <th>Route</th>
+                <th>Tone</th>
+                <th>Order</th>
+                <th>Visible</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.banners
+                .slice()
+                .sort((a, b) => a.order - b.order)
+                .map((b) => (
+                  <tr key={b.id}>
+                    <td>
+                      <code>{b.id}</code>
+                    </td>
+                    <td>{b.placement}</td>
+                    <td>
+                      <input
+                        value={b.title}
+                        disabled={!canEdit}
+                        onChange={(e) => updateBanner(b.id, { title: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        value={b.body}
+                        disabled={!canEdit}
+                        onChange={(e) => updateBanner(b.id, { body: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <select
+                        value={b.route ?? ""}
+                        disabled={!canEdit}
+                        onChange={(e) => updateBanner(b.id, { route: e.target.value || undefined })}
+                      >
+                        <option value="">—</option>
+                        {routes.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <select
+                        value={b.tone ?? "brand"}
+                        disabled={!canEdit}
+                        onChange={(e) =>
+                          updateBanner(b.id, {
+                            tone: e.target.value as MobileBanner["tone"],
+                          })
+                        }
+                      >
+                        <option value="brand">brand</option>
+                        <option value="lime">lime</option>
+                        <option value="warn">warn</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={b.order}
+                        disabled={!canEdit}
+                        onChange={(e) =>
+                          updateBanner(b.id, { order: Number(e.target.value) || 0 })
+                        }
+                        style={{ width: 64 }}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={b.visible}
+                        disabled={!canEdit}
+                        onChange={(e) => updateBanner(b.id, { visible: e.target.checked })}
                       />
                     </td>
                   </tr>

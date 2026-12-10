@@ -1,11 +1,19 @@
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
-import { Avatar, Muted, PrimaryButton, Title } from "@/lib/ui";
+import { Avatar, Muted, PrimaryButton, Switch, Title } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { endSession, getUserId } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
+import {
+  getColorScheme,
+  hydrateTheme,
+  isDarkTheme,
+  setColorScheme,
+  subscribeTheme,
+} from "@/lib/theme-mode";
 
 const LINKS = [
   { href: "/personal", title: "Personal details", sub: "Name, email, phone, @tag", icon: "user" as const },
@@ -22,6 +30,17 @@ const LINKS = [
 ] as const;
 
 export default function MeTab() {
+  const [, setTick] = useState(0);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    void hydrateTheme().then(() => setDark(isDarkTheme()));
+    return subscribeTheme(() => {
+      setDark(isDarkTheme());
+      setTick((n) => n + 1);
+    });
+  }, []);
+
   async function logout() {
     try {
       const rt = getRefreshToken();
@@ -31,6 +50,13 @@ export default function MeTab() {
     }
     await endSession();
     router.replace("/login");
+  }
+
+  async function toggleDark(next: boolean) {
+    await setColorScheme(next ? "dark" : "light");
+    setDark(next);
+    // Remount tab tree so StyleSheets pick up mutated tokens.
+    router.replace("/(tabs)/me");
   }
 
   return (
@@ -52,7 +78,12 @@ export default function MeTab() {
           <Icon name="right" color={colors.muted} />
         </Pressable>
       ))}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Dark mode</Text>
+        <Switch value={dark || getColorScheme() === "dark"} onChange={(v) => void toggleDark(v)} />
+      </View>
       <PrimaryButton label="Sign out" onPress={() => void logout()} />
+      <Muted>Version 1.0.0</Muted>
     </ScrollView>
   );
 }

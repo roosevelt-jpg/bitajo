@@ -10,9 +10,9 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B1C1F"
+      "backgroundColor": "#2433ff"
     },
-    "primaryColor": "#3DDC97",
+    "primaryColor": "#2433ff",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.bitajo.mobile",
@@ -39,7 +39,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0B1C1F"
+        "backgroundColor": "#2433ff"
       },
       "permissions": [
         "USE_BIOMETRIC",
@@ -65,7 +65,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#3DDC97",
+          "color": "#2433ff",
           "defaultChannel": "default"
         }
       ]

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Icon } from "@/lib/Icon";
-import { Field, Header, Muted, Panel, PrimaryButton, Screen } from "@/lib/ui";
+import { AmountBox, Header, Panel, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
 const RATE = 1611;
@@ -20,29 +20,21 @@ export default function BuyScreen() {
   return (
     <Screen>
       <Header title="Buy crypto" onBack={() => router.back()} />
-      <Panel soft>
-        <Muted>You pay</Muted>
-        <View style={styles.amtRow}>
-          <Text style={styles.addon}>₦</Text>
-          <Field
-            keyboardType="number-pad"
-            value={pay}
-            onChangeText={setPay}
-            style={styles.amtInput}
-          />
-          <Text style={styles.asset}>NGN</Text>
-        </View>
-        <Muted>Balance ₦184,250.00</Muted>
-      </Panel>
+      <AmountBox
+        label="You pay"
+        prefix="₦"
+        value={pay}
+        onChangeText={setPay}
+        suffix="NGN"
+        hint="Balance ₦184,250.00"
+        keyboardType="number-pad"
+      />
       <View style={styles.swap}>
         <View style={styles.swapBtn}>
           <Icon name="swap" color={colors.ink} />
         </View>
       </View>
-      <Panel soft>
-        <Muted>You get</Muted>
-        <Text style={styles.get}>{get.toFixed(2)} USDT</Text>
-      </Panel>
+      <AmountBox label="You get" value={get.toFixed(2)} suffix="USDT" />
       <Panel soft>
         <Row label="Rate" value={`1 USDT = ₦${RATE.toLocaleString()}`} />
         <Row label="Fee" value="Included" />
@@ -71,25 +63,16 @@ function Row({ label, value, up }: { label: string; value: string; up?: boolean 
 }
 
 const styles = StyleSheet.create({
-  amtRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  addon: { fontSize: 28, fontWeight: "800", color: colors.ink, fontFamily: fonts.displayExtra },
-  amtInput: { flex: 1, fontSize: 28, fontWeight: "800", borderWidth: 0, paddingHorizontal: 0 },
-  asset: { color: colors.muted, fontWeight: "700", fontFamily: fonts.textBold },
   swap: { alignItems: "center", marginVertical: 4 },
   swapBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
-  },
-  get: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: colors.ink,
-    fontFamily: fonts.displayExtra,
-    marginTop: 4,
+    backgroundColor: colors.bg,
   },
   row: {
     flexDirection: "row",

@@ -37,4 +37,6 @@ eas build --profile production --platform all
 eas submit --profile production --platform all
 ```
 
-Replace EAS `projectId`, Apple/Play credentials, and `google-services.json` before submit.
+Replace EAS `projectId` (app.json `extra.eas.projectId` + updates URL after `eas init`), Apple/Play credentials, and `google-services.json` before submit.
+
+`pnpm lint` typechecks and runs `react/jsx-no-literals` as warnings (see `.eslintrc.cjs`) until copy is fully CMS/`t()`-driven.
