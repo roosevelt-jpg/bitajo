@@ -83,7 +83,7 @@ export default function ReferralsScreen() {
       <Muted>Share your code — first deposit auto-qualifies rewards.</Muted>
       <PrimaryButton label="Get my code" busy={busy} onPress={() => void ensure()} />
       <Panel>
-        <Text style={{ color: colors.sand, fontWeight: "700", fontSize: 20 }}>
+        <Text style={{ color: colors.brand, fontWeight: "700", fontSize: 20 }}>
           {code ?? "—"}
         </Text>
         <Muted>{`Invited ${invited}`}</Muted>
@@ -108,7 +108,7 @@ export default function ReferralsScreen() {
           <Muted>Rewards</Muted>
           {rewards.map((r) => (
             <Panel key={r.id}>
-              <Text style={{ color: colors.text }}>
+              <Text style={{ color: colors.ink }}>
                 {r.amountMinor} {r.assetCode} · {r.status}
               </Text>
             </Panel>

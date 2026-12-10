@@ -69,7 +69,13 @@ export default function BillsScreen() {
       <Muted>Pay NG/GH utilities (mock billers by default).</Muted>
       {catalog.slice(0, 8).map((b) => (
         <Pressable key={b.billerId} onPress={() => setBillerId(b.billerId)}>
-          <Text style={{ color: billerId === b.billerId ? colors.mint : colors.text, paddingVertical: 6 }}>
+          <Text
+            style={{
+              color: billerId === b.billerId ? colors.brand : colors.ink,
+              paddingVertical: 10,
+              fontWeight: billerId === b.billerId ? "700" : "500",
+            }}
+          >
             {b.name} · {b.category}
           </Text>
         </Pressable>

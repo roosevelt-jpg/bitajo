@@ -185,7 +185,7 @@ export default function BusinessScreen() {
       <View style={{ flexDirection: "row", gap: 16 }}>
         {(["NG", "GH"] as LaunchCountry[]).map((c) => (
           <Pressable key={c} onPress={() => setCountry(c)}>
-            <Text style={{ color: country === c ? colors.mint : colors.muted, fontWeight: "700" }}>
+            <Text style={{ color: country === c ? colors.brand : colors.muted, fontWeight: "700" }}>
               {c}
             </Text>
           </Pressable>
@@ -203,7 +203,7 @@ export default function BusinessScreen() {
           <Panel>
             <Text
               style={{
-                color: selectedId === o.organization.id ? colors.mint : colors.text,
+                color: selectedId === o.organization.id ? colors.brand : colors.ink,
                 fontWeight: "700",
               }}
             >
@@ -255,7 +255,7 @@ export default function BusinessScreen() {
           ) : null}
           {secretNote ? (
             <Panel>
-              <Text style={{ color: colors.sand }}>{secretNote}</Text>
+              <Text style={{ color: colors.brand }}>{secretNote}</Text>
             </Panel>
           ) : null}
         </>

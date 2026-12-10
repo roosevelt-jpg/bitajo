@@ -46,7 +46,7 @@ export default function SettingsScreen() {
     <Screen>
       <Title>Settings</Title>
       <Panel>
-        <Text style={{ color: colors.sand, fontWeight: "700" }}>Bitajo {version}</Text>
+        <Text style={{ color: colors.brand, fontWeight: "700" }}>Bitajo {version}</Text>
         <Muted>{`User ${getUserId() ?? "—"}`}</Muted>
         <Muted>{`API ${apiUrl}`}</Muted>
       </Panel>
@@ -57,7 +57,7 @@ export default function SettingsScreen() {
           <Pressable key={c} onPress={() => void pickCountry(c)}>
             <Text
               style={{
-                color: country === c ? colors.mint : colors.muted,
+                color: country === c ? colors.brand : colors.muted,
                 fontWeight: "700",
                 paddingVertical: 8,
               }}

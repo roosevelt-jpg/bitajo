@@ -140,7 +140,7 @@ export default function SavingsScreen() {
       <View style={{ flexDirection: "row", gap: 16 }}>
         {(["USD", "BTC"] as const).map((a) => (
           <Pressable key={a} onPress={() => setAsset(a)}>
-            <Text style={{ color: asset === a ? colors.mint : colors.muted, fontWeight: "700" }}>
+            <Text style={{ color: asset === a ? colors.brand : colors.muted, fontWeight: "700" }}>
               {a}
             </Text>
           </Pressable>
@@ -151,7 +151,7 @@ export default function SavingsScreen() {
           <Pressable key={i} onPress={() => setInterval(i)}>
             <Text
               style={{
-                color: interval === i ? colors.mint : colors.muted,
+                color: interval === i ? colors.brand : colors.muted,
                 fontWeight: "700",
                 textTransform: "capitalize",
               }}
@@ -171,7 +171,7 @@ export default function SavingsScreen() {
 
       {plans.map((p) => (
         <Panel key={p.id}>
-          <Text style={{ color: colors.text, fontWeight: "700" }}>
+          <Text style={{ color: colors.ink, fontWeight: "700" }}>
             {p.assetCode} · {p.amountMinor} · {p.interval} · {p.status}
           </Text>
           {p.nextRunAt ? <Muted>{`Next ${new Date(p.nextRunAt).toLocaleString()}`}</Muted> : null}

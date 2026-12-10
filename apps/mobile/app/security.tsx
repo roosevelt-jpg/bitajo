@@ -104,7 +104,7 @@ export default function SecurityScreen() {
     <Screen>
       <Title>Security</Title>
       <Muted>PIN for money moves · TOTP for MFA · biometrics for unlock.</Muted>
-      <Panel>
+      <Panel soft>
         <Muted>{pinSet ? "PIN is set" : "PIN not set"}</Muted>
         <Field
           keyboardType="number-pad"
@@ -121,7 +121,7 @@ export default function SecurityScreen() {
           onPress={() => void savePin()}
         />
       </Panel>
-      <Panel>
+      <Panel soft>
         <PrimaryButton label="Enroll TOTP" busy={busy} onPress={() => void enrollTotp()} />
         <OkText>{totpSecret ? `Secret: ${totpSecret}` : null}</OkText>
         <Field

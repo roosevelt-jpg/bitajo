@@ -116,7 +116,7 @@ export default function CheckoutScreen() {
 
       {sessionId ? (
         <Panel>
-          <Text style={{ color: colors.sand, fontWeight: "700" }}>{sessionId}</Text>
+          <Text style={{ color: colors.brand, fontWeight: "700" }}>{sessionId}</Text>
           <Muted>{`Status ${status ?? "—"}`}</Muted>
           {widgetUrl ? <Muted>{widgetUrl}</Muted> : null}
         </Panel>

@@ -135,12 +135,21 @@ export default function GiftCardsScreen() {
     <Screen>
       <Title>Gift cards</Title>
       <Muted>Buy (Reloadly when live), sell, and track orders.</Muted>
-      <View style={{ flexDirection: "row", gap: 12, flexWrap: "wrap" }}>
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {(["buy", "sell", "orders"] as Mode[]).map((m) => (
-          <Pressable key={m} onPress={() => setMode(m)}>
+          <Pressable
+            key={m}
+            onPress={() => setMode(m)}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: 999,
+              backgroundColor: mode === m ? colors.brandSoft : colors.surface,
+            }}
+          >
             <Text
               style={{
-                color: mode === m ? colors.mint : colors.muted,
+                color: mode === m ? colors.brand : colors.muted,
                 fontWeight: "700",
                 textTransform: "capitalize",
               }}
@@ -157,7 +166,7 @@ export default function GiftCardsScreen() {
             <Pressable key={p.productId} onPress={() => setProductId(p.productId)}>
               <Text
                 style={{
-                  color: productId === p.productId ? colors.mint : colors.text,
+                  color: productId === p.productId ? colors.brand : colors.ink,
                   paddingVertical: 6,
                 }}
               >

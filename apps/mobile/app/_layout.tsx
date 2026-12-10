@@ -65,8 +65,9 @@ export default function RootLayout() {
         <Stack.Screen name="more-services" options={{ title: "More", headerShown: false }} />
         <Stack.Screen name="deposit" options={{ title: "Deposit" }} />
         <Stack.Screen name="withdraw" options={{ title: "Withdraw", headerShown: false }} />
-        <Stack.Screen name="convert" options={{ title: "Convert" }} />
-        <Stack.Screen name="send" options={{ title: "Send" }} />
+        <Stack.Screen name="convert" options={{ title: "Convert", headerShown: false }} />
+        <Stack.Screen name="send" options={{ title: "Send", headerShown: false }} />
+        <Stack.Screen name="success" options={{ headerShown: false }} />
         <Stack.Screen name="crypto-withdraw" options={{ title: "Crypto out" }} />
         <Stack.Screen name="history" options={{ title: "History" }} />
         <Stack.Screen name="cards" options={{ title: "Cards" }} />

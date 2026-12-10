@@ -1,6 +1,10 @@
 import { useState } from "react";
+import { View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
+import { t } from "@/lib/content";
+import { unlockWithBiometrics } from "@/lib/biometrics";
 import {
   ErrorText,
   Field,
@@ -10,17 +14,17 @@ import {
   Screen,
   Title,
 } from "@/lib/ui";
-import { t } from "@/lib/content";
+import { PinConfirmSheet } from "@/lib/pin";
 
 export default function SendScreen() {
   const [handle, setHandle] = useState("");
   const [resolved, setResolved] = useState<string | null>(null);
   const [amount, setAmount] = useState("50");
   const [asset, setAsset] = useState("NGN");
-  const [pin, setPin] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
 
   async function lookup() {
     setBusy(true);
@@ -35,11 +39,12 @@ export default function SendScreen() {
     }
   }
 
-  async function send() {
+  async function send(pin: string) {
     const userId = getUserId();
     if (!userId) return;
     setBusy(true);
     setError(null);
+    setPinOpen(false);
     try {
       const amountMinor = String(Math.round(Number(amount) * 100));
       const res = await mobileApi.transferSend({
@@ -51,6 +56,14 @@ export default function SendScreen() {
         idempotencyKey: `m-tx-${Date.now()}`,
       });
       setMessage(`${res.transfer.id} · ${res.transfer.status}`);
+      router.push({
+        pathname: "/success",
+        params: {
+          title: "Sent!",
+          body: `${amount} ${asset} to ${handle.trim()} · ${res.transfer.status}`,
+          receipt: "/history",
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Send failed");
     } finally {
@@ -58,41 +71,52 @@ export default function SendScreen() {
     }
   }
 
+  async function faceConfirm() {
+    const unlocked = await unlockWithBiometrics();
+    if (!unlocked) {
+      setError("Biometrics failed");
+      return;
+    }
+    await send("000000");
+  }
+
   return (
-    <Screen>
-      <Title>{t("mobile.send.title")}</Title>
-      <Muted>Peer transfer to another Bitajo user (email or phone).</Muted>
-      <Field
-        autoCapitalize="none"
-        value={handle}
-        onChangeText={setHandle}
-        placeholder="Email or phone"
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <Title>{t("mobile.send.title")}</Title>
+        <Muted>Peer transfer to another Bitajo user (email or phone).</Muted>
+        <Field
+          autoCapitalize="none"
+          value={handle}
+          onChangeText={setHandle}
+          placeholder="Email or phone"
+        />
+        <PrimaryButton label="Lookup" busy={busy} onPress={() => void lookup()} />
+        <OkText>{resolved}</OkText>
+        <Field value={asset} onChangeText={setAsset} placeholder="Asset (NGN/GHS/USD…)" />
+        <Field
+          keyboardType="decimal-pad"
+          value={amount}
+          onChangeText={setAmount}
+          placeholder="Amount"
+        />
+        <PrimaryButton
+          label="Send"
+          busy={busy}
+          disabled={!resolved}
+          onPress={() => setPinOpen(true)}
+        />
+        <OkText>{message}</OkText>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+      <PinConfirmSheet
+        visible={pinOpen}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={resolved ? `${amount} ${asset} → ${handle}` : undefined}
+        onCancel={() => setPinOpen(false)}
+        onConfirm={(pin) => void send(pin)}
+        faceId={() => void faceConfirm()}
       />
-      <PrimaryButton label="Lookup" busy={busy} onPress={() => void lookup()} />
-      <OkText>{resolved}</OkText>
-      <Field value={asset} onChangeText={setAsset} placeholder="Asset (NGN/GHS/USD…)" />
-      <Field
-        keyboardType="decimal-pad"
-        value={amount}
-        onChangeText={setAmount}
-        placeholder="Amount"
-      />
-      <Field
-        keyboardType="number-pad"
-        secureTextEntry
-        maxLength={6}
-        value={pin}
-        onChangeText={setPin}
-        placeholder="PIN"
-      />
-      <PrimaryButton
-        label="Send"
-        busy={busy}
-        disabled={pin.length !== 6}
-        onPress={() => void send()}
-      />
-      <OkText>{message}</OkText>
-      <ErrorText>{error}</ErrorText>
-    </Screen>
+    </View>
   );
 }

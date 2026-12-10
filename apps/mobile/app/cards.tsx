@@ -2,18 +2,22 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
+import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
+import { VirtualCard } from "@/lib/VirtualCard";
+import { PinConfirmSheet } from "@/lib/pin";
 import {
   ErrorText,
   Field,
   GhostButton,
   Muted,
   OkText,
-  Panel,
   PrimaryButton,
   Screen,
+  Tile,
   Title,
 } from "@/lib/ui";
-import { colors } from "@/lib/theme";
+import { colors, fonts, radius } from "@/lib/theme";
 
 type Card = {
   id: string;
@@ -29,7 +33,6 @@ type Card = {
 export default function CardsScreen() {
   const [cards, setCards] = useState<Card[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [pin, setPin] = useState("");
   const [cardPin, setCardPin] = useState("");
   const [topUpAmount, setTopUpAmount] = useState("25");
   const [dailyLimit, setDailyLimit] = useState("500");
@@ -38,6 +41,7 @@ export default function CardsScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
@@ -93,17 +97,18 @@ export default function CardsScreen() {
     }
   }
 
-  async function topUp() {
+  async function topUp(walletPin: string) {
     const userId = getUserId();
     if (!userId || !active) return;
     setBusy(true);
+    setPinOpen(false);
     try {
       const amountMinor = String(Math.round(Number(topUpAmount) * 100));
       const res = await mobileApi.topUpCard({
         userId,
         cardId: active.id,
         amountMinor,
-        pin,
+        pin: walletPin,
         idempotencyKey: `m-tu-${Date.now()}`,
       });
       setMessage(
@@ -226,113 +231,176 @@ export default function CardsScreen() {
   }
 
   return (
-    <Screen>
-      <Title>Cards</Title>
-      <Muted>Issue, freeze, limits, PIN, top-up, and 3DS (Lithic when live).</Muted>
-      <PrimaryButton label="Issue card" busy={busy} onPress={() => void issue()} />
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Title>{t("mobile.cards.title")}</Title>
+          <Pressable
+            onPress={() => void issue()}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: colors.line,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon name="plus" color={colors.ink} />
+          </Pressable>
+        </View>
+        <Muted>Issue, freeze, limits, PIN, top-up, and 3DS (Lithic when live).</Muted>
 
-      {cards.map((c) => (
-        <Pressable key={c.id} onPress={() => setSelected(c.id)}>
-          <Panel>
-            <Text
+        {active ? (
+          <VirtualCard
+            last4={active.last4}
+            status={active.status}
+            frozen={active.status === "FROZEN"}
+          />
+        ) : (
+          <Muted>No cards yet</Muted>
+        )}
+
+        {cards.length > 1 ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {cards.map((c) => (
+              <Pressable
+                key={c.id}
+                onPress={() => setSelected(c.id)}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  borderRadius: radius.pill,
+                  backgroundColor:
+                    selected === c.id ? colors.brandSoft : colors.surface,
+                }}
+              >
+                <Text
+                  style={{
+                    color: selected === c.id ? colors.brand : colors.ink,
+                    fontWeight: "600",
+                    fontFamily: fonts.textSemi,
+                  }}
+                >
+                  ····{c.last4}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        {active ? (
+          <>
+            <View
               style={{
-                color: selected === c.id ? colors.mint : colors.text,
-                fontWeight: "700",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 12,
+                justifyContent: "space-between",
               }}
             >
-              ···· {c.last4} · {c.status}
-              {c.pinSet ? " · PIN set" : ""}
-            </Text>
-            <Muted>{`Daily ${c.dailyLimitMinor ?? "—"} · Monthly ${c.monthlyLimitMinor ?? "—"}`}</Muted>
-            <Muted>{`Online ${c.onlineEnabled !== false ? "on" : "off"} · ATM ${c.atmEnabled !== false ? "on" : "off"}`}</Muted>
-          </Panel>
-        </Pressable>
-      ))}
-      {cards.length === 0 ? <Muted>No cards yet</Muted> : null}
-
-      {active ? (
-        <>
-          <PrimaryButton
-            label={active.status === "FROZEN" ? "Unfreeze" : "Freeze"}
-            busy={busy}
-            onPress={() => void freeze()}
-          />
-          <Field
-            keyboardType="decimal-pad"
-            value={topUpAmount}
-            onChangeText={setTopUpAmount}
-            placeholder="Top-up / 3DS USD"
-          />
-          <Field
-            keyboardType="number-pad"
-            secureTextEntry
-            maxLength={6}
-            value={pin}
-            onChangeText={setPin}
-            placeholder="Wallet PIN for top-up"
-          />
-          <PrimaryButton
-            label="Top up"
-            busy={busy}
-            disabled={pin.length !== 6}
-            onPress={() => void topUp()}
-          />
-
-          <Muted>Spending controls</Muted>
-          <Field
-            keyboardType="decimal-pad"
-            value={dailyLimit}
-            onChangeText={setDailyLimit}
-            placeholder="Daily limit USD"
-          />
-          <Field
-            keyboardType="decimal-pad"
-            value={monthlyLimit}
-            onChangeText={setMonthlyLimit}
-            placeholder="Monthly limit USD"
-          />
-          <PrimaryButton label="Save limits" busy={busy} onPress={() => void saveControls()} />
-          <View style={{ flexDirection: "row", gap: 12, justifyContent: "center" }}>
-            <GhostButton
-              label={active.onlineEnabled !== false ? "Disable online" : "Enable online"}
-              onPress={() => void toggleChannel("online")}
-            />
-            <GhostButton
-              label={active.atmEnabled !== false ? "Disable ATM" : "Enable ATM"}
-              onPress={() => void toggleChannel("atm")}
-            />
-          </View>
-
-          <Muted>Card PIN (4–12 digits)</Muted>
-          <Field
-            keyboardType="number-pad"
-            secureTextEntry
-            maxLength={12}
-            value={cardPin}
-            onChangeText={setCardPin}
-            placeholder="Card PIN block"
-          />
-          <PrimaryButton
-            label="Set card PIN"
-            busy={busy}
-            disabled={cardPin.length < 4}
-            onPress={() => void setPinBlock()}
-          />
-
-          <Muted>3-D Secure challenge</Muted>
-          <PrimaryButton label="Create 3DS challenge" busy={busy} onPress={() => void start3ds()} />
-          {challengeId ? (
-            <View style={{ gap: 8 }}>
-              <Muted>{`Challenge ${challengeId}`}</Muted>
-              <PrimaryButton label="Approve 3DS" busy={busy} onPress={() => void resolve3ds(true)} />
-              <GhostButton label="Reject 3DS" onPress={() => void resolve3ds(false)} />
+              <Tile icon="plus" label="Fund" onPress={() => setPinOpen(true)} />
+              <Tile
+                icon="lock"
+                label={active.status === "FROZEN" ? "Unfreeze" : "Freeze"}
+                onPress={() => void freeze()}
+              />
+              <Tile icon="eye" label="Details" onPress={() => setMessage("Details shown for 30s")} />
+              <Tile icon="gear" label="Settings" onPress={() => undefined} />
             </View>
-          ) : null}
-        </>
-      ) : null}
 
-      <OkText>{message}</OkText>
-      <ErrorText>{error}</ErrorText>
-    </Screen>
+            <Field
+              keyboardType="decimal-pad"
+              value={topUpAmount}
+              onChangeText={setTopUpAmount}
+              placeholder="Top-up / 3DS USD"
+            />
+            <PrimaryButton
+              label={`Fund $${topUpAmount}`}
+              busy={busy}
+              onPress={() => setPinOpen(true)}
+            />
+
+            <Muted>Spending controls</Muted>
+            <Field
+              keyboardType="decimal-pad"
+              value={dailyLimit}
+              onChangeText={setDailyLimit}
+              placeholder="Daily limit USD"
+            />
+            <Field
+              keyboardType="decimal-pad"
+              value={monthlyLimit}
+              onChangeText={setMonthlyLimit}
+              placeholder="Monthly limit USD"
+            />
+            <PrimaryButton label="Save limits" busy={busy} onPress={() => void saveControls()} />
+            <View style={{ flexDirection: "row", gap: 12, justifyContent: "center" }}>
+              <GhostButton
+                label={active.onlineEnabled !== false ? "Disable online" : "Enable online"}
+                onPress={() => void toggleChannel("online")}
+              />
+              <GhostButton
+                label={active.atmEnabled !== false ? "Disable ATM" : "Enable ATM"}
+                onPress={() => void toggleChannel("atm")}
+              />
+            </View>
+
+            <Muted>Card PIN (4–12 digits)</Muted>
+            <Field
+              keyboardType="number-pad"
+              secureTextEntry
+              maxLength={12}
+              value={cardPin}
+              onChangeText={setCardPin}
+              placeholder="Card PIN block"
+            />
+            <PrimaryButton
+              label="Set card PIN"
+              busy={busy}
+              disabled={cardPin.length < 4}
+              onPress={() => void setPinBlock()}
+            />
+
+            <Muted>3-D Secure challenge</Muted>
+            <PrimaryButton
+              label="Create 3DS challenge"
+              busy={busy}
+              onPress={() => void start3ds()}
+            />
+            {challengeId ? (
+              <View style={{ gap: 8 }}>
+                <Muted>{`Challenge ${challengeId}`}</Muted>
+                <PrimaryButton
+                  label="Approve 3DS"
+                  busy={busy}
+                  onPress={() => void resolve3ds(true)}
+                />
+                <GhostButton label="Reject 3DS" onPress={() => void resolve3ds(false)} />
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <PrimaryButton label={t("mobile.cards.create")} busy={busy} onPress={() => void issue()} />
+        )}
+
+        <OkText>{message}</OkText>
+        <ErrorText>{error}</ErrorText>
+      </Screen>
+      <PinConfirmSheet
+        visible={pinOpen}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={`Fund card · $${topUpAmount}`}
+        onCancel={() => setPinOpen(false)}
+        onConfirm={(walletPin) => void topUp(walletPin)}
+      />
+    </View>
   );
 }
