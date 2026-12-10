@@ -15,7 +15,7 @@ import {
   Manrope_800ExtraBold,
 } from "@expo-google-fonts/manrope";
 import { attachPushListeners } from "@/lib/push";
-import { syncMobileContent } from "@/lib/content";
+import { attachAppLifecycle } from "@/lib/lifecycle";
 import { colors, fonts } from "@/lib/theme";
 
 export default function RootLayout() {
@@ -30,8 +30,12 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    void syncMobileContent();
-    return attachPushListeners({});
+    const stopLifecycle = attachAppLifecycle();
+    const stopPush = attachPushListeners({});
+    return () => {
+      stopLifecycle();
+      stopPush();
+    };
   }, []);
 
   if (!loaded) {
@@ -81,8 +85,12 @@ export default function RootLayout() {
         <Stack.Screen name="offline" options={{ headerShown: false }} />
         <Stack.Screen name="maintenance" options={{ headerShown: false }} />
         <Stack.Screen name="receipt/[ref]" options={{ headerShown: false }} />
-        <Stack.Screen name="savings" options={{ title: "Savings" }} />
-        <Stack.Screen name="referrals" options={{ title: "Referrals" }} />
+        <Stack.Screen name="savings" options={{ title: "Savings", headerShown: false }} />
+        <Stack.Screen name="savings/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="vault-new" options={{ headerShown: false }} />
+        <Stack.Screen name="paylinks" options={{ headerShown: false }} />
+        <Stack.Screen name="paylink-new" options={{ headerShown: false }} />
+        <Stack.Screen name="referrals" options={{ title: "Rewards", headerShown: false }} />
         <Stack.Screen name="business" options={{ title: "Business" }} />
         <Stack.Screen name="checkout" options={{ title: "Checkout" }} />
         <Stack.Screen name="ops" options={{ title: "Ops" }} />

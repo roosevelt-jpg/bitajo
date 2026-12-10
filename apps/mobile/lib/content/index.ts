@@ -1,3 +1,4 @@
+import { kvGetJson, kvSetJson } from "@/lib/kv";
 import {
   CONTENT_HASH,
   DEFAULT_CONFIG,
@@ -16,6 +17,8 @@ type ContentBundle = {
   quickActions: QuickAction[];
   config: MobileAppConfig;
 };
+
+const CACHE_KEY = "mobile-content-v1";
 
 let cache: ContentBundle = {
   hash: CONTENT_HASH,
@@ -67,6 +70,21 @@ export function applyContent(bundle: Partial<ContentBundle> & { hash?: string })
   if (bundle.quickActions) cache.quickActions = bundle.quickActions;
   if (bundle.config) cache.config = bundle.config;
   if (bundle.hash) cache.hash = bundle.hash;
+  void kvSetJson(CACHE_KEY, {
+    hash: cache.hash,
+    strings: cache.strings,
+    onboarding: cache.onboarding,
+    quickActions: cache.quickActions,
+    config: cache.config,
+  } satisfies ContentBundle);
+}
+
+/** Restore last published CMS payload before network sync. */
+export async function hydrateCachedContent(): Promise<boolean> {
+  const saved = await kvGetJson<ContentBundle>(CACHE_KEY);
+  if (!saved?.hash) return false;
+  applyContent(saved);
+  return true;
 }
 
 export async function syncMobileContent(): Promise<"ok" | "cached" | "offline"> {

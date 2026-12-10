@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
 import {
   ErrorText,
-  Field,
-  GhostButton,
+  Header,
+  IconButton,
   Muted,
   OkText,
   Panel,
-  PrimaryButton,
+  ProgressBar,
   Screen,
-  Title,
 } from "@/lib/ui";
-import { colors } from "@/lib/theme";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 type Plan = {
   id: string;
@@ -22,17 +22,32 @@ type Plan = {
   interval: string;
   status: string;
   nextRunAt?: string;
+  label?: string;
 };
+
+const DEMO_VAULTS = [
+  {
+    id: "japa",
+    name: "Japa fund",
+    kind: "Locked" as const,
+    saved: 1200,
+    target: 5000,
+    rate: "7% p.a.",
+  },
+  {
+    id: "emergency",
+    name: "Emergency",
+    kind: "Flex" as const,
+    saved: 640,
+    target: 1000,
+    rate: "4% p.a.",
+  },
+];
 
 export default function SavingsScreen() {
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [amount, setAmount] = useState("25");
-  const [asset, setAsset] = useState<"USD" | "BTC">("USD");
-  const [interval, setInterval] = useState<"daily" | "weekly" | "monthly">("weekly");
-  const [unlockAmount, setUnlockAmount] = useState("10");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
@@ -47,155 +62,122 @@ export default function SavingsScreen() {
     );
   }, [refresh]);
 
-  async function create() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const scale = asset === "BTC" ? 1e8 : 100;
-      const amountMinor = String(Math.round(Number(amount) * scale));
-      const res = await mobileApi.createSavingsPlan({
-        userId,
-        assetCode: asset,
-        amountMinor,
-        interval,
-        label: "Mobile plan",
-      });
-      setMessage(`Plan ${res.plan.id} · ${res.plan.status}`);
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function pauseOrResume(plan: Plan) {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res =
-        plan.status === "PAUSED"
-          ? await mobileApi.resumeSavings(userId, plan.id)
-          : await mobileApi.pauseSavings(userId, plan.id);
-      setMessage(`Plan ${res.plan.id} → ${res.plan.status}`);
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Update failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function runNow(planId: string) {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await mobileApi.runSavings({
-        userId,
-        planId,
-        idempotencyKey: `m-sv-run-${Date.now()}`,
-      });
-      setMessage(`Run ${res.execution.id} · ${res.execution.status}`);
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Run failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function unlock() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const scale = asset === "BTC" ? 1e8 : 100;
-      const amountMinor = String(Math.round(Number(unlockAmount) * scale));
-      const res = await mobileApi.unlockSavings({
-        userId,
-        assetCode: asset,
-        amountMinor,
-        idempotencyKey: `m-sv-ul-${Date.now()}`,
-      });
-      setMessage(`Unlocked ${res.amountMinor} ${res.assetCode}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unlock failed");
-    } finally {
-      setBusy(false);
-    }
-  }
+  const totalSaved = DEMO_VAULTS.reduce((s, v) => s + v.saved, 0);
 
   return (
     <Screen>
-      <Title>Savings</Title>
-      <Muted>Auto debit into USD or BTC — pause, run, unlock.</Muted>
-
-      <View style={{ flexDirection: "row", gap: 16 }}>
-        {(["USD", "BTC"] as const).map((a) => (
-          <Pressable key={a} onPress={() => setAsset(a)}>
-            <Text style={{ color: asset === a ? colors.brand : colors.muted, fontWeight: "700" }}>
-              {a}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-      <View style={{ flexDirection: "row", gap: 16 }}>
-        {(["daily", "weekly", "monthly"] as const).map((i) => (
-          <Pressable key={i} onPress={() => setInterval(i)}>
-            <Text
-              style={{
-                color: interval === i ? colors.brand : colors.muted,
-                fontWeight: "700",
-                textTransform: "capitalize",
-              }}
-            >
-              {i}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-      <Field
-        keyboardType="decimal-pad"
-        value={amount}
-        onChangeText={setAmount}
-        placeholder="Plan amount"
+      <Header
+        title="Savings"
+        onBack={() => router.back()}
+        right={
+          <IconButton
+            name="plus"
+            onPress={() => router.push("/vault-new")}
+            accessibilityLabel="New vault"
+          />
+        }
       />
-      <PrimaryButton label="Create plan" busy={busy} onPress={() => void create()} />
 
+      <Panel style={styles.hero}>
+        <Text style={styles.heroSmall}>Total saved</Text>
+        <Text style={styles.heroBig}>${totalSaved.toLocaleString()}</Text>
+        <Text style={styles.heroEarn}>+$18.22 earned</Text>
+      </Panel>
+
+      {DEMO_VAULTS.map((v) => (
+        <Pressable
+          key={v.id}
+          style={styles.vault}
+          onPress={() => router.push(`/savings/${v.id}`)}
+        >
+          <View style={styles.vaultRow}>
+            <Text style={styles.vaultName}>{v.name}</Text>
+            <View
+              style={[
+                styles.pill,
+                v.kind === "Locked" ? styles.pillBrand : styles.pillUp,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.pillText,
+                  v.kind === "Locked" ? { color: colors.brand } : { color: colors.up },
+                ]}
+              >
+                {v.kind}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.vaultRow}>
+            <Text style={styles.vaultAmt}>
+              ${v.saved.toLocaleString()} of ${v.target.toLocaleString()}
+            </Text>
+            <Muted>{v.rate}</Muted>
+          </View>
+          <ProgressBar pct={(v.saved / v.target) * 100} />
+        </Pressable>
+      ))}
+
+      {plans.length ? <Text style={styles.section}>Auto plans</Text> : null}
       {plans.map((p) => (
-        <Panel key={p.id}>
-          <Text style={{ color: colors.ink, fontWeight: "700" }}>
-            {p.assetCode} · {p.amountMinor} · {p.interval} · {p.status}
+        <Panel key={p.id} soft>
+          <Text style={styles.planTitle}>
+            {p.label ?? p.assetCode} · {p.interval} · {p.status}
           </Text>
           {p.nextRunAt ? <Muted>{`Next ${new Date(p.nextRunAt).toLocaleString()}`}</Muted> : null}
-          <PrimaryButton
-            label={p.status === "PAUSED" ? "Resume" : "Pause"}
-            busy={busy}
-            onPress={() => void pauseOrResume(p)}
-          />
-          <GhostButton label="Run now" onPress={() => void runNow(p.id)} />
+          <Pressable
+            onPress={() => {
+              setMessage(`Open ${p.id}`);
+              router.push(`/savings/${p.id}`);
+            }}
+          >
+            <Text style={styles.link}>View</Text>
+          </Pressable>
         </Panel>
       ))}
-      {plans.length === 0 ? <Muted>No plans yet</Muted> : null}
-
-      <Muted>Unlock saved balance to spendable wallet</Muted>
-      <Field
-        keyboardType="decimal-pad"
-        value={unlockAmount}
-        onChangeText={setUnlockAmount}
-        placeholder="Unlock amount"
-      />
-      <PrimaryButton label="Unlock" busy={busy} onPress={() => void unlock()} />
 
       <OkText>{message}</OkText>
       <ErrorText>{error}</ErrorText>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: {
+    backgroundColor: colors.brand,
+    borderColor: colors.brand,
+    gap: 4,
+  },
+  heroSmall: { color: "rgba(255,255,255,0.8)", fontFamily: fonts.text, fontSize: 13 },
+  heroBig: {
+    color: colors.onBrand,
+    fontSize: 36,
+    fontWeight: "800",
+    fontFamily: fonts.displayExtra,
+    letterSpacing: -1,
+  },
+  heroEarn: { color: colors.lime, fontFamily: fonts.textSemi, fontWeight: "600" },
+  vault: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: 8,
+  },
+  vaultRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  vaultName: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textBold, fontSize: 16 },
+  vaultAmt: { color: colors.ink, fontFamily: fonts.textSemi, fontWeight: "600" },
+  pill: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  pillBrand: { backgroundColor: colors.brandSoft },
+  pillUp: { backgroundColor: colors.upSoft },
+  pillText: { fontSize: 12, fontWeight: "700", fontFamily: fonts.textBold },
+  section: {
+    marginTop: spacing.sm,
+    fontFamily: fonts.displaySemi,
+    fontWeight: "700",
+    color: colors.ink,
+    fontSize: 16,
+  },
+  planTitle: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textSemi },
+  link: { color: colors.brand, fontFamily: fonts.textSemi, fontWeight: "600", marginTop: 6 },
+});
