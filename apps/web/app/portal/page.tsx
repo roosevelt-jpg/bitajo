@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Org = {
   id: string;
@@ -162,13 +162,14 @@ export default function BusinessPage() {
   }
 
   return (
-    <AppShell country={country}>
+    <AppShell country={country} title="Business">
       <section className="rise stack">
-        <PageHeader
-          title="Business"
-          subtitle="Partner portal — KYB, API keys, webhooks, NGN/GHS sandbox."
-          country={country}
-        />
+        <div className="pagettl">
+          <div>
+            <h1>Business</h1>
+            <p>Partner portal — KYB, API keys, webhooks, NGN/GHS sandbox.</p>
+          </div>
+        </div>
 
         <div className="panel stack">
           <label className="stack" style={{ gap: "0.35rem" }}>

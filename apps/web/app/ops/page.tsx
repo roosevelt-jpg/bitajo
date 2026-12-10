@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Flag = { key: string; enabled: boolean; defaultOff: boolean };
 type QueueItem = {
@@ -146,16 +146,17 @@ export default function OpsPage() {
   }
 
   return (
-    <AppShell country={country}>
+    <AppShell country={country} title="Ops">
       <section className="rise stack">
-        <PageHeader
-          title="Ops"
-          subtitle="Bitajo console — flags, fraud queue, corridors, Travel Rule stub."
-          country={country}
-        />
+        <div className="pagettl">
+          <div>
+            <h1>Ops</h1>
+            <p>BITAJO console — flags, fraud queue, corridors, Travel Rule stub.</p>
+          </div>
+        </div>
 
-        <div className="panel stack">
-          <strong>Staff auth</strong>
+        <div className="card stackv">
+          <h3>Staff auth</h3>
           <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
             Role keys via <code>OPS_STAFF_KEYS</code> / legacy <code>OPS_API_KEY</code>, or JWT
             users with <code>staffRole</code>. Current role: {opsRole ?? "—"}.
