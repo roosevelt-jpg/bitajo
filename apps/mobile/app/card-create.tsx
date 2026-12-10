@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { VirtualCard } from "@/lib/VirtualCard";
 import { PinConfirmSheet } from "@/lib/pin";
@@ -47,13 +48,13 @@ export default function CardCreateScreen() {
       router.replace({
         pathname: "/success",
         params: {
-          title: "Card created",
+          title: t("mobile.cards.create.success"),
           body: `${brand} ${name} ····${issued.card.last4} funded with $${fund} · ${skin}`,
           receipt: `/cards`,
         },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
+      setError(err instanceof Error ? err.message : t("mobile.cards.create.failed"));
     } finally {
       setBusy(false);
     }
@@ -61,7 +62,7 @@ export default function CardCreateScreen() {
 
   return (
     <Screen>
-      <Header title="New card" onBack={() => router.back()} />
+      <Header title={t("mobile.cards.create.title")} onBack={() => router.back()} />
       <VirtualCard last4="4242" holder={name.toUpperCase()} balanceLabel={brand} />
       <View style={styles.row}>
         {(["Visa", "Mastercard"] as const).map((b) => (
@@ -79,24 +80,28 @@ export default function CardCreateScreen() {
           <Pill key={s} label={s} active={skin === s} onPress={() => setSkin(s)} />
         ))}
       </View>
-      <Field value={name} onChangeText={setName} placeholder="Card name" />
+      <Field
+        value={name}
+        onChangeText={setName}
+        placeholder={t("mobile.cards.create.name")}
+      />
       <Field
         value={fund}
         onChangeText={setFund}
         keyboardType="decimal-pad"
-        placeholder="First funding"
+        placeholder={t("mobile.cards.create.fund")}
       />
-      <Muted>Creation fee $2.00</Muted>
+      <Muted>{t("mobile.cards.create.fee")}</Muted>
       <PrimaryButton
-        label={`Create for $${total.toFixed(2)}`}
+        label={t("mobile.cards.create.cta", { total: total.toFixed(2) })}
         busy={busy}
         onPress={() => setPinOpen(true)}
       />
       <ErrorText>{error}</ErrorText>
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Create ${brand} card`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.cards.create.pinSub", { brand })}
         onCancel={() => setPinOpen(false)}
         onConfirm={(pin) => void create(pin)}
       />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
 import {
@@ -36,7 +37,7 @@ export default function GiftcardTradeStatusScreen() {
         setSettlement(order.settlementMinor);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Status failed");
+      setError(err instanceof Error ? err.message : t("mobile.giftcards.trade.failed"));
     }
   }, [id]);
 
@@ -46,6 +47,7 @@ export default function GiftcardTradeStatusScreen() {
 
   const paid = /paid|settled|complete|approved/i.test(status);
   const reviewing = !paid;
+  const brandPart = brand ? ` · ${brand}` : "";
 
   return (
     <Screen>
@@ -53,26 +55,35 @@ export default function GiftcardTradeStatusScreen() {
         <View style={styles.stamp}>
           <Icon name="clock" size={40} color={colors.brand} />
         </View>
-        <Text style={styles.h2}>Card submitted</Text>
+        <Text style={styles.h2}>{t("mobile.giftcards.trade.title")}</Text>
         <Muted>
-          {`Trade ${ref}${brand ? ` · ${brand}` : ""} is being checked. ₦${Number(
-            settlement,
-          ).toLocaleString()} will be paid in about 10 to 15 minutes.`}
+          {t("mobile.giftcards.trade.body", {
+            ref,
+            brandPart,
+            amount: Number(settlement).toLocaleString(),
+          })}
         </Muted>
         <Panel soft style={styles.timeline}>
-          <Step label="Submitted" done />
-          <Step label="Reviewing" done={!reviewing} pending={reviewing} />
-          <Step label="Paid" done={paid} pending={!paid} />
+          <Step label={t("mobile.giftcards.trade.submitted")} done />
+          <Step
+            label={t("mobile.giftcards.trade.reviewing")}
+            done={!reviewing}
+            pending={reviewing}
+          />
+          <Step label={t("mobile.giftcards.trade.paid")} done={paid} pending={!paid} />
         </Panel>
         <ErrorText>{error}</ErrorText>
       </View>
       <Button
-        label="Chat with support"
+        label={t("mobile.giftcards.trade.chat")}
         variant="ghost"
         block
         onPress={() => router.push("/support")}
       />
-      <PrimaryButton label="Done" onPress={() => router.replace("/(tabs)")} />
+      <PrimaryButton
+        label={t("mobile.giftcards.trade.done")}
+        onPress={() => router.replace("/(tabs)")}
+      />
     </Screen>
   );
 }

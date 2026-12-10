@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
 import {
@@ -33,7 +34,7 @@ export default function DepositNgnScreen() {
       if (res.accountName) setHolder(res.accountName);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Account failed");
+      setError(err instanceof Error ? err.message : t("mobile.deposit.ngn.failed"));
     } finally {
       setBusy(false);
     }
@@ -51,22 +52,26 @@ export default function DepositNgnScreen() {
 
   return (
     <Screen>
-      <Header title="Naira transfer" onBack={() => router.back()} />
+      <Header title={t("mobile.deposit.ngn.title")} onBack={() => router.back()} />
       <View style={styles.card}>
-        <Text style={styles.small}>Transfer to</Text>
+        <Text style={styles.small}>{t("mobile.deposit.ngn.to")}</Text>
         <Text style={styles.num}>{pretty}</Text>
         <Text style={styles.meta}>
           {bank} · {holder}
         </Text>
         <Pressable style={styles.copy} onPress={copy}>
           <Icon name="copy" color={colors.limeInk} size={16} />
-          <Text style={styles.copyT}>Copy</Text>
+          <Text style={styles.copyT}>{t("mobile.deposit.ngn.copy")}</Text>
         </Pressable>
       </View>
-      <Muted>Money arrives in about a minute. Free under ₦100,000.</Muted>
-      <PrimaryButton label="Refresh account" busy={busy} onPress={() => void refresh()} />
+      <Muted>{t("mobile.deposit.ngn.hint")}</Muted>
       <PrimaryButton
-        label="Simulate credit"
+        label={t("mobile.deposit.ngn.refresh")}
+        busy={busy}
+        onPress={() => void refresh()}
+      />
+      <PrimaryButton
+        label={t("mobile.deposit.ngn.simulate")}
         busy={busy}
         onPress={() =>
           router.push({

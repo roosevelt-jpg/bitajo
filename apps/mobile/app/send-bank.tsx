@@ -89,7 +89,7 @@ export default function SendBankScreen() {
         keyboardType="number-pad"
         placeholder={t("mobile.send.bank.amount")}
       />
-      <Muted>Balance ₦184,250.00 · Fee ₦50</Muted>
+      <Muted>{t("mobile.send.bank.balanceFee")}</Muted>
       <Field
         value={narration}
         onChangeText={setNarration}

@@ -6,10 +6,30 @@ import { Banner, Muted, Title } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 const LINKS = [
-  { href: "/cards", title: "Virtual cards", sub: "Issue, freeze, limits, PIN, top up", icon: "card" as const },
-  { href: "/bills", title: "Bills", sub: "NG + GH utilities", icon: "bolt" as const },
-  { href: "/gift-cards", title: "Gift cards", sub: "Buy, sell, and order history", icon: "gift" as const },
-  { href: "/usd", title: "USD account", sub: "Receive account + inbound", icon: "globe" as const },
+  {
+    href: "/cards",
+    titleKey: "mobile.cards.tab.virtual",
+    subKey: "mobile.cards.tab.virtual.sub",
+    icon: "card" as const,
+  },
+  {
+    href: "/bills",
+    titleKey: "mobile.cards.tab.bills",
+    subKey: "mobile.cards.tab.bills.sub",
+    icon: "bolt" as const,
+  },
+  {
+    href: "/gift-cards",
+    titleKey: "mobile.cards.tab.giftcards",
+    subKey: "mobile.cards.tab.giftcards.sub",
+    icon: "gift" as const,
+  },
+  {
+    href: "/usd",
+    titleKey: "mobile.cards.tab.usd",
+    subKey: "mobile.cards.tab.usd.sub",
+    icon: "globe" as const,
+  },
 ];
 
 export default function CardsTab() {
@@ -17,7 +37,7 @@ export default function CardsTab() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
       <Title>{t("mobile.cards.title")}</Title>
-      <Muted>Cards, bills, gift cards, and USD rails.</Muted>
+      <Muted>{t("mobile.cards.tab.lead")}</Muted>
       {banner ? (
         <Banner
           title={banner.title}
@@ -36,8 +56,8 @@ export default function CardsTab() {
             <Icon name={l.icon} color={colors.ink} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>{l.title}</Text>
-            <Text style={styles.cardSub}>{l.sub}</Text>
+            <Text style={styles.cardTitle}>{t(l.titleKey)}</Text>
+            <Text style={styles.cardSub}>{t(l.subKey)}</Text>
           </View>
           <Icon name="right" color={colors.muted} />
         </Pressable>

@@ -1,5 +1,5 @@
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { useAppConfig } from "@/lib/content";
+import { t, useAppConfig } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { Button } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
@@ -8,7 +8,9 @@ import { needsForceUpdate } from "@/lib/version";
 export default function MaintenanceScreen() {
   const config = useAppConfig();
   const forceUpdate = needsForceUpdate(config.minSupportedVersion);
-  const title = forceUpdate ? "Update required" : "We'll be right back";
+  const title = forceUpdate
+    ? t("mobile.maintenance.updateTitle")
+    : t("mobile.maintenance.backTitle");
   const body = forceUpdate ? config.forceUpdateMessage : config.maintenanceMessage;
   const storeUrl = config.iosStoreUrl || config.androidStoreUrl || "https://bitajo.app";
 
@@ -21,7 +23,7 @@ export default function MaintenanceScreen() {
       <Text style={styles.body}>{body}</Text>
       {forceUpdate ? (
         <Button
-          label="Open App Store"
+          label={t("mobile.maintenance.openStore")}
           onPress={() => void Linking.openURL(storeUrl)}
           variant="primary"
           block

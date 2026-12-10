@@ -1,26 +1,32 @@
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
 import { Header, ListItem, Screen } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
-const OPTIONS: Array<{ href: string; title: string; sub: string; icon: IconName }> = [
+const OPTIONS: Array<{
+  href: string;
+  titleKey: string;
+  subKey: string;
+  icon: IconName;
+}> = [
   {
     href: "/receive/USDT",
-    title: "Deposit crypto",
-    sub: "BTC, USDT, ETH and more",
+    titleKey: "mobile.addMoney.crypto",
+    subKey: "mobile.addMoney.crypto.sub",
     icon: "wallet",
   },
   {
     href: "/deposit-ngn",
-    title: "Naira bank transfer",
-    sub: "Your dedicated account",
+    titleKey: "mobile.addMoney.ngn",
+    subKey: "mobile.addMoney.ngn.sub",
     icon: "building",
   },
   {
     href: "/usd",
-    title: "Receive USD",
-    sub: "ACH or wire",
+    titleKey: "mobile.addMoney.usd",
+    subKey: "mobile.addMoney.usd.sub",
     icon: "globe",
   },
 ];
@@ -28,7 +34,7 @@ const OPTIONS: Array<{ href: string; title: string; sub: string; icon: IconName 
 export default function AddMoneyScreen() {
   return (
     <Screen>
-      <Header title="Add money" onBack={() => router.back()} />
+      <Header title={t("mobile.addMoney.title")} onBack={() => router.back()} />
       {OPTIONS.map((o) => (
         <ListItem
           key={o.href}
@@ -37,13 +43,13 @@ export default function AddMoneyScreen() {
               <Icon name={o.icon} color={colors.ink} />
             </View>
           }
-          title={o.title}
-          subtitle={o.sub}
+          title={t(o.titleKey)}
+          subtitle={t(o.subKey)}
           right={<Icon name="right" color={colors.muted} size={16} />}
           onPress={() => router.push(o.href as never)}
         />
       ))}
-      <Text style={styles.note}>Pick a rail — balances update after confirmation.</Text>
+      <Text style={styles.note}>{t("mobile.addMoney.note")}</Text>
     </Screen>
   );
 }

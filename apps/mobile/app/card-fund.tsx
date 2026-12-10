@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { PinConfirmSheet, Keypad } from "@/lib/pin";
 import {
@@ -25,7 +26,7 @@ export default function CardFundScreen() {
   async function fund(pin: string) {
     const userId = getUserId();
     if (!userId || !id) {
-      setError("Pick a card first");
+      setError(t("mobile.cards.fund.pick"));
       setPinOpen(false);
       return;
     }
@@ -43,13 +44,16 @@ export default function CardFundScreen() {
       router.replace({
         pathname: "/success",
         params: {
-          title: "Card funded",
-          body: `$${amount} added · fee $${fee.toFixed(2)}`,
+          title: t("mobile.cards.fund.success"),
+          body: t("mobile.cards.fund.successBody", {
+            amount,
+            fee: fee.toFixed(2),
+          }),
           receipt: "/cards",
         },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Fund failed");
+      setError(err instanceof Error ? err.message : t("mobile.cards.fund.failed"));
     } finally {
       setBusy(false);
     }
@@ -57,24 +61,29 @@ export default function CardFundScreen() {
 
   return (
     <Screen>
-      <Header title="Fund card" onBack={() => router.back()} />
+      <Header title={t("mobile.cards.fund.title")} onBack={() => router.back()} />
       <Text style={styles.big}>${amount || "0"}</Text>
-      <Muted>From USDT</Muted>
-      <Muted>{`Fee $${fee.toFixed(2)} · Total ${total.toFixed(2)} USDT`}</Muted>
+      <Muted>{t("mobile.cards.fund.from")}</Muted>
+      <Muted>
+        {t("mobile.cards.fund.feeTotal", {
+          fee: fee.toFixed(2),
+          total: total.toFixed(2),
+        })}
+      </Muted>
       <Keypad
         onDigit={(d) => setAmount((a) => (a === "0" ? d : a + d).slice(0, 8))}
         onDelete={() => setAmount((a) => a.slice(0, -1) || "0")}
       />
       <PrimaryButton
-        label={`Fund $${amount || "0"}`}
+        label={t("mobile.cards.fund.cta", { amount: amount || "0" })}
         busy={busy}
         onPress={() => setPinOpen(true)}
       />
       <ErrorText>{error}</ErrorText>
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Fund card $${amount}`}
+        title={t("mobile.pin.confirmTitle")}
+        subtitle={t("mobile.cards.fund.pinSub", { amount })}
         onCancel={() => setPinOpen(false)}
         onConfirm={(pin) => void fund(pin)}
       />

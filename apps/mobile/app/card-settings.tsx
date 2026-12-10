@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import {
   Button,
@@ -27,7 +28,7 @@ export default function CardSettingsScreen() {
   async function save() {
     const userId = getUserId();
     if (!userId || !id) {
-      setError("Pick a card first");
+      setError(t("mobile.cards.settings.pick"));
       return;
     }
     setBusy(true);
@@ -44,7 +45,9 @@ export default function CardSettingsScreen() {
         `Saved · monthly ${res.card.monthlyLimitMinor}${alerts ? " · alerts on" : ""}`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
+      setError(
+        err instanceof Error ? err.message : t("mobile.cards.settings.saveFailed"),
+      );
     } finally {
       setBusy(false);
     }
@@ -52,29 +55,51 @@ export default function CardSettingsScreen() {
 
   return (
     <Screen>
-      <Header title="Card settings" onBack={() => router.back()} />
+      <Header title={t("mobile.cards.settings.title")} onBack={() => router.back()} />
       <Panel soft>
-        <Toggle label="Online payments" value={online} onChange={setOnline} />
-        <Toggle label="ATM withdrawals" value={atm} onChange={setAtm} />
-        <Toggle label="Alert on every charge" value={alerts} onChange={setAlerts} />
+        <Toggle
+          label={t("mobile.cards.settings.online")}
+          value={online}
+          onChange={setOnline}
+        />
+        <Toggle
+          label={t("mobile.cards.settings.atm")}
+          value={atm}
+          onChange={setAtm}
+        />
+        <Toggle
+          label={t("mobile.cards.settings.alerts")}
+          value={alerts}
+          onChange={setAlerts}
+        />
       </Panel>
       <Field
         value={limit}
         onChangeText={setLimit}
         keyboardType="number-pad"
-        placeholder="Monthly limit USD"
+        placeholder={t("mobile.cards.settings.limitPh")}
       />
-      <Button label="Save settings" block busy={busy} onPress={() => void save()} />
-      <Button label="Change PIN" variant="ghost" block onPress={() => undefined} />
       <Button
-        label="Terminate card"
+        label={t("mobile.cards.settings.save")}
+        block
+        busy={busy}
+        onPress={() => void save()}
+      />
+      <Button
+        label={t("mobile.cards.settings.changePin")}
+        variant="ghost"
+        block
+        onPress={() => undefined}
+      />
+      <Button
+        label={t("mobile.cards.settings.terminate")}
         variant="danger"
         block
         onPress={() =>
           router.replace({
             pathname: "/success",
             params: {
-              title: "Card terminated",
+              title: t("mobile.cards.settings.terminated"),
               body: `Balance moved to USD wallet${id ? ` · ${id.slice(0, 8)}` : ""}`,
             },
           })

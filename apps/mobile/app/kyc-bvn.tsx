@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import {
   Field,
@@ -18,8 +19,8 @@ export default function KycBvnScreen() {
 
   return (
     <Screen>
-      <Header title="Step 1 of 3" onBack={() => router.back()} />
-      <Text style={styles.h2}>Your {mode}</Text>
+      <Header title={t("mobile.kyc.bvn.step")} onBack={() => router.back()} />
+      <Text style={styles.h2}>{t("mobile.kyc.bvn.your", { mode })}</Text>
       <View style={styles.seg}>
         {(["BVN", "NIN"] as const).map((m) => (
           <Pressable
@@ -35,15 +36,17 @@ export default function KycBvnScreen() {
         value={value}
         onChangeText={setValue}
         keyboardType="number-pad"
-        placeholder={mode === "BVN" ? "Bank Verification Number" : "NIN"}
+        placeholder={mode === "BVN" ? t("mobile.kyc.bvn.ph") : t("mobile.kyc.nin.ph")}
       />
-      <Muted>{mode === "BVN" ? "Dial *565*0# to get it" : "11-digit National ID number"}</Muted>
+      <Muted>
+        {mode === "BVN" ? t("mobile.kyc.bvn.hint") : t("mobile.kyc.nin.hint")}
+      </Muted>
       <Panel soft style={styles.banner}>
         <Icon name="lock" color={colors.brand} size={18} />
-        <Text style={styles.bannerT}>We never see your bank balance.</Text>
+        <Text style={styles.bannerT}>{t("mobile.kyc.bvn.privacy")}</Text>
       </Panel>
       <PrimaryButton
-        label="Verify"
+        label={t("mobile.kyc.bvn.verify")}
         disabled={value.replace(/\D/g, "").length < 11}
         onPress={() => router.push("/kyc-id")}
       />
