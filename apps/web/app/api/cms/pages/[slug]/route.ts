@@ -76,7 +76,7 @@ export async function PUT(
     if (!body.publishAt) {
       return NextResponse.json({ error: "publishAt required" }, { status: 400 });
     }
-    page = { ...page, status: "SCHEDULED" };
+    page = { ...page, status: "SCHEDULED", publishAt: body.publishAt };
   }
 
   // normalize section order

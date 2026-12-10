@@ -15,6 +15,7 @@ export type CmsPage = {
   title: string;
   template: "MARKETING" | "LEGAL" | "HELP_ARTICLE" | "AUTH" | "APP";
   status: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED";
+  publishAt?: string;
   seo: {
     title: string;
     description: string;
