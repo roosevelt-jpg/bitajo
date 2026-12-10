@@ -1,5 +1,14 @@
 import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
-import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from "class-validator";
+import { Type } from "class-transformer";
 import { OpsService } from "./ops.service";
 import { OpsAuthGuard } from "./ops-auth.guard";
 import { RequireOpsRoles } from "./ops-roles.decorator";
@@ -46,6 +55,128 @@ class WithdrawalReviewDto {
 
   @IsIn(["APPROVE", "REJECT"])
   decision!: "APPROVE" | "REJECT";
+}
+
+class CardFreezeDto {
+  @IsBoolean()
+  freeze!: boolean;
+}
+
+class TicketUpdateDto {
+  @IsOptional()
+  @IsIn(["OPEN", "PENDING", "RESOLVED", "CLOSED"])
+  status?: "OPEN" | "PENDING" | "RESOLVED" | "CLOSED";
+
+  @IsOptional()
+  @IsString()
+  reply?: string;
+}
+
+class BroadcastDto {
+  @IsString()
+  title!: string;
+
+  @IsString()
+  message!: string;
+
+  @IsString()
+  audience!: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  channels!: string[];
+
+  @IsString()
+  sendAt!: string;
+}
+
+class BillsCategoryDto {
+  @IsString()
+  category!: string;
+
+  @IsString()
+  primary!: string;
+
+  @IsString()
+  fallback!: string;
+
+  @IsString()
+  commission!: string;
+
+  @IsBoolean()
+  enabled!: boolean;
+}
+
+class BillsRoutingDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BillsCategoryDto)
+  categories!: BillsCategoryDto[];
+}
+
+class SaveRatesDto {
+  @IsOptional()
+  @IsNumber()
+  usdNgnBase?: number;
+
+  @IsOptional()
+  @IsNumber()
+  btcUsd?: number;
+
+  @IsOptional()
+  @IsNumber()
+  usdtUsd?: number;
+
+  @IsOptional()
+  crypto?: Array<{
+    asset: string;
+    marketUsd: number;
+    buySpreadPct: number;
+    sellSpreadPct: number;
+    live: boolean;
+  }>;
+
+  @IsOptional()
+  fx?: Array<{ pair: string; buy: number; sell: number }>;
+
+  @IsOptional()
+  giftCards?: Array<{
+    card: string;
+    country: string;
+    type: string;
+    rateNgnPerUsd: number;
+    active: boolean;
+  }>;
+
+  @IsOptional()
+  fees?: {
+    ngnWithdrawalMinor?: number;
+    freeWithdrawalsPerMonth?: number;
+    usdDepositFeePct?: number;
+    cardCreationUsdMinor?: number;
+    cardMonthlyUsdMinor?: number;
+    cardFundingPct?: number;
+  };
+}
+
+class SavePromosDto {
+  @IsOptional()
+  referral?: {
+    referrerRewardUsdMinor?: number;
+    newUserRewardUsdMinor?: number;
+    qualifyingTradeUsdMinor?: number;
+    live?: boolean;
+  };
+
+  @IsOptional()
+  codes?: Array<{
+    code: string;
+    offer: string;
+    used: number;
+    cap: number;
+    endsAt: string;
+    status: "Live" | "Scheduled" | "Ended";
+  }>;
 }
 
 @UseGuards(OpsAuthGuard)
@@ -235,5 +366,105 @@ export class OpsController {
   @RequireOpsRoles("VIEWER")
   staff() {
     return this.ops.listStaff();
+  }
+
+  @Post("rates")
+  @RequireOpsRoles("ADMIN")
+  saveRates(@Body() body: SaveRatesDto, @Req() req: { user?: OpsRequestUser }) {
+    return this.ops.saveRates({
+      ...body,
+      actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
+  }
+
+  @Get("cards")
+  @RequireOpsRoles("VIEWER")
+  cards(@Query("status") status?: string, @Query("limit") limit?: string) {
+    return this.ops.listCards({
+      status,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Post("cards/:cardId/freeze")
+  @RequireOpsRoles("ANALYST")
+  freezeCard(
+    @Param("cardId") cardId: string,
+    @Body() body: CardFreezeDto,
+    @Req() req: { user?: OpsRequestUser },
+  ) {
+    return this.ops.freezeCard({
+      cardId,
+      freeze: body.freeze,
+      actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
+  }
+
+  @Get("bills")
+  @RequireOpsRoles("VIEWER")
+  bills() {
+    return this.ops.billsAdmin();
+  }
+
+  @Post("bills/routing")
+  @RequireOpsRoles("ADMIN")
+  billsRouting(@Body() body: BillsRoutingDto, @Req() req: { user?: OpsRequestUser }) {
+    return this.ops.saveBillsRouting({
+      categories: body.categories,
+      actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
+  }
+
+  @Get("promotions")
+  @RequireOpsRoles("VIEWER")
+  promotions() {
+    return this.ops.promotions();
+  }
+
+  @Post("promotions")
+  @RequireOpsRoles("ADMIN")
+  savePromotions(@Body() body: SavePromosDto, @Req() req: { user?: OpsRequestUser }) {
+    return this.ops.savePromotions({
+      referral: body.referral as
+        | {
+            referrerRewardUsdMinor: number;
+            newUserRewardUsdMinor: number;
+            qualifyingTradeUsdMinor: number;
+            live: boolean;
+          }
+        | undefined,
+      codes: body.codes,
+      actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
+  }
+
+  @Post("promotions/broadcast")
+  @RequireOpsRoles("ADMIN")
+  broadcast(@Body() body: BroadcastDto, @Req() req: { user?: OpsRequestUser }) {
+    return this.ops.scheduleBroadcast({
+      ...body,
+      actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
+  }
+
+  @Get("reports")
+  @RequireOpsRoles("VIEWER")
+  reports() {
+    return this.ops.reportsSnapshot();
+  }
+
+  @Post("tickets/:ticketId")
+  @RequireOpsRoles("ANALYST")
+  updateTicket(
+    @Param("ticketId") ticketId: string,
+    @Body() body: TicketUpdateDto,
+    @Req() req: { user?: OpsRequestUser },
+  ) {
+    return this.ops.updateTicket({
+      ticketId,
+      status: body.status,
+      reply: body.reply,
+      actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
   }
 }

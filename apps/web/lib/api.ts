@@ -1110,6 +1110,35 @@ export const api = {
 
   opsRates: () =>
     request<{
+      config: {
+        usdNgnBase: number;
+        btcUsd: number;
+        usdtUsd: number;
+        crypto: Array<{
+          asset: string;
+          marketUsd: number;
+          buySpreadPct: number;
+          sellSpreadPct: number;
+          live: boolean;
+        }>;
+        fx: Array<{ pair: string; buy: number; sell: number }>;
+        giftCards: Array<{
+          card: string;
+          country: string;
+          type: string;
+          rateNgnPerUsd: number;
+          active: boolean;
+        }>;
+        fees: {
+          ngnWithdrawalMinor: number;
+          freeWithdrawalsPerMonth: number;
+          usdDepositFeePct: number;
+          cardCreationUsdMinor: number;
+          cardMonthlyUsdMinor: number;
+          cardFundingPct: number;
+        };
+        updatedAt: string;
+      };
       quotes: Array<{
         id: string;
         pair: string;
@@ -1127,6 +1156,12 @@ export const api = {
       note: string;
     }>("/ops/rates"),
 
+  opsSaveRates: (input: Record<string, unknown>) =>
+    request<{ config: Record<string, unknown> }>("/ops/rates", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   opsStaff: () =>
     request<{
       items: Array<{
@@ -1143,6 +1178,177 @@ export const api = {
         ADMIN: boolean;
       }>;
     }>("/ops/staff"),
+
+  opsCards: (status?: string) => {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+    return request<{
+      kpis: {
+        activeCards: number;
+        topUps7dCount: number;
+        topUps7dMinor: string;
+        issuerBalanceNote: string;
+      };
+      items: Array<{
+        id: string;
+        last4: string;
+        brand: string;
+        status: string;
+        currency: string;
+        email: string;
+        phone: string;
+        countryCode: string;
+        dailyLimitMinor: string;
+        onlineEnabled: boolean;
+        createdAt: string;
+      }>;
+    }>(`/ops/cards${qs}`);
+  },
+
+  opsFreezeCard: (cardId: string, freeze: boolean) =>
+    request<{ card: { id: string; last4: string; status: string } }>(
+      `/ops/cards/${cardId}/freeze`,
+      {
+        method: "POST",
+        body: JSON.stringify({ freeze }),
+      },
+    ),
+
+  opsBills: () =>
+    request<{
+      routing: Array<{
+        category: string;
+        primary: string;
+        fallback: string;
+        commission: string;
+        enabled: boolean;
+        successPct1h: number | null;
+      }>;
+      payments: Array<{
+        id: string;
+        email: string;
+        category: string;
+        billerName: string;
+        assetCode: string;
+        amountMinor: string;
+        status: string;
+        provider: string;
+        createdAt: string;
+      }>;
+      updatedAt: string;
+    }>("/ops/bills"),
+
+  opsSaveBillsRouting: (
+    categories: Array<{
+      category: string;
+      primary: string;
+      fallback: string;
+      commission: string;
+      enabled: boolean;
+    }>,
+  ) =>
+    request<{ routing: { categories: typeof categories; updatedAt: string } }>(
+      "/ops/bills/routing",
+      {
+        method: "POST",
+        body: JSON.stringify({ categories }),
+      },
+    ),
+
+  opsPromotions: () =>
+    request<{
+      config: {
+        referral: {
+          referrerRewardUsdMinor: number;
+          newUserRewardUsdMinor: number;
+          qualifyingTradeUsdMinor: number;
+          live: boolean;
+        };
+        codes: Array<{
+          code: string;
+          offer: string;
+          used: number;
+          cap: number;
+          endsAt: string;
+          status: string;
+        }>;
+        broadcasts: Array<{
+          id: string;
+          title: string;
+          message: string;
+          audience: string;
+          channels: string[];
+          sendAt: string;
+          status: string;
+          createdAt: string;
+        }>;
+        updatedAt: string;
+      };
+      stats: { activeCodes: number; attributions: number; rewardsPending: number };
+    }>("/ops/promotions"),
+
+  opsSavePromotions: (input: {
+    referral?: {
+      referrerRewardUsdMinor: number;
+      newUserRewardUsdMinor: number;
+      qualifyingTradeUsdMinor: number;
+      live: boolean;
+    };
+  }) =>
+    request<{ config: Record<string, unknown> }>("/ops/promotions", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  opsScheduleBroadcast: (input: {
+    title: string;
+    message: string;
+    audience: string;
+    channels: string[];
+    sendAt: string;
+  }) =>
+    request<{ broadcast: { id: string; title: string; sendAt: string } }>(
+      "/ops/promotions/broadcast",
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
+
+  opsReports: () =>
+    request<{
+      generatedAt: string;
+      revenueProxy: {
+        creditedDeposits: number;
+        settledGiftCards: number;
+        settledBills: number;
+      };
+      liabilities: Array<{
+        assetCode: string;
+        availableMinor: string;
+        heldMinor: string;
+      }>;
+      growth: { users: number; organizations: number; activeCards: number };
+      ops: { pendingPayouts: number };
+      note: string;
+    }>("/ops/reports"),
+
+  opsUpdateTicket: (
+    ticketId: string,
+    input: { status?: string; reply?: string },
+  ) =>
+    request<{
+      ticket: {
+        id: string;
+        subject: string;
+        body: string;
+        status: string;
+        email: string;
+        phone: string;
+      };
+    }>(`/ops/tickets/${ticketId}`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
 
   travelRuleEvaluate: (input: {
     transferId: string;

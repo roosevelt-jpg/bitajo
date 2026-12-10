@@ -11,6 +11,13 @@ import { CorridorsService } from "../corridors/corridors.service";
 import { snapshotMetrics } from "../common/observability/observability";
 import { KycService } from "../kyc/kyc.service";
 import { isStaffRole, type StaffRoleName } from "./ops-roles";
+import {
+  readOpsConfig,
+  writeOpsConfig,
+  type OpsRatesConfig,
+  type OpsPromoConfig,
+  type OpsBillsRouting,
+} from "./ops-config-store";
 
 @Injectable()
 export class OpsService {
@@ -566,6 +573,7 @@ export class OpsService {
 
   async ratesSnapshot() {
     await this.flags.assertEnabled("ops.console");
+    const config = readOpsConfig().rates;
     const openQuotes = await this.prisma.quote.findMany({
       where: { status: "OPEN" },
       orderBy: { createdAt: "desc" },
@@ -585,6 +593,7 @@ export class OpsService {
       },
     });
     return {
+      config,
       quotes: openQuotes.map((q) => ({
         ...q,
         fromAmountMinor: q.fromAmountMinor.toString(),
@@ -595,12 +604,49 @@ export class OpsService {
         createdAt: q.createdAt.toISOString(),
       })),
       sample: {
-        USD_NGN: 1598,
-        BTC_USD: 96420,
-        USDT_USD: 1,
+        USD_NGN: config.usdNgnBase,
+        BTC_USD: config.btcUsd,
+        USDT_USD: config.usdtUsd,
       },
-      note: "Live spreads edit UI later — showing open quotes + sample bases.",
+      note: "Spreads persist in .data/ops/config.json until a market feed is wired.",
     };
+  }
+
+  async saveRates(input: {
+    actorId: string;
+    usdNgnBase?: number;
+    btcUsd?: number;
+    usdtUsd?: number;
+    crypto?: OpsRatesConfig["crypto"];
+    fx?: OpsRatesConfig["fx"];
+    giftCards?: OpsRatesConfig["giftCards"];
+    fees?: Partial<OpsRatesConfig["fees"]>;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const store = readOpsConfig();
+    const { actorId, ...patch } = input;
+    store.rates = {
+      ...store.rates,
+      ...(patch.usdNgnBase != null ? { usdNgnBase: patch.usdNgnBase } : {}),
+      ...(patch.btcUsd != null ? { btcUsd: patch.btcUsd } : {}),
+      ...(patch.usdtUsd != null ? { usdtUsd: patch.usdtUsd } : {}),
+      crypto: patch.crypto ?? store.rates.crypto,
+      fx: patch.fx ?? store.rates.fx,
+      giftCards: patch.giftCards ?? store.rates.giftCards,
+      fees: patch.fees ? { ...store.rates.fees, ...patch.fees } : store.rates.fees,
+      updatedAt: new Date().toISOString(),
+    };
+    writeOpsConfig(store);
+    await this.prisma.auditEvent.create({
+      data: {
+        actorId: actorId.startsWith("ops:") ? null : actorId,
+        action: "ops.rates.publish",
+        entityType: "ops_rates",
+        entityId: "config",
+        metadata: { updatedAt: store.rates.updatedAt },
+      },
+    });
+    return { config: store.rates };
   }
 
   async listStaff() {
@@ -632,6 +678,326 @@ export class OpsService {
         { permission: "Manage staff roles", VIEWER: false, ANALYST: false, ADMIN: true },
         { permission: "Toggle feature flags", VIEWER: false, ANALYST: false, ADMIN: true },
       ],
+    };
+  }
+
+  async listCards(input?: { status?: string; limit?: number }) {
+    await this.flags.assertEnabled("ops.console");
+    const limit = Math.min(input?.limit ?? 50, 100);
+    const where = input?.status
+      ? { status: input.status as "ACTIVE" | "FROZEN" | "CLOSED" }
+      : undefined;
+    const [cards, activeCount, topUps7d] = await Promise.all([
+      this.prisma.virtualCard.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        take: limit,
+        include: { user: { select: { email: true, phone: true } } },
+      }),
+      this.prisma.virtualCard.count({ where: { status: "ACTIVE" } }),
+      this.prisma.cardTopUp.aggregate({
+        where: { createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } },
+        _sum: { amountMinor: true },
+        _count: true,
+      }),
+    ]);
+
+    return {
+      kpis: {
+        activeCards: activeCount,
+        topUps7dCount: topUps7d._count,
+        topUps7dMinor: (topUps7d._sum.amountMinor ?? 0n).toString(),
+        issuerBalanceNote: "Issuer float is partner-side — not mirrored locally yet.",
+      },
+      items: cards.map((c) => ({
+        id: c.id,
+        last4: c.last4,
+        brand: c.provider.toLowerCase().includes("master") ? "Mastercard" : "Visa",
+        status: c.status,
+        currency: c.currency,
+        email: c.user.email,
+        phone: c.user.phone,
+        countryCode: c.countryCode,
+        dailyLimitMinor: c.dailyLimitMinor.toString(),
+        onlineEnabled: c.onlineEnabled,
+        createdAt: c.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  async freezeCard(input: {
+    cardId: string;
+    freeze: boolean;
+    actorId: string;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const card = await this.prisma.virtualCard.findUnique({ where: { id: input.cardId } });
+    if (!card) throw new NotFoundException("Card not found");
+    if (card.status === "CLOSED") {
+      throw new NotFoundException("Card is closed");
+    }
+    const updated = await this.prisma.virtualCard.update({
+      where: { id: card.id },
+      data: { status: input.freeze ? "FROZEN" : "ACTIVE" },
+    });
+    await this.prisma.auditEvent.create({
+      data: {
+        actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
+        action: input.freeze ? "ops.cards.freeze" : "ops.cards.unfreeze",
+        entityType: "virtual_card",
+        entityId: card.id,
+        metadata: { last4: card.last4 },
+      },
+    });
+    return {
+      card: {
+        id: updated.id,
+        last4: updated.last4,
+        status: updated.status,
+      },
+    };
+  }
+
+  async billsAdmin() {
+    await this.flags.assertEnabled("ops.console");
+    const routing = readOpsConfig().bills;
+    const since = new Date(Date.now() - 60 * 60 * 1000);
+    const recent = await this.prisma.billPayment.findMany({
+      where: { createdAt: { gte: since } },
+      select: { category: true, status: true },
+    });
+    const byCat = new Map<string, { ok: number; total: number }>();
+    for (const row of recent) {
+      const key = row.category.toLowerCase();
+      const cur = byCat.get(key) ?? { ok: 0, total: 0 };
+      cur.total += 1;
+      if (row.status === "SETTLED" || row.status === "SUBMITTED") cur.ok += 1;
+      byCat.set(key, cur);
+    }
+
+    const payments = await this.prisma.billPayment.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: { user: { select: { email: true } } },
+    });
+
+    return {
+      routing: routing.categories.map((c) => {
+        const stats = byCat.get(c.category.toLowerCase());
+        const successPct =
+          !stats || stats.total === 0 ? null : Math.round((stats.ok / stats.total) * 1000) / 10;
+        return { ...c, successPct1h: successPct };
+      }),
+      payments: payments.map((p) => ({
+        id: p.id,
+        email: p.user.email,
+        category: p.category,
+        billerName: p.billerName,
+        assetCode: p.assetCode,
+        amountMinor: p.amountMinor.toString(),
+        status: p.status,
+        provider: p.provider,
+        createdAt: p.createdAt.toISOString(),
+      })),
+      updatedAt: routing.updatedAt,
+    };
+  }
+
+  async saveBillsRouting(input: {
+    categories: OpsBillsRouting["categories"];
+    actorId: string;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const store = readOpsConfig();
+    store.bills = {
+      categories: input.categories,
+      updatedAt: new Date().toISOString(),
+    };
+    writeOpsConfig(store);
+    await this.prisma.auditEvent.create({
+      data: {
+        actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
+        action: "ops.bills.routing",
+        entityType: "ops_bills",
+        entityId: "routing",
+        metadata: { categories: input.categories.length },
+      },
+    });
+    return { routing: store.bills };
+  }
+
+  async promotions() {
+    await this.flags.assertEnabled("ops.console");
+    const config = readOpsConfig().promos;
+    const [codes, attributions, rewardsPending] = await Promise.all([
+      this.prisma.referralCode.count({ where: { active: true } }),
+      this.prisma.referralAttribution.count(),
+      this.prisma.referralReward.count({ where: { status: "PENDING" } }),
+    ]);
+    return {
+      config,
+      stats: {
+        activeCodes: codes,
+        attributions,
+        rewardsPending,
+      },
+    };
+  }
+
+  async savePromotions(input: {
+    referral?: OpsPromoConfig["referral"];
+    codes?: OpsPromoConfig["codes"];
+    actorId: string;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const store = readOpsConfig();
+    if (input.referral) {
+      store.promos.referral = { ...store.promos.referral, ...input.referral };
+    }
+    if (input.codes) store.promos.codes = input.codes;
+    store.promos.updatedAt = new Date().toISOString();
+    writeOpsConfig(store);
+    await this.prisma.auditEvent.create({
+      data: {
+        actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
+        action: "ops.promos.save",
+        entityType: "ops_promos",
+        entityId: "config",
+      },
+    });
+    return { config: store.promos };
+  }
+
+  async scheduleBroadcast(input: {
+    title: string;
+    message: string;
+    audience: string;
+    channels: string[];
+    sendAt: string;
+    actorId: string;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const store = readOpsConfig();
+    const item = {
+      id: `bc_${Date.now().toString(36)}`,
+      title: input.title,
+      message: input.message,
+      audience: input.audience,
+      channels: input.channels,
+      sendAt: input.sendAt,
+      status: "scheduled" as const,
+      createdAt: new Date().toISOString(),
+    };
+    store.promos.broadcasts = [item, ...store.promos.broadcasts].slice(0, 50);
+    store.promos.updatedAt = new Date().toISOString();
+    writeOpsConfig(store);
+    await this.prisma.auditEvent.create({
+      data: {
+        actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
+        action: "ops.broadcast.schedule",
+        entityType: "ops_broadcast",
+        entityId: item.id,
+        metadata: { title: item.title, sendAt: item.sendAt },
+      },
+    });
+    return { broadcast: item };
+  }
+
+  async reportsSnapshot() {
+    await this.flags.assertEnabled("ops.console");
+    const [
+      users,
+      depositsSettled,
+      payoutsPending,
+      giftSettled,
+      billSettled,
+      cardsActive,
+      wallets,
+      orgs,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.deposit.count({ where: { status: "CREDITED" } }),
+      this.prisma.payout.count({ where: { status: "PENDING" } }),
+      this.prisma.giftCardOrder.count({ where: { status: "SETTLED" } }),
+      this.prisma.billPayment.count({ where: { status: "SETTLED" } }),
+      this.prisma.virtualCard.count({ where: { status: "ACTIVE" } }),
+      this.prisma.wallet.groupBy({
+        by: ["assetCode"],
+        _sum: { availableMinor: true, heldMinor: true },
+      }),
+      this.prisma.organization.count(),
+    ]);
+
+    return {
+      generatedAt: new Date().toISOString(),
+      revenueProxy: {
+        creditedDeposits: depositsSettled,
+        settledGiftCards: giftSettled,
+        settledBills: billSettled,
+      },
+      liabilities: wallets.map((w) => ({
+        assetCode: w.assetCode,
+        availableMinor: (w._sum.availableMinor ?? 0n).toString(),
+        heldMinor: (w._sum.heldMinor ?? 0n).toString(),
+      })),
+      growth: { users, organizations: orgs, activeCards: cardsActive },
+      ops: { pendingPayouts: payoutsPending },
+      note: "On-demand snapshot — export jobs can wrap these aggregates later.",
+    };
+  }
+
+  async updateTicket(input: {
+    ticketId: string;
+    status?: "OPEN" | "PENDING" | "RESOLVED" | "CLOSED";
+    reply?: string;
+    actorId: string;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const ticket = await this.prisma.supportTicket.findUnique({
+      where: { id: input.ticketId },
+      include: { user: { select: { email: true } } },
+    });
+    if (!ticket) throw new NotFoundException("Ticket not found");
+
+    let body = ticket.body;
+    if (input.reply?.trim()) {
+      body = `${ticket.body}\n\n---\nStaff (${new Date().toISOString()}):\n${input.reply.trim()}`;
+    }
+
+    const updated = await this.prisma.supportTicket.update({
+      where: { id: ticket.id },
+      data: {
+        body,
+        ...(input.status ? { status: input.status } : {}),
+      },
+      include: { user: { select: { email: true, phone: true } } },
+    });
+
+    await this.prisma.auditEvent.create({
+      data: {
+        actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
+        action: "ops.tickets.update",
+        entityType: "support_ticket",
+        entityId: ticket.id,
+        metadata: {
+          status: updated.status,
+          replied: Boolean(input.reply?.trim()),
+        },
+      },
+    });
+
+    return {
+      ticket: {
+        id: updated.id,
+        subject: updated.subject,
+        body: updated.body,
+        status: updated.status,
+        countryCode: updated.countryCode,
+        email: updated.user.email,
+        phone: updated.user.phone,
+        createdAt: updated.createdAt.toISOString(),
+        updatedAt: updated.updatedAt.toISOString(),
+      },
     };
   }
 }

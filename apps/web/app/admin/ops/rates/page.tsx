@@ -5,6 +5,33 @@ import { AdminChrome } from "@/components/admin/AdminChrome";
 import { api, formatMinor } from "@/lib/api";
 import { LoadingBlock, StatusMessage } from "@/components/ui";
 
+type CryptoRow = {
+  asset: string;
+  marketUsd: number;
+  buySpreadPct: number;
+  sellSpreadPct: number;
+  live: boolean;
+};
+
+type FxRow = { pair: string; buy: number; sell: number };
+
+type GcRow = {
+  card: string;
+  country: string;
+  type: string;
+  rateNgnPerUsd: number;
+  active: boolean;
+};
+
+type Fees = {
+  ngnWithdrawalMinor: number;
+  freeWithdrawalsPerMonth: number;
+  usdDepositFeePct: number;
+  cardCreationUsdMinor: number;
+  cardMonthlyUsdMinor: number;
+  cardFundingPct: number;
+};
+
 type Quote = {
   id: string;
   pair: string;
@@ -14,24 +41,33 @@ type Quote = {
   fromAmountMinor: string;
   toAmountMinor: string;
   rateScaled: string;
-  feeMinor: string;
   expiresAt: string;
-  createdAt: string;
 };
 
 export default function AdminRatesPage() {
+  const [tab, setTab] = useState<"crypto" | "fx" | "gc" | "fees">("crypto");
+  const [usdNgnBase, setUsdNgnBase] = useState(1598);
+  const [crypto, setCrypto] = useState<CryptoRow[]>([]);
+  const [fx, setFx] = useState<FxRow[]>([]);
+  const [giftCards, setGiftCards] = useState<GcRow[]>([]);
+  const [fees, setFees] = useState<Fees | null>(null);
   const [quotes, setQuotes] = useState<Quote[]>([]);
-  const [sample, setSample] = useState({ USD_NGN: 0, BTC_USD: 0, USDT_USD: 0 });
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     void api
       .opsRates()
       .then((r) => {
+        setUsdNgnBase(r.config.usdNgnBase);
+        setCrypto(r.config.crypto);
+        setFx(r.config.fx);
+        setGiftCards(r.config.giftCards);
+        setFees(r.config.fees);
         setQuotes(r.quotes);
-        setSample(r.sample);
         setNote(r.note);
         setError(null);
       })
@@ -39,42 +75,335 @@ export default function AdminRatesPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function publish() {
+    if (!fees) return;
+    setBusy(true);
+    setToast(null);
+    try {
+      await api.opsSaveRates({
+        usdNgnBase,
+        btcUsd: crypto.find((c) => c.asset === "BTC")?.marketUsd ?? 96420,
+        usdtUsd: crypto.find((c) => c.asset === "USDT")?.marketUsd ?? 1,
+        crypto,
+        fx,
+        giftCards,
+        fees,
+      });
+      setToast("Rates published");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Publish failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <AdminChrome
       title="Rates and fees"
-      subtitle="Base prices from the market feed. Spread edits land later."
+      subtitle="Base prices from the market feed. You set the spread."
       active="/admin/ops/rates"
     >
+      {toast ? <StatusMessage kind="ok">{toast}</StatusMessage> : null}
       {loading ? <LoadingBlock label="Loading rates…" /> : null}
       {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
 
-      {!loading && !error ? (
+      {!loading && !error && fees ? (
         <>
-          <div className="grid3" style={{ marginBottom: 16 }}>
-            <div className="card">
-              <div className="kpi">
-                <span className="l">USD / NGN base</span>
-                <span className="v">{sample.USD_NGN.toLocaleString()}</span>
-              </div>
-            </div>
-            <div className="card">
-              <div className="kpi">
-                <span className="l">BTC / USD</span>
-                <span className="v">{sample.BTC_USD.toLocaleString()}</span>
-              </div>
-            </div>
-            <div className="card">
-              <div className="kpi">
-                <span className="l">USDT / USD</span>
-                <span className="v">{sample.USDT_USD}</span>
-              </div>
-            </div>
+          <div className="row" style={{ marginBottom: 12, justifyContent: "space-between" }}>
+            <p className="muted small" style={{ margin: 0 }}>
+              {note}
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={busy}
+              onClick={() => void publish()}
+            >
+              Publish changes
+            </button>
           </div>
 
-          <p className="muted small" style={{ marginBottom: 12 }}>
-            {note}
-          </p>
+          <div className="card">
+            <div className="seg">
+              {(
+                [
+                  ["crypto", "Crypto"],
+                  ["fx", "Fiat (FX)"],
+                  ["gc", "Gift cards"],
+                  ["fees", "Fees"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={tab === id ? "on" : undefined}
+                  onClick={() => setTab(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
+            {tab === "crypto" ? (
+              <div style={{ paddingTop: 14 }}>
+                <div className="tablewrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Asset</th>
+                        <th className="n">Market (USD)</th>
+                        <th className="n">Buy spread %</th>
+                        <th className="n">Sell spread %</th>
+                        <th className="n">User buys (₦)</th>
+                        <th className="n">User sells (₦)</th>
+                        <th>Live</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {crypto.map((row, idx) => {
+                        const buyNgn = Math.round(
+                          row.marketUsd * usdNgnBase * (1 + row.buySpreadPct / 100),
+                        );
+                        const sellNgn = Math.round(
+                          row.marketUsd * usdNgnBase * (1 - row.sellSpreadPct / 100),
+                        );
+                        return (
+                          <tr key={row.asset}>
+                            <td>
+                              <b>{row.asset}</b>
+                            </td>
+                            <td className="n">
+                              <input
+                                type="number"
+                                style={{ width: 110, textAlign: "right" }}
+                                value={row.marketUsd}
+                                onChange={(e) => {
+                                  const next = [...crypto];
+                                  next[idx] = { ...row, marketUsd: Number(e.target.value) };
+                                  setCrypto(next);
+                                }}
+                              />
+                            </td>
+                            <td className="n">
+                              <input
+                                type="number"
+                                step="0.1"
+                                style={{ width: 80, textAlign: "right" }}
+                                value={row.buySpreadPct}
+                                onChange={(e) => {
+                                  const next = [...crypto];
+                                  next[idx] = { ...row, buySpreadPct: Number(e.target.value) };
+                                  setCrypto(next);
+                                }}
+                              />
+                            </td>
+                            <td className="n">
+                              <input
+                                type="number"
+                                step="0.1"
+                                style={{ width: 80, textAlign: "right" }}
+                                value={row.sellSpreadPct}
+                                onChange={(e) => {
+                                  const next = [...crypto];
+                                  next[idx] = { ...row, sellSpreadPct: Number(e.target.value) };
+                                  setCrypto(next);
+                                }}
+                              />
+                            </td>
+                            <td className="n">{buyNgn.toLocaleString()}</td>
+                            <td className="n">{sellNgn.toLocaleString()}</td>
+                            <td>
+                              <input
+                                type="checkbox"
+                                className="switch"
+                                checked={row.live}
+                                onChange={(e) => {
+                                  const next = [...crypto];
+                                  next[idx] = { ...row, live: e.target.checked };
+                                  setCrypto(next);
+                                }}
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <label className="f" style={{ maxWidth: 220, marginTop: 14 }}>
+                  USD/NGN base
+                  <input
+                    type="number"
+                    value={usdNgnBase}
+                    onChange={(e) => setUsdNgnBase(Number(e.target.value))}
+                  />
+                </label>
+              </div>
+            ) : null}
+
+            {tab === "fx" ? (
+              <div className="tablewrap" style={{ paddingTop: 14 }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Pair</th>
+                      <th className="n">Buy</th>
+                      <th className="n">Sell</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {fx.map((row, idx) => (
+                      <tr key={row.pair}>
+                        <td>{row.pair}</td>
+                        <td className="n">
+                          <input
+                            type="number"
+                            step="0.01"
+                            style={{ width: 110, textAlign: "right" }}
+                            value={row.buy}
+                            onChange={(e) => {
+                              const next = [...fx];
+                              next[idx] = { ...row, buy: Number(e.target.value) };
+                              setFx(next);
+                            }}
+                          />
+                        </td>
+                        <td className="n">
+                          <input
+                            type="number"
+                            step="0.01"
+                            style={{ width: 110, textAlign: "right" }}
+                            value={row.sell}
+                            onChange={(e) => {
+                              const next = [...fx];
+                              next[idx] = { ...row, sell: Number(e.target.value) };
+                              setFx(next);
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+
+            {tab === "gc" ? (
+              <div className="tablewrap" style={{ paddingTop: 14 }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Card</th>
+                      <th>Country</th>
+                      <th>Type</th>
+                      <th className="n">Rate (₦ per $)</th>
+                      <th>Active</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {giftCards.map((row, idx) => (
+                      <tr key={`${row.card}-${row.type}`}>
+                        <td>{row.card}</td>
+                        <td>{row.country}</td>
+                        <td>{row.type}</td>
+                        <td className="n">
+                          <input
+                            type="number"
+                            style={{ width: 110, textAlign: "right" }}
+                            value={row.rateNgnPerUsd}
+                            onChange={(e) => {
+                              const next = [...giftCards];
+                              next[idx] = { ...row, rateNgnPerUsd: Number(e.target.value) };
+                              setGiftCards(next);
+                            }}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="checkbox"
+                            className="switch"
+                            checked={row.active}
+                            onChange={(e) => {
+                              const next = [...giftCards];
+                              next[idx] = { ...row, active: e.target.checked };
+                              setGiftCards(next);
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+
+            {tab === "fees" ? (
+              <div className="grid3" style={{ paddingTop: 14 }}>
+                <label className="f">
+                  Naira withdrawal fee (kobo)
+                  <input
+                    type="number"
+                    value={fees.ngnWithdrawalMinor}
+                    onChange={(e) =>
+                      setFees({ ...fees, ngnWithdrawalMinor: Number(e.target.value) })
+                    }
+                  />
+                </label>
+                <label className="f">
+                  Free withdrawals / month
+                  <input
+                    type="number"
+                    value={fees.freeWithdrawalsPerMonth}
+                    onChange={(e) =>
+                      setFees({ ...fees, freeWithdrawalsPerMonth: Number(e.target.value) })
+                    }
+                  />
+                </label>
+                <label className="f">
+                  USD deposit fee %
+                  <input
+                    type="number"
+                    value={fees.usdDepositFeePct}
+                    onChange={(e) =>
+                      setFees({ ...fees, usdDepositFeePct: Number(e.target.value) })
+                    }
+                  />
+                </label>
+                <label className="f">
+                  Card creation (¢)
+                  <input
+                    type="number"
+                    value={fees.cardCreationUsdMinor}
+                    onChange={(e) =>
+                      setFees({ ...fees, cardCreationUsdMinor: Number(e.target.value) })
+                    }
+                  />
+                </label>
+                <label className="f">
+                  Card monthly (¢)
+                  <input
+                    type="number"
+                    value={fees.cardMonthlyUsdMinor}
+                    onChange={(e) =>
+                      setFees({ ...fees, cardMonthlyUsdMinor: Number(e.target.value) })
+                    }
+                  />
+                </label>
+                <label className="f">
+                  Card funding %
+                  <input
+                    type="number"
+                    value={fees.cardFundingPct}
+                    onChange={(e) =>
+                      setFees({ ...fees, cardFundingPct: Number(e.target.value) })
+                    }
+                  />
+                </label>
+              </div>
+            ) : null}
+          </div>
+
+          <h3 style={{ marginTop: 20, marginBottom: 8 }}>Open quotes</h3>
           <div className="tablewrap">
             <table className="stack">
               <thead>
@@ -83,7 +412,6 @@ export default function AdminRatesPage() {
                   <th>Side</th>
                   <th className="n">From</th>
                   <th className="n">To</th>
-                  <th className="n">Rate (×1e8)</th>
                   <th>Expires</th>
                 </tr>
               </thead>
@@ -99,9 +427,6 @@ export default function AdminRatesPage() {
                     </td>
                     <td className="n" data-l="To">
                       {formatMinor(q.toAmountMinor, q.toAsset)} {q.toAsset}
-                    </td>
-                    <td className="n" data-l="Rate">
-                      {q.rateScaled}
                     </td>
                     <td data-l="Expires" className="small muted">
                       {new Date(q.expiresAt).toLocaleString()}
