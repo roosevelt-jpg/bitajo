@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { listRevisions, restoreRevision, saveStoredPage } from "@/lib/cms/file-store";
-import { loadPageForEdit } from "@/lib/cms/load";
-import { cmsStorageMode } from "@/lib/cms/prisma-bridge";
+import { loadPageForEdit, loadPageRaw } from "@/lib/cms/load";
+import {
+  repoGetPage,
+  repoListRevisions,
+  repoRestore,
+  repoSavePage,
+  storageMode,
+} from "@/lib/cms/repository";
 import type { CmsPage } from "@/lib/cms/types";
 
 export const runtime = "nodejs";
@@ -32,12 +37,13 @@ export async function GET(
   ctx: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await ctx.params;
-  const page = loadPageForEdit(slug);
+  const fromRepo = await repoGetPage(slug);
+  const page = fromRepo ?? loadPageForEdit(slug);
   if (!page) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({
     page,
-    revisions: listRevisions(slug),
-    storage: cmsStorageMode(),
+    revisions: await repoListRevisions(slug),
+    storage: await storageMode(),
   });
 }
 
@@ -53,20 +59,22 @@ export async function PUT(
     if (!body.revisionId) {
       return NextResponse.json({ error: "revisionId required" }, { status: 400 });
     }
-    const page = restoreRevision(slug, body.revisionId);
-    if (!page) return NextResponse.json({ error: "Revision not found" }, { status: 404 });
-    if (page.status === "PUBLISHED") revalidateMarketing(slug);
-    return NextResponse.json({ page, revisions: listRevisions(slug) });
+    const restored = await repoRestore(slug, body.revisionId);
+    if (!restored) return NextResponse.json({ error: "Revision not found" }, { status: 404 });
+    if (restored.page.status === "PUBLISHED") revalidateMarketing(slug);
+    return NextResponse.json({
+      page: restored.page,
+      revisions: await repoListRevisions(slug),
+      storage: restored.storage,
+    });
   }
 
-  const existing = loadPageForEdit(slug);
+  const existing = (await repoGetPage(slug)) ?? loadPageRaw(slug);
   if (!existing && !body.page) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  let page: CmsPage = body.page
-    ? { ...body.page, slug }
-    : existing!;
+  let page: CmsPage = body.page ? { ...body.page, slug } : existing!;
 
   if (action === "publish") {
     page = { ...page, status: "PUBLISHED" };
@@ -79,7 +87,6 @@ export async function PUT(
     page = { ...page, status: "SCHEDULED", publishAt: body.publishAt };
   }
 
-  // normalize section order
   page = {
     ...page,
     sections: page.sections.map((s, order) => ({ ...s, order })),
@@ -95,14 +102,14 @@ export async function PUT(
           ? "Saved draft"
           : "Saved");
 
-  const saved = saveStoredPage(page, { note });
+  const saved = await repoSavePage(page, { note });
   if (saved.page.status === "PUBLISHED") revalidateMarketing(slug);
 
   return NextResponse.json({
     page: saved.page,
     revision: saved.revision,
-    revisions: listRevisions(slug),
+    revisions: await repoListRevisions(slug),
     publishAt: body.publishAt ?? null,
-    storage: cmsStorageMode(),
+    storage: saved.storage,
   });
 }
