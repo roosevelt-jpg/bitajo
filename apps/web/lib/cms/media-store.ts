@@ -33,6 +33,49 @@ const STORE_PATH = path.join(DATA_DIR, "media.json");
 const UPLOAD_DIR = path.join(process.cwd(), "public", "cms-uploads");
 const SEED_DIR = path.join(process.cwd(), "public", "cms-media", "seed");
 
+/** Media keys: dotted segments only — no slashes, dots-as-path, or traversal. */
+const MEDIA_KEY_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
+
+export function assertSafeMediaKey(key: string): string {
+  const trimmed = key.trim();
+  if (
+    !trimmed ||
+    !MEDIA_KEY_RE.test(trimmed) ||
+    trimmed.includes("..") ||
+    trimmed.includes("/") ||
+    trimmed.includes("\\") ||
+    trimmed.includes("\0")
+  ) {
+    throw new Error("Invalid media key");
+  }
+  return trimmed;
+}
+
+function mediaFileSlug(key: string): string {
+  return assertSafeMediaKey(key).replace(/\./g, "_");
+}
+
+/** Strip active content from uploaded SVGs (scripts, handlers, dangerous URLs). */
+export function sanitizeSvgMarkup(raw: string): string {
+  let out = raw;
+  out = out.replace(
+    /<\s*(script|foreignObject|iframe|object|embed|link|meta|image)(\s[^>]*)?>[\s\S]*?<\s*\/\s*\1\s*>/gi,
+    "",
+  );
+  out = out.replace(
+    /<\s*(script|foreignObject|iframe|object|embed|link|meta)(\s[^>]*)?\/?\s*>/gi,
+    "",
+  );
+  out = out.replace(/\son[a-zA-Z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/g, "");
+  out = out.replace(
+    /(href|xlink:href|src|data)\s*=\s*(["'])\s*(javascript|data|vbscript)\s*:/gi,
+    "$1=$2#blocked:",
+  );
+  out = out.replace(/<\s*!DOCTYPE[\s\S]*?>/gi, "");
+  out = out.replace(/<\s*!ENTITY[\s\S]*?>/gi, "");
+  return out;
+}
+
 const SEED_DEFS: Array<{
   key: string;
   folder: string;
@@ -296,24 +339,29 @@ export function listMediaAssets(filter?: {
 }
 
 export function getMediaAsset(key: string): MediaAsset | null {
-  return readMediaStore().assets[key] ?? null;
+  try {
+    return readMediaStore().assets[assertSafeMediaKey(key)] ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function updateMediaMeta(
   key: string,
   patch: { alt?: string; tags?: string[] },
 ): MediaAsset | null {
+  const safeKey = assertSafeMediaKey(key);
   const store = readMediaStore();
-  const asset = store.assets[key];
+  const asset = store.assets[safeKey];
   if (!asset) return null;
-  store.assets[key] = {
+  store.assets[safeKey] = {
     ...asset,
     alt: patch.alt ?? asset.alt,
     tags: patch.tags ?? asset.tags,
     updatedAt: new Date().toISOString(),
   };
   writeMediaStore(store);
-  return store.assets[key];
+  return store.assets[safeKey];
 }
 
 export function replaceMediaAsset(input: {
@@ -324,16 +372,17 @@ export function replaceMediaAsset(input: {
   alt?: string;
   actorId?: string;
 }): MediaAsset {
+  const safeKey = assertSafeMediaKey(input.key);
   const store = readMediaStore();
-  const existing = store.assets[input.key] ?? {
-    key: input.key,
+  const existing = store.assets[safeKey] ?? {
+    key: safeKey,
     url: "",
     defaultUrl: "",
     mime: input.mime,
     width: null,
     height: null,
     sizeBytes: 0,
-    alt: input.alt ?? input.key,
+    alt: input.alt ?? safeKey,
     folder: "uploads",
     tags: [],
     isSeeded: false,
@@ -360,15 +409,17 @@ export function replaceMediaAsset(input: {
           ? "webp"
           : "jpg";
   const versionId = `mv_${randomBytes(6).toString("hex")}`;
-  const rel = `/cms-uploads/${input.key.replace(/\./g, "_")}_${versionId}.${ext}`;
-  const abs = path.join(process.cwd(), "public", rel.replace(/^\//, ""));
-  mkdirSync(path.dirname(abs), { recursive: true });
+  const fileName = `${mediaFileSlug(safeKey)}_${versionId}.${ext}`;
+  const abs = path.resolve(UPLOAD_DIR, fileName);
+  const uploadRoot = path.resolve(UPLOAD_DIR);
+  if (abs !== uploadRoot && !abs.startsWith(uploadRoot + path.sep)) {
+    throw new Error("Invalid media path");
+  }
+  const rel = `/cms-uploads/${fileName}`;
 
   let body = input.buffer;
   if (input.mime === "image/svg+xml") {
-    // Basic sanitise: strip script tags
-    const text = body.toString("utf8").replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-    body = Buffer.from(text, "utf8");
+    body = Buffer.from(sanitizeSvgMarkup(body.toString("utf8")), "utf8");
   }
   writeFileSync(abs, body);
 
@@ -384,6 +435,7 @@ export function replaceMediaAsset(input: {
 
   const next: MediaAsset = {
     ...existing,
+    key: safeKey,
     url: rel,
     mime: input.mime,
     sizeBytes: body.byteLength,
@@ -396,14 +448,15 @@ export function replaceMediaAsset(input: {
   // First upload of non-seeded: defaultUrl locks to first file
   if (!existing.defaultUrl) next.defaultUrl = rel;
 
-  store.assets[input.key] = next;
+  store.assets[safeKey] = next;
   writeMediaStore(store);
   return next;
 }
 
 export function resetMediaAsset(key: string): MediaAsset | null {
+  const safeKey = assertSafeMediaKey(key);
   const store = readMediaStore();
-  const asset = store.assets[key];
+  const asset = store.assets[safeKey];
   if (!asset) return null;
   if (!asset.defaultUrl) throw new Error("No default to restore");
   if (asset.url !== asset.defaultUrl) {
@@ -416,14 +469,15 @@ export function resetMediaAsset(key: string): MediaAsset | null {
   }
   asset.url = asset.defaultUrl;
   asset.updatedAt = new Date().toISOString();
-  store.assets[key] = asset;
+  store.assets[safeKey] = asset;
   writeMediaStore(store);
   return asset;
 }
 
 export function restoreMediaVersion(key: string, versionId: string): MediaAsset | null {
+  const safeKey = assertSafeMediaKey(key);
   const store = readMediaStore();
-  const asset = store.assets[key];
+  const asset = store.assets[safeKey];
   if (!asset) return null;
   const ver = asset.versions.find((v) => v.id === versionId);
   if (!ver) return null;
@@ -437,7 +491,7 @@ export function restoreMediaVersion(key: string, versionId: string): MediaAsset 
   }
   asset.url = ver.url;
   asset.updatedAt = new Date().toISOString();
-  store.assets[key] = asset;
+  store.assets[safeKey] = asset;
   writeMediaStore(store);
   return asset;
 }

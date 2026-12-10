@@ -5,7 +5,8 @@
  * - ADMIN   → publisher (publish/schedule + legal publish + everything)
  *
  * Auth: x-ops-key / x-cms-key via OPS_STAFF_KEYS or OPS_API_KEY.
- * If neither env is set → local/dev open as ADMIN.
+ * Local/dev only: if neither env is set and NODE_ENV is not production,
+ * open as ADMIN. Production always requires configured ops keys.
  */
 
 export type StaffRoleName = "VIEWER" | "ANALYST" | "ADMIN";
@@ -43,6 +44,14 @@ function parseStaffKeyMap(): Map<StaffRoleName, string> {
 
 export function opsAuthConfigured(): boolean {
   return Boolean(process.env.OPS_API_KEY?.trim() || process.env.OPS_STAFF_KEYS?.trim());
+}
+
+/** Open CMS without keys only on non-production local/dev. */
+export function allowDevOpenCms(): boolean {
+  if (opsAuthConfigured()) return false;
+  if (process.env.NODE_ENV === "production") return false;
+  if (process.env.VERCEL_ENV === "production") return false;
+  return true;
 }
 
 export function resolveRoleFromKey(provided: string | undefined): StaffRoleName | null {
@@ -85,7 +94,7 @@ export function resolveCmsActor(req: Request): CmsActor | null {
   let role = resolveRoleFromKey(key);
   let via: CmsActor["via"] = "staff_key";
   if (!role) {
-    if (!opsAuthConfigured()) {
+    if (allowDevOpenCms()) {
       role = "ADMIN";
       via = "dev_open";
     } else {
