@@ -20,6 +20,7 @@
     "db:migrate": "pnpm --filter @bitajo/db migrate:dev",
     "db:push": "pnpm --filter @bitajo/db push",
     "seed:demo": "node scripts/seed-demo.mjs",
+    "seed:reset-content": "node scripts/seed-reset-content.mjs",
     "smoke:api": "node scripts/smoke-api.mjs"
   },
   "devDependencies": {

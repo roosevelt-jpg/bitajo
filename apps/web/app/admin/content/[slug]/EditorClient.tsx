@@ -37,9 +37,53 @@ export function EditorClient({
   const [sections, setSections] = useState(
     initial.sections.map((s) => ({ ...s })),
   );
+  const [seo, setSeo] = useState({ ...initial.seo });
+  const [selectedKey, setSelectedKey] = useState(initial.sections[0]?.key ?? "");
+  const [jsonDraft, setJsonDraft] = useState(
+    JSON.stringify(initial.sections[0]?.data ?? {}, null, 2),
+  );
+  const [jsonError, setJsonError] = useState<string | null>(null);
 
   const visibleCount = useMemo(() => sections.filter((s) => s.visible).length, [sections]);
   const draftPreviewHref = `/preview/${page.slug}`;
+  const selected = sections.find((s) => s.key === selectedKey) ?? sections[0];
+  const quick = useMemo(() => {
+    try {
+      return JSON.parse(jsonDraft) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
+  }, [jsonDraft]);
+
+  function selectSection(key: string) {
+    // Flush current JSON into sections before switching
+    if (selected && canEdit) {
+      try {
+        const parsed = JSON.parse(jsonDraft) as Record<string, unknown>;
+        setSections((list) =>
+          list.map((s) => (s.key === selected.key ? { ...s, data: parsed } : s)),
+        );
+        setJsonError(null);
+      } catch {
+        /* keep draft when switching if invalid — warn */
+        setJsonError("Current JSON invalid — discarded on switch");
+      }
+    }
+    const next = sections.find((s) => s.key === key);
+    setSelectedKey(key);
+    setJsonDraft(JSON.stringify(next?.data ?? {}, null, 2));
+  }
+
+  function applyJsonDraft(): Record<string, unknown> | null {
+    try {
+      const parsed = JSON.parse(jsonDraft) as Record<string, unknown>;
+      setJsonError(null);
+      return parsed;
+    } catch (err) {
+      setJsonError(err instanceof Error ? err.message : "Invalid JSON");
+      return null;
+    }
+  }
 
   async function persist(action: "save" | "publish" | "schedule" | "draft" | "restore", extra?: {
     revisionId?: string;
@@ -48,8 +92,22 @@ export function EditorClient({
     setPending(true);
     setMessage(null);
     try {
+      let nextSections = sections.map((s, order) => ({ ...s, order }));
+      if (action !== "restore") {
+        const parsed = applyJsonDraft();
+        if (parsed === null) {
+          throw new Error("Fix section JSON before saving");
+        }
+        nextSections = sections.map((s, order) => {
+          if (selected && s.key === selected.key) {
+            return { ...s, order, data: parsed };
+          }
+          return { ...s, order };
+        });
+      }
       const nextPage: CmsPage = {
         ...page,
+        seo,
         status:
           action === "publish"
             ? "PUBLISHED"
@@ -58,7 +116,7 @@ export function EditorClient({
               : action === "schedule"
                 ? "SCHEDULED"
                 : page.status,
-        sections: sections.map((s, order) => ({ ...s, order })),
+        sections: nextSections,
       };
       const res = await cmsFetch(`/api/cms/pages/${page.slug}`, {
         method: "PUT",
@@ -75,14 +133,17 @@ export function EditorClient({
         page?: CmsPage;
         revisions?: Revision[];
         storage?: string;
-        role?: string;
-        label?: string;
       };
       if (!res.ok) throw new Error(data.error ?? "Save failed");
       if (data.page) {
         setPage(data.page);
         setStatus(data.page.status);
-        setSections(data.page.sections.slice().sort((a, b) => a.order - b.order));
+        setSeo({ ...data.page.seo });
+        const sorted = data.page.sections.slice().sort((a, b) => a.order - b.order);
+        setSections(sorted);
+        const keep = sorted.find((s) => s.key === selectedKey) ?? sorted[0];
+        setSelectedKey(keep?.key ?? "");
+        setJsonDraft(JSON.stringify(keep?.data ?? {}, null, 2));
       }
       if (data.revisions) setRevisions(data.revisions);
       setMessage(
@@ -107,6 +168,21 @@ export function EditorClient({
       next[j] = tmp;
       return next.map((s, order) => ({ ...s, order }));
     });
+  }
+
+  function updateTopString(field: "headline" | "lead" | "heading" | "body" | "badge", value: string) {
+    if (!selected) return;
+    try {
+      const data = { ...(JSON.parse(jsonDraft) as Record<string, unknown>) };
+      data[field] = value;
+      setJsonDraft(JSON.stringify(data, null, 2));
+      setSections((list) =>
+        list.map((s) => (s.key === selected.key ? { ...s, data } : s)),
+      );
+      setJsonError(null);
+    } catch {
+      setJsonError("Invalid JSON — use raw editor");
+    }
   }
 
   return (
@@ -165,8 +241,7 @@ export function EditorClient({
       {!canPublish && canEdit ? (
         <div className="banner" style={{ marginBottom: 12 }}>
           <span style={{ flex: 1 }}>
-            Content editor mode — you can save drafts and media. Publish / schedule needs a
-            publisher key.
+            Content editor mode — drafts and media only. Publish / schedule needs a publisher key.
           </span>
         </div>
       ) : null}
@@ -174,14 +249,25 @@ export function EditorClient({
       <div className="panel2">
         <div className="stackv">
           {sections.map((s, i) => (
-            <div className="card" key={s.key}>
+            <button
+              type="button"
+              key={s.key}
+              className="card"
+              style={{
+                textAlign: "left",
+                cursor: "pointer",
+                outline: selected?.key === s.key ? "2px solid var(--brand)" : undefined,
+                opacity: s.visible ? 1 : 0.55,
+              }}
+              onClick={() => selectSection(s.key)}
+            >
               <div className="row between">
                 <div>
                   <span className="pill brand">{s.type}</span>
                   <h3 style={{ marginTop: 8 }}>{s.key}</h3>
                   <p className="muted small">order {i}</p>
                 </div>
-                <div className="row">
+                <div className="row" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
                     className="btn btn-sm btn-ghost"
@@ -212,25 +298,133 @@ export function EditorClient({
                   </button>
                 </div>
               </div>
-              <pre
-                style={{
-                  marginTop: 12,
-                  background: "var(--surface)",
-                  padding: 14,
-                  borderRadius: 12,
-                  overflow: "auto",
-                  fontSize: 13,
-                  maxHeight: 220,
-                  opacity: s.visible ? 1 : 0.45,
-                }}
-              >
-                {JSON.stringify(s.data, null, 2)}
-              </pre>
-            </div>
+            </button>
           ))}
         </div>
 
         <div className="stackv">
+          {selected ? (
+            <div className="card stackv">
+              <h3>
+                Edit · {selected.key}{" "}
+                <span className="pill brand" style={{ marginLeft: 8 }}>
+                  {selected.type}
+                </span>
+              </h3>
+              {quick && ("headline" in quick || "heading" in quick || "lead" in quick || "body" in quick || "badge" in quick) ? (
+                <div className="stackv" style={{ gap: 10 }}>
+                  {"badge" in quick && typeof quick.badge === "string" ? (
+                    <label className="f">
+                      Badge
+                      <input
+                        value={String(quick.badge)}
+                        disabled={!canEdit || pending}
+                        onChange={(e) => updateTopString("badge", e.target.value)}
+                      />
+                    </label>
+                  ) : null}
+                  {"headline" in quick && typeof quick.headline === "string" ? (
+                    <label className="f">
+                      Headline
+                      <input
+                        value={String(quick.headline)}
+                        disabled={!canEdit || pending}
+                        onChange={(e) => updateTopString("headline", e.target.value)}
+                      />
+                    </label>
+                  ) : null}
+                  {"heading" in quick && typeof quick.heading === "string" ? (
+                    <label className="f">
+                      Heading
+                      <input
+                        value={String(quick.heading)}
+                        disabled={!canEdit || pending}
+                        onChange={(e) => updateTopString("heading", e.target.value)}
+                      />
+                    </label>
+                  ) : null}
+                  {"lead" in quick && typeof quick.lead === "string" ? (
+                    <label className="f">
+                      Lead
+                      <textarea
+                        rows={3}
+                        value={String(quick.lead)}
+                        disabled={!canEdit || pending}
+                        onChange={(e) => updateTopString("lead", e.target.value)}
+                      />
+                    </label>
+                  ) : null}
+                  {"body" in quick && typeof quick.body === "string" ? (
+                    <label className="f">
+                      Body
+                      <textarea
+                        rows={3}
+                        value={String(quick.body)}
+                        disabled={!canEdit || pending}
+                        onChange={(e) => updateTopString("body", e.target.value)}
+                      />
+                    </label>
+                  ) : null}
+                </div>
+              ) : null}
+              <label className="f">
+                Section JSON
+                <textarea
+                  rows={14}
+                  value={jsonDraft}
+                  disabled={!canEdit || pending}
+                  onChange={(e) => {
+                    setJsonDraft(e.target.value);
+                    setJsonError(null);
+                  }}
+                  onBlur={() => {
+                    const parsed = applyJsonDraft();
+                    if (parsed && selected) {
+                      setSections((list) =>
+                        list.map((s) => (s.key === selected.key ? { ...s, data: parsed } : s)),
+                      );
+                    }
+                  }}
+                  style={{
+                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                    fontSize: 12,
+                  }}
+                />
+              </label>
+              {jsonError ? <p className="small" style={{ color: "var(--danger, #c0392b)" }}>{jsonError}</p> : null}
+            </div>
+          ) : null}
+
+          <div className="card stackv">
+            <h3>SEO</h3>
+            <label className="f">
+              Title
+              <input
+                value={seo.title}
+                disabled={!canEdit || pending}
+                onChange={(e) => setSeo((s) => ({ ...s, title: e.target.value }))}
+              />
+            </label>
+            <label className="f">
+              Description
+              <textarea
+                rows={3}
+                value={seo.description}
+                disabled={!canEdit || pending}
+                onChange={(e) => setSeo((s) => ({ ...s, description: e.target.value }))}
+              />
+            </label>
+            <label className="row" style={{ gap: 8 }}>
+              <input
+                type="checkbox"
+                checked={Boolean(seo.noindex)}
+                disabled={!canEdit || pending}
+                onChange={(e) => setSeo((s) => ({ ...s, noindex: e.target.checked }))}
+              />
+              <span className="small">noindex</span>
+            </label>
+          </div>
+
           <div className="card soft stackv">
             <h3>Schedule</h3>
             <label className="f">

@@ -489,6 +489,9 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                   {d.helpHref ? <Link href={String(d.helpHref)}>help centre</Link> : null}
                 </p>
               ) : null}
+              <p className="small muted" style={{ marginTop: 16 }}>
+                FAQ copy is a placeholder until counsel / support ops replace it.
+              </p>
             </div>
             <div className="faq">
               {faqItems.map((item, i) => (

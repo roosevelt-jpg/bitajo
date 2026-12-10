@@ -8,6 +8,7 @@ export function CmsImage({
   width,
   height,
   priority,
+  sizes,
 }: {
   assetKey: string;
   className?: string;
@@ -15,6 +16,8 @@ export function CmsImage({
   width?: number;
   height?: number;
   priority?: boolean;
+  /** Responsive sizes hint — defaults cover marketing hero/content bands. */
+  sizes?: string;
 }) {
   const asset = getMediaAsset(assetKey);
   if (!asset) {
@@ -38,12 +41,16 @@ export function CmsImage({
   const w = width ?? asset.width ?? 800;
   const h = height ?? asset.height ?? 500;
 
+  const responsiveSizes =
+    sizes ?? (fill ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 100vw, 800px");
+
   if (fill) {
     return (
       <Image
         src={asset.url}
-        alt={asset.alt}
+        alt={asset.alt || assetKey}
         fill
+        sizes={responsiveSizes}
         className={className}
         priority={priority}
         unoptimized={asset.mime === "image/svg+xml"}
@@ -54,9 +61,10 @@ export function CmsImage({
   return (
     <Image
       src={asset.url}
-      alt={asset.alt}
+      alt={asset.alt || assetKey}
       width={w}
       height={h}
+      sizes={responsiveSizes}
       className={className}
       priority={priority}
       unoptimized={asset.mime === "image/svg+xml"}

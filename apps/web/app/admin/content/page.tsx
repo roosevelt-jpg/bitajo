@@ -12,8 +12,9 @@ export default function AdminContentPages() {
         <div>
           <h1>Pages</h1>
           <p>
-            Seed + file overlay (`.data/cms`). Publish/draft/schedule persist and revalidate live
-            routes. Prisma hydrate when DATABASE_URL is set.
+            Seed defaults live in code; admin edits overlay in <code>.data/cms</code> (and Prisma).
+            Re-seed never overwrites overlays — use <code>pnpm seed:reset-content</code> to wipe
+            them. Draft preview: <code>/preview/[slug]</code>.
           </p>
         </div>
       </div>
@@ -42,11 +43,14 @@ export default function AdminContentPages() {
                   </span>
                 </td>
                 <td className="n">
+                  <Link className="btn btn-sm btn-ghost" href={`/preview/${p.slug}`} target="_blank">
+                    Preview
+                  </Link>
                   <Link
                     className="btn btn-sm btn-ghost"
                     href={p.slug === "home" ? "/" : `/${p.slug}`}
                   >
-                    View live
+                    Live
                   </Link>
                   <Link className="btn btn-sm btn-primary" href={`/admin/content/${p.slug}`}>
                     Edit

@@ -62,7 +62,10 @@ export default async function LegalDocPage({
             ))}
           </div>
           <article className="legal">
-            <h2 style={{ marginBottom: 12 }}>{doc.title}</h2>
+            <div className="row" style={{ gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
+              <h2 style={{ margin: 0 }}>{doc.title}</h2>
+              <span className="pill">Placeholder for counsel</span>
+            </div>
             {"version" in doc && doc.version ? (
               <p className="small muted" style={{ marginBottom: 16 }}>
                 Version {doc.version}
