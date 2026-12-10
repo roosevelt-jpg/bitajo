@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { CmsImage } from "@/lib/CmsImage";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import {
   Button,
@@ -73,7 +74,7 @@ export default function KycSelfieScreen() {
       }
       router.replace("/kyc-pending");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Capture failed");
+      setError(err instanceof Error ? err.message : t("mobile.kyc.selfie.failed"));
       setPhase("ready");
       router.replace("/kyc-pending");
     }
@@ -81,28 +82,35 @@ export default function KycSelfieScreen() {
 
   return (
     <Screen>
-      <Header title="Step 3 of 3" onBack={() => router.back()} />
+      <Header title={t("mobile.kyc.selfie.step")} onBack={() => router.back()} />
       <ProgressBar pct={phase === "ready" ? 90 : 100} />
       <View style={styles.center}>
-        <Text style={styles.h2}>Take a selfie</Text>
-        <Muted>Slowly turn your head left, then right.</Muted>
+        <Text style={styles.h2}>{t("mobile.kyc.selfie.title")}</Text>
+        <Muted>{t("mobile.kyc.selfie.lead")}</Muted>
         <CmsImage k="mobile.kyc.selfie.frame" height={280} style={styles.selfie} />
         <View style={styles.chips}>
-          <Pill label="Good light" active />
-          <Pill label="Face centred" active />
+          <Pill label={t("mobile.kyc.selfie.light")} active />
+          <Pill label={t("mobile.kyc.selfie.centred")} active />
         </View>
         {phase !== "ready" ? (
           <View style={styles.progressWrap}>
             <ProgressBar pct={pct} />
-            <Muted>{phase === "capturing" ? "Auto-capturing…" : "Uploading…"}</Muted>
+            <Muted>
+              {phase === "capturing"
+                ? t("mobile.kyc.selfie.capturing")
+                : t("mobile.kyc.selfie.uploading")}
+            </Muted>
           </View>
         ) : null}
       </View>
       {phase === "ready" ? (
         <>
-          <PrimaryButton label="Capture" onPress={() => setPhase("capturing")} />
+          <PrimaryButton
+            label={t("mobile.kyc.selfie.capture")}
+            onPress={() => setPhase("capturing")}
+          />
           <Button
-            label="Retake framing"
+            label={t("mobile.kyc.selfie.retake")}
             variant="ghost"
             block
             onPress={() => setPhase("ready")}

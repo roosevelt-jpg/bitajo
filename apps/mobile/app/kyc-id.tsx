@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { CmsImage } from "@/lib/CmsImage";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { ProgressBar } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
@@ -39,22 +40,22 @@ export default function KycIdScreen() {
         >
           <Icon name="x" color="#fff" />
         </Pressable>
-        <Text style={styles.title}>Front of ID</Text>
+        <Text style={styles.title}>{t("mobile.kyc.id.title")}</Text>
         <View style={{ width: 44 }} />
       </View>
       <View style={styles.stage}>
         {phase === "preview" ? (
           <View style={styles.preview}>
             <CmsImage k="mobile.kyc.id.frame" height={170} style={styles.previewImg} />
-            <Text style={styles.previewOk}>Looks sharp</Text>
+            <Text style={styles.previewOk}>{t("mobile.kyc.id.sharp")}</Text>
           </View>
         ) : (
           <>
             <View style={styles.frame} />
             <Text style={styles.hint}>
               {phase === "capturing"
-                ? "Hold still — capturing…"
-                : "Fit your National ID inside the frame"}
+                ? t("mobile.kyc.id.hold")
+                : t("mobile.kyc.id.fit")}
             </Text>
           </>
         )}
@@ -63,7 +64,7 @@ export default function KycIdScreen() {
         {phase === "capturing" ? (
           <View style={styles.progressWrap}>
             <ProgressBar pct={pct} />
-            <Text style={styles.alt}>Uploading document…</Text>
+            <Text style={styles.alt}>{t("mobile.kyc.id.uploading")}</Text>
           </View>
         ) : null}
         {phase === "preview" ? (
@@ -76,7 +77,7 @@ export default function KycIdScreen() {
               <Icon name="check" color={colors.limeInk} size={28} />
             </Pressable>
             <Pressable onPress={() => setPhase("frame")}>
-              <Text style={styles.alt}>Retake</Text>
+              <Text style={styles.alt}>{t("mobile.kyc.id.retake")}</Text>
             </Pressable>
           </>
         ) : phase === "frame" ? (
@@ -87,7 +88,7 @@ export default function KycIdScreen() {
               accessibilityLabel="Capture"
             />
             <Pressable onPress={() => setPhase("capturing")}>
-              <Text style={styles.alt}>Upload from gallery instead</Text>
+              <Text style={styles.alt}>{t("mobile.kyc.id.gallery")}</Text>
             </Pressable>
           </>
         ) : null}

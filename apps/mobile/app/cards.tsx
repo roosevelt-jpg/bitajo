@@ -280,7 +280,7 @@ export default function CardsScreen() {
             <Icon name="plus" color={colors.ink} />
           </Pressable>
         </View>
-        <Muted>Issue, freeze, limits, PIN, top-up, and 3DS (Lithic when live).</Muted>
+        <Muted>{t("mobile.cards.lead")}</Muted>
 
         {active ? (
           <VirtualCard
@@ -299,7 +299,7 @@ export default function CardsScreen() {
             cvv={revealed ? "318" : undefined}
           />
         ) : (
-          <Muted>No cards yet</Muted>
+          <Muted>{t("mobile.cards.empty")}</Muted>
         )}
 
         {cards.length > 1 ? (

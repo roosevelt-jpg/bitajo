@@ -4,6 +4,7 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import { getUserId, endSession } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { loadCountry, saveCountry, type LaunchCountry } from "@/lib/country";
 import {
   areBalancesHidden,
@@ -53,7 +54,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <Title>Settings</Title>
+      <Title>{t("mobile.settings.title")}</Title>
       <Panel>
         <Text style={{ color: colors.brand, fontWeight: "700" }}>Bitajo {version}</Text>
         <Muted>{`User ${getUserId() ?? "—"}`}</Muted>
@@ -62,7 +63,7 @@ export default function SettingsScreen() {
 
       <Panel>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Muted>Hide balances</Muted>
+          <Muted>{t("mobile.settings.hideBalances")}</Muted>
           <Switch
             value={hideBalances}
             onChange={(v) => {
@@ -73,7 +74,7 @@ export default function SettingsScreen() {
         </View>
       </Panel>
 
-      <Muted>Preferred launch market (catalog / helpers)</Muted>
+      <Muted>{t("mobile.settings.market")}</Muted>
       <View style={{ flexDirection: "row", gap: 12 }}>
         {(["NG", "GH"] as LaunchCountry[]).map((c) => (
           <Pressable key={c} onPress={() => void pickCountry(c)}>
@@ -84,19 +85,40 @@ export default function SettingsScreen() {
                 paddingVertical: 8,
               }}
             >
-              {c === "NG" ? "Nigeria" : "Ghana"}
+              {c === "NG" ? t("mobile.settings.ng") : t("mobile.settings.gh")}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      <PrimaryButton label="Privacy policy" onPress={() => void Linking.openURL(PRIVACY_URL)} />
-      <PrimaryButton label="Terms of service" onPress={() => void Linking.openURL(TERMS_URL)} />
-      <PrimaryButton label="Cookie policy" onPress={() => void Linking.openURL(COOKIES_URL)} />
-      <PrimaryButton label="Acceptable use" onPress={() => void Linking.openURL(AUP_URL)} />
-      <PrimaryButton label="All legal policies" onPress={() => void Linking.openURL(LEGAL_URL)} />
-      <PrimaryButton label="Email support" onPress={() => void Linking.openURL(SUPPORT_EMAIL)} />
-      <PrimaryButton label="Sign out" onPress={() => void logout()} />
+      <PrimaryButton
+        label={t("mobile.settings.privacy")}
+        onPress={() => void Linking.openURL(PRIVACY_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.terms")}
+        onPress={() => void Linking.openURL(TERMS_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.cookies")}
+        onPress={() => void Linking.openURL(COOKIES_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.aup")}
+        onPress={() => void Linking.openURL(AUP_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.legal")}
+        onPress={() => void Linking.openURL(LEGAL_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.support")}
+        onPress={() => void Linking.openURL(SUPPORT_EMAIL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.signOut")}
+        onPress={() => void logout()}
+      />
     </Screen>
   );
 }

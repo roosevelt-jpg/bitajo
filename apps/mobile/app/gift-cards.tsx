@@ -9,23 +9,25 @@ import {
   Muted,
   Screen,
 } from "@/lib/ui";
-import { colors, fonts, radius, spacing } from "@/lib/theme";
+import { fonts, radius, spacing } from "@/lib/theme";
 
-const BRANDS: Array<{ name: string; color: string }> = [
-  { name: "Amazon", color: "#232f3e" },
-  { name: "Apple", color: "#1d1d1f" },
-  { name: "Steam", color: "#1b2838" },
-  { name: "Google Play", color: "#34a853" },
-  { name: "Xbox", color: "#107c10" },
-  { name: "Netflix", color: "#e50914" },
-  { name: "iTunes", color: "#fc3c44" },
-  { name: "Sephora", color: "#000000" },
+const BRANDS: Array<{ key: string; color: string }> = [
+  { key: "mobile.giftcards.brand.amazon", color: "#232f3e" },
+  { key: "mobile.giftcards.brand.apple", color: "#1d1d1f" },
+  { key: "mobile.giftcards.brand.steam", color: "#1b2838" },
+  { key: "mobile.giftcards.brand.google", color: "#34a853" },
+  { key: "mobile.giftcards.brand.xbox", color: "#107c10" },
+  { key: "mobile.giftcards.brand.netflix", color: "#e50914" },
+  { key: "mobile.giftcards.brand.itunes", color: "#fc3c44" },
+  { key: "mobile.giftcards.brand.sephora", color: "#000000" },
 ];
 
 export default function GiftCardsScreen() {
   const [q, setQ] = useState("");
   const banner = useBanner("mobile.giftcards");
-  const list = BRANDS.filter((b) => b.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const list = BRANDS.map((b) => ({ ...b, name: t(b.key) })).filter((b) =>
+    b.name.toLowerCase().includes(q.trim().toLowerCase()),
+  );
 
   useEffect(() => {
     if (!isFeatureEnabled("giftcards")) router.replace("/(tabs)");
@@ -51,7 +53,7 @@ export default function GiftCardsScreen() {
       <View style={styles.grid}>
         {list.map((b) => (
           <Pressable
-            key={b.name}
+            key={b.key}
             style={[styles.card, { backgroundColor: b.color }]}
             onPress={() =>
               router.push({
@@ -80,13 +82,8 @@ const styles = StyleSheet.create({
     minHeight: 110,
     borderRadius: radius.lg,
     padding: spacing.md,
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
   },
-  name: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "800",
-    fontFamily: fonts.displayExtra,
-  },
-  sub: { color: "rgba(255,255,255,0.85)", fontSize: 12, fontFamily: fonts.text, marginTop: 4 },
+  name: { color: "#fff", fontWeight: "800", fontFamily: fonts.displaySemi, fontSize: 16 },
+  sub: { color: "rgba(255,255,255,0.75)", fontFamily: fonts.text, fontSize: 12 },
 });

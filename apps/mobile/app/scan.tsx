@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { Button, Field } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
@@ -36,12 +37,12 @@ export default function ScanScreen() {
         >
           <Icon name="x" color="#fff" />
         </Pressable>
-        <Text style={styles.title}>Scan to pay</Text>
+        <Text style={styles.title}>{t("mobile.scan.title")}</Text>
         <View style={{ width: 44 }} />
       </View>
       <View style={styles.stage}>
         <View style={styles.frame} />
-        <Text style={styles.hint}>Point at a BITAJO or wallet QR code</Text>
+        <Text style={styles.hint}>{t("mobile.scan.hint")}</Text>
       </View>
       <View style={styles.foot}>
         {manual ? (
@@ -50,11 +51,11 @@ export default function ScanScreen() {
               value={payload}
               onChangeText={setPayload}
               autoCapitalize="none"
-              placeholder="Paste address or @tag"
+              placeholder={t("mobile.scan.paste")}
               style={{ backgroundColor: "#fff" }}
             />
             <Button
-              label="Continue"
+              label={t("mobile.scan.continue")}
               variant="lime"
               block
               onPress={() => continueWith(payload)}
@@ -63,19 +64,19 @@ export default function ScanScreen() {
         ) : (
           <>
             <Button
-              label="Simulate scan (@ada)"
+              label={t("mobile.scan.simulate")}
               variant="lime"
               block
               onPress={() => continueWith("@ada")}
             />
             <Button
-              label="Enter code manually"
+              label={t("mobile.scan.manual")}
               variant="ghost"
               block
               onPress={() => setManual(true)}
             />
             <Pressable onPress={() => router.replace("/receive/USDT")}>
-              <Text style={styles.showCode}>Show my code</Text>
+              <Text style={styles.showCode}>{t("mobile.scan.showCode")}</Text>
             </Pressable>
           </>
         )}

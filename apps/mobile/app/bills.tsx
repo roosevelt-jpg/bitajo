@@ -41,7 +41,7 @@ export default function BillsScreen() {
           </View>
         }
         title={t("mobile.bills.saved.mtn")}
-        subtitle="0803 123 4567"
+        subtitle={t("mobile.bills.saved.mtn.sub")}
         right={<Text style={styles.pay}>{t("mobile.bills.pay")}</Text>}
         onPress={() => router.push("/airtime")}
       />
@@ -52,7 +52,7 @@ export default function BillsScreen() {
           </View>
         }
         title={t("mobile.bills.saved.meter")}
-        subtitle="IKEDC · 45071234589"
+        subtitle={t("mobile.bills.saved.meter.sub")}
         right={<Text style={styles.pay}>{t("mobile.bills.pay")}</Text>}
         onPress={() => router.push("/electricity")}
       />

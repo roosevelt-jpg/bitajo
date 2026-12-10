@@ -182,8 +182,8 @@ export default function HomeTab() {
               <Icon name="minus" color={colors.ink} />
             </View>
           }
-          title="Sold USDT"
-          subtitle="Today"
+          title={t("mobile.history.demo.soldUsdt")}
+          subtitle={t("mobile.history.group.today")}
           right={<Text style={styles.up}>+₦792,610</Text>}
           onPress={() => router.push("/history")}
         />
@@ -193,8 +193,8 @@ export default function HomeTab() {
               <Icon name="gift" color={colors.ink} />
             </View>
           }
-          title="Amazon gift card"
-          subtitle="Pending"
+          title={t("mobile.history.demo.amazon")}
+          subtitle={t("mobile.history.demo.pending")}
           right={<Text style={styles.amt}>₦118,000</Text>}
           onPress={() =>
             router.push({
