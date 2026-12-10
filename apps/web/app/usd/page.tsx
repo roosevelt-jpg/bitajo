@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { Icon } from "@/components/ui/Icon";
 
 export default function UsdPage() {
   const router = useRouter();
@@ -60,61 +62,111 @@ export default function UsdPage() {
   }
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="USD account"
-          subtitle="Receive USD (ACH/wire mock) — eligible for NG and GH users."
-          country={country}
-        />
+    <AppShell country={country} title="USD account">
+      <div className="pagettl">
+        <div>
+          <h1>USD account</h1>
+          <p>Receive payments from the US and 30+ platforms.</p>
+        </div>
+        <Link href="/convert" className="btn btn-primary">
+          Convert to local
+        </Link>
+      </div>
 
-        <div className="panel stack">
-          <strong>Receive details</strong>
+      <div className="panel2">
+        <div className="card brand" style={{ padding: 28 }}>
           {loading ? <LoadingBlock label="Issuing USD account…" /> : null}
           {account && !loading ? (
             <>
-              <div className="muted">{account.bankName}</div>
-              <div className="row">
-                <span className="muted">Account</span>
-                <code style={{ color: "var(--sand)" }}>{account.accountNumber}</code>
-              </div>
-              <div className="row">
-                <span className="muted">Routing</span>
-                <code style={{ color: "var(--sand)" }}>{account.routingNumber}</code>
-              </div>
-              {account.swiftCode ? (
-                <div className="row">
-                  <span className="muted">SWIFT</span>
-                  <code style={{ color: "var(--sand)" }}>{account.swiftCode}</code>
+              <div className="row between">
+                <div className="kpi">
+                  <span className="l" style={{ color: "#c9cdff" }}>
+                    Account ready
+                  </span>
+                  <span className="v" style={{ color: "#fff" }}>
+                    USD
+                  </span>
                 </div>
-              ) : null}
-              <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
-                {account.accountName}
-              </p>
+                <span className="pill lime">Active</span>
+              </div>
+              <div className="divider" style={{ background: "rgb(255 255 255/.18)" }} />
+              <div className="kv">
+                <div>
+                  <span style={{ color: "#c9cdff" }}>Account holder</span>
+                  <b>{account.accountName}</b>
+                </div>
+                <div>
+                  <span style={{ color: "#c9cdff" }}>Account number</span>
+                  <b className="num">{account.accountNumber}</b>
+                </div>
+                <div>
+                  <span style={{ color: "#c9cdff" }}>Routing</span>
+                  <b className="num">{account.routingNumber}</b>
+                </div>
+                {account.swiftCode ? (
+                  <div>
+                    <span style={{ color: "#c9cdff" }}>SWIFT</span>
+                    <b className="num">{account.swiftCode}</b>
+                  </div>
+                ) : null}
+                <div>
+                  <span style={{ color: "#c9cdff" }}>Bank</span>
+                  <b>{account.bankName}</b>
+                </div>
+              </div>
+              <button
+                className="btn btn-lime btn-sm"
+                style={{ marginTop: 14 }}
+                type="button"
+                onClick={() => void navigator.clipboard?.writeText(account.accountNumber)}
+              >
+                <Icon name="copy" /> Copy account number
+              </button>
             </>
-          ) : null}
-          {!account && !loading ? (
-            <button type="button" className="btn" onClick={() => void issue()}>
+          ) : !loading ? (
+            <button type="button" className="btn btn-lime" onClick={() => void issue()}>
               Get USD account
             </button>
           ) : null}
         </div>
 
-        {account ? (
-          <div className="panel stack">
-            <strong>Simulate inbound</strong>
-            <p className="muted" style={{ margin: 0 }}>
-              Mock $100.00 ACH credit into your Bitajo USD ledger.
+        <div className="stackv">
+          <div className="card">
+            <h3>Works with</h3>
+            <p className="muted small" style={{ marginTop: 6 }}>
+              Upwork, Fiverr, Deel, Payoneer, Wise, PayPal (via bank), Amazon KDP, YouTube AdSense,
+              Stripe payouts.
             </p>
-            <button type="button" className="btn btn-ghost" onClick={() => void simulate()}>
-              Simulate $100 credit
-            </button>
           </div>
-        ) : null}
+          <div className="card">
+            <h3>Fees and limits</h3>
+            <div className="kv" style={{ marginTop: 10 }}>
+              <div>
+                <span>Deposit fee</span>
+                <b>Partner schedule</b>
+              </div>
+              <div>
+                <span>Arrival</span>
+                <b>1 to 3 business days</b>
+              </div>
+            </div>
+          </div>
+          {account ? (
+            <div className="card soft">
+              <h3>Simulate inbound</h3>
+              <p className="muted" style={{ marginTop: 6 }}>
+                Mock $100.00 ACH credit into your BITAJO USD ledger.
+              </p>
+              <button type="button" className="btn btn-ghost" style={{ marginTop: 12 }} onClick={() => void simulate()}>
+                Simulate $100 credit
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
 
-        {receipt ? <SuccessMark label={receipt} /> : null}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      {receipt ? <SuccessMark label={receipt} /> : null}
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { Icon } from "@/components/ui/Icon";
 
 type Biller = {
   billerId: string;
@@ -82,63 +83,104 @@ export default function BillsPage() {
   }
 
   const selected = billers.find((b) => b.billerId === billerId);
+  const byCategory = billers.reduce<Record<string, Biller[]>>((acc, b) => {
+    (acc[b.category] ??= []).push(b);
+    return acc;
+  }, {});
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Bills"
-          subtitle={`Airtime, data, electricity, and cable for ${country}.`}
-          country={country}
-        />
+    <AppShell country={country} title="Bills">
+      <div className="pagettl">
+        <div>
+          <h1>Bills and airtime</h1>
+          <p>Airtime, data, electricity, and cable for {country}.</p>
+        </div>
+      </div>
 
-        {loading ? <LoadingBlock label="Loading billers…" /> : null}
+      {loading ? <LoadingBlock label="Loading billers…" /> : null}
 
-        {!loading ? (
-          <div className="panel stack">
-            <label className="stack" style={{ gap: "0.35rem" }}>
-              <span className="muted">Biller</span>
-              <select value={billerId} onChange={(e) => setBillerId(e.target.value)}>
-                {billers.map((b) => (
-                  <option key={b.billerId} value={b.billerId}>
-                    {b.name} ({b.category})
-                  </option>
-                ))}
-              </select>
-            </label>
+      {!loading ? (
+        <div className="panel2">
+          <div className="stackv">
+            {Object.entries(byCategory).map(([cat, items]) => (
+              <div key={cat} className="card">
+                <h3 style={{ textTransform: "capitalize" }}>{cat}</h3>
+                <div className="list" style={{ marginTop: 6 }}>
+                  {items.map((b) => (
+                    <button
+                      key={b.billerId}
+                      type="button"
+                      className="li"
+                      onClick={() => setBillerId(b.billerId)}
+                      style={{
+                        width: "100%",
+                        textAlign: "left",
+                        font: "inherit",
+                        color: "inherit",
+                        background: billerId === b.billerId ? "var(--brand-soft)" : "transparent",
+                        border: 0,
+                        cursor: "pointer",
+                        borderRadius: 12,
+                      }}
+                    >
+                      <span className="avatar">
+                        <Icon name="bolt" />
+                      </span>
+                      <div className="grow">
+                        <div className="t">{b.name}</div>
+                        <div className="s">{b.category}</div>
+                      </div>
+                      {billerId === b.billerId ? <span className="pill brand">Selected</span> : null}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <form
+            className="flow"
+            style={{ margin: 0 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void pay();
+            }}
+          >
+            <h3>Pay {selected?.name ?? "biller"}</h3>
             {selected ? (
-              <p className="muted" style={{ margin: 0, fontSize: "0.88rem" }}>
+              <p className="small muted">
                 Range {formatMinor(selected.minAmountMinor, fiat)}–
                 {formatMinor(selected.maxAmountMinor, fiat)} {fiat}
               </p>
             ) : null}
-            <label className="stack" style={{ gap: "0.35rem" }}>
-              <span className="muted">Meter / phone / smartcard</span>
+            <label className="f">
+              Meter / phone / smartcard
               <input
                 value={customerRef}
                 onChange={(e) => setCustomerRef(e.target.value)}
                 placeholder="Customer reference"
               />
             </label>
-            <label className="stack" style={{ gap: "0.35rem" }}>
-              <span className="muted">Amount ({fiat})</span>
+            <label className="f">
+              Amount ({fiat})
               <input
                 type="number"
                 min={0}
                 step={0.01}
                 value={amountMajor}
                 onChange={(e) => setAmountMajor(e.target.value)}
+                required
               />
             </label>
-            <button type="button" className="btn" disabled={busy} onClick={() => void pay()}>
+            <button className="btn btn-primary btn-block" style={{ minHeight: 54 }} type="submit" disabled={busy}>
               {busy ? "Paying…" : "Pay bill"}
             </button>
-          </div>
-        ) : null}
+            {receipt ? <SuccessMark label={receipt} /> : null}
+          </form>
+        </div>
+      ) : null}
 
-        {receipt ? <SuccessMark label={receipt} /> : null}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }
