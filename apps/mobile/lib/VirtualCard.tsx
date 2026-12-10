@@ -7,12 +7,19 @@ export function VirtualCard({
   balanceLabel,
   holder = "ADA OKAFOR",
   frozen,
+  pan,
+  expiry = "09/29",
+  cvv,
 }: {
   last4: string;
   status?: string;
   balanceLabel?: string;
   holder?: string;
   frozen?: boolean;
+  /** Full PAN when revealed after Face ID. */
+  pan?: string;
+  expiry?: string;
+  cvv?: string;
 }) {
   return (
     <View style={[styles.card, frozen && styles.frozen]}>
@@ -21,12 +28,12 @@ export function VirtualCard({
         <Text style={styles.bal}>{balanceLabel ?? status ?? "Virtual"}</Text>
       </View>
       <View style={styles.chip} />
-      <Text style={styles.pan}>5399 ···· ···· {last4}</Text>
+      <Text style={styles.pan}>{pan ?? `5399 ···· ···· ${last4}`}</Text>
       <View style={styles.row}>
         <Text style={styles.meta}>
-          {holder} · 09/29
+          {holder} · {expiry}
         </Text>
-        <Text style={styles.meta}>VISA</Text>
+        <Text style={styles.meta}>{cvv ? `CVV ${cvv}` : "VISA"}</Text>
       </View>
       {frozen ? <Text style={styles.freezeTag}>Frozen</Text> : null}
     </View>

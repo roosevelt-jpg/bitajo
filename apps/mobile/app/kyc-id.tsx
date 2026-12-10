@@ -1,9 +1,33 @@
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { CmsImage } from "@/lib/CmsImage";
 import { Icon } from "@/lib/Icon";
+import { ProgressBar } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
+type Phase = "frame" | "capturing" | "preview";
+
 export default function KycIdScreen() {
+  const [phase, setPhase] = useState<Phase>("frame");
+  const [pct, setPct] = useState(0);
+
+  useEffect(() => {
+    if (phase !== "capturing") return;
+    setPct(0);
+    const id = setInterval(() => {
+      setPct((p) => {
+        if (p >= 100) {
+          clearInterval(id);
+          setPhase("preview");
+          return 100;
+        }
+        return p + 8;
+      });
+    }, 60);
+    return () => clearInterval(id);
+  }, [phase]);
+
   return (
     <View style={styles.root}>
       <View style={styles.top}>
@@ -19,18 +43,54 @@ export default function KycIdScreen() {
         <View style={{ width: 44 }} />
       </View>
       <View style={styles.stage}>
-        <View style={styles.frame} />
-        <Text style={styles.hint}>Fit your National ID inside the frame</Text>
+        {phase === "preview" ? (
+          <View style={styles.preview}>
+            <CmsImage k="mobile.kyc.id.frame" height={170} style={styles.previewImg} />
+            <Text style={styles.previewOk}>Looks sharp</Text>
+          </View>
+        ) : (
+          <>
+            <View style={styles.frame} />
+            <Text style={styles.hint}>
+              {phase === "capturing"
+                ? "Hold still — capturing…"
+                : "Fit your National ID inside the frame"}
+            </Text>
+          </>
+        )}
       </View>
       <View style={styles.foot}>
-        <Pressable
-          style={styles.shutter}
-          onPress={() => router.push("/kyc-selfie")}
-          accessibilityLabel="Capture"
-        />
-        <Pressable onPress={() => router.push("/kyc-selfie")}>
-          <Text style={styles.alt}>Upload from gallery instead</Text>
-        </Pressable>
+        {phase === "capturing" ? (
+          <View style={styles.progressWrap}>
+            <ProgressBar pct={pct} />
+            <Text style={styles.alt}>Uploading document…</Text>
+          </View>
+        ) : null}
+        {phase === "preview" ? (
+          <>
+            <Pressable
+              style={styles.shutter}
+              onPress={() => router.push("/kyc-selfie")}
+              accessibilityLabel="Use photo"
+            >
+              <Icon name="check" color={colors.limeInk} size={28} />
+            </Pressable>
+            <Pressable onPress={() => setPhase("frame")}>
+              <Text style={styles.alt}>Retake</Text>
+            </Pressable>
+          </>
+        ) : phase === "frame" ? (
+          <>
+            <Pressable
+              style={styles.shutter}
+              onPress={() => setPhase("capturing")}
+              accessibilityLabel="Capture"
+            />
+            <Pressable onPress={() => setPhase("capturing")}>
+              <Text style={styles.alt}>Upload from gallery instead</Text>
+            </Pressable>
+          </>
+        ) : null}
       </View>
     </View>
   );
@@ -71,6 +131,9 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.85)",
     fontFamily: fonts.text,
   },
+  preview: { alignItems: "center", gap: 12, width: "100%", paddingHorizontal: spacing.lg },
+  previewImg: { borderRadius: radius.lg, overflow: "hidden" },
+  previewOk: { color: colors.lime, fontFamily: fonts.textSemi, fontWeight: "600" },
   foot: {
     padding: spacing.lg,
     paddingBottom: 40,
@@ -84,6 +147,9 @@ const styles = StyleSheet.create({
     borderWidth: 5,
     borderColor: "#fff",
     backgroundColor: colors.lime,
+    alignItems: "center",
+    justifyContent: "center",
   },
   alt: { color: "#fff", fontFamily: fonts.text, fontSize: 13 },
+  progressWrap: { width: "100%", gap: 10, marginBottom: 8 },
 });

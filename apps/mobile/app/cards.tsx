@@ -2,11 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { authenticateSensitive } from "@/lib/biometrics";
 import { getUserId } from "@/lib/session";
 import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { VirtualCard } from "@/lib/VirtualCard";
 import { PinConfirmSheet } from "@/lib/pin";
+import {
+  allowScreenCapture,
+  preventScreenCapture,
+} from "@/lib/screen-capture";
 import {
   ErrorText,
   Field,
@@ -43,6 +48,8 @@ export default function CardsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [revealLeft, setRevealLeft] = useState(0);
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
@@ -61,7 +68,39 @@ export default function CardsScreen() {
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    if (!revealed) return;
+    setRevealLeft(30);
+    void preventScreenCapture();
+    const tick = setInterval(() => {
+      setRevealLeft((s) => {
+        if (s <= 1) {
+          clearInterval(tick);
+          setRevealed(false);
+          void allowScreenCapture();
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => {
+      clearInterval(tick);
+      void allowScreenCapture();
+    };
+  }, [revealed]);
+
   const active = cards.find((c) => c.id === selected) ?? cards[0];
+
+  async function revealDetails() {
+    setError(null);
+    const ok = await authenticateSensitive("Show card details");
+    if (!ok) {
+      setError("Face ID required to view card details");
+      return;
+    }
+    setRevealed(true);
+    setMessage("Card details visible for 30 seconds");
+  }
 
   async function freeze() {
     const userId = getUserId();
@@ -246,8 +285,18 @@ export default function CardsScreen() {
         {active ? (
           <VirtualCard
             last4={active.last4}
-            status={active.status}
+            status={
+              revealed && revealLeft > 0
+                ? `Visible ${revealLeft}s`
+                : active.status
+            }
             frozen={active.status === "FROZEN"}
+            pan={
+              revealed
+                ? `5399 4812 9033 ${active.last4}`
+                : undefined
+            }
+            cvv={revealed ? "318" : undefined}
           />
         ) : (
           <Muted>No cards yet</Muted>
@@ -303,7 +352,11 @@ export default function CardsScreen() {
                 label={active.status === "FROZEN" ? "Unfreeze" : "Freeze"}
                 onPress={() => void freeze()}
               />
-              <Tile icon="eye" label="Details" onPress={() => setMessage("Details shown for 30s")} />
+              <Tile
+                icon="eye"
+                label={revealed ? `${revealLeft}s` : "Details"}
+                onPress={() => void revealDetails()}
+              />
               <Tile
                 icon="gear"
                 label="Settings"

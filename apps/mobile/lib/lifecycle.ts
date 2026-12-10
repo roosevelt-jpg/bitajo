@@ -5,6 +5,7 @@ import { getAppConfig, hydrateCachedContent, syncMobileContent } from "@/lib/con
 import { getUserId } from "@/lib/session";
 import { hydratePrefs } from "@/lib/prefs";
 import { hydrateTheme } from "@/lib/theme-mode";
+import { needsForceUpdate } from "@/lib/version";
 
 const AUTO_LOCK_MS = 2 * 60 * 1000;
 
@@ -21,6 +22,13 @@ function maybeLock() {
   router.replace("/pin-unlock");
 }
 
+function gateAppConfig() {
+  const config = getAppConfig();
+  if (config.maintenanceMode || needsForceUpdate(config.minSupportedVersion)) {
+    router.replace("/maintenance");
+  }
+}
+
 function onAppState(next: AppStateStatus) {
   if (next === "background" || next === "inactive") {
     backgroundAt = Date.now();
@@ -30,9 +38,7 @@ function onAppState(next: AppStateStatus) {
     maybeLock();
     void (async () => {
       await syncMobileContent();
-      if (getAppConfig().maintenanceMode) {
-        router.replace("/maintenance");
-      }
+      gateAppConfig();
     })();
   }
 }
@@ -56,7 +62,7 @@ export function attachAppLifecycle(): () => void {
   void hydratePrefs();
   void hydrateCachedContent();
   void syncMobileContent().then(() => {
-    if (getAppConfig().maintenanceMode) router.replace("/maintenance");
+    gateAppConfig();
   });
 
   appSub?.remove();

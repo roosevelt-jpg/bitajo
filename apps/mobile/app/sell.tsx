@@ -1,8 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { PinConfirmSheet } from "@/lib/pin";
-import { Field, Header, Muted, Panel, Pill, PrimaryButton, Screen } from "@/lib/ui";
+import {
+  AmountBox,
+  Chips,
+  Header,
+  Muted,
+  Panel,
+  PrimaryButton,
+  Screen,
+} from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
 const RATE = 1585.22;
@@ -11,8 +19,14 @@ const AVAILABLE = 2140;
 export default function SellScreen() {
   const [amount, setAmount] = useState("500");
   const [payout, setPayout] = useState<"bank" | "wallet">("bank");
+  const [seconds, setSeconds] = useState(28);
   const [pinOpen, setPinOpen] = useState(false);
   const receive = useMemo(() => (Number(amount) || 0) * RATE, [amount]);
+
+  useEffect(() => {
+    const id = setInterval(() => setSeconds((s) => (s <= 1 ? 28 : s - 1)), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   function setPct(pct: number) {
     setAmount(String(Math.round((AVAILABLE * pct) / 100)));
@@ -33,35 +47,39 @@ export default function SellScreen() {
   return (
     <Screen>
       <Header title="Sell crypto" onBack={() => router.back()} />
-      <Panel soft>
-        <Muted>You sell</Muted>
-        <View style={styles.amtRow}>
-          <Field
-            keyboardType="decimal-pad"
-            value={amount}
-            onChangeText={setAmount}
-            style={styles.amtInput}
-          />
-          <Text style={styles.asset}>USDT</Text>
-        </View>
-        <Muted>{`Available ${AVAILABLE.toLocaleString()} USDT`}</Muted>
-      </Panel>
-      <View style={styles.chips}>
-        {[25, 50, 75, 100].map((p) => (
-          <Pill
-            key={p}
-            label={p === 100 ? "Max" : `${p}%`}
-            active={Number(amount) === Math.round((AVAILABLE * p) / 100)}
-            onPress={() => setPct(p)}
-          />
-        ))}
-      </View>
-      <Panel soft>
-        <Muted>You receive</Muted>
-        <Text style={styles.get}>
-          ₦{receive.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-        </Text>
-      </Panel>
+      <AmountBox
+        label="You sell"
+        value={amount}
+        onChangeText={setAmount}
+        suffix="USDT"
+        hint={`Available ${AVAILABLE.toLocaleString()} USDT`}
+      />
+      <Chips
+        options={[
+          { id: "25", label: "25%" },
+          { id: "50", label: "50%" },
+          { id: "75", label: "75%" },
+          { id: "100", label: "Max" },
+        ]}
+        value={
+          Number(amount) === Math.round((AVAILABLE * 25) / 100)
+            ? "25"
+            : Number(amount) === Math.round((AVAILABLE * 50) / 100)
+              ? "50"
+              : Number(amount) === Math.round((AVAILABLE * 75) / 100)
+                ? "75"
+                : Number(amount) === AVAILABLE
+                  ? "100"
+                  : undefined
+        }
+        onChange={(id) => setPct(Number(id))}
+      />
+      <AmountBox
+        label="You receive"
+        value={receive.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+        prefix="₦"
+        suffix="NGN"
+      />
       <Muted>Pay out to</Muted>
       <Pressable
         style={[styles.choice, payout === "bank" && styles.choiceOn]}
@@ -78,6 +96,7 @@ export default function SellScreen() {
       <Panel soft>
         <Row label="Rate" value={`₦${RATE.toLocaleString()} / USDT`} />
         <Row label="Arrives" value="About 5 min" />
+        <Row label="Quote expires" value={`0:${String(seconds).padStart(2, "0")}`} up />
       </Panel>
       <PrimaryButton label={`Sell ${amount || "0"} USDT`} onPress={() => setPinOpen(true)} />
       <PinConfirmSheet
@@ -91,27 +110,16 @@ export default function SellScreen() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, up }: { label: string; value: string; up?: boolean }) {
   return (
     <View style={styles.row}>
       <Text style={styles.rowL}>{label}</Text>
-      <Text style={styles.rowV}>{value}</Text>
+      <Text style={[styles.rowV, up && { color: colors.up }]}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  amtRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  amtInput: { flex: 1, fontSize: 28, fontWeight: "800", borderWidth: 0, paddingHorizontal: 0 },
-  asset: { color: colors.muted, fontWeight: "700", fontFamily: fonts.textBold },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  get: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: colors.ink,
-    fontFamily: fonts.displayExtra,
-    marginTop: 4,
-  },
   choice: {
     borderWidth: 1,
     borderColor: colors.line,

@@ -48,3 +48,20 @@ export async function unlockWithBiometrics(): Promise<{
   if (!session) return null;
   return { accessToken: session.accessToken, userId: session.userId };
 }
+
+/** Face ID / device auth for sensitive actions (card PAN, etc.). */
+export async function authenticateSensitive(
+  promptMessage = "Confirm it's you",
+): Promise<boolean> {
+  const { hardware, enrolled } = await biometricsAvailable();
+  if (!hardware || !enrolled) {
+    // Dev / simulator: allow through so flows remain testable.
+    return true;
+  }
+  const result = await LocalAuthentication.authenticateAsync({
+    promptMessage,
+    cancelLabel: "Cancel",
+    disableDeviceFallback: false,
+  });
+  return result.success;
+}

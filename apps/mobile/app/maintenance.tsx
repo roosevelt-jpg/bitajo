@@ -3,19 +3,7 @@ import { useAppConfig } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { Button } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
-
-function needsForceUpdate(minSupported: string, installed = "1.0.0") {
-  const parse = (v: string) => v.split(".").map((n) => Number(n) || 0);
-  const a = parse(minSupported);
-  const b = parse(installed);
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const x = a[i] ?? 0;
-    const y = b[i] ?? 0;
-    if (x > y) return true;
-    if (x < y) return false;
-  }
-  return false;
-}
+import { needsForceUpdate } from "@/lib/version";
 
 export default function MaintenanceScreen() {
   const config = useAppConfig();

@@ -6,6 +6,7 @@ import { unlockWithBiometrics } from "@/lib/biometrics";
 import { getAppConfig, syncMobileContent, t } from "@/lib/content";
 import { BitajoMark } from "@/lib/Icon";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
+import { needsForceUpdate } from "@/lib/version";
 
 export default function BootScreen() {
   const [ready, setReady] = useState(false);
@@ -13,7 +14,8 @@ export default function BootScreen() {
   useEffect(() => {
     void (async () => {
       await syncMobileContent();
-      if (getAppConfig().maintenanceMode) {
+      const config = getAppConfig();
+      if (config.maintenanceMode || needsForceUpdate(config.minSupportedVersion)) {
         router.replace("/maintenance");
         return;
       }

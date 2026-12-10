@@ -10,6 +10,12 @@ import {
   isBiometricUnlockEnabled,
   setBiometricUnlockEnabled,
 } from "@/lib/secure-session";
+import {
+  areBalancesHidden,
+  hydratePrefs,
+  setHideBalances as persistHideBalances,
+  subscribePrefs,
+} from "@/lib/prefs";
 import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
@@ -26,13 +32,15 @@ import { colors, fonts, radius, spacing } from "@/lib/theme";
 export default function SecurityScreen() {
   const [faceId, setFaceId] = useState(false);
   const [totp, setTotp] = useState(true);
-  const [hideBalances, setHideBalances] = useState(false);
+  const [hideBalances, setHideBalances] = useState(areBalancesHidden());
   const [bioAvail, setBioAvail] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    void hydratePrefs().then(() => setHideBalances(areBalancesHidden()));
+    const unsub = subscribePrefs(() => setHideBalances(areBalancesHidden()));
     void (async () => {
       try {
         setFaceId(await isBiometricUnlockEnabled());
@@ -44,6 +52,7 @@ export default function SecurityScreen() {
         // ignore
       }
     })();
+    return unsub;
   }, []);
 
   async function toggleFace(next: boolean) {
@@ -79,7 +88,10 @@ export default function SecurityScreen() {
           <ToggleRow
             label="Hide balances on open"
             value={hideBalances}
-            onChange={setHideBalances}
+            onChange={(v) => {
+              setHideBalances(v);
+              void persistHideBalances(v);
+            }}
           />
         </Panel>
 

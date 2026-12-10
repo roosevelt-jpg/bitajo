@@ -305,6 +305,44 @@ export function ProgressBar({ pct }: { pct: number }) {
   );
 }
 
+/** Lightweight loading placeholders for list / balance shells. */
+export function Skeleton({
+  height = 16,
+  width = "100%",
+  radius: r = radius.sm,
+}: {
+  height?: number;
+  width?: number | `${number}%`;
+  radius?: number;
+}) {
+  return (
+    <View
+      style={{
+        height,
+        width: width as ViewStyle["width"],
+        borderRadius: r,
+        backgroundColor: colors.surface2,
+      }}
+    />
+  );
+}
+
+export function SkeletonList({ rows = 4 }: { rows?: number }) {
+  return (
+    <View style={{ gap: 12 }}>
+      {Array.from({ length: rows }, (_, i) => (
+        <View key={i} style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+          <Skeleton height={44} width={44} radius={14} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Skeleton height={14} width="55%" />
+            <Skeleton height={12} width="35%" />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Pill({
   label,
   active,
