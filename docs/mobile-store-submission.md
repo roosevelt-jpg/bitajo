@@ -11,7 +11,9 @@ App code + EAS config live under `/workspace/apps/mobile`. This checklist is wha
    - `eas.json` → iOS `ascAppId` / Apple ID / Team ID
    - `google-services.json` → real Firebase/FCM Android file
    - Play service account JSON at `apps/mobile/secrets/play-service-account.json` (gitignored)
-4. Confirm production API: `https://api.bitajo.app` (or update `eas.json` env).
+4. Confirm production API + CMS web origin in `eas.json` env:
+   - `EXPO_PUBLIC_API_URL=https://api.bitajo.app`
+   - `EXPO_PUBLIC_WEB_URL=https://bitajo.app` (feeds `GET /api/mobile/content` strings + remote media)
 5. Public legal pages ship in the web app — confirm they resolve in production:
    - Privacy: `https://bitajo.app/privacy`
    - Terms: `https://bitajo.app/terms`

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getUiStringDefaults } from "@/lib/cms/ui-strings";
 import { readStringOverrides } from "@/lib/cms/strings-store";
 import { readMobileCms } from "@/lib/cms/mobile-store";
+import { readMediaStore } from "@/lib/cms/media-store";
 import {
   prismaExtrasAvailable,
   prismaGetUiStringOverrides,
@@ -32,19 +33,74 @@ function contentHash(payload: unknown) {
   return createHash("sha256").update(JSON.stringify(payload)).digest("hex").slice(0, 16);
 }
 
+function siteOrigin(req: Request): string {
+  const env =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.WEB_URL;
+  if (env) return env.replace(/\/$/, "");
+  return new URL(req.url).origin;
+}
+
+function absoluteUrl(origin: string, url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  const path = url.startsWith("/") ? url : `/${url}`;
+  return `${origin}${path}`;
+}
+
+/** Publish CMS media assets the mobile app knows about (absolute urls). */
+function mobileMedia(req: Request) {
+  const origin = siteOrigin(req);
+  const assets = readMediaStore().assets;
+  const out: Record<
+    string,
+    { url?: string; width?: number; height?: number; alt?: string; blurhash?: string }
+  > = {};
+
+  const includeKey = (key: string) =>
+    key.startsWith("mobile.") ||
+    key.startsWith("logo.") ||
+    key.startsWith("coin.") ||
+    key.startsWith("giftcard.");
+
+  for (const [key, asset] of Object.entries(assets)) {
+    if (!includeKey(key) || !asset.url) continue;
+    out[key] = {
+      url: absoluteUrl(origin, asset.url),
+      width: asset.width ?? undefined,
+      height: asset.height ?? undefined,
+      alt: asset.alt,
+    };
+  }
+
+  // Case aliases so mobile DEFAULT_MEDIA keys resolve seeded lowercase coins too.
+  const aliases: Record<string, string> = {
+    "coin.BTC": "coin.btc",
+    "coin.USDT": "coin.usdt",
+    "coin.ETH": "coin.eth",
+  };
+  for (const [mobileKey, seedKey] of Object.entries(aliases)) {
+    if (out[mobileKey]?.url) continue;
+    const seed = assets[seedKey];
+    if (!seed?.url) continue;
+    out[mobileKey] = {
+      url: absoluteUrl(origin, seed.url),
+      width: seed.width ?? undefined,
+      height: seed.height ?? undefined,
+      alt: seed.alt,
+    };
+  }
+
+  return out;
+}
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const since = url.searchParams.get("since");
   const overrides = await loadOverrides();
   const strings = mobileStrings(overrides);
   const mobile = readMobileCms();
-
-  // Media keys are filled when CMS media assets are published for mobile.*;
-  // empty object keeps apps on bundled DEFAULT_MEDIA placeholders.
-  const media: Record<
-    string,
-    { url?: string; width?: number; height?: number; alt?: string; blurhash?: string }
-  > = {};
+  const media = mobileMedia(req);
 
   const body = {
     strings,

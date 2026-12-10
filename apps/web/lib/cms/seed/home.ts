@@ -64,7 +64,7 @@ export const HOME_PAGE: CmsPage = {
           { symbol: "BTC", label: "Bitcoin to Naira", sublabel: "On-chain and Lightning" },
           { symbol: "USD", label: "USD account to Naira", sublabel: "ACH and wire deposits" },
         ],
-        note: "Sample rates for the prototype — live prices come from pricing tables.",
+        note: "Indicative mid-market rates. Live quotes and spreads apply when you trade.",
       },
     },
     {

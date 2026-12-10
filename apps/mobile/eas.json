@@ -11,7 +11,8 @@
         "simulator": true
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:3001"
+        "EXPO_PUBLIC_API_URL": "http://localhost:3001",
+        "EXPO_PUBLIC_WEB_URL": "http://localhost:3000"
       }
     },
     "preview": {
@@ -24,7 +25,8 @@
         "resourceClass": "m-medium"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.staging.bitajo.app"
+        "EXPO_PUBLIC_API_URL": "https://api.staging.bitajo.app",
+        "EXPO_PUBLIC_WEB_URL": "https://staging.bitajo.app"
       }
     },
     "production": {
@@ -37,7 +39,8 @@
         "resourceClass": "m-medium"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.bitajo.app"
+        "EXPO_PUBLIC_API_URL": "https://api.bitajo.app",
+        "EXPO_PUBLIC_WEB_URL": "https://bitajo.app"
       }
     }
   },

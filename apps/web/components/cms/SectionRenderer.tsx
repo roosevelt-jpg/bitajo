@@ -137,7 +137,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         })
         .join("");
       return (
-        <div className="ticker" aria-label="Sample rates">
+        <div className="ticker" aria-label="Indicative mid-market rates">
           <div className="track" dangerouslySetInnerHTML={{ __html: items + items }} />
         </div>
       );
