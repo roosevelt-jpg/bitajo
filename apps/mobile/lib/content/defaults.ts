@@ -41,6 +41,14 @@ export type MobileBanner = {
   order: number;
 };
 
+export type MediaAsset = {
+  url?: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+  blurhash?: string;
+};
+
 export const DEFAULT_STRINGS: Record<string, string> = {
   "mobile.splash.cta": "Tap to continue",
   "mobile.welcome.headline": "Your dollars, crypto and naira in one app.",
@@ -210,4 +218,18 @@ export const DEFAULT_BANNERS: MobileBanner[] = [
   },
 ];
 
-export const CONTENT_HASH = "bundled-v2";
+/** Bundled media placeholders — remote CMS urls replace these when present. */
+export const DEFAULT_MEDIA: Record<string, MediaAsset> = {
+  "mobile.intro.1.visual": { alt: "Hold dollars and crypto", width: 390, height: 280 },
+  "mobile.intro.2.visual": { alt: "Cash out in minutes", width: 390, height: 280 },
+  "mobile.intro.3.visual": { alt: "Cards, bills and gift cards", width: 390, height: 280 },
+  "mobile.kyc.selfie.frame": { alt: "Selfie frame", width: 280, height: 360 },
+  "mobile.kyc.id.frame": { alt: "ID frame", width: 320, height: 200 },
+  "mobile.empty.history": { alt: "No transactions yet", width: 160, height: 160 },
+  "logo.mark": { alt: "BITAJO", width: 72, height: 72 },
+  "coin.USDT": { alt: "USDT", width: 40, height: 40 },
+  "coin.BTC": { alt: "BTC", width: 40, height: 40 },
+  "coin.ETH": { alt: "ETH", width: 40, height: 40 },
+};
+
+export const CONTENT_HASH = "bundled-v3";

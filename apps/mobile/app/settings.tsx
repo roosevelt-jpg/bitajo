@@ -5,7 +5,13 @@ import { router } from "expo-router";
 import { getUserId, endSession } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
 import { loadCountry, saveCountry, type LaunchCountry } from "@/lib/country";
-import { Muted, Panel, PrimaryButton, Screen, Title } from "@/lib/ui";
+import {
+  areBalancesHidden,
+  hydratePrefs,
+  setHideBalances,
+  subscribePrefs,
+} from "@/lib/prefs";
+import { Muted, Panel, PrimaryButton, Screen, Switch, Title } from "@/lib/ui";
 import { colors } from "@/lib/theme";
 
 const PRIVACY_URL = "https://bitajo.app/privacy";
@@ -21,9 +27,12 @@ export default function SettingsScreen() {
     "http://localhost:3001";
   const version = Constants.expoConfig?.version ?? "1.0.0";
   const [country, setCountry] = useState<LaunchCountry>("NG");
+  const [hideBalances, setHide] = useState(areBalancesHidden());
 
   useEffect(() => {
     void loadCountry().then(setCountry);
+    void hydratePrefs().then(() => setHide(areBalancesHidden()));
+    return subscribePrefs(() => setHide(areBalancesHidden()));
   }, []);
 
   async function pickCountry(code: LaunchCountry) {
@@ -49,6 +58,19 @@ export default function SettingsScreen() {
         <Text style={{ color: colors.brand, fontWeight: "700" }}>Bitajo {version}</Text>
         <Muted>{`User ${getUserId() ?? "—"}`}</Muted>
         <Muted>{`API ${apiUrl}`}</Muted>
+      </Panel>
+
+      <Panel>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Muted>Hide balances</Muted>
+          <Switch
+            value={hideBalances}
+            onChange={(v) => {
+              setHide(v);
+              void setHideBalances(v);
+            }}
+          />
+        </View>
       </Panel>
 
       <Muted>Preferred launch market (catalog / helpers)</Muted>

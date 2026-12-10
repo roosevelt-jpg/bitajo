@@ -2,41 +2,74 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Icon } from "@/lib/Icon";
-import { AmountBox, Header, Panel, PrimaryButton, Screen } from "@/lib/ui";
+import { AmountBox, AssetSelect, Chips, Header, Panel, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
 const RATE = 1611;
+const BALANCE = 184250;
+const ASSETS = [
+  { symbol: "USDT", name: "Tether" },
+  { symbol: "BTC", name: "Bitcoin" },
+  { symbol: "ETH", name: "Ether" },
+];
 
 export default function BuyScreen() {
   const [pay, setPay] = useState("150000");
+  const [asset, setAsset] = useState("USDT");
   const [seconds, setSeconds] = useState(28);
-  const get = (Number(pay.replace(/,/g, "")) || 0) / RATE;
+  const payNum = Number(pay.replace(/,/g, "")) || 0;
+  const get = payNum / RATE;
 
   useEffect(() => {
     const id = setInterval(() => setSeconds((s) => (s <= 1 ? 28 : s - 1)), 1000);
     return () => clearInterval(id);
   }, []);
 
+  function setPct(pct: number) {
+    setPay(String(Math.round((BALANCE * pct) / 100)));
+  }
+
   return (
     <Screen>
       <Header title="Buy crypto" onBack={() => router.back()} />
+      <AssetSelect assets={ASSETS} value={asset} onChange={setAsset} />
       <AmountBox
         label="You pay"
         prefix="₦"
         value={pay}
         onChangeText={setPay}
         suffix="NGN"
-        hint="Balance ₦184,250.00"
+        hint={`Balance ₦${BALANCE.toLocaleString()}.00`}
         keyboardType="number-pad"
+      />
+      <Chips
+        options={[
+          { id: "25", label: "25%" },
+          { id: "50", label: "50%" },
+          { id: "75", label: "75%" },
+          { id: "100", label: "Max" },
+        ]}
+        value={
+          payNum === Math.round((BALANCE * 25) / 100)
+            ? "25"
+            : payNum === Math.round((BALANCE * 50) / 100)
+              ? "50"
+              : payNum === Math.round((BALANCE * 75) / 100)
+                ? "75"
+                : payNum === BALANCE
+                  ? "100"
+                  : undefined
+        }
+        onChange={(id) => setPct(Number(id))}
       />
       <View style={styles.swap}>
         <View style={styles.swapBtn}>
           <Icon name="swap" color={colors.ink} />
         </View>
       </View>
-      <AmountBox label="You get" value={get.toFixed(2)} suffix="USDT" />
+      <AmountBox label="You get" value={get.toFixed(2)} suffix={asset} />
       <Panel soft>
-        <Row label="Rate" value={`1 USDT = ₦${RATE.toLocaleString()}`} />
+        <Row label="Rate" value={`1 ${asset} = ₦${RATE.toLocaleString()}`} />
         <Row label="Fee" value="Included" />
         <Row label="Quote expires" value={`0:${String(seconds).padStart(2, "0")}`} up />
       </Panel>
@@ -45,7 +78,11 @@ export default function BuyScreen() {
         onPress={() =>
           router.push({
             pathname: "/buy-review",
-            params: { pay: String(Number(pay.replace(/,/g, "")) || 0), get: get.toFixed(2) },
+            params: {
+              pay: String(payNum),
+              get: get.toFixed(2),
+              asset,
+            },
           })
         }
       />

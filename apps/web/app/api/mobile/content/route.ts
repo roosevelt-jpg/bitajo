@@ -39,9 +39,16 @@ export async function GET(req: Request) {
   const strings = mobileStrings(overrides);
   const mobile = readMobileCms();
 
+  // Media keys are filled when CMS media assets are published for mobile.*;
+  // empty object keeps apps on bundled DEFAULT_MEDIA placeholders.
+  const media: Record<
+    string,
+    { url?: string; width?: number; height?: number; alt?: string; blurhash?: string }
+  > = {};
+
   const body = {
     strings,
-    media: {} as Record<string, unknown>,
+    media,
     onboarding: mobile.onboarding,
     quickActions: mobile.quickActions,
     banners: mobile.banners,

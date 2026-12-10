@@ -12,6 +12,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { mobileApi } from "@/lib/api";
 import { t, useBanner, useQuickActions, syncMobileContent } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
+import {
+  areBalancesHidden,
+  hydratePrefs,
+  setHideBalances,
+  subscribePrefs,
+} from "@/lib/prefs";
 import { getUserId } from "@/lib/session";
 import {
   Avatar,
@@ -33,9 +39,14 @@ export default function HomeTab() {
   const [country, setCountry] = useState("NG");
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(areBalancesHidden());
   const actions = useQuickActions("home");
   const homeBanner = useBanner("mobile.home");
+
+  useEffect(() => {
+    void hydratePrefs().then(() => setHidden(areBalancesHidden()));
+    return subscribePrefs(() => setHidden(areBalancesHidden()));
+  }, []);
 
   const refresh = useCallback(async () => {
     const id = getUserId();
@@ -106,7 +117,15 @@ export default function HomeTab() {
         <View style={styles.balanceCard}>
           <View style={styles.balanceHead}>
             <Text style={styles.balanceLabel}>{t("mobile.home.total")}</Text>
-            <Pressable onPress={() => setHidden((v) => !v)} hitSlop={8}>
+            <Pressable
+              onPress={() => {
+                const next = !hidden;
+                setHidden(next);
+                void setHideBalances(next);
+              }}
+              hitSlop={8}
+              accessibilityLabel={hidden ? "Show balances" : "Hide balances"}
+            >
               <Icon name="eye" size={18} color={colors.muted} />
             </Pressable>
           </View>

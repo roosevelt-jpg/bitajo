@@ -3,18 +3,23 @@ import {
   CONTENT_HASH,
   DEFAULT_BANNERS,
   DEFAULT_CONFIG,
+  DEFAULT_MEDIA,
   DEFAULT_ONBOARDING,
   DEFAULT_QUICK_ACTIONS,
   DEFAULT_STRINGS,
+  type MediaAsset,
   type MobileAppConfig,
   type MobileBanner,
   type OnboardingSlide,
   type QuickAction,
 } from "./defaults";
 
+export type { MediaAsset };
+
 type ContentBundle = {
   hash: string;
   strings: Record<string, string>;
+  media: Record<string, MediaAsset>;
   onboarding: OnboardingSlide[];
   quickActions: QuickAction[];
   banners: MobileBanner[];
@@ -26,6 +31,7 @@ const CACHE_KEY = "mobile-content-v2";
 let cache: ContentBundle = {
   hash: CONTENT_HASH,
   strings: { ...DEFAULT_STRINGS },
+  media: { ...DEFAULT_MEDIA },
   onboarding: [...DEFAULT_ONBOARDING],
   quickActions: [...DEFAULT_QUICK_ACTIONS],
   banners: [...DEFAULT_BANNERS],
@@ -71,6 +77,14 @@ export function getAppConfig(): MobileAppConfig {
   return cache.config;
 }
 
+export function getMedia(key: string): MediaAsset {
+  return cache.media[key] ?? DEFAULT_MEDIA[key] ?? { alt: key };
+}
+
+export function useMedia(key: string): MediaAsset {
+  return getMedia(key);
+}
+
 export function getContentHash() {
   return cache.hash;
 }
@@ -78,6 +92,7 @@ export function getContentHash() {
 /** Merge a remote content payload into the in-memory cache. */
 export function applyContent(bundle: Partial<ContentBundle> & { hash?: string }) {
   if (bundle.strings) cache.strings = { ...DEFAULT_STRINGS, ...bundle.strings };
+  if (bundle.media) cache.media = { ...DEFAULT_MEDIA, ...bundle.media };
   if (bundle.onboarding) cache.onboarding = bundle.onboarding;
   if (bundle.quickActions) cache.quickActions = bundle.quickActions;
   if (bundle.banners) cache.banners = bundle.banners;
@@ -86,6 +101,7 @@ export function applyContent(bundle: Partial<ContentBundle> & { hash?: string })
   void kvSetJson(CACHE_KEY, {
     hash: cache.hash,
     strings: cache.strings,
+    media: cache.media,
     onboarding: cache.onboarding,
     quickActions: cache.quickActions,
     banners: cache.banners,

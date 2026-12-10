@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CmsImage } from "@/lib/CmsImage";
 import { useOnboarding } from "@/lib/content";
-import { BitajoMark } from "@/lib/Icon";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 export default function OnboardingScreen() {
@@ -24,7 +24,7 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.body}>
-        <BitajoMark size={72} />
+        <CmsImage k={`mobile.intro.${slide.id}.visual`} height={220} />
         <Text style={styles.title}>{slide.title}</Text>
         <Text style={styles.bodyText}>{slide.body}</Text>
       </View>

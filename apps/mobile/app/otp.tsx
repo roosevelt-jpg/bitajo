@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Keypad, PinDots } from "@/lib/pin";
-import { Header, Muted, ProgressBar, Screen, Title } from "@/lib/ui";
+import { Keypad } from "@/lib/pin";
+import { Header, Muted, OtpInput, ProgressBar, Screen, Title } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 export default function OtpScreen() {
@@ -25,7 +25,7 @@ export default function OtpScreen() {
       <ProgressBar pct={35} />
       <Title>Enter the code</Title>
       <Muted>{`Sent by SMS to ${phone ?? "+234 803 123 4567"}`}</Muted>
-      <PinDots filled={code.length} />
+      <OtpInput value={code} />
       <Text style={styles.resend}>
         {secs > 0 ? `Resend code in 0:${String(secs).padStart(2, "0")}` : "Resend code"}
       </Text>

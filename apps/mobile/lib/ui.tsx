@@ -406,6 +406,98 @@ export function Segmented({
   );
 }
 
+export function Chips({
+  options,
+  value,
+  onChange,
+}: {
+  options: Array<{ id: string; label: string }>;
+  value?: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <View style={styles.seg}>
+      {options.map((o) => (
+        <Pill
+          key={o.id}
+          label={o.label}
+          active={value === o.id}
+          onPress={() => onChange(o.id)}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function AssetSelect({
+  assets,
+  value,
+  onChange,
+}: {
+  assets: Array<{ symbol: string; name?: string }>;
+  value: string;
+  onChange: (symbol: string) => void;
+}) {
+  return (
+    <View style={styles.seg}>
+      {assets.map((a) => (
+        <Pressable
+          key={a.symbol}
+          onPress={() => onChange(a.symbol)}
+          style={[styles.assetChip, value === a.symbol && styles.assetChipOn]}
+        >
+          <Coin mark={a.symbol.slice(0, 1)} color={colors.brand} size={28} />
+          <Text style={[styles.assetChipT, value === a.symbol && { color: colors.brand }]}>
+            {a.symbol}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export function OtpInput({
+  length = 6,
+  value,
+}: {
+  length?: number;
+  value: string;
+}) {
+  return (
+    <View style={styles.otpRow}>
+      {Array.from({ length }, (_, i) => (
+        <View key={i} style={[styles.otpCell, i < value.length && styles.otpFilled]}>
+          <Text style={styles.otpDigit}>{value[i] ?? ""}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function BottomSheet({
+  open,
+  title,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  title?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <View style={styles.sheetRoot} pointerEvents="box-none">
+      <Pressable style={styles.sheetScrim} onPress={onClose} accessibilityLabel="Dismiss" />
+      <View style={styles.sheetCard}>
+        <View style={styles.sheetHandle} />
+        {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
+        {children}
+      </View>
+    </View>
+  );
+}
+
 export function AmountBox({
   label,
   value,
@@ -844,5 +936,66 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
+  },
+  assetChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+  },
+  assetChipOn: { backgroundColor: colors.brandSoft },
+  assetChipT: { color: colors.muted, fontFamily: fonts.textSemi, fontWeight: "600" },
+  otpRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginVertical: spacing.md },
+  otpCell: {
+    width: 44,
+    height: 52,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bg,
+  },
+  otpFilled: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
+  otpDigit: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: colors.ink,
+    fontFamily: fonts.displayExtra,
+  },
+  sheetRoot: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
+    zIndex: 50,
+  },
+  sheetScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11,13,23,0.45)",
+  },
+  sheetCard: {
+    backgroundColor: colors.bg,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+    padding: spacing.lg,
+    paddingBottom: 36,
+    gap: spacing.sm,
+  },
+  sheetHandle: {
+    alignSelf: "center",
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.line,
+    marginBottom: 4,
+  },
+  sheetTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: colors.ink,
+    fontFamily: fonts.displaySemi,
+    textAlign: "center",
   },
 });

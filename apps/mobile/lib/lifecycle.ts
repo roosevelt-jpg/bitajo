@@ -3,6 +3,7 @@ import NetInfo, { type NetInfoSubscription } from "@react-native-community/netin
 import { router } from "expo-router";
 import { getAppConfig, hydrateCachedContent, syncMobileContent } from "@/lib/content";
 import { getUserId } from "@/lib/session";
+import { hydratePrefs } from "@/lib/prefs";
 import { hydrateTheme } from "@/lib/theme-mode";
 
 const AUTO_LOCK_MS = 2 * 60 * 1000;
@@ -52,6 +53,7 @@ function onNet(isConnected: boolean | null) {
 /** Boot: hydrate CMS cache, then listen for foreground sync, auto-lock, offline. */
 export function attachAppLifecycle(): () => void {
   void hydrateTheme();
+  void hydratePrefs();
   void hydrateCachedContent();
   void syncMobileContent().then(() => {
     if (getAppConfig().maintenanceMode) router.replace("/maintenance");

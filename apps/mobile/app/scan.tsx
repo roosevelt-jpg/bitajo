@@ -63,8 +63,14 @@ export default function ScanScreen() {
         ) : (
           <>
             <Button
-              label="Enter code manually"
+              label="Simulate scan (@ada)"
               variant="lime"
+              block
+              onPress={() => continueWith("@ada")}
+            />
+            <Button
+              label="Enter code manually"
+              variant="ghost"
               block
               onPress={() => setManual(true)}
             />
