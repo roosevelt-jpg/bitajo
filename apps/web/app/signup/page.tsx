@@ -11,7 +11,9 @@ import {
   saveUserId,
   userIdFromAccessToken,
 } from "@/lib/api";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
+import { t } from "@/lib/cms/ui-strings";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -59,31 +61,28 @@ export default function SignupPage() {
 
   if (!country) {
     return (
-      <main className="shell" style={{ padding: "2rem 0" }}>
-        <p className="muted">Preparing signup…</p>
-      </main>
+      <AuthShell>
+        <div className="formbox">
+          <p className="muted">Preparing signup…</p>
+        </div>
+      </AuthShell>
     );
   }
 
   return (
-    <main className="shell" style={{ padding: "1.5rem 0" }}>
-      <p className="brand" style={{ fontSize: "1.45rem" }}>
-        Bitajo
-      </p>
-      <form
-        className="rise panel stack"
-        onSubmit={onSubmit}
-        style={{ marginTop: "1.75rem" }}
-        aria-labelledby="signup-title"
-      >
-        <h1 id="signup-title" style={{ margin: 0, fontSize: "1.4rem" }}>
-          Create your account
-        </h1>
-        <p className="muted" style={{ margin: 0 }}>
-          Country locked to {country}. Next: enable authenticator MFA.
-        </p>
-        <div className="field">
-          <label htmlFor="email">Email</label>
+    <AuthShell>
+      <form className="formbox" onSubmit={onSubmit} aria-labelledby="signup-title">
+        <div className="progress">
+          <i style={{ width: "15%" }} />
+        </div>
+        <div>
+          <h2 id="signup-title">{t("auth.signup.title")}</h2>
+          <p className="muted" style={{ marginTop: 6 }}>
+            {t("auth.signup.lead")} Country locked to {country}.
+          </p>
+        </div>
+        <label className="f">
+          Email address
           <input
             id="email"
             name="email"
@@ -93,21 +92,24 @@ export default function SignupPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label htmlFor="phone">Phone</label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            required
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Password (min 10 characters)</label>
+        </label>
+        <label className="f">
+          Phone number
+          <div className="inputgrp">
+            <span className="addon">{country === "NG" ? "NG +234" : "GH +233"}</span>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </div>
+        </label>
+        <label className="f">
+          Password
           <input
             id="password"
             name="password"
@@ -118,15 +120,21 @@ export default function SignupPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-        </div>
+          <span className="hint">At least 10 characters.</span>
+        </label>
+        <label className="check">
+          <input type="checkbox" required /> I agree to the{" "}
+          <Link href="/legal/terms">Terms</Link> and{" "}
+          <Link href="/legal/privacy">Privacy policy</Link>.
+        </label>
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-        <button className="btn btn-block" type="submit" disabled={pending}>
-          {pending ? "Creating…" : "Continue"}
+        <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending}>
+          {pending ? "Creating…" : t("auth.signup.submit")}
         </button>
-        <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
-          Already on Bitajo? <Link href="/login">Sign in</Link>
+        <p className="small muted" style={{ textAlign: "center" }}>
+          {t("auth.signup.haveAccount")} <Link href="/login">{t("auth.signup.login")}</Link>
         </p>
       </form>
-    </main>
+    </AuthShell>
   );
 }
