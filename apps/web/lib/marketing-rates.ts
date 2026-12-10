@@ -16,6 +16,10 @@ export type MarketingAssetRate = {
   priceUsd: number;
   priceNgn: number;
   changePct: number;
+  buyNgn?: number;
+  sellNgn?: number;
+  buySpreadPct?: number;
+  sellSpreadPct?: number;
 };
 
 export type MarketingRatesPayload = {
@@ -23,6 +27,11 @@ export type MarketingRatesPayload = {
   updatedAt: string;
   usdNgn: number;
   usdGhs: number;
+  usdNgnBuy?: number;
+  usdNgnSell?: number;
+  usdGhsBuy?: number;
+  usdGhsSell?: number;
+  pricingUpdatedAt?: string;
   assets: MarketingAssetRate[];
 };
 
@@ -43,29 +52,9 @@ export function fallbackMarketingRates(): MarketingRatesPayload {
   };
 }
 
-export function priceMap(payload: MarketingRatesPayload): Record<string, number> {
-  const out: Record<string, number> = { USD: 1 };
-  for (const a of payload.assets) out[a.symbol] = a.priceUsd;
-  return out;
-}
-
-export function ngnMap(payload: MarketingRatesPayload): Record<string, number> {
-  const out: Record<string, number> = { USD: payload.usdNgn, NGN: 1 };
-  for (const a of payload.assets) out[a.symbol] = a.priceNgn;
-  return out;
-}
-
 export function fmtNgn(n: number) {
   return `₦${n.toLocaleString("en-US", {
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
   })}`;
-}
-
-/** Indicative buy/sell from mid (0.8% half-spread each side). */
-export function buySellNgn(midNgn: number) {
-  return {
-    buy: midNgn * 0.992,
-    sell: midNgn * 1.008,
-  };
 }

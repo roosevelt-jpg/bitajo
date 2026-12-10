@@ -51,7 +51,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       return (
         <div className={bg === "brand" || bg === "ink" ? "hero band" : "band"} style={bandStyle(bg)}>
           <div className="wrap in" style={d.media ? undefined : { gridTemplateColumns: "1fr" }}>
-            <div>
+            <div className="rise-in">
               {d.badge ? <span className="pill lime">{String(d.badge)}</span> : null}
               <h1 style={{ marginTop: d.badge ? 20 : 0, color: bg === "brand" || bg === "ink" ? "#fff" : undefined }}>
                 {String(d.headline)}
@@ -139,7 +139,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap grid2" style={{ alignItems: "center", gap: 48 }}>
             <div>
-              <h2>{String(d.heading)}</h2>
+              <h2 className="gradient-text">{String(d.heading)}</h2>
               <p className="muted" style={{ marginTop: 14, fontSize: 18 }}>
                 {String(d.body)}
               </p>
@@ -239,7 +239,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               ))}
             </ol>
             {d.ctaLabel && d.ctaHref ? (
-              <Link className="btn btn-primary" href={safeCmsHref(d.ctaHref)} style={{ marginTop: 32 }}>
+              <Link className="btn btn-gradient" href={safeCmsHref(d.ctaHref)} style={{ marginTop: 32 }}>
                 {String(d.ctaLabel)}
               </Link>
             ) : null}
@@ -320,7 +320,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               {(d.ctas as Array<{ label: string; href: string }>).map((c, i) => (
                 <Link
                   key={c.href + c.label}
-                  className={i === 0 ? "btn btn-primary" : "btn"}
+                  className={i === 0 ? "btn btn-gradient" : "btn"}
                   href={safeCmsHref(c.href)}
                   style={
                     i > 0 && bg === "lime"
@@ -415,7 +415,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                   {(d.ctas as Array<{ label: string; href: string }>).map((c, i) => (
                     <Link
                       key={c.href + c.label}
-                      className={i === 0 ? (bg === "ink" ? "btn btn-lime" : "btn btn-primary") : "btn"}
+                      className={i === 0 ? (bg === "ink" ? "btn btn-lime" : "btn btn-gradient") : "btn"}
                       href={safeCmsHref(c.href)}
                       style={
                         i > 0 && bg === "ink"

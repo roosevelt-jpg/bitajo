@@ -38,21 +38,37 @@ export function useMarketingRates(): MarketingRatesPayload {
   return data;
 }
 
+export function assetRow(rates: MarketingRatesPayload, symbol: string) {
+  return rates.assets.find((a) => a.symbol === symbol);
+}
+
 export function assetNgn(rates: MarketingRatesPayload, symbol: string): number {
-  const row = rates.assets.find((a) => a.symbol === symbol);
+  const row = assetRow(rates, symbol);
   if (row) return row.priceNgn;
   if (symbol === "USD") return rates.usdNgn;
   if (symbol === "NGN") return 1;
   return 0;
 }
 
+export function assetBuyNgn(rates: MarketingRatesPayload, symbol: string): number {
+  const row = assetRow(rates, symbol);
+  if (row?.buyNgn != null) return row.buyNgn;
+  return assetNgn(rates, symbol) * 1.008;
+}
+
+export function assetSellNgn(rates: MarketingRatesPayload, symbol: string): number {
+  const row = assetRow(rates, symbol);
+  if (row?.sellNgn != null) return row.sellNgn;
+  return assetNgn(rates, symbol) * 0.992;
+}
+
 export function assetUsd(rates: MarketingRatesPayload, symbol: string): number {
-  const row = rates.assets.find((a) => a.symbol === symbol);
+  const row = assetRow(rates, symbol);
   if (row) return row.priceUsd;
   if (symbol === "USD") return 1;
   return 0;
 }
 
 export function assetChange(rates: MarketingRatesPayload, symbol: string): number {
-  return rates.assets.find((a) => a.symbol === symbol)?.changePct ?? 0;
+  return assetRow(rates, symbol)?.changePct ?? 0;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { fmtNgn } from "@/lib/marketing-rates";
-import { assetNgn, useMarketingRates } from "@/lib/use-marketing-rates";
+import { assetBuyNgn, useMarketingRates } from "@/lib/use-marketing-rates";
 
 function coinClass(symbol: string) {
   return `coin sm c-${symbol.toLowerCase()}`;
@@ -28,15 +28,15 @@ export function LiveRateHighlights({
 }) {
   const rates = useMarketingRates();
   return (
-    <div className="list" style={{ marginTop: 24 }}>
+    <div className="list rise-in" style={{ marginTop: 24 }}>
       {rows.map((row) => (
-        <div className="li" key={row.symbol}>
+        <div className="li rate-row" key={row.symbol}>
           <span className={coinClass(row.symbol)}>{coinGlyph(row.symbol)}</span>
           <div className="grow">
             <div className="t">{row.label}</div>
             <div className="s">{row.sublabel}</div>
           </div>
-          <b className="num">{fmtNgn(assetNgn(rates, row.symbol) || 0)}</b>
+          <b className="num rate-flash">{fmtNgn(assetBuyNgn(rates, row.symbol) || 0)}</b>
         </div>
       ))}
     </div>

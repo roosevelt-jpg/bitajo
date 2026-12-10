@@ -4,6 +4,7 @@ import { CmsRoleBadge } from "@/components/admin/CmsRoleBadge";
 
 const WEB_LINKS = [
   { href: "/admin/content", label: "Pages" },
+  { href: "/admin/content/pricing", label: "Pricing & FX" },
   { href: "/admin/content/globals", label: "Globals" },
   { href: "/admin/content/collections", label: "Collections" },
   { href: "/admin/content/strings", label: "UI strings" },

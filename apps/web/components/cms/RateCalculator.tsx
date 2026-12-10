@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import { fmtNgn } from "@/lib/marketing-rates";
-import { assetNgn, assetUsd, useMarketingRates } from "@/lib/use-marketing-rates";
+import {
+  assetNgn,
+  assetSellNgn,
+  assetUsd,
+  useMarketingRates,
+} from "@/lib/use-marketing-rates";
 
 export function RateCalculator({
   fromAssets,
@@ -27,14 +32,17 @@ export function RateCalculator({
   const [amount, setAmount] = useState(defaultAmount);
   const [from, setFrom] = useState(fromAssets[0] ?? "USDT");
   const [to, setTo] = useState(toCurrencies[0] ?? "NGN");
+  const [pulse, setPulse] = useState(false);
 
-  const { out, rateLine, live } = useMemo(() => {
+  const { out, rateLine, live, outRaw } = useMemo(() => {
     const amt = Number(amount) || 0;
     const usdPx = assetUsd(rates, from) || 1;
+    // Customer sends crypto → receives fiat: our buy (sell-side for them).
+    const payNgn = assetSellNgn(rates, from) || assetNgn(rates, from);
     const usd = usdPx * amt;
     let outVal = usd;
-    if (to === "NGN") outVal = (assetNgn(rates, from) || usdPx * rates.usdNgn) * amt;
-    else if (to === "GHS") outVal = usd * rates.usdGhs;
+    if (to === "NGN") outVal = payNgn * amt;
+    else if (to === "GHS") outVal = usd * (rates.usdGhsSell ?? rates.usdGhs);
     else if (to === "KES") outVal = usd * 129;
     else if (to === "USD") outVal = usd;
 
@@ -42,10 +50,10 @@ export function RateCalculator({
       to === "USD"
         ? `1 ${from} ≈ $${usdPx.toLocaleString("en-US", { maximumFractionDigits: 4 })}`
         : to === "GHS"
-          ? `1 ${from} ≈ GH₵${(usdPx * rates.usdGhs).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
+          ? `1 ${from} ≈ GH₵${(usdPx * (rates.usdGhsSell ?? rates.usdGhs)).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
           : to === "KES"
             ? `1 ${from} ≈ KSh${(usdPx * 129).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-            : `1 ${from} ≈ ${fmtNgn(assetNgn(rates, from) || usdPx * rates.usdNgn)}`;
+            : `1 ${from} ≈ ${fmtNgn(payNgn)}`;
 
     const formatted =
       to === "USD"
@@ -56,14 +64,26 @@ export function RateCalculator({
             ? `KSh${outVal.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
             : fmtNgn(outVal);
 
-    return { out: formatted, rateLine: rate, live: rates.source === "coingecko" };
+    return {
+      out: formatted,
+      rateLine: rate,
+      live: rates.source === "coingecko",
+      outRaw: outVal,
+    };
   }, [amount, from, to, rates]);
 
+
+  useEffect(() => {
+    setPulse(true);
+    const t = window.setTimeout(() => setPulse(false), 450);
+    return () => window.clearTimeout(t);
+  }, [outRaw, rates.updatedAt]);
+
   return (
-    <form className="calc" onSubmit={(e) => e.preventDefault()}>
+    <form className="calc rise-in" onSubmit={(e) => e.preventDefault()}>
       <div className="row between">
-        <h3>{compact ? "Convert" : "Rate calculator"}</h3>
-        <span className={live ? "pill up" : "pill"}>{live ? "Live" : "Cached"}</span>
+        <h3 className="gradient-text">{compact ? "Convert" : "Rate calculator"}</h3>
+        <span className={`pill ${live ? "up live-pill" : ""}`}>{live ? "Live" : "Cached"}</span>
       </div>
       <div className="stackv" style={{ marginTop: 18 }}>
         <label className="f">
@@ -104,13 +124,13 @@ export function RateCalculator({
             </span>
           </div>
         </label>
-        <div className="card soft" style={{ padding: 16 }}>
+        <div className={`card soft convert-result ${pulse ? "pulse" : ""}`} style={{ padding: 16 }}>
           <div className="small muted">They get</div>
-          <div className="big num">{out}</div>
+          <div className="big num rate-flash">{out}</div>
           <div className="small muted">{rateLine}</div>
         </div>
         <Link
-          className="btn btn-primary btn-block"
+          className="btn btn-gradient btn-block"
           href={safeCmsHref(ctaHref)}
           style={{ minHeight: 52 }}
         >

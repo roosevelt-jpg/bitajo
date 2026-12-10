@@ -44,7 +44,7 @@ export function SiteHeader({ globals }: { globals: CmsGlobals }) {
           <Link className="btn btn-ghost hide-m" href={safeCmsHref(header.loginHref)}>
             {header.loginLabel}
           </Link>
-          <Link className="btn btn-primary hide-m" href={safeCmsHref(header.ctaHref)}>
+          <Link className="btn btn-gradient hide-m" href={safeCmsHref(header.ctaHref)}>
             {header.ctaLabel}
           </Link>
           <button

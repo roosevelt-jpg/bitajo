@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { RateCalculator } from "@/components/cms/RateCalculator";
-import { buySellNgn, fmtNgn } from "@/lib/marketing-rates";
+import { fmtNgn } from "@/lib/marketing-rates";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import {
+  assetBuyNgn,
   assetChange,
-  assetNgn,
+  assetSellNgn,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -56,7 +57,7 @@ export function LiveRatesTable({
 
   return (
     <>
-      <div className="tablewrap">
+      <div className="tablewrap rise-in">
         <table>
           <thead>
             <tr>
@@ -69,12 +70,12 @@ export function LiveRatesTable({
           </thead>
           <tbody>
             {safe.map((c) => {
-              const mid = assetNgn(rates, c);
-              const { buy, sell } = buySellNgn(mid || 1);
+              const buy = assetSellNgn(rates, c);
+              const sell = assetBuyNgn(rates, c);
               const ch = assetChange(rates, c);
               const chClass = ch > 0 ? "up" : ch < 0 ? "down" : "muted";
               return (
-                <tr key={c}>
+                <tr key={c} className="rate-row">
                   <td data-l="Asset">
                     <div className="cellu">
                       <span className={coinClass(c)}>{coinGlyph(c)}</span>
@@ -84,17 +85,17 @@ export function LiveRatesTable({
                       </div>
                     </div>
                   </td>
-                  <td className="n" data-l="We buy at">
-                    {fmtNgn(buy)}
+                  <td className="n rate-flash" data-l="We buy at">
+                    {fmtNgn(buy || 1)}
                   </td>
-                  <td className="n" data-l="We sell at">
-                    {fmtNgn(sell)}
+                  <td className="n rate-flash" data-l="We sell at">
+                    {fmtNgn(sell || 1)}
                   </td>
                   <td className={`n ${chClass}`} data-l="24h">
                     {fmtPct(ch)}
                   </td>
                   <td className="n">
-                    <Link className="btn btn-sm btn-ghost" href={safeCmsHref(ctaHref)}>
+                    <Link className="btn btn-sm btn-gradient" href={safeCmsHref(ctaHref)}>
                       {ctaLabel}
                     </Link>
                   </td>
@@ -103,8 +104,8 @@ export function LiveRatesTable({
             })}
           </tbody>
         </table>
-        <p className="small muted" style={{ marginTop: 10 }}>
-          Live mid-market · source {rates.source} · refreshed{" "}
+        <p className="small muted" style={{ margin: "10px 16px 14px" }}>
+          Live mid + your admin markup · {rates.source} ·{" "}
           {new Date(rates.updatedAt).toLocaleTimeString()}
         </p>
       </div>
