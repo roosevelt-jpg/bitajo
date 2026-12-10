@@ -146,4 +146,106 @@ export class OpsService {
     });
     return { user: updated };
   }
+
+  async listUsers(input?: { q?: string; tier?: string; limit?: number }) {
+    await this.flags.assertEnabled("ops.console");
+    const limit = Math.min(input?.limit ?? 50, 100);
+    const q = input?.q?.trim();
+    const users = await this.prisma.user.findMany({
+      where: {
+        ...(input?.tier ? { kycTier: input.tier as "L0" | "L1" | "L2" } : {}),
+        ...(q
+          ? {
+              OR: [
+                { email: { contains: q, mode: "insensitive" } },
+                { phone: { contains: q } },
+                { id: { contains: q } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      select: {
+        id: true,
+        email: true,
+        phone: true,
+        countryCode: true,
+        kycTier: true,
+        staffRole: true,
+        crossHoldEnabled: true,
+        totpEnabled: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+    return { items: users };
+  }
+
+  async getUser(userId: string) {
+    await this.flags.assertEnabled("ops.console");
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        phone: true,
+        countryCode: true,
+        kycTier: true,
+        staffRole: true,
+        crossHoldEnabled: true,
+        totpEnabled: true,
+        createdAt: true,
+        updatedAt: true,
+        wallets: {
+          select: {
+            assetCode: true,
+            availableMinor: true,
+            heldMinor: true,
+          },
+        },
+        kycCases: {
+          orderBy: { createdAt: "desc" },
+          take: 5,
+          select: {
+            id: true,
+            status: true,
+            tierTarget: true,
+            createdAt: true,
+            decidedAt: true,
+          },
+        },
+      },
+    });
+    if (!user) throw new NotFoundException("User not found");
+    return {
+      user: {
+        ...user,
+        wallets: user.wallets.map((w) => ({
+          assetCode: w.assetCode,
+          availableMinor: w.availableMinor.toString(),
+          heldMinor: w.heldMinor.toString(),
+        })),
+      },
+    };
+  }
+
+  listKycQueue(input?: { status?: string; limit?: number }) {
+    return this.flags.assertEnabled("ops.console").then(() => this.kyc.listQueue(input));
+  }
+
+  getKycCase(caseId: string) {
+    return this.flags.assertEnabled("ops.console").then(() => this.kyc.getCaseForStaff(caseId));
+  }
+
+  reviewKyc(input: {
+    caseId: string;
+    decision: "APPROVE" | "REJECT";
+    note?: string;
+    reviewerId: string;
+  }) {
+    return this.flags
+      .assertEnabled("ops.console")
+      .then(() => this.kyc.staffReview(input));
+  }
 }

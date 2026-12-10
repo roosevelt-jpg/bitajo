@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 const LINKS = [
   { href: "/admin/ops", label: "Overview" },
+  { href: "/admin/ops/users", label: "Users" },
+  { href: "/admin/ops/kyc", label: "KYC reviews" },
   { href: "/admin/ops/audit", label: "Audit log" },
   { href: "/admin/ops/fraud", label: "Gift card queue" },
   { href: "/admin/ops/compliance", label: "Compliance" },

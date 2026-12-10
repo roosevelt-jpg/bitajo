@@ -933,6 +933,102 @@ export const api = {
       }>;
     }>("/ops/audit"),
 
+  opsUsers: (query?: { q?: string; tier?: string }) => {
+    const params = new URLSearchParams();
+    if (query?.q) params.set("q", query.q);
+    if (query?.tier) params.set("tier", query.tier);
+    const qs = params.toString();
+    return request<{
+      items: Array<{
+        id: string;
+        email: string;
+        phone: string;
+        countryCode: string;
+        kycTier: string;
+        staffRole: string | null;
+        crossHoldEnabled: boolean;
+        totpEnabled: boolean;
+        createdAt: string;
+        updatedAt: string;
+      }>;
+    }>(`/ops/users${qs ? `?${qs}` : ""}`);
+  },
+
+  opsUser: (userId: string) =>
+    request<{
+      user: {
+        id: string;
+        email: string;
+        phone: string;
+        countryCode: string;
+        kycTier: string;
+        staffRole: string | null;
+        crossHoldEnabled: boolean;
+        totpEnabled: boolean;
+        createdAt: string;
+        wallets: Array<{ assetCode: string; availableMinor: string; heldMinor: string }>;
+        kycCases: Array<{
+          id: string;
+          status: string;
+          tierTarget: string;
+          createdAt: string;
+          decidedAt: string | null;
+        }>;
+      };
+    }>(`/ops/users/${userId}`),
+
+  opsKycQueue: (status?: string) => {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+    return request<{
+      items: Array<{
+        id: string;
+        userId: string;
+        email: string;
+        phone: string;
+        countryCode: string;
+        tierTarget: string;
+        currentTier: string;
+        status: string;
+        createdAt: string;
+        waitingMinutes: number;
+        docs: string[];
+        openHits: string[];
+      }>;
+    }>(`/ops/kyc/queue${qs}`);
+  },
+
+  opsKycCase: (caseId: string) =>
+    request<{
+      case: {
+        id: string;
+        userId: string;
+        status: string;
+        tierTarget: string;
+        countryCode: string;
+        decisionNote: string | null;
+        createdAt: string;
+        user: {
+          id: string;
+          email: string;
+          phone: string;
+          kycTier: string;
+          countryCode: string;
+        };
+        documents: Array<{ id: string; docType: string; storageKey: string; createdAt: string }>;
+        hits: Array<{ id: string; listName: string; cleared: boolean }>;
+      };
+      requiredDocs: string[];
+    }>(`/ops/kyc/cases/${caseId}`),
+
+  opsKycReview: (caseId: string, input: { decision: "APPROVE" | "REJECT"; note?: string }) =>
+    request<{ case: { id: string; status: string }; kycTier: string | null }>(
+      `/ops/kyc/cases/${caseId}/review`,
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
+
   travelRuleEvaluate: (input: {
     transferId: string;
     assetCode: "BTC" | "USDT" | "USDC";

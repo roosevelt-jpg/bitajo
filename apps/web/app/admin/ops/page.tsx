@@ -4,6 +4,8 @@ import { AdminChrome } from "@/components/admin/AdminChrome";
 export const metadata = { title: "Admin ops" };
 
 const SECTIONS = [
+  { href: "/admin/ops/users", title: "Users", body: "Search accounts, wallets, and recent KYC cases." },
+  { href: "/admin/ops/kyc", title: "KYC reviews", body: "Staff approve/reject queue (ops-gated)." },
   { href: "/admin/ops/audit", title: "Audit log", body: "Staff actions from the ops API." },
   { href: "/admin/ops/fraud", title: "Gift card queue", body: "Manual review for sell-side gift cards." },
   { href: "/admin/ops/compliance", title: "Compliance", body: "Screening hits and clear actions." },
@@ -13,8 +15,6 @@ const SECTIONS = [
 ];
 
 const ROADMAP = [
-  "Users / user detail",
-  "KYC reviewer queue",
   "Transactions + withdrawals",
   "Cards / bills admin",
   "Rates + treasury",

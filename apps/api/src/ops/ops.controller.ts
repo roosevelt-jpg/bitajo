@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
 import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
 import { OpsService } from "./ops.service";
 import { OpsAuthGuard } from "./ops-auth.guard";
@@ -25,6 +25,15 @@ class SetStaffRoleDto {
 class ClearScreeningDto {
   @IsString()
   hitId!: string;
+
+  @IsOptional()
+  @IsString()
+  note?: string;
+}
+
+class KycReviewDto {
+  @IsIn(["APPROVE", "REJECT"])
+  decision!: "APPROVE" | "REJECT";
 
   @IsOptional()
   @IsString()
@@ -101,6 +110,56 @@ export class OpsController {
     return this.ops.setStaffRole({
       userId: body.userId,
       role: body.role === "NONE" ? null : body.role,
+    });
+  }
+
+  @Get("users")
+  @RequireOpsRoles("VIEWER")
+  users(
+    @Query("q") q?: string,
+    @Query("tier") tier?: string,
+    @Query("limit") limit?: string,
+  ) {
+    return this.ops.listUsers({
+      q,
+      tier,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get("users/:userId")
+  @RequireOpsRoles("VIEWER")
+  user(@Param("userId") userId: string) {
+    return this.ops.getUser(userId);
+  }
+
+  @Get("kyc/queue")
+  @RequireOpsRoles("VIEWER")
+  kycQueue(@Query("status") status?: string, @Query("limit") limit?: string) {
+    return this.ops.listKycQueue({
+      status,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get("kyc/cases/:caseId")
+  @RequireOpsRoles("VIEWER")
+  kycCase(@Param("caseId") caseId: string) {
+    return this.ops.getKycCase(caseId);
+  }
+
+  @Post("kyc/cases/:caseId/review")
+  @RequireOpsRoles("ANALYST")
+  kycReview(
+    @Param("caseId") caseId: string,
+    @Body() body: KycReviewDto,
+    @Req() req: { user?: OpsRequestUser },
+  ) {
+    return this.ops.reviewKyc({
+      caseId,
+      decision: body.decision,
+      note: body.note,
+      reviewerId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
     });
   }
 }

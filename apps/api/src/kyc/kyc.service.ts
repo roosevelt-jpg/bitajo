@@ -281,6 +281,130 @@ export class KycService {
     };
   }
 
+  /** Staff queue — pending / needs-review cases (not the public /kyc/decide path). */
+  async listQueue(input?: { status?: string; limit?: number }) {
+    const limit = Math.min(input?.limit ?? 50, 100);
+    const where =
+      input?.status === "APPROVED" || input?.status === "REJECTED"
+        ? { status: input.status as "APPROVED" | "REJECTED" }
+        : { OR: [{ status: "PENDING" as const }, { status: "NEEDS_REVIEW" as const }] };
+
+    const cases = await this.prisma.kycCase.findMany({
+      where,
+      orderBy: { createdAt: "asc" },
+      take: limit,
+      include: {
+        user: { select: { id: true, email: true, phone: true, kycTier: true, countryCode: true } },
+        documents: { select: { id: true, docType: true, createdAt: true } },
+        hits: { where: { cleared: false }, select: { id: true, listName: true } },
+      },
+    });
+
+    return {
+      items: cases.map((c) => ({
+        id: c.id,
+        userId: c.userId,
+        email: c.user.email,
+        phone: c.user.phone,
+        countryCode: c.countryCode,
+        tierTarget: c.tierTarget,
+        currentTier: c.user.kycTier,
+        status: c.status,
+        createdAt: c.createdAt,
+        waitingMinutes: Math.round((Date.now() - c.createdAt.getTime()) / 60_000),
+        docs: c.documents.map((d: { docType: string }) => d.docType),
+        openHits: c.hits.map((h: { listName: string }) => h.listName),
+      })),
+    };
+  }
+
+  async getCaseForStaff(caseId: string) {
+    const kycCase = await this.prisma.kycCase.findUnique({
+      where: { id: caseId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            phone: true,
+            kycTier: true,
+            countryCode: true,
+            createdAt: true,
+          },
+        },
+        documents: true,
+        hits: true,
+      },
+    });
+    if (!kycCase) throw new NotFoundException("KYC case not found");
+    return {
+      case: kycCase,
+      requiredDocs: this.requiredDocs(kycCase.countryCode, kycCase.tierTarget),
+    };
+  }
+
+  /** Staff approve/reject — separate from public mock auto-decide. */
+  async staffReview(input: {
+    caseId: string;
+    decision: "APPROVE" | "REJECT";
+    note?: string;
+    reviewerId: string;
+  }) {
+    const kycCase = await this.prisma.kycCase.findUnique({ where: { id: input.caseId } });
+    if (!kycCase) throw new NotFoundException("KYC case not found");
+    if (kycCase.status !== "PENDING" && kycCase.status !== "NEEDS_REVIEW") {
+      throw new BadRequestException(`Cannot review case in status ${kycCase.status}`);
+    }
+
+    if (input.decision === "REJECT") {
+      const updated = await this.prisma.kycCase.update({
+        where: { id: kycCase.id },
+        data: {
+          status: "REJECTED",
+          decidedAt: new Date(),
+          decisionNote: input.note ?? "Rejected by staff",
+        },
+      });
+      await this.audit.record({
+        actorId: input.reviewerId,
+        action: "kyc.rejected_staff",
+        entityType: "kyc_case",
+        entityId: kycCase.id,
+        metadata: { note: input.note ?? null },
+      });
+      return { case: updated, kycTier: null as string | null };
+    }
+
+    const docs = await this.prisma.kycDocument.findMany({ where: { kycCaseId: kycCase.id } });
+    const present = new Set(docs.map((d) => d.docType));
+    const required = this.requiredDocs(kycCase.countryCode, kycCase.tierTarget);
+    const missing = required.filter((d) => !present.has(d));
+    if (missing.length > 0) {
+      throw new BadRequestException(`Missing documents: ${missing.join(", ")}`);
+    }
+
+    const updated = await this.prisma.kycCase.update({
+      where: { id: kycCase.id },
+      data: {
+        status: "APPROVED",
+        decidedAt: new Date(),
+        decisionNote: input.note ?? "Approved by staff",
+      },
+    });
+    const user = await this.prisma.user.update({
+      where: { id: kycCase.userId },
+      data: { kycTier: kycCase.tierTarget },
+    });
+    await this.audit.record({
+      actorId: input.reviewerId,
+      action: "kyc.approved_staff",
+      entityType: "kyc_case",
+      entityId: kycCase.id,
+      metadata: { kycTier: user.kycTier, note: input.note ?? null },
+    });
+    return { case: updated, kycTier: user.kycTier };
+  }
+
   private async requireOwnedCase(userId: string, caseId: string) {
     const kycCase = await this.prisma.kycCase.findUnique({ where: { id: caseId } });
     if (!kycCase || kycCase.userId !== userId) {
