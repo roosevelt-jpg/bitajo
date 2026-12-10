@@ -1,24 +1,29 @@
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { establishSession, userIdFromToken } from "@/lib/session";
 import { getDeviceFingerprint } from "@/lib/device";
 import { saveCountry, type LaunchCountry } from "@/lib/country";
+import { t } from "@/lib/content";
 import {
   BrandTitle,
   ErrorText,
   Field,
   GhostButton,
+  Header,
   PrimaryButton,
+  ProgressBar,
   Screen,
+  Title,
 } from "@/lib/ui";
-import { colors } from "@/lib/theme";
+import { colors, fonts, radius } from "@/lib/theme";
 
 export default function SignupScreen() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [referral, setReferral] = useState("");
   const [country, setCountry] = useState<LaunchCountry>("NG");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +48,7 @@ export default function SignupScreen() {
         refreshToken: session.refreshToken,
         userId: id,
       });
-      router.replace("/(tabs)");
+      router.replace("/kyc");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
@@ -53,33 +58,34 @@ export default function SignupScreen() {
 
   return (
     <Screen>
-      <BrandTitle subtitle="Launch markets: Nigeria & Ghana" />
-      <Pressable
-        onPress={() => setCountry("NG")}
-        style={{
-          padding: 10,
-          borderColor: country === "NG" ? colors.mint : colors.border,
-          borderWidth: 1,
-          borderRadius: 8,
-        }}
-      >
-        <Text style={{ color: colors.text }}>Nigeria (NGN · +234)</Text>
-      </Pressable>
-      <Pressable
-        onPress={() => setCountry("GH")}
-        style={{
-          padding: 10,
-          borderColor: country === "GH" ? colors.mint : colors.border,
-          borderWidth: 1,
-          borderRadius: 8,
-        }}
-      >
-        <Text style={{ color: colors.text }}>Ghana (GHS · +233)</Text>
-      </Pressable>
+      <Header title="" onBack={() => router.back()} />
+      <ProgressBar pct={20} />
+      <BrandTitle />
+      <Title>{t("mobile.signup.title")}</Title>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {(["NG", "GH"] as LaunchCountry[]).map((c) => (
+          <Pressable
+            key={c}
+            onPress={() => setCountry(c)}
+            style={{
+              flex: 1,
+              padding: 12,
+              borderRadius: radius.sm,
+              borderWidth: 1,
+              borderColor: country === c ? colors.brand : colors.line,
+              backgroundColor: country === c ? colors.brandSoft : colors.bg,
+            }}
+          >
+            <Text style={{ color: colors.ink, fontFamily: fonts.textSemi, fontWeight: "600" }}>
+              {c === "NG" ? "Nigeria · +234" : "Ghana · +233"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       <Field
         autoCapitalize="none"
         keyboardType="email-address"
-        placeholder="Email"
+        placeholder={t("mobile.signup.email")}
         value={email}
         onChangeText={setEmail}
       />
@@ -91,13 +97,25 @@ export default function SignupScreen() {
       />
       <Field
         secureTextEntry
-        placeholder="Password"
+        placeholder={t("mobile.signup.password")}
         value={password}
         onChangeText={setPassword}
       />
+      <Field
+        placeholder={t("mobile.signup.referral")}
+        value={referral}
+        onChangeText={setReferral}
+      />
       <ErrorText>{error}</ErrorText>
-      <PrimaryButton label="Create account" busy={busy} onPress={() => void onSignup()} />
-      <GhostButton label="Already have an account" onPress={() => router.back()} />
+      <PrimaryButton
+        label={t("mobile.signup.continue")}
+        busy={busy}
+        onPress={() => void onSignup()}
+      />
+      <GhostButton
+        label={t("mobile.welcome.login")}
+        onPress={() => router.replace("/login")}
+      />
     </Screen>
   );
 }

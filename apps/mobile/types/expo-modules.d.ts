@@ -65,9 +65,41 @@ declare module "expo-device" {
 declare module "expo-constants" {
   const Constants: {
     expoConfig?: {
+      version?: string;
       extra?: { eas?: { projectId?: string } };
     };
     easConfig?: { projectId?: string };
   };
   export default Constants;
+}
+
+declare module "@expo-google-fonts/inter" {
+  export function useFonts(map: Record<string, unknown>): [boolean, Error | null];
+  export const Inter_400Regular: number;
+  export const Inter_500Medium: number;
+  export const Inter_600SemiBold: number;
+  export const Inter_700Bold: number;
+}
+
+declare module "@expo-google-fonts/manrope" {
+  export const Manrope_600SemiBold: number;
+  export const Manrope_700Bold: number;
+  export const Manrope_800ExtraBold: number;
+}
+
+declare module "react-native-svg" {
+  import type { ComponentType, ReactNode } from "react";
+  import type { StyleProp, ViewStyle } from "react-native";
+  type SvgProps = {
+    width?: number | string;
+    height?: number | string;
+    viewBox?: string;
+    style?: StyleProp<ViewStyle>;
+    children?: ReactNode;
+  };
+  const Svg: ComponentType<SvgProps>;
+  export default Svg;
+  export const Path: ComponentType<Record<string, unknown>>;
+  export const Rect: ComponentType<Record<string, unknown>>;
+  export const Circle: ComponentType<Record<string, unknown>>;
 }

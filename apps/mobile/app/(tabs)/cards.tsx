@@ -1,0 +1,73 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
+import { Muted, Title } from "@/lib/ui";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
+
+const LINKS = [
+  { href: "/cards", title: "Virtual cards", sub: "Issue, freeze, limits, PIN, top up", icon: "card" as const },
+  { href: "/bills", title: "Bills", sub: "NG + GH utilities", icon: "bolt" as const },
+  { href: "/gift-cards", title: "Gift cards", sub: "Buy, sell, and order history", icon: "gift" as const },
+  { href: "/usd", title: "USD account", sub: "Receive account + inbound", icon: "globe" as const },
+];
+
+export default function CardsTab() {
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
+      <Title>{t("mobile.cards.title")}</Title>
+      <Muted>Cards, bills, gift cards, and USD rails.</Muted>
+      <Pressable style={styles.create} onPress={() => router.push("/cards")}>
+        <Icon name="plus" color={colors.onBrand} />
+        <Text style={styles.createText}>{t("mobile.cards.create")}</Text>
+      </Pressable>
+      {LINKS.map((l) => (
+        <Pressable key={l.href} style={styles.card} onPress={() => router.push(l.href)}>
+          <View style={styles.ic}>
+            <Icon name={l.icon} color={colors.ink} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>{l.title}</Text>
+            <Text style={styles.cardSub}>{l.sub}</Text>
+          </View>
+          <Icon name="right" color={colors.muted} />
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  shell: { padding: spacing.lg, gap: spacing.sm, paddingBottom: 48 },
+  create: {
+    minHeight: 48,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginVertical: spacing.sm,
+  },
+  createText: { color: colors.onBrand, fontWeight: "600", fontFamily: fonts.textSemi },
+  card: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.bg,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  ic: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardTitle: { color: colors.ink, fontWeight: "700", fontSize: 16, fontFamily: fonts.textSemi },
+  cardSub: { color: colors.muted, marginTop: 2, fontFamily: fonts.text },
+});

@@ -1,29 +1,64 @@
 import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import {
+  useFonts,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from "@expo-google-fonts/inter";
+import {
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+  Manrope_800ExtraBold,
+} from "@expo-google-fonts/manrope";
 import { attachPushListeners } from "@/lib/push";
-import { colors } from "@/lib/theme";
+import { syncMobileContent } from "@/lib/content";
+import { colors, fonts } from "@/lib/theme";
 
 export default function RootLayout() {
+  const [loaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+  });
+
   useEffect(() => {
+    void syncMobileContent();
     return attachPushListeners({});
   }, []);
 
+  if (!loaded) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}>
+        <ActivityIndicator color={colors.brand} />
+      </View>
+    );
+  }
+
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.bg },
-          headerTintColor: colors.sand,
-          headerTitleStyle: { fontWeight: "700" },
+          headerTintColor: colors.ink,
+          headerTitleStyle: { fontWeight: "700", fontFamily: fonts.displaySemi },
           contentStyle: { backgroundColor: colors.bg },
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: "Sign in" }} />
-        <Stack.Screen name="signup" options={{ title: "Create account" }} />
+        <Stack.Screen name="signup" options={{ title: "Create account", headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="more-services" options={{ title: "More", headerShown: false }} />
         <Stack.Screen name="deposit" options={{ title: "Deposit" }} />
         <Stack.Screen name="withdraw" options={{ title: "Withdraw" }} />
         <Stack.Screen name="convert" options={{ title: "Convert" }} />
@@ -34,7 +69,7 @@ export default function RootLayout() {
         <Stack.Screen name="bills" options={{ title: "Bills" }} />
         <Stack.Screen name="gift-cards" options={{ title: "Gift cards" }} />
         <Stack.Screen name="usd" options={{ title: "USD account" }} />
-        <Stack.Screen name="kyc" options={{ title: "KYC" }} />
+        <Stack.Screen name="kyc" options={{ title: "KYC", headerShown: false }} />
         <Stack.Screen name="security" options={{ title: "Security" }} />
         <Stack.Screen name="support" options={{ title: "Support" }} />
         <Stack.Screen name="savings" options={{ title: "Savings" }} />

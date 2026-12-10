@@ -1,17 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
 import { getUserId } from "@/lib/session";
 import {
+  Button,
   ErrorText,
+  Header,
+  ListItem,
   Muted,
   OkText,
   Panel,
-  PrimaryButton,
+  ProgressBar,
   Screen,
-  Title,
 } from "@/lib/ui";
-import { colors } from "@/lib/theme";
+import { colors, fonts, radius } from "@/lib/theme";
 
 export default function KycScreen() {
   const [tier, setTier] = useState("L0");
@@ -88,22 +93,99 @@ export default function KycScreen() {
 
   return (
     <Screen>
-      <Title>KYC</Title>
-      <Muted>Staff review only — public self-approve disabled (CRY-27).</Muted>
-      <Panel>
-        <Text style={{ color: colors.sand, fontWeight: "700" }}>Current tier: {tier}</Text>
+      <Header title={t("mobile.kyc.title")} onBack={() => router.back()} />
+      <ProgressBar pct={80} />
+      <Muted>{t("mobile.kyc.lead")}</Muted>
+      <Panel soft>
+        <Text style={{ color: colors.ink, fontWeight: "700", fontFamily: fonts.textSemi }}>
+          Current tier: {tier}
+        </Text>
         <Muted>{caseId ? `Case ${caseId}` : "No open case"}</Muted>
-        <Muted>Required: {docs.join(", ") || "—"}</Muted>
       </Panel>
-      <PrimaryButton label="Start L1" busy={busy} onPress={() => void start()} />
-      <PrimaryButton
+      <ListItem
+        icon={
+          <View style={pill(colors.upSoft)}>
+            <Icon name="check" color={colors.up} />
+          </View>
+        }
+        title={t("mobile.kyc.tier1")}
+        subtitle={t("mobile.kyc.tier1.limit")}
+        right={<Badge label="Done" tone="up" />}
+      />
+      <ListItem
+        icon={
+          <View style={pill(colors.brandSoft)}>
+            <Icon name="id" color={colors.brand} />
+          </View>
+        }
+        title={t("mobile.kyc.tier2")}
+        subtitle={t("mobile.kyc.tier2.limit")}
+        right={<Badge label="Next" tone="brand" />}
+      />
+      <ListItem
+        icon={
+          <View style={pill(colors.surface)}>
+            <Icon name="home" color={colors.ink} />
+          </View>
+        }
+        title={t("mobile.kyc.tier3")}
+        subtitle={t("mobile.kyc.tier3.limit")}
+        right={<Badge label="Later" />}
+      />
+      <Button
+        label={t("mobile.kyc.start")}
+        busy={busy}
+        onPress={() => void start()}
+        variant="primary"
+        block
+      />
+      <Button
         label="Upload docs + submit for review"
         busy={busy}
         disabled={!caseId}
         onPress={() => void submitAll()}
+        variant="ghost"
+        block
+      />
+      <Button
+        label={t("mobile.kyc.skip")}
+        onPress={() => router.replace("/(tabs)")}
+        variant="ghost"
+        block
       />
       <OkText>{message}</OkText>
       <ErrorText>{error}</ErrorText>
     </Screen>
+  );
+}
+
+function pill(bg: string) {
+  return {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: bg,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  };
+}
+
+function Badge({ label, tone }: { label: string; tone?: "up" | "brand" }) {
+  const bg =
+    tone === "up" ? colors.upSoft : tone === "brand" ? colors.brandSoft : colors.surface;
+  const fg = tone === "up" ? colors.up : tone === "brand" ? colors.brand : colors.muted;
+  return (
+    <View
+      style={{
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: radius.pill,
+        backgroundColor: bg,
+      }}
+    >
+      <Text style={{ color: fg, fontSize: 12, fontWeight: "600", fontFamily: fonts.textSemi }}>
+        {label}
+      </Text>
+    </View>
   );
 }
