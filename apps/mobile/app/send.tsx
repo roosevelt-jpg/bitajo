@@ -1,97 +1,86 @@
-import { useState } from "react";
-import { mobileApi } from "@/lib/api";
-import { getUserId } from "@/lib/session";
-import {
-  ErrorText,
-  Field,
-  Muted,
-  OkText,
-  PrimaryButton,
-  Screen,
-  Title,
-} from "@/lib/ui";
+import { StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { t } from "@/lib/content";
+import { Icon, type IconName } from "@/lib/Icon";
+import { Avatar, Header, ListItem, Screen } from "@/lib/ui";
+import { colors, fonts } from "@/lib/theme";
 
-export default function SendScreen() {
-  const [handle, setHandle] = useState("");
-  const [resolved, setResolved] = useState<string | null>(null);
-  const [amount, setAmount] = useState("50");
-  const [asset, setAsset] = useState("NGN");
-  const [pin, setPin] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+const OPTIONS: Array<{
+  href: string;
+  titleKey: string;
+  subKey: string;
+  icon: IconName;
+}> = [
+  {
+    href: "/send-tag",
+    titleKey: "mobile.send.option.tag",
+    subKey: "mobile.send.option.tag.sub",
+    icon: "users",
+  },
+  {
+    href: "/send-bank",
+    titleKey: "mobile.send.option.bank",
+    subKey: "mobile.send.option.bank.sub",
+    icon: "building",
+  },
+  {
+    href: "/send-crypto",
+    titleKey: "mobile.send.option.crypto",
+    subKey: "mobile.send.option.crypto.sub",
+    icon: "wallet",
+  },
+];
 
-  async function lookup() {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await mobileApi.transferLookup(handle.trim());
-      setResolved(`${res.email} · ${res.countryCode}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Lookup failed");
-    } finally {
-      setBusy(false);
-    }
-  }
+const RECENT = ["CN", "KA", "TB", "IB"];
 
-  async function send() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const amountMinor = String(Math.round(Number(amount) * 100));
-      const res = await mobileApi.transferSend({
-        userId,
-        toHandle: handle.trim(),
-        assetCode: asset,
-        amountMinor,
-        pin,
-        idempotencyKey: `m-tx-${Date.now()}`,
-      });
-      setMessage(`${res.transfer.id} · ${res.transfer.status}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Send failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
+export default function SendHubScreen() {
   return (
     <Screen>
-      <Title>Send</Title>
-      <Muted>Peer transfer to another Bitajo user (email or phone).</Muted>
-      <Field
-        autoCapitalize="none"
-        value={handle}
-        onChangeText={setHandle}
-        placeholder="Email or phone"
-      />
-      <PrimaryButton label="Lookup" busy={busy} onPress={() => void lookup()} />
-      <OkText>{resolved}</OkText>
-      <Field value={asset} onChangeText={setAsset} placeholder="Asset (NGN/GHS/USD…)" />
-      <Field
-        keyboardType="decimal-pad"
-        value={amount}
-        onChangeText={setAmount}
-        placeholder="Amount"
-      />
-      <Field
-        keyboardType="number-pad"
-        secureTextEntry
-        maxLength={6}
-        value={pin}
-        onChangeText={setPin}
-        placeholder="PIN"
-      />
-      <PrimaryButton
-        label="Send"
-        busy={busy}
-        disabled={pin.length !== 6}
-        onPress={() => void send()}
-      />
-      <OkText>{message}</OkText>
-      <ErrorText>{error}</ErrorText>
+      <Header title={t("mobile.send.title")} onBack={() => router.back()} />
+      {OPTIONS.map((o) => (
+        <ListItem
+          key={o.href}
+          icon={
+            <View style={styles.ic}>
+              <Icon name={o.icon} color={colors.ink} />
+            </View>
+          }
+          title={t(o.titleKey)}
+          subtitle={t(o.subKey)}
+          right={<Icon name="right" color={colors.muted} size={16} />}
+          onPress={() => router.push(o.href as never)}
+        />
+      ))}
+      <Text style={styles.h3}>{t("mobile.send.recent")}</Text>
+      <View style={styles.recent}>
+        {RECENT.map((r) => (
+          <ListItem
+            key={r}
+            icon={<Avatar initials={r} />}
+            title={`@${r.toLowerCase()}`}
+            onPress={() => router.push("/send-tag")}
+          />
+        ))}
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  ic: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  h3: {
+    marginTop: 8,
+    fontSize: 17,
+    fontWeight: "700",
+    color: colors.ink,
+    fontFamily: fonts.displaySemi,
+  },
+  recent: { gap: 4 },
+});

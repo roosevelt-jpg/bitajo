@@ -1,93 +1,178 @@
 import { useCallback, useEffect, useState } from "react";
-import { Text, View } from "react-native";
-import { mobileApi } from "@/lib/api";
-import { getUserId } from "@/lib/session";
 import {
-  ErrorText,
-  Field,
-  Muted,
-  OkText,
-  PrimaryButton,
-  Screen,
-  Title,
-} from "@/lib/ui";
-import { colors } from "@/lib/theme";
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { router } from "expo-router";
+import { mobileApi } from "@/lib/api";
+import { t, useAppConfig } from "@/lib/content";
+import { getUserId } from "@/lib/session";
+import { Icon } from "@/lib/Icon";
+import { ErrorText, Field, Header, Muted, Pill, Toast } from "@/lib/ui";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
+
+type Msg = { id: string; from: "agent" | "me"; text: string };
 
 export default function SupportScreen() {
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
-  const [tickets, setTickets] = useState<
-    Array<{ id: string; subject: string; status: string; createdAt: string }>
-  >([]);
-  const [message, setMessage] = useState<string | null>(null);
+  const config = useAppConfig();
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [draft, setDraft] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const chips = [
+    t("mobile.support.chip.withdrawal"),
+    t("mobile.support.chip.network"),
+    t("mobile.support.chip.card"),
+  ];
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
     if (!userId) return;
-    const res = await mobileApi.listSupportTickets(userId);
-    setTickets(res.items);
+    try {
+      const res = await mobileApi.listSupportTickets(userId);
+      setMsgs(
+        (res.items ?? []).flatMap((ticket) => [
+          {
+            id: `${ticket.id}-me`,
+            from: "me" as const,
+            text: `${ticket.subject}: ${ticket.status}`,
+          },
+        ]),
+      );
+    } catch {
+      // keep local thread
+    }
   }, []);
 
   useEffect(() => {
-    void refresh().catch((err) =>
-      setError(err instanceof Error ? err.message : "Load failed"),
-    );
+    void refresh();
   }, [refresh]);
 
-  async function create() {
+  async function send(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
     const userId = getUserId();
+    setDraft("");
+    setMsgs((m) => [...m, { id: `m-${Date.now()}`, from: "me", text: trimmed }]);
     if (!userId) return;
-    setBusy(true);
-    setError(null);
     try {
-      const res = await mobileApi.createSupportTicket({
+      await mobileApi.createSupportTicket({
         userId,
-        subject: subject.trim(),
-        body: body.trim(),
+        subject: t("mobile.support.ticketSubject"),
+        body: trimmed.length >= 10 ? trimmed : `${trimmed} — follow-up`,
       });
-      setMessage(`Ticket ${res.ticket.id} · ${res.ticket.status}`);
-      setSubject("");
-      setBody("");
+      setToast(t("mobile.support.sent"));
+      setError(null);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
+      setError(err instanceof Error ? err.message : t("mobile.support.ticketFailed"));
     } finally {
-      setBusy(false);
+      setTimeout(() => setToast(null), 1600);
     }
   }
 
   return (
-    <Screen>
-      <Title>Support</Title>
-      <Muted>Open a ticket — agents follow up in ops.</Muted>
-      <Field value={subject} onChangeText={setSubject} placeholder="Subject" />
-      <Field
-        value={body}
-        onChangeText={setBody}
-        placeholder="How can we help?"
-        multiline
-        style={{ minHeight: 100, textAlignVertical: "top" }}
-      />
-      <PrimaryButton
-        label="Submit ticket"
-        busy={busy}
-        disabled={!subject.trim() || !body.trim()}
-        onPress={() => void create()}
-      />
-      <OkText>{message}</OkText>
-      {tickets.map((t) => (
-        <View key={t.id} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <Text style={{ color: colors.text, fontWeight: "600" }}>
-            {t.subject} · {t.status}
-          </Text>
-          <Text style={{ color: colors.muted }}>
-            {new Date(t.createdAt).toLocaleString()}
-          </Text>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={{ flex: 1 }}>
+        <View style={styles.head}>
+          <Header title={t("mobile.support.title")} onBack={() => router.back()} />
+          <Muted>{t("mobile.support.hours", { hours: config.supportHours })}</Muted>
         </View>
-      ))}
-      <ErrorText>{error}</ErrorText>
-    </Screen>
+        <ScrollView contentContainerStyle={styles.thread}>
+          <Text style={styles.day}>{t("mobile.support.today")}</Text>
+          {msgs.length === 0 ? <Muted>{t("mobile.support.empty")}</Muted> : null}
+          {msgs.map((m) => (
+            <View
+              key={m.id}
+              style={[styles.bubble, m.from === "me" ? styles.me : styles.agent]}
+            >
+              <Text style={[styles.bubbleT, m.from === "me" && { color: "#fff" }]}>
+                {m.text}
+              </Text>
+            </View>
+          ))}
+          <View style={styles.chips}>
+            {chips.map((c) => (
+              <Pill key={c} label={c} onPress={() => void send(c)} />
+            ))}
+          </View>
+        </ScrollView>
+        <View style={styles.composer}>
+          <Pressable style={styles.attach} accessibilityLabel="Attach">
+            <Icon name="plus" color={colors.ink} />
+          </Pressable>
+          <Field
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={t("mobile.support.message")}
+            style={{ flex: 1, marginBottom: 0 }}
+          />
+          <Pressable style={styles.send} onPress={() => void send(draft)}>
+            <Text style={styles.sendT}>{t("mobile.support.send")}</Text>
+          </Pressable>
+        </View>
+        <ErrorText>{error}</ErrorText>
+        <Toast message={toast} />
+      </View>
+    </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  head: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: 4 },
+  thread: {
+    padding: spacing.lg,
+    gap: 10,
+    paddingBottom: 24,
+    flexGrow: 1,
+    justifyContent: "flex-end",
+  },
+  day: {
+    color: colors.muted,
+    textAlign: "center",
+    fontFamily: fonts.text,
+    fontSize: 12,
+  },
+  bubble: {
+    maxWidth: "82%",
+    borderRadius: radius.lg,
+    padding: spacing.md,
+  },
+  agent: { alignSelf: "flex-start", backgroundColor: colors.surface },
+  me: { alignSelf: "flex-end", backgroundColor: colors.brand },
+  bubbleT: { color: colors.ink, fontFamily: fonts.text, lineHeight: 20 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  composer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
+  },
+  attach: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  send: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sendT: { color: colors.onBrand, fontWeight: "700", fontFamily: fonts.textBold },
+});

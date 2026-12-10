@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import {
   ErrorText,
@@ -19,7 +20,7 @@ export default function CheckoutScreen() {
   const [orgId, setOrgId] = useState("");
   const [asset, setAsset] = useState("USDT");
   const [amount, setAmount] = useState("25");
-  const [description, setDescription] = useState("Mobile checkout");
+  const [description, setDescription] = useState(t("mobile.checkout.defaultDesc"));
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [widgetUrl, setWidgetUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -45,9 +46,9 @@ export default function CheckoutScreen() {
       setSessionId(res.session.id);
       setWidgetUrl(res.widgetUrl);
       setStatus(res.session.status);
-      setMessage(`Session ${res.session.id}`);
+      setMessage(t("mobile.checkout.session", { id: res.session.id }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
+      setError(err instanceof Error ? err.message : t("mobile.checkout.createFailed"));
     } finally {
       setBusy(false);
     }
@@ -61,10 +62,14 @@ export default function CheckoutScreen() {
       const res = await mobileApi.getCheckout(sessionId);
       setStatus(res.session.status);
       setMessage(
-        `${res.session.amountMinor} ${res.session.assetCode} · ${res.session.status}`,
+        t("mobile.checkout.sessionMeta", {
+          amount: res.session.amountMinor,
+          asset: res.session.assetCode,
+          status: res.session.status,
+        }),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Load failed");
+      setError(err instanceof Error ? err.message : t("mobile.checkout.loadFailed"));
     } finally {
       setBusy(false);
     }
@@ -81,9 +86,9 @@ export default function CheckoutScreen() {
         payerUserId: payerId.trim() || userId,
       });
       setStatus(res.session.status);
-      setMessage(`Paid · ${res.session.status}`);
+      setMessage(t("mobile.checkout.paid", { status: res.session.status }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Pay failed");
+      setError(err instanceof Error ? err.message : t("mobile.checkout.payFailed"));
     } finally {
       setBusy(false);
     }
@@ -91,48 +96,61 @@ export default function CheckoutScreen() {
 
   return (
     <Screen>
-      <Title>Checkout</Title>
-      <Muted>Create a payment session and pay from a Bitajo wallet.</Muted>
+      <Title>{t("mobile.checkout.title")}</Title>
+      <Muted>{t("mobile.checkout.lead")}</Muted>
 
       <Field
         autoCapitalize="none"
         value={orgId}
         onChangeText={setOrgId}
-        placeholder="Organization id (optional)"
+        placeholder={t("mobile.checkout.orgPh")}
       />
-      <Field value={asset} onChangeText={setAsset} placeholder="Asset (USDT, USD…)" />
+      <Field
+        value={asset}
+        onChangeText={setAsset}
+        placeholder={t("mobile.checkout.assetPh")}
+      />
       <Field
         keyboardType="decimal-pad"
         value={amount}
         onChangeText={setAmount}
-        placeholder="Amount"
+        placeholder={t("mobile.checkout.amountPh")}
       />
       <Field
         value={description}
         onChangeText={setDescription}
-        placeholder="Description"
+        placeholder={t("mobile.checkout.descPh")}
       />
-      <PrimaryButton label="Create session" busy={busy} onPress={() => void create()} />
+      <PrimaryButton
+        label={t("mobile.checkout.create")}
+        busy={busy}
+        onPress={() => void create()}
+      />
 
       {sessionId ? (
         <Panel>
-          <Text style={{ color: colors.sand, fontWeight: "700" }}>{sessionId}</Text>
-          <Muted>{`Status ${status ?? "—"}`}</Muted>
+          <Text style={{ color: colors.brand, fontWeight: "700" }}>{sessionId}</Text>
+          <Muted>
+            {t("mobile.checkout.status", { status: status ?? "—" })}
+          </Muted>
           {widgetUrl ? <Muted>{widgetUrl}</Muted> : null}
         </Panel>
       ) : null}
 
-      <GhostButton label="Refresh session" onPress={() => void refresh()} />
+      <GhostButton
+        label={t("mobile.checkout.refresh")}
+        onPress={() => void refresh()}
+      />
 
-      <Muted>Pay as (defaults to you)</Muted>
+      <Muted>{t("mobile.checkout.payAs")}</Muted>
       <Field
         autoCapitalize="none"
         value={payerId}
         onChangeText={setPayerId}
-        placeholder="Payer user id"
+        placeholder={t("mobile.checkout.payerPh")}
       />
       <PrimaryButton
-        label="Pay session"
+        label={t("mobile.checkout.pay")}
         busy={busy}
         disabled={!sessionId}
         onPress={() => void pay()}

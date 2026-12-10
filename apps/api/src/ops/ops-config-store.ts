@@ -113,8 +113,10 @@ function defaults(): OpsConfigFile {
       usdtUsd: 1,
       crypto: [
         { asset: "USDT", marketUsd: 1, buySpreadPct: 0.7, sellSpreadPct: 0.8, live: true },
-        { asset: "BTC", marketUsd: 96420, buySpreadPct: 0.9, sellSpreadPct: 1.0, live: true },
         { asset: "USDC", marketUsd: 1, buySpreadPct: 0.7, sellSpreadPct: 0.8, live: true },
+        { asset: "BTC", marketUsd: 96420, buySpreadPct: 0.9, sellSpreadPct: 1.0, live: true },
+        { asset: "ETH", marketUsd: 3450, buySpreadPct: 0.9, sellSpreadPct: 1.0, live: true },
+        { asset: "SOL", marketUsd: 178, buySpreadPct: 1.0, sellSpreadPct: 1.1, live: true },
       ],
       fx: [
         { pair: "USD / NGN", buy: 1611, sell: 1590 },

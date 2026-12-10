@@ -6,6 +6,7 @@ import { establishSession, userIdFromToken } from "@/lib/session";
 import { enableBiometricUnlock, biometricsAvailable } from "@/lib/biometrics";
 import { registerForPushNotificationsAsync } from "@/lib/push";
 import { getDeviceFingerprint } from "@/lib/device";
+import { t } from "@/lib/content";
 import {
   BrandTitle,
   ErrorText,
@@ -14,6 +15,7 @@ import {
   OkText,
   PrimaryButton,
   Screen,
+  Title,
 } from "@/lib/ui";
 
 export default function LoginScreen() {
@@ -59,30 +61,39 @@ export default function LoginScreen() {
 
   return (
     <Screen>
-      <BrandTitle subtitle="Ghana + Nigeria wallet" />
+      <BrandTitle />
+      <Title>{t("mobile.login.title")}</Title>
       <Field
         autoCapitalize="none"
         keyboardType="email-address"
-        placeholder="Email"
+        placeholder={t("mobile.login.email")}
         value={email}
         onChangeText={setEmail}
       />
       <Field
         secureTextEntry
-        placeholder="Password"
+        placeholder={t("mobile.login.password")}
         value={password}
         onChangeText={setPassword}
       />
+      <GhostButton label={t("mobile.login.forgot")} onPress={() => router.push("/forgot")} />
       <Field
         keyboardType="number-pad"
-        placeholder="TOTP (if enabled / new device)"
+        placeholder={t("mobile.login.totp")}
         value={totp}
         onChangeText={setTotp}
       />
       <ErrorText>{error}</ErrorText>
       <OkText>{note}</OkText>
-      <PrimaryButton label="Sign in" busy={busy} onPress={() => void onLogin()} />
-      <GhostButton label="Create account" onPress={() => router.push("/signup")} />
+      <PrimaryButton
+        label={t("mobile.login.submit")}
+        busy={busy}
+        onPress={() => void onLogin()}
+      />
+      <GhostButton
+        label={t("mobile.login.create")}
+        onPress={() => router.push("/signup")}
+      />
       <View />
     </Screen>
   );

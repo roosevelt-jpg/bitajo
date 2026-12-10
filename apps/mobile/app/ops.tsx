@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { mobileApi, setOpsKey } from "@/lib/api";
+import { t } from "@/lib/content";
 import {
   ErrorText,
   Field,
@@ -40,7 +41,9 @@ export default function OpsScreen() {
 
   const unlock = useCallback(() => {
     setOpsKey(key.trim());
-    setMessage(key.trim() ? "Ops key set for this session" : "Ops key cleared");
+    setMessage(
+      key.trim() ? t("mobile.ops.keySet") : t("mobile.ops.keyCleared"),
+    );
   }, [key]);
 
   async function loadMe() {
@@ -48,9 +51,14 @@ export default function OpsScreen() {
     setError(null);
     try {
       const res = await mobileApi.opsMe();
-      setRole(`${res.role ?? "none"} via ${res.via ?? "—"}`);
+      setRole(
+        t("mobile.ops.role", {
+          role: res.role ?? "none",
+          via: res.via ?? "—",
+        }),
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "ops/me failed");
+      setError(err instanceof Error ? err.message : t("mobile.ops.meFailed"));
     } finally {
       setBusy(false);
     }
@@ -62,7 +70,12 @@ export default function OpsScreen() {
     try {
       const res = await mobileApi.opsDashboard();
       setCounts(
-        `Users ${res.counts.users} · deposits ${res.counts.creditedDeposits} · fraud Q ${res.counts.giftCardFraudQueue} · orgs ${res.counts.organizations}`,
+        t("mobile.ops.counts", {
+          users: res.counts.users,
+          deposits: res.counts.creditedDeposits,
+          fraud: res.counts.giftCardFraudQueue,
+          orgs: res.counts.organizations,
+        }),
       );
       const f = await mobileApi.opsFlags();
       setFlags(f.items);
@@ -70,9 +83,9 @@ export default function OpsScreen() {
       setFraud(q.items);
       const s = await mobileApi.opsScreeningHits();
       setHits(s.items);
-      setMessage("Ops dashboard loaded");
+      setMessage(t("mobile.ops.dashboardLoaded"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Dashboard failed");
+      setError(err instanceof Error ? err.message : t("mobile.ops.dashboardFailed"));
     } finally {
       setBusy(false);
     }
@@ -82,10 +95,15 @@ export default function OpsScreen() {
     setBusy(true);
     try {
       const res = await mobileApi.opsSetFlag({ key: flagKey, enabled: !enabled });
-      setMessage(`Flag ${res.key} → ${res.enabled ? "on" : "off"}`);
+      setMessage(
+        t("mobile.ops.flagOk", {
+          key: res.key,
+          state: res.enabled ? t("mobile.ops.on") : t("mobile.ops.off"),
+        }),
+      );
       await loadDashboard();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Flag failed");
+      setError(err instanceof Error ? err.message : t("mobile.ops.flagFailed"));
     } finally {
       setBusy(false);
     }
@@ -95,10 +113,12 @@ export default function OpsScreen() {
     setBusy(true);
     try {
       const res = await mobileApi.giftCardApprove(orderId);
-      setMessage(`Approved ${res.order.id} · ${res.order.status}`);
+      setMessage(
+        t("mobile.ops.approved", { id: res.order.id, status: res.order.status }),
+      );
       await loadDashboard();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Approve failed");
+      setError(err instanceof Error ? err.message : t("mobile.ops.approveFailed"));
     } finally {
       setBusy(false);
     }
@@ -108,10 +128,12 @@ export default function OpsScreen() {
     setBusy(true);
     try {
       const res = await mobileApi.giftCardReject(orderId);
-      setMessage(`Rejected ${res.order.id} · ${res.order.status}`);
+      setMessage(
+        t("mobile.ops.rejected", { id: res.order.id, status: res.order.status }),
+      );
       await loadDashboard();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reject failed");
+      setError(err instanceof Error ? err.message : t("mobile.ops.rejectFailed"));
     } finally {
       setBusy(false);
     }
@@ -122,12 +144,12 @@ export default function OpsScreen() {
     try {
       const res = await mobileApi.opsClearScreeningHit({
         hitId,
-        note: "cleared from mobile ops",
+        note: t("mobile.ops.clearNote"),
       });
-      setMessage(`Cleared hit ${res.hit.id}`);
+      setMessage(t("mobile.ops.cleared", { id: res.hit.id }));
       await loadDashboard();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Clear failed");
+      setError(err instanceof Error ? err.message : t("mobile.ops.clearFailed"));
     } finally {
       setBusy(false);
     }
@@ -135,19 +157,23 @@ export default function OpsScreen() {
 
   return (
     <Screen>
-      <Title>Ops</Title>
-      <Muted>Staff console — requires x-ops-key or staff RBAC.</Muted>
+      <Title>{t("mobile.ops.title")}</Title>
+      <Muted>{t("mobile.ops.lead")}</Muted>
       <Field
         secureTextEntry
         autoCapitalize="none"
         value={key}
         onChangeText={setKey}
-        placeholder="Ops API key"
+        placeholder={t("mobile.ops.keyPh")}
       />
-      <PrimaryButton label="Set ops key" onPress={unlock} />
-      <GhostButton label="Who am I" onPress={() => void loadMe()} />
+      <PrimaryButton label={t("mobile.ops.setKey")} onPress={unlock} />
+      <GhostButton label={t("mobile.ops.whoAmI")} onPress={() => void loadMe()} />
       {role ? <Muted>{role}</Muted> : null}
-      <PrimaryButton label="Load dashboard" busy={busy} onPress={() => void loadDashboard()} />
+      <PrimaryButton
+        label={t("mobile.ops.loadDashboard")}
+        busy={busy}
+        onPress={() => void loadDashboard()}
+      />
       {counts ? (
         <Panel>
           <OkText>{counts}</OkText>
@@ -156,15 +182,18 @@ export default function OpsScreen() {
 
       {flags.length > 0 ? (
         <View style={{ gap: 8 }}>
-          <Muted>Feature flags</Muted>
+          <Muted>{t("mobile.ops.flags")}</Muted>
           {flags.map((f) => (
             <Panel key={f.key}>
               <Text style={{ color: colors.text }}>
-                {f.key} · {f.enabled ? "on" : "off"}
-                {f.defaultOff ? " (default off)" : ""}
+                {t("mobile.ops.flagRow", {
+                  key: f.key,
+                  state: f.enabled ? t("mobile.ops.on") : t("mobile.ops.off"),
+                })}
+                {f.defaultOff ? t("mobile.ops.defaultOff") : ""}
               </Text>
               <GhostButton
-                label={f.enabled ? "Disable" : "Enable"}
+                label={f.enabled ? t("mobile.ops.disable") : t("mobile.ops.enable")}
                 onPress={() => void toggleFlag(f.key, f.enabled)}
               />
             </Panel>
@@ -174,19 +203,28 @@ export default function OpsScreen() {
 
       {fraud.length > 0 ? (
         <View style={{ gap: 8 }}>
-          <Muted>Gift-card fraud queue</Muted>
+          <Muted>{t("mobile.ops.fraudQueue")}</Muted>
           {fraud.map((o) => (
             <Panel key={o.id}>
               <Text style={{ color: colors.text, fontWeight: "700" }}>
                 {o.brand} · {o.countryCode}
               </Text>
-              <Muted>{`${o.settlementMinor} ${o.settlementAsset} · risk ${o.riskScore ?? "—"}`}</Muted>
+              <Muted>
+                {t("mobile.ops.fraudMeta", {
+                  minor: o.settlementMinor,
+                  asset: o.settlementAsset,
+                  risk: o.riskScore ?? "—",
+                })}
+              </Muted>
               <PrimaryButton
-                label="Approve"
+                label={t("mobile.ops.approve")}
                 busy={busy}
                 onPress={() => void approve(o.id)}
               />
-              <GhostButton label="Reject" onPress={() => void reject(o.id)} />
+              <GhostButton
+                label={t("mobile.ops.reject")}
+                onPress={() => void reject(o.id)}
+              />
             </Panel>
           ))}
         </View>
@@ -194,14 +232,20 @@ export default function OpsScreen() {
 
       {hits.length > 0 ? (
         <View style={{ gap: 8 }}>
-          <Muted>Screening hits</Muted>
+          <Muted>{t("mobile.ops.screening")}</Muted>
           {hits.map((h) => (
             <Panel key={h.id}>
               <Text style={{ color: colors.text }}>
-                {h.listName} · user {h.userId ?? "—"}
+                {t("mobile.ops.hitRow", {
+                  list: h.listName,
+                  user: h.userId ?? "—",
+                })}
               </Text>
               <Muted>{new Date(h.createdAt).toLocaleString()}</Muted>
-              <GhostButton label="Clear hit" onPress={() => void clearHit(h.id)} />
+              <GhostButton
+                label={t("mobile.ops.clearHit")}
+                onPress={() => void clearHit(h.id)}
+              />
             </Panel>
           ))}
         </View>

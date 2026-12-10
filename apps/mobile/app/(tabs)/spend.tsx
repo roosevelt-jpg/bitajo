@@ -1,28 +1,50 @@
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
 import { Title, Muted } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 
 const LINKS = [
-  { href: "/cards", title: "Virtual cards", sub: "Issue, freeze, limits, PIN, 3DS, top up" },
-  { href: "/bills", title: "Bills", sub: "NG + GH utilities" },
-  { href: "/gift-cards", title: "Gift cards", sub: "Buy, sell, and order history" },
-  { href: "/usd", title: "USD account", sub: "Receive account + simulate inbound" },
-  { href: "/checkout", title: "Checkout", sub: "Merchant payment sessions" },
+  {
+    href: "/cards",
+    titleKey: "mobile.spend.cards",
+    subKey: "mobile.spend.cards.sub",
+  },
+  {
+    href: "/bills",
+    titleKey: "mobile.spend.bills",
+    subKey: "mobile.spend.bills.sub",
+  },
+  {
+    href: "/gift-cards",
+    titleKey: "mobile.spend.giftcards",
+    subKey: "mobile.spend.giftcards.sub",
+  },
+  {
+    href: "/usd",
+    titleKey: "mobile.spend.usd",
+    subKey: "mobile.spend.usd.sub",
+  },
+  {
+    href: "/checkout",
+    titleKey: "mobile.spend.checkout",
+    subKey: "mobile.spend.checkout.sub",
+  },
 ] as const;
 
 export default function SpendTab() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
-      <Title>Spend</Title>
-      <Muted>Cards, bills, gift cards, and USD rails.</Muted>
+      <Title>{t("mobile.spend.title")}</Title>
+      <Muted>{t("mobile.spend.lead")}</Muted>
       {LINKS.map((l) => (
         <Pressable key={l.href} style={styles.card} onPress={() => router.push(l.href)}>
           <View>
-            <Text style={styles.cardTitle}>{l.title}</Text>
-            <Text style={styles.cardSub}>{l.sub}</Text>
+            <Text style={styles.cardTitle}>{t(l.titleKey)}</Text>
+            <Text style={styles.cardSub}>{t(l.subKey)}</Text>
           </View>
-          <Text style={styles.chev}>›</Text>
+          <Icon name="right" color={colors.muted} />
         </Pressable>
       ))}
     </ScrollView>

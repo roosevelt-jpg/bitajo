@@ -4,8 +4,15 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import { getUserId, endSession } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { loadCountry, saveCountry, type LaunchCountry } from "@/lib/country";
-import { Muted, Panel, PrimaryButton, Screen, Title } from "@/lib/ui";
+import {
+  areBalancesHidden,
+  hydratePrefs,
+  setHideBalances,
+  subscribePrefs,
+} from "@/lib/prefs";
+import { Muted, Panel, PrimaryButton, Screen, Switch, Title } from "@/lib/ui";
 import { colors } from "@/lib/theme";
 
 const PRIVACY_URL = "https://bitajo.app/privacy";
@@ -21,9 +28,12 @@ export default function SettingsScreen() {
     "http://localhost:3001";
   const version = Constants.expoConfig?.version ?? "1.0.0";
   const [country, setCountry] = useState<LaunchCountry>("NG");
+  const [hideBalances, setHide] = useState(areBalancesHidden());
 
   useEffect(() => {
     void loadCountry().then(setCountry);
+    void hydratePrefs().then(() => setHide(areBalancesHidden()));
+    return subscribePrefs(() => setHide(areBalancesHidden()));
   }, []);
 
   async function pickCountry(code: LaunchCountry) {
@@ -44,37 +54,73 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <Title>Settings</Title>
+      <Title>{t("mobile.settings.title")}</Title>
       <Panel>
-        <Text style={{ color: colors.sand, fontWeight: "700" }}>Bitajo {version}</Text>
-        <Muted>{`User ${getUserId() ?? "—"}`}</Muted>
-        <Muted>{`API ${apiUrl}`}</Muted>
+        <Text style={{ color: colors.brand, fontWeight: "700" }}>
+          {t("mobile.settings.appVersion", { version })}
+        </Text>
+        <Muted>{t("mobile.settings.user", { id: getUserId() ?? t("mobile.markets.noPrice") })}</Muted>
+        <Muted>{t("mobile.settings.api", { url: apiUrl })}</Muted>
       </Panel>
 
-      <Muted>Preferred launch market (catalog / helpers)</Muted>
+      <Panel>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Muted>{t("mobile.settings.hideBalances")}</Muted>
+          <Switch
+            value={hideBalances}
+            onChange={(v) => {
+              setHide(v);
+              void setHideBalances(v);
+            }}
+          />
+        </View>
+      </Panel>
+
+      <Muted>{t("mobile.settings.market")}</Muted>
       <View style={{ flexDirection: "row", gap: 12 }}>
         {(["NG", "GH"] as LaunchCountry[]).map((c) => (
           <Pressable key={c} onPress={() => void pickCountry(c)}>
             <Text
               style={{
-                color: country === c ? colors.mint : colors.muted,
+                color: country === c ? colors.brand : colors.muted,
                 fontWeight: "700",
                 paddingVertical: 8,
               }}
             >
-              {c === "NG" ? "Nigeria" : "Ghana"}
+              {c === "NG" ? t("mobile.settings.ng") : t("mobile.settings.gh")}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      <PrimaryButton label="Privacy policy" onPress={() => void Linking.openURL(PRIVACY_URL)} />
-      <PrimaryButton label="Terms of service" onPress={() => void Linking.openURL(TERMS_URL)} />
-      <PrimaryButton label="Cookie policy" onPress={() => void Linking.openURL(COOKIES_URL)} />
-      <PrimaryButton label="Acceptable use" onPress={() => void Linking.openURL(AUP_URL)} />
-      <PrimaryButton label="All legal policies" onPress={() => void Linking.openURL(LEGAL_URL)} />
-      <PrimaryButton label="Email support" onPress={() => void Linking.openURL(SUPPORT_EMAIL)} />
-      <PrimaryButton label="Sign out" onPress={() => void logout()} />
+      <PrimaryButton
+        label={t("mobile.settings.privacy")}
+        onPress={() => void Linking.openURL(PRIVACY_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.terms")}
+        onPress={() => void Linking.openURL(TERMS_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.cookies")}
+        onPress={() => void Linking.openURL(COOKIES_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.aup")}
+        onPress={() => void Linking.openURL(AUP_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.legal")}
+        onPress={() => void Linking.openURL(LEGAL_URL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.support")}
+        onPress={() => void Linking.openURL(SUPPORT_EMAIL)}
+      />
+      <PrimaryButton
+        label={t("mobile.settings.signOut")}
+        onPress={() => void logout()}
+      />
     </Screen>
   );
 }

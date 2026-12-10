@@ -1,10 +1,49 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { router } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { mobileApi } from "@/lib/api";
+import { t, useBanner, useQuickActions, syncMobileContent } from "@/lib/content";
+import { Icon, type IconName } from "@/lib/Icon";
+import {
+  areBalancesHidden,
+  hydratePrefs,
+  setHideBalances,
+  subscribePrefs,
+} from "@/lib/prefs";
+import {
+  loadProfile,
+  profileDisplayName,
+  profileInitials,
+  type UserProfile,
+} from "@/lib/profile";
 import { getUserId } from "@/lib/session";
-import { BrandTitle, ErrorText, PrimaryButton } from "@/lib/ui";
-import { colors, spacing } from "@/lib/theme";
+import {
+  Avatar,
+  Banner,
+  ErrorText,
+  IconButton,
+  ListItem,
+  Muted,
+  Tile,
+} from "@/lib/ui";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
+
+type Recent = {
+  id: string;
+  title: string;
+  subtitle: string;
+  amount: string;
+  icon: IconName;
+  href: string;
+};
 
 export default function HomeTab() {
   const [balances, setBalances] = useState<
@@ -16,7 +55,16 @@ export default function HomeTab() {
   const [country, setCountry] = useState("NG");
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [hidden, setHidden] = useState(areBalancesHidden());
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [recent, setRecent] = useState<Recent[]>([]);
+  const actions = useQuickActions("home");
+  const homeBanner = useBanner("mobile.home");
+
+  useEffect(() => {
+    void hydratePrefs().then(() => setHidden(areBalancesHidden()));
+    return subscribePrefs(() => setHidden(areBalancesHidden()));
+  }, []);
 
   const refresh = useCallback(async () => {
     const id = getUserId();
@@ -25,115 +73,243 @@ export default function HomeTab() {
       return;
     }
     try {
-      const data = await mobileApi.balances(id);
+      void syncMobileContent();
+      const [data, p, hist] = await Promise.all([
+        mobileApi.balances(id),
+        loadProfile(),
+        mobileApi.history(id).catch(() => ({ items: [] as Array<{
+          id: string;
+          type: string;
+          status: string;
+          amountMinor?: string;
+          assetCode?: string;
+          createdAt: string;
+        }> })),
+      ]);
       setBalances(data.balances);
       setHomeFiat(data.homeFiat);
       setForeignFiat(data.foreignFiat);
       setCrossHold(data.crossHoldEnabled);
       setCountry(data.countryCode);
+      setProfile(p);
+      setRecent(
+        hist.items.slice(0, 5).map((item) => ({
+          id: item.id,
+          title: `${item.type} · ${item.status}`,
+          subtitle: new Date(item.createdAt).toLocaleString(),
+          amount:
+            item.amountMinor && item.assetCode
+              ? `${(Number(item.amountMinor) / 100).toLocaleString()} ${item.assetCode}`
+              : "—",
+          icon: item.type.toLowerCase().includes("deposit")
+            ? "receive"
+            : item.type.toLowerCase().includes("gift")
+              ? "gift"
+              : "swap",
+          href: `/receipt/${item.id}`,
+        })),
+      );
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load");
     }
   }, []);
 
-  async function enableCrossHold() {
-    const id = getUserId();
-    if (!id) return;
-    setBusy(true);
-    try {
-      const data = await mobileApi.enableCrossHold(id);
-      setBalances(data.balances);
-      setCrossHold(data.crossHoldEnabled);
-      setHomeFiat(data.homeFiat);
-      setForeignFiat(data.foreignFiat);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Cross-hold failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  const primary = balances.find((b) => b.assetCode === homeFiat) ?? balances[0];
+  const usd = balances.find((b) => b.assetCode === "USD" || b.assetCode === "USDT");
+  const primary = usd ?? balances.find((b) => b.assetCode === homeFiat) ?? balances[0];
+  const amount = primary
+    ? primary.available.toLocaleString(undefined, { minimumFractionDigits: 2 })
+    : "—";
+  const amountLabel = primary ? `${hidden ? "••••••" : amount} ${primary.assetCode}` : "—";
+  const name = profile ? profileDisplayName(profile) : "";
+  const greetName = name || t("mobile.home.guest");
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={styles.shell}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColor={colors.mint}
-          onRefresh={() => {
-            setRefreshing(true);
-            void refresh().finally(() => setRefreshing(false));
-          }}
-        />
-      }
-    >
-      <BrandTitle
-        subtitle={`${country} · home ${homeFiat}${crossHold ? ` · hold ${foreignFiat}` : ""}`}
-      />
-      <Text style={styles.label}>Available</Text>
-      <Text style={styles.balance}>
-        {primary
-          ? `${primary.available.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-            })} ${primary.assetCode}`
-          : "—"}
-      </Text>
-      {balances.map((b) => (
-        <View key={b.assetCode} style={styles.row}>
-          <Text style={styles.rowText}>
-            {b.assetCode}
-            {b.isForeignFiat ? " (cross-hold)" : ""}
-          </Text>
-          <Text style={styles.rowText}>
-            {b.available.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </Text>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.shell}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            tintColor={colors.brand}
+            onRefresh={() => {
+              setRefreshing(true);
+              void refresh().finally(() => setRefreshing(false));
+            }}
+          />
+        }
+      >
+        <View style={styles.topRow}>
+          <View style={styles.greet}>
+            <Avatar initials={profile ? profileInitials(profile) : "?"} />
+            <View>
+              <Text style={styles.greetMuted}>{t("mobile.home.greeting")}</Text>
+              <Text style={styles.greetName}>{greetName}</Text>
+            </View>
+          </View>
+          <View style={styles.topActions}>
+            <IconButton name="qr" onPress={() => router.push("/scan")} accessibilityLabel="Scan" />
+            <IconButton
+              name="bell"
+              badge={recent.length > 0}
+              onPress={() => router.push("/notifications")}
+              accessibilityLabel="Notifications"
+            />
+          </View>
         </View>
-      ))}
-      <ErrorText>{error}</ErrorText>
-      <View style={styles.actions}>
-        {!crossHold ? (
-          <PrimaryButton
-            label={`Enable ${foreignFiat} cross-hold`}
-            busy={busy}
-            onPress={() => void enableCrossHold()}
+
+        <View style={styles.balanceCard}>
+          <View style={styles.balanceHead}>
+            <Text style={styles.balanceLabel}>{t("mobile.home.total")}</Text>
+            <Pressable
+              onPress={() => {
+                const next = !hidden;
+                setHidden(next);
+                void setHideBalances(next);
+              }}
+              hitSlop={8}
+              accessibilityLabel={hidden ? "Show balances" : "Hide balances"}
+            >
+              <Icon name="eye" size={18} color={colors.muted} />
+            </Pressable>
+          </View>
+          <Text style={styles.balance}>{amountLabel}</Text>
+          <Text style={styles.balanceMeta}>
+            {country} · {homeFiat}
+            {crossHold ? ` · hold ${foreignFiat}` : ""}
+          </Text>
+          <View style={styles.ctaRow}>
+            <Pressable style={styles.ctaPrimary} onPress={() => router.push("/add-money")}>
+              <Icon name="plus" size={16} color={colors.onBrand} />
+              <Text style={styles.ctaPrimaryText}>{t("mobile.home.add")}</Text>
+            </Pressable>
+            <Pressable style={styles.ctaGhost} onPress={() => router.push("/withdraw")}>
+              <Icon name="minus" size={16} color={colors.ink} />
+              <Text style={styles.ctaGhostText}>{t("mobile.home.cashout")}</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.tiles}>
+          {actions.map((a) => (
+            <Tile
+              key={a.id}
+              icon={(a.iconKey as IconName) || "more"}
+              label={a.label}
+              onPress={() => router.push(a.route as never)}
+            />
+          ))}
+        </View>
+
+        {homeBanner ? (
+          <Banner
+            title={homeBanner.title}
+            body={homeBanner.body}
+            tone={homeBanner.tone}
+            onPress={() =>
+              homeBanner.route ? router.push(homeBanner.route as never) : undefined
+            }
           />
         ) : null}
-        <PrimaryButton label="Add money" onPress={() => router.push("/deposit")} />
-        <PrimaryButton label="Convert" onPress={() => router.push("/convert")} />
-        <Pressable onPress={() => router.push("/history")}>
-          <Text style={styles.link}>Transaction history</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+
+        <ErrorText>{error}</ErrorText>
+
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>{t("mobile.home.recent")}</Text>
+          <Pressable onPress={() => router.push("/history")}>
+            <Text style={styles.seeAll}>{t("mobile.home.seeAll")}</Text>
+          </Pressable>
+        </View>
+        {recent.length === 0 ? (
+          <Muted>{t("mobile.home.recentEmpty")}</Muted>
+        ) : (
+          recent.map((r) => (
+            <ListItem
+              key={r.id}
+              icon={
+                <View style={styles.avatarIc}>
+                  <Icon name={r.icon} color={colors.ink} />
+                </View>
+              }
+              title={r.title}
+              subtitle={r.subtitle}
+              right={<Text style={styles.amt}>{r.amount}</Text>}
+              onPress={() => router.push(r.href as never)}
+            />
+          ))
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  shell: { padding: spacing.lg, gap: spacing.sm, paddingBottom: 48 },
-  label: { color: colors.muted },
-  balance: {
-    color: colors.text,
-    fontSize: 36,
-    fontWeight: "700",
-    marginBottom: spacing.sm,
+  shell: { padding: spacing.lg, gap: spacing.md, paddingBottom: 48 },
+  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  greet: { flexDirection: "row", alignItems: "center", gap: 10 },
+  greetMuted: { color: colors.muted, fontSize: 13, fontFamily: fonts.text },
+  greetName: { color: colors.ink, fontWeight: "700", fontFamily: fonts.displaySemi },
+  topActions: { flexDirection: "row", gap: 8 },
+  balanceCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    gap: 8,
   },
-  row: {
+  balanceHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  balanceLabel: { color: colors.muted, fontFamily: fonts.text },
+  balance: {
+    color: colors.ink,
+    fontSize: 40,
+    fontWeight: "800",
+    fontFamily: fonts.displayExtra,
+    letterSpacing: -1,
+  },
+  balanceMeta: { color: colors.muted, fontFamily: fonts.text },
+  ctaRow: { flexDirection: "row", gap: 10, marginTop: 8 },
+  ctaPrimary: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  ctaPrimaryText: { color: colors.onBrand, fontWeight: "700", fontFamily: fonts.textBold },
+  ctaGhost: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.line,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  ctaGhostText: { color: colors.ink, fontWeight: "600", fontFamily: fonts.textSemi },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  sectionHead: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    alignItems: "center",
   },
-  rowText: { color: colors.text },
-  actions: { marginTop: spacing.md, gap: spacing.md },
-  link: { color: colors.mint, fontWeight: "600", textAlign: "center" },
+  sectionTitle: { color: colors.ink, fontWeight: "700", fontFamily: fonts.displaySemi, fontSize: 16 },
+  seeAll: { color: colors.brand, fontFamily: fonts.textSemi, fontWeight: "600" },
+  avatarIc: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  amt: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textBold },
 });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { loadCountry, type LaunchCountry } from "@/lib/country";
 import {
@@ -33,7 +34,7 @@ export default function BusinessScreen() {
   const [name, setName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [regNo, setRegNo] = useState("");
-  const [keyName, setKeyName] = useState("Mobile key");
+  const [keyName, setKeyName] = useState(t("mobile.business.defaultKeyName"));
   const [webhookUrl, setWebhookUrl] = useState("https://example.com/hooks/bitajo");
   const [portal, setPortal] = useState<string | null>(null);
   const [secretNote, setSecretNote] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export default function BusinessScreen() {
   useEffect(() => {
     void loadCountry().then(setCountry);
     void refresh().catch((err) =>
-      setError(err instanceof Error ? err.message : "Load failed"),
+      setError(err instanceof Error ? err.message : t("mobile.business.loadFailed")),
     );
   }, [refresh]);
 
@@ -72,11 +73,11 @@ export default function BusinessScreen() {
         sandbox: true,
       });
       setSelectedId(res.organization.id);
-      setMessage(`Org ${res.organization.name} created`);
+      setMessage(t("mobile.business.orgCreated", { name: res.organization.name }));
       setName("");
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create org failed");
+      setError(err instanceof Error ? err.message : t("mobile.business.createFailed"));
     } finally {
       setBusy(false);
     }
@@ -91,13 +92,18 @@ export default function BusinessScreen() {
       const res = await mobileApi.submitKyb({
         userId,
         organizationId: selectedId,
-        companyName: companyName.trim() || selected?.organization.name || "Company",
+        companyName:
+          companyName.trim() ||
+          selected?.organization.name ||
+          t("mobile.business.defaultCompany"),
         registrationNo: regNo.trim(),
       });
-      setMessage(`KYB ${res.kyb.id} · ${res.kyb.status}`);
+      setMessage(
+        t("mobile.business.kybOk", { id: res.kyb.id, status: res.kyb.status }),
+      );
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "KYB failed");
+      setError(err instanceof Error ? err.message : t("mobile.business.kybFailed"));
     } finally {
       setBusy(false);
     }
@@ -112,14 +118,17 @@ export default function BusinessScreen() {
       const res = await mobileApi.createApiKey({
         userId,
         organizationId: selectedId,
-        name: keyName.trim() || "Mobile key",
+        name: keyName.trim() || t("mobile.business.defaultKeyName"),
       });
       setSecretNote(
-        `Key ${res.apiKey.keyPrefix}… · secret shown once: ${res.secret}`,
+        t("mobile.business.keySecret", {
+          prefix: res.apiKey.keyPrefix,
+          secret: res.secret,
+        }),
       );
-      setMessage("API key created — copy the secret now");
+      setMessage(t("mobile.business.keyCreated"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "API key failed");
+      setError(err instanceof Error ? err.message : t("mobile.business.keyFailed"));
     } finally {
       setBusy(false);
     }
@@ -137,10 +146,15 @@ export default function BusinessScreen() {
         url: webhookUrl.trim(),
         events: ["checkout.paid", "payout.completed", "deposit.credited"],
       });
-      setSecretNote(`Webhook secret: ${res.secret}`);
-      setMessage(`Webhook ${res.endpoint.id} → ${res.endpoint.url}`);
+      setSecretNote(t("mobile.business.webhookSecret", { secret: res.secret }));
+      setMessage(
+        t("mobile.business.webhookOk", {
+          id: res.endpoint.id,
+          url: res.endpoint.url,
+        }),
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Webhook failed");
+      setError(err instanceof Error ? err.message : t("mobile.business.webhookFailed"));
     } finally {
       setBusy(false);
     }
@@ -154,10 +168,17 @@ export default function BusinessScreen() {
     try {
       const res = await mobileApi.businessPortal(userId, selectedId);
       setPortal(
-        `${res.organization.name} (${res.organization.countryCode}) · KYB ${res.kybStatus} · keys ${res.apiKeyCount} · hooks ${res.webhookCount} · corridors ${res.corridors.join(", ") || "—"}`,
+        t("mobile.business.portal", {
+          name: res.organization.name,
+          country: res.organization.countryCode,
+          kyb: res.kybStatus,
+          keys: res.apiKeyCount,
+          hooks: res.webhookCount,
+          corridors: res.corridors.join(", ") || "—",
+        }),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Portal failed");
+      setError(err instanceof Error ? err.message : t("mobile.business.portalFailed"));
     } finally {
       setBusy(false);
     }
@@ -168,9 +189,11 @@ export default function BusinessScreen() {
     setBusy(true);
     try {
       const res = await mobileApi.deliverWebhooks(selectedId);
-      setMessage(`Delivered ${res.delivered.length} webhook(s)`);
+      setMessage(
+        t("mobile.business.delivered", { count: res.delivered.length }),
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Deliver failed");
+      setError(err instanceof Error ? err.message : t("mobile.business.deliverFailed"));
     } finally {
       setBusy(false);
     }
@@ -178,21 +201,25 @@ export default function BusinessScreen() {
 
   return (
     <Screen>
-      <Title>Business</Title>
-      <Muted>Organizations, KYB, API keys, and webhooks.</Muted>
+      <Title>{t("mobile.business.title")}</Title>
+      <Muted>{t("mobile.business.lead")}</Muted>
 
-      <Field value={name} onChangeText={setName} placeholder="Organization name" />
+      <Field
+        value={name}
+        onChangeText={setName}
+        placeholder={t("mobile.business.orgNamePh")}
+      />
       <View style={{ flexDirection: "row", gap: 16 }}>
         {(["NG", "GH"] as LaunchCountry[]).map((c) => (
           <Pressable key={c} onPress={() => setCountry(c)}>
-            <Text style={{ color: country === c ? colors.mint : colors.muted, fontWeight: "700" }}>
+            <Text style={{ color: country === c ? colors.brand : colors.muted, fontWeight: "700" }}>
               {c}
             </Text>
           </Pressable>
         ))}
       </View>
       <PrimaryButton
-        label="Create sandbox org"
+        label={t("mobile.business.createOrg")}
         busy={busy}
         disabled={!name.trim()}
         onPress={() => void createOrg()}
@@ -203,51 +230,79 @@ export default function BusinessScreen() {
           <Panel>
             <Text
               style={{
-                color: selectedId === o.organization.id ? colors.mint : colors.text,
+                color: selectedId === o.organization.id ? colors.brand : colors.ink,
                 fontWeight: "700",
               }}
             >
               {o.organization.name}
             </Text>
-            <Muted>{`${o.role} · ${o.organization.countryCode} · ${o.organization.sandbox ? "sandbox" : "live"} · KYB ${o.organization.kybStatus ?? "—"}`}</Muted>
+            <Muted>
+              {t("mobile.business.orgMeta", {
+                role: o.role,
+                country: o.organization.countryCode,
+                mode: o.organization.sandbox
+                  ? t("mobile.business.sandbox")
+                  : t("mobile.business.live"),
+                kyb: o.organization.kybStatus ?? "—",
+              })}
+            </Muted>
           </Panel>
         </Pressable>
       ))}
 
       {selectedId ? (
         <>
-          <Muted>KYB</Muted>
+          <Muted>{t("mobile.business.kyb")}</Muted>
           <Field
             value={companyName}
             onChangeText={setCompanyName}
-            placeholder="Legal company name"
+            placeholder={t("mobile.business.companyPh")}
           />
-          <Field value={regNo} onChangeText={setRegNo} placeholder="Registration number" />
+          <Field
+            value={regNo}
+            onChangeText={setRegNo}
+            placeholder={t("mobile.business.regPh")}
+          />
           <PrimaryButton
-            label="Submit KYB"
+            label={t("mobile.business.submitKyb")}
             busy={busy}
             disabled={regNo.trim().length < 2}
             onPress={() => void submitKyb()}
           />
 
-          <Muted>API key</Muted>
-          <Field value={keyName} onChangeText={setKeyName} placeholder="Key name" />
-          <PrimaryButton label="Create API key" busy={busy} onPress={() => void createKey()} />
+          <Muted>{t("mobile.business.apiKey")}</Muted>
+          <Field
+            value={keyName}
+            onChangeText={setKeyName}
+            placeholder={t("mobile.business.keyNamePh")}
+          />
+          <PrimaryButton
+            label={t("mobile.business.createKey")}
+            busy={busy}
+            onPress={() => void createKey()}
+          />
 
-          <Muted>Webhook</Muted>
+          <Muted>{t("mobile.business.webhook")}</Muted>
           <Field
             autoCapitalize="none"
             value={webhookUrl}
             onChangeText={setWebhookUrl}
-            placeholder="https://…"
+            placeholder={t("mobile.business.webhookPh")}
           />
           <PrimaryButton
-            label="Register webhook"
+            label={t("mobile.business.registerWebhook")}
             busy={busy}
             onPress={() => void registerWebhook()}
           />
-          <GhostButton label="Deliver pending webhooks" onPress={() => void deliver()} />
-          <PrimaryButton label="Refresh portal" busy={busy} onPress={() => void loadPortal()} />
+          <GhostButton
+            label={t("mobile.business.deliver")}
+            onPress={() => void deliver()}
+          />
+          <PrimaryButton
+            label={t("mobile.business.refreshPortal")}
+            busy={busy}
+            onPress={() => void loadPortal()}
+          />
           {portal ? (
             <Panel>
               <OkText>{portal}</OkText>
@@ -255,7 +310,7 @@ export default function BusinessScreen() {
           ) : null}
           {secretNote ? (
             <Panel>
-              <Text style={{ color: colors.sand }}>{secretNote}</Text>
+              <Text style={{ color: colors.brand }}>{secretNote}</Text>
             </Panel>
           ) : null}
         </>

@@ -34,6 +34,11 @@ jobs:
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
 
+      - name: Build shared + partners + db (emit types for workspace dependents)
+        run: pnpm --filter @bitajo/shared --filter @bitajo/partners --filter @bitajo/db run build
+        env:
+          DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+
       - name: Typecheck
         run: pnpm typecheck
         env:
@@ -56,8 +61,11 @@ jobs:
 
       - name: Secret scan (placeholders must not look like live keys)
         run: |
-          if grep -RInE 'sk_live_|pk_live_|BEGIN RSA PRIVATE KEY|AKIA[0-9A-Z]{16}' \
+          # Build pattern in pieces so this workflow file cannot self-match.
+          PAT="$(printf '%s|%s|%s|%s' 'sk_''live_' 'pk_''live_' 'BEGIN RSA PRIVATE KEY' 'AKIA[0-9A-Z]{16}')"
+          if grep -RInE "$PAT" \
             --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git \
+            --exclude-dir=.github \
             --exclude='*.lock' . ; then
             echo "Possible live secret material detected" >&2
             exit 1

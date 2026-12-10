@@ -1,19 +1,53 @@
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
 import { Title, Muted, PrimaryButton } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 import { endSession, getUserId } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
 
 const LINKS = [
-  { href: "/kyc", title: "KYC", sub: "Verify identity for higher limits" },
-  { href: "/security", title: "Security", sub: "PIN, TOTP, biometrics" },
-  { href: "/savings", title: "Savings", sub: "Pause, run, unlock auto plans" },
-  { href: "/referrals", title: "Referrals", sub: "Invite, apply codes & rewards" },
-  { href: "/business", title: "Business", sub: "Orgs, KYB, API keys, webhooks" },
-  { href: "/ops", title: "Ops", sub: "Staff flags, fraud queue, screening" },
-  { href: "/support", title: "Support", sub: "Tickets & help" },
-  { href: "/settings", title: "Settings", sub: "Country, app & session" },
+  {
+    href: "/kyc-intro",
+    titleKey: "mobile.more.link.kyc",
+    subKey: "mobile.more.link.kyc.sub",
+  },
+  {
+    href: "/security",
+    titleKey: "mobile.more.link.security",
+    subKey: "mobile.more.link.security.sub",
+  },
+  {
+    href: "/savings",
+    titleKey: "mobile.more.link.savings",
+    subKey: "mobile.more.link.savings.sub",
+  },
+  {
+    href: "/referrals",
+    titleKey: "mobile.more.link.referrals",
+    subKey: "mobile.more.link.referrals.sub",
+  },
+  {
+    href: "/business",
+    titleKey: "mobile.more.link.business",
+    subKey: "mobile.more.link.business.sub",
+  },
+  {
+    href: "/ops",
+    titleKey: "mobile.more.link.ops",
+    subKey: "mobile.more.link.ops.sub",
+  },
+  {
+    href: "/support",
+    titleKey: "mobile.more.link.support",
+    subKey: "mobile.more.link.support.sub",
+  },
+  {
+    href: "/settings",
+    titleKey: "mobile.more.link.settings",
+    subKey: "mobile.more.link.settings.sub",
+  },
 ] as const;
 
 export default function MoreTab() {
@@ -30,18 +64,18 @@ export default function MoreTab() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
-      <Title>More</Title>
-      <Muted>Identity, security, and account tools.</Muted>
+      <Title>{t("mobile.more.title")}</Title>
+      <Muted>{t("mobile.more.lead")}</Muted>
       {LINKS.map((l) => (
         <Pressable key={l.href} style={styles.card} onPress={() => router.push(l.href)}>
           <View>
-            <Text style={styles.cardTitle}>{l.title}</Text>
-            <Text style={styles.cardSub}>{l.sub}</Text>
+            <Text style={styles.cardTitle}>{t(l.titleKey)}</Text>
+            <Text style={styles.cardSub}>{t(l.subKey)}</Text>
           </View>
-          <Text style={styles.chev}>›</Text>
+          <Icon name="right" color={colors.muted} />
         </Pressable>
       ))}
-      <PrimaryButton label="Sign out" onPress={() => void logout()} />
+      <PrimaryButton label={t("mobile.more.signOut")} onPress={() => void logout()} />
     </ScrollView>
   );
 }

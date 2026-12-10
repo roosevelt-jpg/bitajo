@@ -19,7 +19,7 @@ export function StringsEditor() {
   const [items, setItems] = useState<Row[]>([]);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
-  const [group, setGroup] = useState<"all" | "auth" | "kyc" | "app">("all");
+  const [group, setGroup] = useState<"all" | "auth" | "kyc" | "app" | "mobile">("all");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,6 +127,7 @@ export function StringsEditor() {
               ["auth", "Auth"],
               ["kyc", "KYC"],
               ["app", "App"],
+              ["mobile", "Mobile"],
             ] as const
           ).map(([id, label]) => (
             <button
