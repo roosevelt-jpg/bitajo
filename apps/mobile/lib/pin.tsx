@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { t } from "./content";
 import { Icon } from "./Icon";
 import { colors, fonts, radius, spacing } from "./theme";
 
@@ -104,7 +105,7 @@ export function PinConfirmSheet({
         {faceId ? (
           <Pressable style={styles.face} onPress={faceId}>
             <Icon name="user" color={colors.brand} />
-            <Text style={styles.faceText}>Use Face ID</Text>
+            <Text style={styles.faceText}>{t("mobile.pinUnlock.face")}</Text>
           </Pressable>
         ) : null}
       </View>

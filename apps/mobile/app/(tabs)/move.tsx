@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
 import { Title, Muted } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 
@@ -48,7 +49,7 @@ export default function MoveTab() {
             <Text style={styles.cardTitle}>{t(l.titleKey)}</Text>
             <Text style={styles.cardSub}>{t(l.subKey)}</Text>
           </View>
-          <Text style={styles.chev}>›</Text>
+          <Icon name="right" color={colors.muted} />
         </Pressable>
       ))}
     </ScrollView>

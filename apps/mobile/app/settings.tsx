@@ -56,9 +56,11 @@ export default function SettingsScreen() {
     <Screen>
       <Title>{t("mobile.settings.title")}</Title>
       <Panel>
-        <Text style={{ color: colors.brand, fontWeight: "700" }}>Bitajo {version}</Text>
-        <Muted>{`User ${getUserId() ?? "—"}`}</Muted>
-        <Muted>{`API ${apiUrl}`}</Muted>
+        <Text style={{ color: colors.brand, fontWeight: "700" }}>
+          {t("mobile.settings.appVersion", { version })}
+        </Text>
+        <Muted>{t("mobile.settings.user", { id: getUserId() ?? t("mobile.markets.noPrice") })}</Muted>
+        <Muted>{t("mobile.settings.api", { url: apiUrl })}</Muted>
       </Panel>
 
       <Panel>

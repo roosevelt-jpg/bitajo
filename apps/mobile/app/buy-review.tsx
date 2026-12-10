@@ -32,14 +32,17 @@ export default function BuyReviewScreen() {
       <Header title={t("mobile.buyReview.title")} onBack={() => router.back()} />
       <View style={styles.stub}>
         <View style={styles.coin}>
-          <Text style={styles.coinMark}>T</Text>
+          <Text style={styles.coinMark}>{t("mobile.buyReview.mark")}</Text>
         </View>
         <Muted>{t("mobile.buyReview.youllGet")}</Muted>
         <Text style={styles.big}>{t("mobile.buyReview.amount", { amount: get })}</Text>
         <View style={styles.perf} />
         <Panel soft style={{ width: "100%" }}>
-          <Row label={t("mobile.buyReview.youPay")} value={`₦${pay.toLocaleString()}`} />
-          <Row label={t("mobile.buyReview.rate")} value="₦1,611.00" />
+          <Row
+            label={t("mobile.buyReview.youPay")}
+            value={t("mobile.buyReview.payValue", { amount: pay.toLocaleString() })}
+          />
+          <Row label={t("mobile.buyReview.rate")} value={t("mobile.buyReview.rateValue")} />
           <Row label={t("mobile.buyReview.from")} value={t("mobile.buyReview.fromValue")} />
         </Panel>
       </View>

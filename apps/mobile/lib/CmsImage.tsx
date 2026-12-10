@@ -1,4 +1,5 @@
-import { Image, StyleSheet, Text, View, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, Text, View, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
+import { Image } from "expo-image";
 import { getMedia } from "@/lib/content";
 import { colors, fonts, radius } from "@/lib/theme";
 
@@ -19,7 +20,8 @@ export function CmsImage({
         source={{ uri: asset.url }}
         accessibilityLabel={asset.alt ?? k}
         style={[styles.img, { height }, style as StyleProp<ImageStyle>]}
-        resizeMode="cover"
+        contentFit="cover"
+        transition={200}
       />
     );
   }

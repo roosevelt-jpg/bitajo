@@ -1,6 +1,5 @@
 /**
- * Mobile lint config. `react/jsx-no-literals` is warn-only until screens are
- * fully driven by `t()` / CMS strings (brief acceptance item).
+ * Mobile lint config — UI copy must come from CMS `t()` / defaults.
  */
 module.exports = {
   root: true,
@@ -15,11 +14,11 @@ module.exports = {
   settings: { react: { version: "18.3" } },
   rules: {
     "react/jsx-no-literals": [
-      "warn",
+      "error",
       {
         noStrings: true,
         ignoreProps: true,
-        allowedStrings: ["·", "—", "@", "$", "₦", "%", "+"],
+        allowedStrings: ["·", "—", "@", "$", "₦", "%", "+", "0"],
       },
     ],
   },

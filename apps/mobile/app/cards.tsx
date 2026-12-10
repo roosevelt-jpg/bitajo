@@ -323,7 +323,7 @@ export default function CardsScreen() {
                     fontFamily: fonts.textSemi,
                   }}
                 >
-                  ····{c.last4}
+                  {t("mobile.cards.last4", { last4: c.last4 })}
                 </Text>
               </Pressable>
             ))}
@@ -443,7 +443,7 @@ export default function CardsScreen() {
             />
             {challengeId ? (
               <View style={{ gap: 8 }}>
-                <Muted>{`Challenge ${challengeId}`}</Muted>
+                <Muted>{t("mobile.cards.challenge", { id: challengeId })}</Muted>
                 <PrimaryButton
                   label={t("mobile.cards.approve3ds")}
                   busy={busy}

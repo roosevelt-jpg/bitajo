@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
+import { Icon } from "@/lib/Icon";
 import { Title, Muted, PrimaryButton } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 import { endSession, getUserId } from "@/lib/session";
@@ -71,7 +72,7 @@ export default function MoreTab() {
             <Text style={styles.cardTitle}>{t(l.titleKey)}</Text>
             <Text style={styles.cardSub}>{t(l.subKey)}</Text>
           </View>
-          <Text style={styles.chev}>›</Text>
+          <Icon name="right" color={colors.muted} />
         </Pressable>
       ))}
       <PrimaryButton label={t("mobile.more.signOut")} onPress={() => void logout()} />

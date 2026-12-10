@@ -1,11 +1,12 @@
 import { StyleSheet, Text, View } from "react-native";
+import { t } from "./content";
 import { colors, fonts, radius, spacing } from "./theme";
 
 export function VirtualCard({
   last4,
   status,
   balanceLabel,
-  holder = "CARD HOLDER",
+  holder,
   frozen,
   pan,
   expiry = "09/29",
@@ -21,21 +22,28 @@ export function VirtualCard({
   expiry?: string;
   cvv?: string;
 }) {
+  const holderLabel = holder ?? t("mobile.cards.holder");
   return (
     <View style={[styles.card, frozen && styles.frozen]}>
       <View style={styles.row}>
-        <Text style={styles.brand}>bitajo</Text>
-        <Text style={styles.bal}>{balanceLabel ?? status ?? "Virtual"}</Text>
+        <Text style={styles.brand}>{t("mobile.brand")}</Text>
+        <Text style={styles.bal}>
+          {balanceLabel ?? status ?? t("mobile.cards.virtual")}
+        </Text>
       </View>
       <View style={styles.chip} />
-      <Text style={styles.pan}>{pan ?? `5399 ···· ···· ${last4}`}</Text>
+      <Text style={styles.pan}>
+        {pan ?? t("mobile.cards.panMask", { last4 })}
+      </Text>
       <View style={styles.row}>
         <Text style={styles.meta}>
-          {holder} · {expiry}
+          {t("mobile.cards.holderExpiry", { holder: holderLabel, expiry })}
         </Text>
-        <Text style={styles.meta}>{cvv ? `CVV ${cvv}` : "VISA"}</Text>
+        <Text style={styles.meta}>
+          {cvv ? t("mobile.cards.cvv", { cvv }) : t("mobile.cards.network")}
+        </Text>
       </View>
-      {frozen ? <Text style={styles.freezeTag}>Frozen</Text> : null}
+      {frozen ? <Text style={styles.freezeTag}>{t("mobile.cards.frozen")}</Text> : null}
     </View>
   );
 }
@@ -53,32 +61,33 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brand: {
     color: colors.onBrand,
+    fontFamily: fonts.displayExtra,
     fontWeight: "800",
     fontSize: 18,
-    fontFamily: fonts.displayExtra,
+    letterSpacing: -0.4,
+    textTransform: "lowercase",
   },
-  bal: { color: colors.lime, fontWeight: "700", fontFamily: fonts.textSemi },
+  bal: { color: colors.lime, fontFamily: fonts.textSemi, fontWeight: "600", fontSize: 13 },
   chip: {
-    width: 36,
-    height: 28,
+    width: 42,
+    height: 32,
     borderRadius: 6,
-    backgroundColor: "rgba(214,255,60,0.85)",
+    backgroundColor: "rgba(255,255,255,0.22)",
   },
   pan: {
     color: colors.onBrand,
-    fontSize: 22,
+    fontFamily: fonts.textBold,
     fontWeight: "700",
-    letterSpacing: 1,
-    fontVariant: ["tabular-nums"],
-    fontFamily: fonts.displaySemi,
+    fontSize: 20,
+    letterSpacing: 1.5,
   },
-  meta: { color: "rgba(255,255,255,0.8)", fontSize: 12, fontFamily: fonts.text },
+  meta: { color: "rgba(255,255,255,0.78)", fontFamily: fonts.text, fontSize: 12 },
   freezeTag: {
     position: "absolute",
-    right: 16,
-    top: 72,
+    right: spacing.lg,
+    top: spacing.lg + 28,
     color: colors.warn,
-    fontWeight: "700",
     fontFamily: fonts.textBold,
+    fontWeight: "700",
   },
 });

@@ -58,7 +58,10 @@ export default function CableTvScreen() {
           onPress={() => setBundle(b)}
         >
           <Text style={styles.choiceT}>
-            {t(b.labelKey)} · ₦{b.amount.toLocaleString()}
+            {t("mobile.bills.cable.bundlePrice", {
+              name: t(b.labelKey),
+              amount: b.amount.toLocaleString(),
+            })}
           </Text>
         </Pressable>
       ))}

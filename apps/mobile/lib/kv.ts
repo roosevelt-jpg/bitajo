@@ -1,15 +1,6 @@
 /**
- * Small key-value cache for CMS content + prefs.
- *
- * AsyncStorage today (works in Expo Go). For production EAS builds, replace
- * `backend` with a thin MMKV adapter:
- *
- *   import { MMKV } from "react-native-mmkv";
- *   const store = new MMKV();
- *   const backend = {
- *     getItem: async (k: string) => store.getString(k) ?? null,
- *     setItem: async (k: string, v: string) => { store.set(k, v); },
- *   };
+ * Key-value cache for CMS content + prefs.
+ * Prefers MMKV in native/EAS builds; falls back to AsyncStorage (Expo Go / web).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -20,10 +11,31 @@ type KvBackend = {
   setItem: (key: string, value: string) => Promise<void>;
 };
 
-const backend: KvBackend = {
-  getItem: (key) => AsyncStorage.getItem(key),
-  setItem: (key, value) => AsyncStorage.setItem(key, value),
-};
+function createBackend(): KvBackend {
+  try {
+    // Optional native module — require keeps Expo Go usable without MMKV.
+    const { MMKV } = require("react-native-mmkv") as {
+      MMKV: new (opts?: { id?: string }) => {
+        getString: (k: string) => string | undefined;
+        set: (k: string, v: string) => void;
+      };
+    };
+    const store = new MMKV({ id: "bitajo" });
+    return {
+      getItem: async (key) => store.getString(key) ?? null,
+      setItem: async (key, value) => {
+        store.set(key, value);
+      },
+    };
+  } catch {
+    return {
+      getItem: (key) => AsyncStorage.getItem(key),
+      setItem: (key, value) => AsyncStorage.setItem(key, value),
+    };
+  }
+}
+
+const backend = createBackend();
 
 export async function kvGet(key: string): Promise<string | null> {
   try {

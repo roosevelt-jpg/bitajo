@@ -45,7 +45,7 @@ export default function BootScreen() {
     return (
       <View style={styles.splash}>
         <BitajoMark size={84} />
-        <Text style={styles.logo}>bitajo</Text>
+        <Text style={styles.logo}>{t("mobile.brand")}</Text>
         <ActivityIndicator color={colors.lime} style={{ marginTop: 24 }} />
       </View>
     );
@@ -55,7 +55,7 @@ export default function BootScreen() {
     <View style={styles.splash}>
       <View style={styles.center}>
         <BitajoMark size={84} />
-        <Text style={styles.logo}>bitajo</Text>
+        <Text style={styles.logo}>{t("mobile.brand")}</Text>
       </View>
       <Pressable style={styles.cta} onPress={() => router.replace("/onboarding")}>
         <Text style={styles.ctaText}>{t("mobile.splash.cta")}</Text>

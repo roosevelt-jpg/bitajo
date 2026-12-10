@@ -155,7 +155,7 @@ export default function MeTab() {
         <Switch value={dark || getColorScheme() === "dark"} onChange={(v) => void toggleDark(v)} />
       </View>
       <PrimaryButton label={t("mobile.me.signOut")} onPress={() => void logout()} />
-      <Muted>{`Version ${installedAppVersion()}`}</Muted>
+      <Muted>{t("mobile.me.version", { version: installedAppVersion() })}</Muted>
     </ScrollView>
   );
 }

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getAssetMeta } from "@/lib/assets";
 import { t } from "@/lib/content";
+import { formatUsdPrice, getRatesBoard, priceForSymbol, type RatesBoard } from "@/lib/rates";
 import { getUserId } from "@/lib/session";
 import { Button, Header, IconButton, Muted, Panel, Screen } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
@@ -15,8 +16,11 @@ export default function AssetScreen() {
   const asset = getAssetMeta(symbol ?? "BTC");
   const [range, setRange] = useState<(typeof RANGES)[number]>("1D");
   const [balance, setBalance] = useState(0);
+  const [board, setBoard] = useState<RatesBoard | null>(null);
 
   const refresh = useCallback(async () => {
+    const rates = await getRatesBoard();
+    setBoard(rates);
     const userId = getUserId();
     if (!userId) return;
     try {
@@ -32,6 +36,14 @@ export default function AssetScreen() {
     void refresh();
   }, [refresh]);
 
+  const rate = priceForSymbol(board, asset.symbol);
+  const ngnHint =
+    rate && board?.usdNgn
+      ? t("mobile.asset.ngnHint", {
+          amount: Math.round(rate.priceUsd * board.usdNgn).toLocaleString(),
+        })
+      : t("mobile.asset.today");
+
   return (
     <Screen>
       <Header
@@ -41,12 +53,14 @@ export default function AssetScreen() {
           <IconButton
             name="bell"
             onPress={() => router.push("/notif-settings")}
-            accessibilityLabel="Price alert"
+            accessibilityLabel={t("mobile.asset.alertA11y")}
           />
         }
       />
-      <Text style={styles.price}>{t("mobile.markets.noPrice")}</Text>
-      <Muted>{t("mobile.asset.today")}</Muted>
+      <Text style={styles.price}>
+        {rate ? formatUsdPrice(rate.priceUsd) : t("mobile.markets.noPrice")}
+      </Text>
+      <Muted>{ngnHint}</Muted>
       <View style={styles.seg}>
         {RANGES.map((r) => (
           <Pressable
@@ -54,7 +68,9 @@ export default function AssetScreen() {
             onPress={() => setRange(r)}
             style={[styles.segBtn, range === r && styles.segOn]}
           >
-            <Text style={[styles.segText, range === r && { color: colors.brand }]}>{r}</Text>
+            <Text style={[styles.segText, range === r && { color: colors.brand }]}>
+              {t(`mobile.asset.range.${r}`)}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -62,14 +78,32 @@ export default function AssetScreen() {
         <View>
           <Muted>{t("mobile.asset.balance")}</Muted>
           <Text style={styles.balAmt}>
-            {balance.toLocaleString(undefined, { maximumFractionDigits: 6 })} {asset.symbol}
+            {t("mobile.markets.balance", {
+              amount: balance.toLocaleString(undefined, { maximumFractionDigits: 6 }),
+              symbol: asset.symbol,
+            })}
           </Text>
         </View>
       </Panel>
       <Panel soft>
-        <Kv label={t("mobile.asset.marketCap")} value={t("mobile.markets.noPrice")} />
-        <Kv label={t("mobile.asset.volume")} value={t("mobile.markets.noPrice")} />
-        <Kv label={t("mobile.asset.range")} value={t("mobile.markets.noPrice")} />
+        <Kv
+          label={t("mobile.asset.sellRate")}
+          value={
+            rate
+              ? formatUsdPrice(
+                  rate.priceUsd * (1 - (priceForSymbol(board, asset.symbol) ? 0.01 : 0)),
+                )
+              : t("mobile.markets.noPrice")
+          }
+        />
+        <Kv
+          label={t("mobile.asset.live")}
+          value={rate?.live ? t("mobile.asset.liveYes") : t("mobile.asset.liveNo")}
+        />
+        <Kv
+          label={t("mobile.asset.updated")}
+          value={board?.updatedAt ? new Date(board.updatedAt).toLocaleString() : t("mobile.markets.noPrice")}
+        />
       </Panel>
       <View style={styles.actions}>
         <Button

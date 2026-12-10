@@ -4,8 +4,9 @@ import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { ASSET_CATALOG } from "@/lib/assets";
 import { t } from "@/lib/content";
+import { formatUsdPrice, getRatesBoard, priceForSymbol, type RatesBoard } from "@/lib/rates";
 import { getUserId } from "@/lib/session";
-import { Field, Header, ListItem, Pill, Screen } from "@/lib/ui";
+import { Field, Header, ListItem, Muted, Pill, Screen } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 const FILTERS = [
@@ -19,18 +20,25 @@ export default function MarketsScreen() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("All");
   const [balances, setBalances] = useState<Record<string, number>>({});
+  const [board, setBoard] = useState<RatesBoard | null>(null);
 
   const refresh = useCallback(async () => {
-    const userId = getUserId();
-    if (!userId) return;
-    try {
-      const data = await mobileApi.balances(userId);
-      const map: Record<string, number> = {};
-      for (const b of data.balances) map[b.assetCode] = b.available;
-      setBalances(map);
-    } catch {
-      // catalog still usable offline
-    }
+    const [rates] = await Promise.all([
+      getRatesBoard(true),
+      (async () => {
+        const userId = getUserId();
+        if (!userId) return;
+        try {
+          const data = await mobileApi.balances(userId);
+          const map: Record<string, number> = {};
+          for (const b of data.balances) map[b.assetCode] = b.available;
+          setBalances(map);
+        } catch {
+          // catalog still usable offline
+        }
+      })(),
+    ]);
+    setBoard(rates);
   }, []);
 
   useEffect(() => {
@@ -47,6 +55,9 @@ export default function MarketsScreen() {
     if (filter === "Watchlist") {
       list = list.filter((a) => (balances[a.symbol] ?? 0) > 0);
     }
+    if (filter === "Gainers") {
+      list = list.filter((a) => (priceForSymbol(board, a.symbol)?.changePct ?? 0) > 0);
+    }
     if (q.trim()) {
       const needle = q.trim().toLowerCase();
       list = list.filter(
@@ -56,11 +67,12 @@ export default function MarketsScreen() {
       );
     }
     return list;
-  }, [q, filter, balances]);
+  }, [q, filter, balances, board]);
 
   return (
     <Screen>
       <Header title={t("mobile.markets.title")} onBack={() => router.back()} />
+      <Muted>{t("mobile.markets.note")}</Muted>
       <Field
         value={q}
         onChangeText={setQ}
@@ -79,6 +91,7 @@ export default function MarketsScreen() {
       </View>
       {rows.map((a) => {
         const bal = balances[a.symbol] ?? 0;
+        const rate = priceForSymbol(board, a.symbol);
         return (
           <ListItem
             key={a.symbol}
@@ -91,7 +104,9 @@ export default function MarketsScreen() {
             subtitle={a.name}
             right={
               <View style={{ alignItems: "flex-end" }}>
-                <Text style={styles.price}>{t("mobile.markets.noPrice")}</Text>
+                <Text style={styles.price}>
+                  {rate ? formatUsdPrice(rate.priceUsd) : t("mobile.markets.noPrice")}
+                </Text>
                 <Text style={styles.bal}>
                   {t("mobile.markets.balance", {
                     amount: bal.toLocaleString(undefined, { maximumFractionDigits: 6 }),
@@ -118,6 +133,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   mark: { fontWeight: "800", fontFamily: fonts.displayExtra },
-  price: { color: colors.muted, fontFamily: fonts.textSemi, fontSize: 12 },
-  bal: { color: colors.ink, fontFamily: fonts.textSemi, fontSize: 13 },
+  price: { color: colors.ink, fontFamily: fonts.textSemi, fontSize: 13 },
+  bal: { color: colors.muted, fontFamily: fonts.text, fontSize: 12 },
 });

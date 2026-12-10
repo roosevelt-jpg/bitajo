@@ -37,7 +37,9 @@ export default function BillsScreen() {
       <ListItem
         icon={
           <View style={[styles.ic, { backgroundColor: "#ffcc00" }]}>
-            <Text style={{ fontWeight: "800", color: "#000" }}>M</Text>
+            <Text style={{ fontWeight: "800", color: "#000" }}>
+              {t("mobile.bills.saved.mtn.mark")}
+            </Text>
           </View>
         }
         title={t("mobile.bills.saved.mtn")}

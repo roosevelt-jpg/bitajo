@@ -28,6 +28,7 @@ import { OpsModule } from "./ops/ops.module";
 import { TravelRuleModule } from "./travel-rule/travel-rule.module";
 import { SupportModule } from "./support/support.module";
 import { TransfersModule } from "./transfers/transfers.module";
+import { MarketsModule } from "./markets/markets.module";
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { TransfersModule } from "./transfers/transfers.module";
     TravelRuleModule,
     SupportModule,
     TransfersModule,
+    MarketsModule,
     HealthModule,
   ],
   providers: [

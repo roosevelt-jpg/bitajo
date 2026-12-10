@@ -102,7 +102,7 @@ export default function SendTagScreen() {
         </Panel>
       ) : null}
       <Text style={styles.amount}>{amount || "0"}</Text>
-      <Muted>USDT</Muted>
+      <Muted>{t("mobile.send.tag.asset")}</Muted>
       <Field
         value={note}
         onChangeText={setNote}

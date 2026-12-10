@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { t } from "./content";
 import { Icon, type IconName } from "./Icon";
 import { colors, fonts, radius, spacing } from "./theme";
 
@@ -68,7 +69,7 @@ export function Header({
 export function BrandTitle({ subtitle }: { subtitle?: string }) {
   return (
     <View style={{ gap: 4, marginBottom: spacing.md }}>
-      <Text style={styles.brand}>bitajo</Text>
+      <Text style={styles.brand}>{t("mobile.brand")}</Text>
       {subtitle ? <Text style={styles.muted}>{subtitle}</Text> : null}
     </View>
   );

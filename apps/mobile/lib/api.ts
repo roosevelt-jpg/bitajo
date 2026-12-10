@@ -197,6 +197,24 @@ export const mobileApi = {
       body: JSON.stringify(input),
     }),
 
+  marketRates: () =>
+    request<{
+      base: string;
+      updatedAt: string;
+      usdNgn: number;
+      btcUsd: number;
+      usdtUsd: number;
+      assets: Array<{
+        symbol: string;
+        priceUsd: number;
+        changePct: number;
+        live: boolean;
+        buySpreadPct: number | null;
+        sellSpreadPct: number | null;
+      }>;
+      fx: Array<{ pair: string; buy: number; sell: number }>;
+    }>("/markets/rates"),
+
   createQuote: (input: {
     userId: string;
     pair: string;

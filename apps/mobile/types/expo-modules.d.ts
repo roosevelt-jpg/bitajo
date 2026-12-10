@@ -103,3 +103,80 @@ declare module "react-native-svg" {
   export const Rect: ComponentType<Record<string, unknown>>;
   export const Circle: ComponentType<Record<string, unknown>>;
 }
+
+declare module "react-native-mmkv" {
+  export class MMKV {
+    constructor(options?: { id?: string });
+    getString(key: string): string | undefined;
+    set(key: string, value: string | number | boolean): void;
+    delete(key: string): void;
+  }
+}
+
+declare module "react-native-qrcode-svg" {
+  import type { ComponentType } from "react";
+  const QRCode: ComponentType<{
+    value: string;
+    size?: number;
+    backgroundColor?: string;
+    color?: string;
+  }>;
+  export default QRCode;
+}
+
+declare module "expo-image" {
+  import type { ComponentType } from "react";
+  import type { ImageStyle, StyleProp } from "react-native";
+  export const Image: ComponentType<{
+    source: { uri: string } | number;
+    style?: StyleProp<ImageStyle>;
+    contentFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
+    transition?: number;
+    accessibilityLabel?: string;
+  }>;
+}
+
+declare module "expo-camera" {
+  import type { ComponentType, Ref } from "react";
+  import type { StyleProp, ViewStyle } from "react-native";
+  export type CameraPermissionResponse = {
+    granted: boolean;
+    canAskAgain: boolean;
+    status: string;
+  };
+  export function useCameraPermissions(): [
+    CameraPermissionResponse | null,
+    () => Promise<CameraPermissionResponse>,
+  ];
+  export const CameraView: ComponentType<{
+    ref?: Ref<unknown>;
+    style?: StyleProp<ViewStyle>;
+    facing?: "front" | "back";
+    children?: unknown;
+  }> & {
+    takePictureAsync?: (opts?: {
+      quality?: number;
+      skipProcessing?: boolean;
+    }) => Promise<{ uri: string } | undefined>;
+  };
+}
+
+declare module "expo-image-picker" {
+  export enum MediaTypeOptions {
+    Images = "Images",
+    Videos = "Videos",
+    All = "All",
+  }
+  export function launchImageLibraryAsync(options?: {
+    mediaTypes?: MediaTypeOptions;
+    quality?: number;
+  }): Promise<{
+    canceled: boolean;
+    assets: Array<{ uri: string }>;
+  }>;
+}
+
+declare module "expo-screen-capture" {
+  export function preventScreenCaptureAsync(): Promise<void>;
+  export function allowScreenCaptureAsync(): Promise<void>;
+}

@@ -1,33 +1,17 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { router } from "expo-router";
-import { CmsImage } from "@/lib/CmsImage";
+import { CameraCapture } from "@/lib/CameraCapture";
 import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
-import { ProgressBar } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
-type Phase = "frame" | "capturing" | "preview";
+type Phase = "capture" | "preview";
 
 export default function KycIdScreen() {
-  const [phase, setPhase] = useState<Phase>("frame");
-  const [pct, setPct] = useState(0);
-
-  useEffect(() => {
-    if (phase !== "capturing") return;
-    setPct(0);
-    const id = setInterval(() => {
-      setPct((p) => {
-        if (p >= 100) {
-          clearInterval(id);
-          setPhase("preview");
-          return 100;
-        }
-        return p + 8;
-      });
-    }, 60);
-    return () => clearInterval(id);
-  }, [phase]);
+  const [phase, setPhase] = useState<Phase>("capture");
+  const [uri, setUri] = useState<string | null>(null);
 
   return (
     <View style={styles.root}>
@@ -35,7 +19,7 @@ export default function KycIdScreen() {
         <Pressable
           onPress={() => router.back()}
           style={styles.close}
-          accessibilityLabel="Close"
+          accessibilityLabel={t("mobile.common.close")}
           hitSlop={8}
         >
           <Icon name="x" color="#fff" />
@@ -44,55 +28,46 @@ export default function KycIdScreen() {
         <View style={{ width: 44 }} />
       </View>
       <View style={styles.stage}>
-        {phase === "preview" ? (
+        {phase === "preview" && uri ? (
           <View style={styles.preview}>
-            <CmsImage k="mobile.kyc.id.frame" height={170} style={styles.previewImg} />
+            <Image source={{ uri }} style={styles.previewImg} contentFit="cover" />
             <Text style={styles.previewOk}>{t("mobile.kyc.id.sharp")}</Text>
           </View>
         ) : (
           <>
-            <View style={styles.frame} />
-            <Text style={styles.hint}>
-              {phase === "capturing"
-                ? t("mobile.kyc.id.hold")
-                : t("mobile.kyc.id.fit")}
-            </Text>
+            <Text style={styles.hint}>{t("mobile.kyc.id.fit")}</Text>
+            <CameraCapture
+              key={uri ?? "id-cam"}
+              facing="back"
+              allowGallery
+              style={styles.cam}
+              onCaptured={(next) => {
+                setUri(next);
+                setPhase("preview");
+              }}
+            />
           </>
         )}
       </View>
-      <View style={styles.foot}>
-        {phase === "capturing" ? (
-          <View style={styles.progressWrap}>
-            <ProgressBar pct={pct} />
-            <Text style={styles.alt}>{t("mobile.kyc.id.uploading")}</Text>
-          </View>
-        ) : null}
-        {phase === "preview" ? (
-          <>
-            <Pressable
-              style={styles.shutter}
-              onPress={() => router.push("/kyc-selfie")}
-              accessibilityLabel="Use photo"
-            >
-              <Icon name="check" color={colors.limeInk} size={28} />
-            </Pressable>
-            <Pressable onPress={() => setPhase("frame")}>
-              <Text style={styles.alt}>{t("mobile.kyc.id.retake")}</Text>
-            </Pressable>
-          </>
-        ) : phase === "frame" ? (
-          <>
-            <Pressable
-              style={styles.shutter}
-              onPress={() => setPhase("capturing")}
-              accessibilityLabel="Capture"
-            />
-            <Pressable onPress={() => setPhase("capturing")}>
-              <Text style={styles.alt}>{t("mobile.kyc.id.gallery")}</Text>
-            </Pressable>
-          </>
-        ) : null}
-      </View>
+      {phase === "preview" ? (
+        <View style={styles.foot}>
+          <Pressable
+            style={styles.shutter}
+            onPress={() => router.push("/kyc-selfie")}
+            accessibilityLabel={t("mobile.kyc.id.usePhoto")}
+          >
+            <Icon name="check" color={colors.limeInk} size={28} />
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              setUri(null);
+              setPhase("capture");
+            }}
+          >
+            <Text style={styles.alt}>{t("mobile.kyc.id.retake")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -118,22 +93,26 @@ const styles = StyleSheet.create({
     fontFamily: fonts.displaySemi,
     fontSize: 18,
   },
-  stage: { flex: 1, alignItems: "center", justifyContent: "center" },
-  frame: {
-    width: 290,
-    height: 170,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.85)",
+  stage: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
   },
   hint: {
-    position: "absolute",
-    bottom: 48,
     color: "rgba(255,255,255,0.85)",
     fontFamily: fonts.text,
+    textAlign: "center",
   },
-  preview: { alignItems: "center", gap: 12, width: "100%", paddingHorizontal: spacing.lg },
-  previewImg: { borderRadius: radius.lg, overflow: "hidden" },
+  cam: { maxWidth: 360 },
+  preview: { alignItems: "center", gap: 12, width: "100%" },
+  previewImg: {
+    width: "100%",
+    height: 200,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+  },
   previewOk: { color: colors.lime, fontFamily: fonts.textSemi, fontWeight: "600" },
   foot: {
     padding: spacing.lg,
@@ -152,5 +131,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   alt: { color: "#fff", fontFamily: fonts.text, fontSize: 13 },
-  progressWrap: { width: "100%", gap: 10, marginBottom: 8 },
 });

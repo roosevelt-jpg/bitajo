@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
-import { CmsImage } from "@/lib/CmsImage";
+import { CameraCapture } from "@/lib/CameraCapture";
 import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import {
@@ -17,38 +17,18 @@ import {
 } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
-type Phase = "ready" | "capturing" | "uploading";
+type Phase = "ready" | "captured" | "uploading";
 
 export default function KycSelfieScreen() {
   const [phase, setPhase] = useState<Phase>("ready");
-  const [pct, setPct] = useState(0);
+  const [uri, setUri] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (phase !== "capturing") return;
-    setPct(0);
-    const id = setInterval(() => {
-      setPct((p) => {
-        if (p >= 100) {
-          clearInterval(id);
-          setPhase("uploading");
-          return 100;
-        }
-        return p + 10;
-      });
-    }, 70);
-    return () => clearInterval(id);
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase !== "uploading") return;
-    void submit();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
-
   async function submit() {
+    if (!uri) return;
     const userId = getUserId();
     setError(null);
+    setPhase("uploading");
     try {
       if (userId) {
         const status = await mobileApi.kycStatus(userId);
@@ -67,7 +47,9 @@ export default function KycSelfieScreen() {
           await mobileApi.submitKycLiveness({
             userId,
             caseId,
-            selfieStorageKey: `mobile-liveness-${Date.now()}`,
+            selfieStorageKey: uri.startsWith("file:")
+              ? `mobile-liveness-${Date.now()}`
+              : uri,
           });
           await mobileApi.submitKycForReview(userId, caseId);
         }
@@ -75,45 +57,44 @@ export default function KycSelfieScreen() {
       router.replace("/kyc-pending");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("mobile.kyc.selfie.failed"));
-      setPhase("ready");
-      router.replace("/kyc-pending");
+      setPhase("captured");
     }
   }
 
   return (
     <Screen>
       <Header title={t("mobile.kyc.selfie.step")} onBack={() => router.back()} />
-      <ProgressBar pct={phase === "ready" ? 90 : 100} />
+      <ProgressBar pct={phase === "uploading" ? 100 : 90} />
       <View style={styles.center}>
         <Text style={styles.h2}>{t("mobile.kyc.selfie.title")}</Text>
         <Muted>{t("mobile.kyc.selfie.lead")}</Muted>
-        <CmsImage k="mobile.kyc.selfie.frame" height={280} style={styles.selfie} />
+        <CameraCapture
+          key={uri ?? "selfie-cam"}
+          facing="front"
+          allowGallery={false}
+          style={styles.selfie}
+          onCaptured={(next) => {
+            setUri(next);
+            setPhase("captured");
+          }}
+        />
         <View style={styles.chips}>
           <Pill label={t("mobile.kyc.selfie.light")} active />
           <Pill label={t("mobile.kyc.selfie.centred")} active />
         </View>
-        {phase !== "ready" ? (
-          <View style={styles.progressWrap}>
-            <ProgressBar pct={pct} />
-            <Muted>
-              {phase === "capturing"
-                ? t("mobile.kyc.selfie.capturing")
-                : t("mobile.kyc.selfie.uploading")}
-            </Muted>
-          </View>
-        ) : null}
+        {phase === "uploading" ? <Muted>{t("mobile.kyc.selfie.uploading")}</Muted> : null}
       </View>
-      {phase === "ready" ? (
+      {phase === "captured" ? (
         <>
-          <PrimaryButton
-            label={t("mobile.kyc.selfie.capture")}
-            onPress={() => setPhase("capturing")}
-          />
+          <PrimaryButton label={t("mobile.kyc.selfie.submit")} onPress={() => void submit()} />
           <Button
             label={t("mobile.kyc.selfie.retake")}
             variant="ghost"
             block
-            onPress={() => setPhase("ready")}
+            onPress={() => {
+              setUri(null);
+              setPhase("ready");
+            }}
           />
         </>
       ) : null}
@@ -132,11 +113,10 @@ const styles = StyleSheet.create({
   },
   selfie: {
     width: "100%",
-    maxWidth: 280,
+    maxWidth: 320,
     borderRadius: radius.lg,
     overflow: "hidden",
     marginVertical: spacing.md,
   },
   chips: { flexDirection: "row", gap: 8, flexWrap: "wrap", justifyContent: "center" },
-  progressWrap: { width: "100%", gap: 8, marginTop: spacing.sm },
 });
