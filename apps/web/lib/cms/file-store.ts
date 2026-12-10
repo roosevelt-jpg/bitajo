@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { CmsPage } from "./types";
+import type { CmsGlobals, CmsPage } from "./types";
 
 export type CmsRevision = {
   id: string;
@@ -13,13 +13,14 @@ export type CmsRevision = {
 type StoreFile = {
   pages: Record<string, CmsPage>;
   revisions: Record<string, CmsRevision[]>;
+  globals?: CmsGlobals | null;
 };
 
 const DATA_DIR = path.join(process.cwd(), ".data", "cms");
 const STORE_PATH = path.join(DATA_DIR, "pages.json");
 
 function empty(): StoreFile {
-  return { pages: {}, revisions: {} };
+  return { pages: {}, revisions: {}, globals: null };
 }
 
 export function readStore(): StoreFile {
@@ -30,6 +31,7 @@ export function readStore(): StoreFile {
     return {
       pages: parsed.pages ?? {},
       revisions: parsed.revisions ?? {},
+      globals: parsed.globals ?? null,
     };
   } catch {
     return empty();
@@ -81,4 +83,15 @@ export function restoreRevision(slug: string, revisionId: string): CmsPage | nul
     { ...rev.snapshot, slug },
     { note: `Restored ${revisionId}`, actorId: "cms-editor" },
   ).page;
+}
+
+export function getStoredGlobals(): CmsGlobals | null {
+  return readStore().globals ?? null;
+}
+
+export function saveStoredGlobals(globals: CmsGlobals): CmsGlobals {
+  const store = readStore();
+  store.globals = globals;
+  writeStore(store);
+  return globals;
 }

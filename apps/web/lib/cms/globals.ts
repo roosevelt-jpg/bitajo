@@ -56,6 +56,12 @@ export const DEFAULT_GLOBALS: CmsGlobals = {
     disclaimer:
       "BITAJO is a technology company, not a bank. Banking and custody services are provided by licensed partners. Crypto assets are volatile and not legal tender. © 2026 BITAJO.",
   },
+  announcement: {
+    enabled: true,
+    text: "Zero fees on USDT sells this weekend",
+    href: "/pricing",
+    endsAt: "2026-12-14",
+  },
   ctaBand: {
     heading: "Open your free account today.",
     body: "Takes about 3 minutes. Verification in about 5.",
@@ -64,5 +70,7 @@ export const DEFAULT_GLOBALS: CmsGlobals = {
   contact: {
     email: "support@bitajo.app",
     office: "Lagos, Nigeria",
+    appStoreUrl: "/signup",
+    playStoreUrl: "/signup",
   },
 };

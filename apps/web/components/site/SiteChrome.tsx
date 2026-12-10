@@ -7,39 +7,60 @@ import type { CmsGlobals } from "@/lib/cms/types";
 
 export function SiteHeader({ globals }: { globals: CmsGlobals }) {
   const [open, setOpen] = useState(false);
-  const { header } = globals;
+  const { header, announcement } = globals;
+  const showAnnouncement =
+    announcement?.enabled &&
+    (!announcement.endsAt || new Date(announcement.endsAt + "T23:59:59") >= new Date());
 
   return (
-    <header className="topnav">
-      <div className="in">
-        <Logo />
-        <nav className={open ? "open" : undefined} aria-label="Primary">
-          {header.links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
-              {l.label}
+    <>
+      {showAnnouncement && announcement ? (
+        <div
+          className="announce"
+          style={{
+            background: "var(--ink)",
+            color: "#fff",
+            textAlign: "center",
+            padding: "10px 16px",
+            fontSize: 14,
+          }}
+        >
+          <Link href={announcement.href} style={{ color: "inherit", textDecoration: "none" }}>
+            {announcement.text}
+          </Link>
+        </div>
+      ) : null}
+      <header className="topnav">
+        <div className="in">
+          <Logo />
+          <nav className={open ? "open" : undefined} aria-label="Primary">
+            {header.links.map((l) => (
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
+                {l.label}
+              </Link>
+            ))}
+            <Link className="mobile-only-link" href={header.loginHref} onClick={() => setOpen(false)}>
+              {header.loginLabel}
             </Link>
-          ))}
-          <Link className="mobile-only-link" href={header.loginHref} onClick={() => setOpen(false)}>
+          </nav>
+          <Link className="btn btn-ghost hide-m" href={header.loginHref}>
             {header.loginLabel}
           </Link>
-        </nav>
-        <Link className="btn btn-ghost hide-m" href={header.loginHref}>
-          {header.loginLabel}
-        </Link>
-        <Link className="btn btn-primary hide-m" href={header.ctaHref}>
-          {header.ctaLabel}
-        </Link>
-        <button
-          type="button"
-          className="iconbtn menu"
-          aria-label="Open menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <Icon name="menu" />
-        </button>
-      </div>
-    </header>
+          <Link className="btn btn-primary hide-m" href={header.ctaHref}>
+            {header.ctaLabel}
+          </Link>
+          <button
+            type="button"
+            className="iconbtn menu"
+            aria-label="Open menu"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <Icon name="menu" />
+          </button>
+        </div>
+      </header>
+    </>
   );
 }
 
@@ -53,14 +74,14 @@ export function SiteCtaBand({ globals }: { globals: CmsGlobals }) {
           <p style={{ opacity: 0.85, marginTop: 8 }}>{ctaBand.body}</p>
         </div>
         <div className="row">
-          <a className="storebtn" href="/signup">
+          <a className="storebtn" href={globals.contact.appStoreUrl || "/signup"}>
             <Icon name="phone" className="i lg" />
             <span>
               <small>Download on the</small>
               <b>App Store</b>
             </span>
           </a>
-          <a className="storebtn" href="/signup">
+          <a className="storebtn" href={globals.contact.playStoreUrl || "/signup"}>
             <Icon name="download" className="i lg" />
             <span>
               <small>Get it on</small>

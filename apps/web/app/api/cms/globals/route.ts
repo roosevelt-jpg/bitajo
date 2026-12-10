@@ -1,0 +1,42 @@
+import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { loadGlobals } from "@/lib/cms/load";
+import { getStoredGlobals, saveStoredGlobals } from "@/lib/cms/file-store";
+import type { CmsGlobals } from "@/lib/cms/types";
+
+export const runtime = "nodejs";
+
+export async function GET() {
+  return NextResponse.json({
+    globals: loadGlobals(),
+    persisted: Boolean(getStoredGlobals()),
+  });
+}
+
+export async function PUT(req: Request) {
+  const body = (await req.json()) as { globals?: CmsGlobals };
+  if (!body.globals) {
+    return NextResponse.json({ error: "globals required" }, { status: 400 });
+  }
+  const saved = saveStoredGlobals(body.globals);
+  try {
+    revalidateTag("globals");
+  } catch {
+    /* ignore */
+  }
+  revalidatePath("/");
+  revalidatePath("/admin/content/globals");
+  for (const slug of [
+    "personal",
+    "business",
+    "rates",
+    "card",
+    "pricing",
+    "about",
+    "help",
+    "contact",
+  ]) {
+    revalidatePath(`/${slug}`);
+  }
+  return NextResponse.json({ globals: saved, persisted: true });
+}

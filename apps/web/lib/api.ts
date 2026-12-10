@@ -1350,6 +1350,65 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  opsPlatform: () =>
+    request<{
+      platform: {
+        switches: {
+          cryptoBuySell: boolean;
+          nairaWithdrawals: boolean;
+          giftCardTrades: boolean;
+          virtualCards: boolean;
+          newSignups: boolean;
+          maintenanceMode: boolean;
+        };
+        limitsNgn: Array<{
+          tier: string;
+          dailyMinor: number | null;
+          monthlyMinor: number | null;
+        }>;
+        assets: string[];
+        security: {
+          requireStaff2fa: boolean;
+          officeIpAllowList: boolean;
+          twoPersonAboveMinor: number;
+          sessionTimeoutMinutes: number;
+        };
+        updatedAt: string;
+      };
+      liveFlags: Record<string, boolean>;
+    }>("/ops/platform"),
+
+  opsSavePlatform: (input: {
+    platform: {
+      switches: {
+        cryptoBuySell: boolean;
+        nairaWithdrawals: boolean;
+        giftCardTrades: boolean;
+        virtualCards: boolean;
+        newSignups: boolean;
+        maintenanceMode: boolean;
+      };
+      limitsNgn: Array<{
+        tier: string;
+        dailyMinor: number | null;
+        monthlyMinor: number | null;
+      }>;
+      assets: string[];
+      security: {
+        requireStaff2fa: boolean;
+        officeIpAllowList: boolean;
+        twoPersonAboveMinor: number;
+        sessionTimeoutMinutes: number;
+      };
+      updatedAt?: string;
+    };
+    syncFlags?: boolean;
+  }) =>
+    request<{ platform: { updatedAt: string } }>("/ops/platform", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   travelRuleEvaluate: (input: {
     transferId: string;
     assetCode: "BTC" | "USDT" | "USDC";

@@ -70,10 +70,35 @@ export type OpsBillsRouting = {
   updatedAt: string;
 };
 
+export type OpsPlatformSettings = {
+  switches: {
+    cryptoBuySell: boolean;
+    nairaWithdrawals: boolean;
+    giftCardTrades: boolean;
+    virtualCards: boolean;
+    newSignups: boolean;
+    maintenanceMode: boolean;
+  };
+  limitsNgn: Array<{
+    tier: string;
+    dailyMinor: number | null;
+    monthlyMinor: number | null;
+  }>;
+  assets: string[];
+  security: {
+    requireStaff2fa: boolean;
+    officeIpAllowList: boolean;
+    twoPersonAboveMinor: number;
+    sessionTimeoutMinutes: number;
+  };
+  updatedAt: string;
+};
+
 type OpsConfigFile = {
   rates: OpsRatesConfig;
   promos: OpsPromoConfig;
   bills: OpsBillsRouting;
+  platform: OpsPlatformSettings;
 };
 
 const DATA_DIR = path.join(process.cwd(), ".data", "ops");
@@ -148,6 +173,37 @@ function defaults(): OpsConfigFile {
       ],
       updatedAt: now,
     },
+    platform: {
+      switches: {
+        cryptoBuySell: true,
+        nairaWithdrawals: true,
+        giftCardTrades: true,
+        virtualCards: true,
+        newSignups: true,
+        maintenanceMode: false,
+      },
+      limitsNgn: [
+        { tier: "Tier 1", dailyMinor: 200_000_00, monthlyMinor: 1_000_000_00 },
+        { tier: "Tier 2", dailyMinor: 5_000_000_00, monthlyMinor: 50_000_000_00 },
+        { tier: "Tier 3", dailyMinor: 50_000_000_00, monthlyMinor: null },
+      ],
+      assets: [
+        "BTC · Bitcoin, Lightning",
+        "ETH · Ethereum",
+        "USDT · TRC20, ERC20, BEP20, Solana",
+        "USDC · ERC20, Solana",
+        "SOL",
+        "BNB · BEP20",
+        "TRX",
+      ],
+      security: {
+        requireStaff2fa: true,
+        officeIpAllowList: true,
+        twoPersonAboveMinor: 20_000_000_00,
+        sessionTimeoutMinutes: 15,
+      },
+      updatedAt: now,
+    },
   };
 }
 
@@ -169,6 +225,14 @@ export function readOpsConfig(): OpsConfigFile {
         ...base.bills,
         ...(parsed.bills ?? {}),
         categories: parsed.bills?.categories ?? base.bills.categories,
+      },
+      platform: {
+        ...base.platform,
+        ...(parsed.platform ?? {}),
+        switches: { ...base.platform.switches, ...(parsed.platform?.switches ?? {}) },
+        limitsNgn: parsed.platform?.limitsNgn ?? base.platform.limitsNgn,
+        assets: parsed.platform?.assets ?? base.platform.assets,
+        security: { ...base.platform.security, ...(parsed.platform?.security ?? {}) },
       },
     };
   } catch {

@@ -1,5 +1,5 @@
 import { DEFAULT_GLOBALS } from "./globals";
-import { getStoredPage, listStoredPages } from "./file-store";
+import { getStoredGlobals, getStoredPage, listStoredPages } from "./file-store";
 import { LEGAL_DOCS, SEED_PAGES } from "./seed/pages";
 import type { CmsGlobals, CmsPage } from "./types";
 
@@ -66,7 +66,20 @@ export function listAllCmsPages(): Array<{ slug: string; title: string; status: 
 }
 
 export function loadGlobals(): CmsGlobals {
-  return DEFAULT_GLOBALS;
+  const stored = getStoredGlobals();
+  if (!stored) return structuredClone(DEFAULT_GLOBALS);
+  return {
+    ...DEFAULT_GLOBALS,
+    ...stored,
+    header: { ...DEFAULT_GLOBALS.header, ...stored.header },
+    announcement: {
+      ...DEFAULT_GLOBALS.announcement!,
+      ...(stored.announcement ?? {}),
+    },
+    footer: { ...DEFAULT_GLOBALS.footer, ...stored.footer },
+    ctaBand: { ...DEFAULT_GLOBALS.ctaBand, ...stored.ctaBand },
+    contact: { ...DEFAULT_GLOBALS.contact, ...stored.contact },
+  };
 }
 
 export function loadLegal(slug: string) {

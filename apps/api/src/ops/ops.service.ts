@@ -17,6 +17,7 @@ import {
   type OpsRatesConfig,
   type OpsPromoConfig,
   type OpsBillsRouting,
+  type OpsPlatformSettings,
 } from "./ops-config-store";
 
 @Injectable()
@@ -944,6 +945,65 @@ export class OpsService {
       ops: { pendingPayouts: payoutsPending },
       note: "On-demand snapshot — export jobs can wrap these aggregates later.",
     };
+  }
+
+  async platformSettings() {
+    await this.flags.assertEnabled("ops.console");
+    const platform = readOpsConfig().platform;
+    const flagMap: Array<{ switchKey: keyof OpsPlatformSettings["switches"]; flag: FeatureFlagKey }> = [
+      { switchKey: "cryptoBuySell", flag: "convert.crypto_ngn" },
+      { switchKey: "nairaWithdrawals", flag: "payouts.ngn" },
+      { switchKey: "giftCardTrades", flag: "giftcards.sell" },
+      { switchKey: "virtualCards", flag: "cards.issue" },
+      { switchKey: "newSignups", flag: "auth.signup" },
+    ];
+    const liveFlags: Record<string, boolean> = {};
+    for (const row of flagMap) {
+      liveFlags[row.switchKey] = await this.flags.isEnabled(row.flag);
+    }
+    return { platform, liveFlags, flagMap };
+  }
+
+  async savePlatformSettings(input: {
+    platform: OpsPlatformSettings;
+    actorId: string;
+    syncFlags?: boolean;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    const store = readOpsConfig();
+    store.platform = {
+      ...input.platform,
+      updatedAt: new Date().toISOString(),
+    };
+    writeOpsConfig(store);
+
+    if (input.syncFlags !== false) {
+      const pairs: Array<[keyof OpsPlatformSettings["switches"], FeatureFlagKey]> = [
+        ["cryptoBuySell", "convert.crypto_ngn"],
+        ["nairaWithdrawals", "payouts.ngn"],
+        ["giftCardTrades", "giftcards.sell"],
+        ["virtualCards", "cards.issue"],
+        ["newSignups", "auth.signup"],
+      ];
+      for (const [switchKey, flag] of pairs) {
+        await this.flags.setFlag(flag, store.platform.switches[switchKey]);
+      }
+    }
+
+    await this.prisma.auditEvent.create({
+      data: {
+        actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
+        action: "ops.platform.save",
+        entityType: "ops_platform",
+        entityId: "settings",
+        metadata: {
+          maintenanceMode: store.platform.switches.maintenanceMode,
+          syncFlags: input.syncFlags !== false,
+        },
+      },
+    });
+
+    return { platform: store.platform };
   }
 
   async updateTicket(input: {

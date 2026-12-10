@@ -35,6 +35,12 @@ export type CmsGlobals = {
     ctaLabel: string;
     ctaHref: string;
   };
+  announcement?: {
+    enabled: boolean;
+    text: string;
+    href: string;
+    endsAt?: string;
+  };
   footer: {
     tagline: string;
     columns: FooterColumn[];
@@ -48,5 +54,7 @@ export type CmsGlobals = {
   contact: {
     email: string;
     office: string;
+    appStoreUrl?: string;
+    playStoreUrl?: string;
   };
 };

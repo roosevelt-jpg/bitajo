@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/admin/ops/fraud", label: "Gift card queue" },
   { href: "/admin/ops/compliance", label: "Compliance" },
   { href: "/admin/ops/staff", label: "Staff" },
+  { href: "/admin/ops/settings", label: "Settings" },
   { href: "/admin/ops/audit", label: "Audit log" },
   { href: "/admin/ops/flags", label: "Feature flags" },
   { href: "/ops", label: "Live console" },

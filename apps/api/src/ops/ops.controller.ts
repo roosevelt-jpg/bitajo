@@ -179,6 +179,35 @@ class SavePromosDto {
   }>;
 }
 
+class PlatformSettingsDto {
+  @IsOptional()
+  @IsBoolean()
+  syncFlags?: boolean;
+
+  platform!: {
+    switches: {
+      cryptoBuySell: boolean;
+      nairaWithdrawals: boolean;
+      giftCardTrades: boolean;
+      virtualCards: boolean;
+      newSignups: boolean;
+      maintenanceMode: boolean;
+    };
+    limitsNgn: Array<{
+      tier: string;
+      dailyMinor: number | null;
+      monthlyMinor: number | null;
+    }>;
+    assets: string[];
+    security: {
+      requireStaff2fa: boolean;
+      officeIpAllowList: boolean;
+      twoPersonAboveMinor: number;
+      sessionTimeoutMinutes: number;
+    };
+  };
+}
+
 @UseGuards(OpsAuthGuard)
 @Controller("ops")
 export class OpsController {
@@ -464,6 +493,25 @@ export class OpsController {
       ticketId,
       status: body.status,
       reply: body.reply,
+      actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
+  }
+
+  @Get("platform")
+  @RequireOpsRoles("VIEWER")
+  platform() {
+    return this.ops.platformSettings();
+  }
+
+  @Post("platform")
+  @RequireOpsRoles("ADMIN")
+  savePlatform(@Body() body: PlatformSettingsDto, @Req() req: { user?: OpsRequestUser }) {
+    return this.ops.savePlatformSettings({
+      platform: {
+        ...body.platform,
+        updatedAt: new Date().toISOString(),
+      },
+      syncFlags: body.syncFlags,
       actorId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
     });
   }

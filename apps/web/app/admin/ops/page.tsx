@@ -16,12 +16,14 @@ const SECTIONS = [
   { href: "/admin/ops/promotions", title: "Promotions", body: "Referral settings, codes, and broadcasts." },
   { href: "/admin/ops/reports", title: "Reports", body: "On-demand liability and growth snapshots." },
   { href: "/admin/ops/staff", title: "Staff", body: "Role assignments and permission matrix." },
+  { href: "/admin/ops/settings", title: "Settings", body: "Platform switches, tier limits, admin security." },
   { href: "/admin/ops/fraud", title: "Gift card queue", body: "Manual review for sell-side gift cards." },
   { href: "/admin/ops/compliance", title: "Compliance", body: "Screening hits and clear actions." },
   { href: "/admin/ops/audit", title: "Audit log", body: "Staff actions from the ops API." },
   { href: "/admin/ops/flags", title: "Feature flags", body: "Toggle corridor and product flags." },
   { href: "/ops", title: "Live ops console", body: "Full interactive console in the app shell." },
   { href: "/admin/content", title: "CMS pages", body: "Marketing drafts, publish, revisions." },
+  { href: "/admin/content/globals", title: "CMS globals", body: "Header, announcement, footer, store links." },
 ];
 
 export default function AdminOpsHub() {
