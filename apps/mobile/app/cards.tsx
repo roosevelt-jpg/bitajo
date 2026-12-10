@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
 import { t } from "@/lib/content";
@@ -61,22 +62,6 @@ export default function CardsScreen() {
   }, [refresh]);
 
   const active = cards.find((c) => c.id === selected) ?? cards[0];
-
-  async function issue() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    try {
-      const res = await mobileApi.issueCard(userId);
-      setMessage(`Issued ····${res.card.last4}`);
-      setSelected(res.card.id);
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Issue failed");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function freeze() {
     const userId = getUserId();
@@ -242,7 +227,7 @@ export default function CardsScreen() {
         >
           <Title>{t("mobile.cards.title")}</Title>
           <Pressable
-            onPress={() => void issue()}
+            onPress={() => router.push("/card-create")}
             style={{
               width: 44,
               height: 44,
@@ -306,14 +291,26 @@ export default function CardsScreen() {
                 justifyContent: "space-between",
               }}
             >
-              <Tile icon="plus" label="Fund" onPress={() => setPinOpen(true)} />
+              <Tile
+                icon="plus"
+                label="Fund"
+                onPress={() =>
+                  router.push({ pathname: "/card-fund", params: { id: active.id } })
+                }
+              />
               <Tile
                 icon="lock"
                 label={active.status === "FROZEN" ? "Unfreeze" : "Freeze"}
                 onPress={() => void freeze()}
               />
               <Tile icon="eye" label="Details" onPress={() => setMessage("Details shown for 30s")} />
-              <Tile icon="gear" label="Settings" onPress={() => undefined} />
+              <Tile
+                icon="gear"
+                label="Settings"
+                onPress={() =>
+                  router.push({ pathname: "/card-settings", params: { id: active.id } })
+                }
+              />
             </View>
 
             <Field
@@ -388,7 +385,11 @@ export default function CardsScreen() {
             ) : null}
           </>
         ) : (
-          <PrimaryButton label={t("mobile.cards.create")} busy={busy} onPress={() => void issue()} />
+          <PrimaryButton
+            label={t("mobile.cards.create")}
+            busy={busy}
+            onPress={() => router.push("/card-create")}
+          />
         )}
 
         <OkText>{message}</OkText>

@@ -19,15 +19,23 @@ export function routeFromDeepLink(url: string): string | null {
     if (path.startsWith("receive/")) return `/${path}`;
     if (path.startsWith("invite/")) return "/referrals";
 
+    if (path.startsWith("giftcards/")) return `/${path}`;
+
     const simple = [
       "buy",
       "sell",
       "swap",
       "send",
+      "send-tag",
+      "send-bank",
       "scan",
       "markets",
       "savings",
       "cards",
+      "card-create",
+      "card-fund",
+      "card-settings",
+      "gift-cards",
       "history",
       "notifications",
       "support",

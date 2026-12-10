@@ -1,122 +1,80 @@
-import { useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { mobileApi } from "@/lib/api";
-import { getUserId } from "@/lib/session";
-import { t } from "@/lib/content";
-import { unlockWithBiometrics } from "@/lib/biometrics";
-import {
-  ErrorText,
-  Field,
-  Muted,
-  OkText,
-  PrimaryButton,
-  Screen,
-  Title,
-} from "@/lib/ui";
-import { PinConfirmSheet } from "@/lib/pin";
+import { Icon, type IconName } from "@/lib/Icon";
+import { Avatar, Header, ListItem, Screen } from "@/lib/ui";
+import { colors, fonts } from "@/lib/theme";
 
-export default function SendScreen() {
-  const [handle, setHandle] = useState("");
-  const [resolved, setResolved] = useState<string | null>(null);
-  const [amount, setAmount] = useState("50");
-  const [asset, setAsset] = useState("NGN");
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [pinOpen, setPinOpen] = useState(false);
+const OPTIONS: Array<{ href: string; title: string; sub: string; icon: IconName }> = [
+  {
+    href: "/send-tag",
+    title: "To a BITAJO user",
+    sub: "Free and instant with @tag",
+    icon: "users",
+  },
+  {
+    href: "/send-bank",
+    title: "To a bank account",
+    sub: "Any Nigerian bank · ₦50",
+    icon: "building",
+  },
+  {
+    href: "/crypto-withdraw",
+    title: "To a crypto wallet",
+    sub: "Network fee applies",
+    icon: "wallet",
+  },
+];
 
-  async function lookup() {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await mobileApi.transferLookup(handle.trim());
-      setResolved(`${res.email} · ${res.countryCode}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Lookup failed");
-    } finally {
-      setBusy(false);
-    }
-  }
+const RECENT = ["CN", "KA", "TB", "IB"];
 
-  async function send(pin: string) {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    setPinOpen(false);
-    try {
-      const amountMinor = String(Math.round(Number(amount) * 100));
-      const res = await mobileApi.transferSend({
-        userId,
-        toHandle: handle.trim(),
-        assetCode: asset,
-        amountMinor,
-        pin,
-        idempotencyKey: `m-tx-${Date.now()}`,
-      });
-      setMessage(`${res.transfer.id} · ${res.transfer.status}`);
-      router.push({
-        pathname: "/success",
-        params: {
-          title: "Sent!",
-          body: `${amount} ${asset} to ${handle.trim()} · ${res.transfer.status}`,
-          receipt: `/receipt/BTJ-${Date.now()}`,
-        },
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Send failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function faceConfirm() {
-    const unlocked = await unlockWithBiometrics();
-    if (!unlocked) {
-      setError("Biometrics failed");
-      return;
-    }
-    await send("000000");
-  }
-
+export default function SendHubScreen() {
   return (
-    <View style={{ flex: 1 }}>
-      <Screen>
-        <Title>{t("mobile.send.title")}</Title>
-        <Muted>Peer transfer to another Bitajo user (email or phone).</Muted>
-        <Field
-          autoCapitalize="none"
-          value={handle}
-          onChangeText={setHandle}
-          placeholder="Email or phone"
+    <Screen>
+      <Header title="Send" onBack={() => router.back()} />
+      {OPTIONS.map((o) => (
+        <ListItem
+          key={o.href}
+          icon={
+            <View style={styles.ic}>
+              <Icon name={o.icon} color={colors.ink} />
+            </View>
+          }
+          title={o.title}
+          subtitle={o.sub}
+          right={<Icon name="right" color={colors.muted} size={16} />}
+          onPress={() => router.push(o.href as never)}
         />
-        <PrimaryButton label="Lookup" busy={busy} onPress={() => void lookup()} />
-        <OkText>{resolved}</OkText>
-        <Field value={asset} onChangeText={setAsset} placeholder="Asset (NGN/GHS/USD…)" />
-        <Field
-          keyboardType="decimal-pad"
-          value={amount}
-          onChangeText={setAmount}
-          placeholder="Amount"
-        />
-        <PrimaryButton
-          label="Send"
-          busy={busy}
-          disabled={!resolved}
-          onPress={() => setPinOpen(true)}
-        />
-        <OkText>{message}</OkText>
-        <ErrorText>{error}</ErrorText>
-      </Screen>
-      <PinConfirmSheet
-        visible={pinOpen}
-        title={t("mobile.pin.confirmTitle")}
-        subtitle={resolved ? `${amount} ${asset} → ${handle}` : undefined}
-        onCancel={() => setPinOpen(false)}
-        onConfirm={(pin) => void send(pin)}
-        faceId={() => void faceConfirm()}
-      />
-    </View>
+      ))}
+      <Text style={styles.h3}>Recent</Text>
+      <View style={styles.recent}>
+        {RECENT.map((r) => (
+          <ListItem
+            key={r}
+            icon={<Avatar initials={r} />}
+            title={`@${r.toLowerCase()}`}
+            onPress={() => router.push("/send-tag")}
+          />
+        ))}
+      </View>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  ic: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  h3: {
+    marginTop: 8,
+    fontSize: 17,
+    fontWeight: "700",
+    color: colors.ink,
+    fontFamily: fonts.displaySemi,
+  },
+  recent: { gap: 4 },
+});

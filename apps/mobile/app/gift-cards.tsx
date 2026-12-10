@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { getUserId } from "@/lib/session";
 import { loadCountry } from "@/lib/country";
@@ -15,6 +16,8 @@ import {
   Title,
 } from "@/lib/ui";
 import { colors } from "@/lib/theme";
+
+const SELL_BRANDS = ["Amazon", "Apple", "Steam", "Google Play", "Xbox", "Netflix"] as const;
 
 type Mode = "buy" | "sell" | "orders";
 
@@ -187,7 +190,29 @@ export default function GiftCardsScreen() {
 
       {mode === "sell" ? (
         <>
-          <Field value={sellBrand} onChangeText={setSellBrand} placeholder="Brand" />
+          <Muted>Pick a brand</Muted>
+          {SELL_BRANDS.map((b) => (
+            <Pressable
+              key={b}
+              onPress={() =>
+                router.push({
+                  pathname: "/giftcards/[brand]",
+                  params: { brand: encodeURIComponent(b) },
+                })
+              }
+            >
+              <Text
+                style={{
+                  color: colors.ink,
+                  paddingVertical: 10,
+                  fontWeight: "600",
+                }}
+              >
+                {b}
+              </Text>
+            </Pressable>
+          ))}
+          <Field value={sellBrand} onChangeText={setSellBrand} placeholder="Or type a brand" />
           <Field
             keyboardType="decimal-pad"
             value={sellFace}
@@ -205,6 +230,15 @@ export default function GiftCardsScreen() {
             busy={busy}
             disabled={sellCode.trim().length < 4}
             onPress={() => void sell()}
+          />
+          <GhostButton
+            label={`Open ${sellBrand || "brand"} sell flow`}
+            onPress={() =>
+              router.push({
+                pathname: "/giftcards/[brand]",
+                params: { brand: encodeURIComponent(sellBrand.trim() || "Amazon") },
+              })
+            }
           />
         </>
       ) : null}

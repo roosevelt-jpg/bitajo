@@ -17,7 +17,7 @@ export default function CardsTab() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
       <Title>{t("mobile.cards.title")}</Title>
       <Muted>Cards, bills, gift cards, and USD rails.</Muted>
-      <Pressable style={styles.create} onPress={() => router.push("/cards")}>
+      <Pressable style={styles.create} onPress={() => router.push("/card-create")}>
         <Icon name="plus" color={colors.onBrand} />
         <Text style={styles.createText}>{t("mobile.cards.create")}</Text>
       </Pressable>
