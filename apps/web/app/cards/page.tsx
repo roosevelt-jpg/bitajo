@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Card = {
   id: string;
@@ -193,166 +193,138 @@ export default function CardsPage() {
   }
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Virtual card"
-          subtitle="USD card — issue, freeze, top-up, PIN, 3DS, spend limits."
-          country={country}
-        />
-
-        {loading ? <LoadingBlock label="Loading cards…" /> : null}
-
-        {!loading && !card ? (
-          <div className="panel stack">
-            <p className="muted" style={{ margin: 0 }}>
-              Requires KYC L1+. PAN is tokenized — never stored in full.
-            </p>
-            <button type="button" className="btn" disabled={busy} onClick={() => void issue()}>
-              Issue USD card
-            </button>
-          </div>
+    <AppShell country={country} title="Cards">
+      <div className="pagettl">
+        <div>
+          <h1>Cards</h1>
+          <p>Virtual USD cards for online payments.</p>
+        </div>
+        {!card ? (
+          <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void issue()}>
+            New card
+          </button>
         ) : null}
+      </div>
 
-        {card ? (
-          <>
-            <div
-              className="panel stack"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(61,220,151,0.12), rgba(210,180,140,0.08))",
-                borderColor: "var(--border)",
-              }}
-            >
-              <div className="muted">Bitajo USD · {card.status}</div>
-              <div
-                style={{
-                  fontFamily: "ui-monospace, monospace",
-                  fontSize: "1.45rem",
-                  letterSpacing: "0.12em",
-                  color: "var(--sand)",
-                }}
+      {loading ? <LoadingBlock label="Loading cards…" /> : null}
+
+      {!loading && !card ? (
+        <div className="card soft stackv">
+          <p className="muted" style={{ margin: 0 }}>
+            Requires KYC L1+. PAN is tokenized — never stored in full.
+          </p>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void issue()}>
+            Issue USD card
+          </button>
+        </div>
+      ) : null}
+
+      {card ? (
+        <div className="panel2">
+          <div className="stackv">
+            <div className={`vcard${card.status !== "ACTIVE" ? " frozen" : ""}`}>
+              <div className="row between">
+                <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
+                  bitajo
+                </span>
+                <span style={{ fontWeight: 700 }}>{card.status}</span>
+              </div>
+              <div className="pan">•••• •••• •••• {card.last4}</div>
+              <div className="row between small">
+                <span>
+                  Exp {String(card.expMonth).padStart(2, "0")}/{card.expYear} · CVV •••
+                </span>
+                <span>VISA</span>
+              </div>
+            </div>
+            <div className="row">
+              <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void topUp()}>
+                Fund
+              </button>
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={busy}
+                onClick={() => void toggleFreeze()}
               >
-                •••• •••• •••• {card.last4}
-              </div>
+                {card.status === "ACTIVE" ? "Freeze" : "Unfreeze"}
+              </button>
+              <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => void start3ds()}>
+                Mock 3DS
+              </button>
+            </div>
+            {challengeId ? (
               <div className="row">
-                <span className="muted">
-                  Exp {String(card.expMonth).padStart(2, "0")}/{card.expYear}
-                </span>
-                <span className="muted">
-                  Daily {formatMinor(card.dailyLimitMinor, "USD")} USD
-                </span>
-              </div>
-            </div>
-
-            <div className="panel stack">
-              <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  disabled={busy}
-                  onClick={() => void toggleFreeze()}
-                >
-                  {card.status === "ACTIVE" ? "Freeze" : "Unfreeze"}
+                <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void resolve3ds(true)}>
+                  Approve 3DS
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  disabled={busy}
-                  onClick={() => void start3ds()}
-                >
-                  Mock 3DS
+                <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => void resolve3ds(false)}>
+                  Deny
                 </button>
               </div>
-              {challengeId ? (
-                <div className="row" style={{ gap: "0.5rem" }}>
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={busy}
-                    onClick={() => void resolve3ds(true)}
-                  >
-                    Approve 3DS
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    disabled={busy}
-                    onClick={() => void resolve3ds(false)}
-                  >
-                    Deny
-                  </button>
-                </div>
-              ) : null}
-            </div>
+            ) : null}
+          </div>
 
-            <div className="panel stack">
-              <strong>Top up from USD wallet</strong>
-              <input
-                type="number"
-                min={1}
-                value={topUpUsd}
-                onChange={(e) => setTopUpUsd(e.target.value)}
-              />
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="Transaction PIN"
-                value={txnPin}
-                onChange={(e) => setTxnPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              />
+          <div className="stackv">
+            <div className="card soft stackv">
+              <h3>Top up from USD wallet</h3>
+              <label className="f">
+                Amount (USD)
+                <input type="number" min={1} value={topUpUsd} onChange={(e) => setTopUpUsd(e.target.value)} />
+              </label>
+              <label className="f">
+                Transaction PIN
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={txnPin}
+                  onChange={(e) => setTxnPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                />
+              </label>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-primary"
                 disabled={busy || txnPin.length !== 6}
                 onClick={() => void topUp()}
               >
                 Top up
               </button>
             </div>
-
-            <div className="panel stack">
-              <strong>PIN + spend controls</strong>
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="4–6 digit PIN"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-              />
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={busy}
-                onClick={() => void savePin()}
-              >
-                Set PIN {card.pinSet ? "(set)" : ""}
-              </button>
-              <label className="stack" style={{ gap: "0.35rem" }}>
-                <span className="muted">Daily limit (USD)</span>
+            <div className="card stackv">
+              <h3>PIN + spend controls</h3>
+              <label className="f">
+                Card PIN
                 <input
-                  type="number"
-                  value={dailyLimit}
-                  onChange={(e) => setDailyLimit(e.target.value)}
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="4–6 digit PIN"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
                 />
               </label>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={busy}
-                onClick={() => void saveControls()}
-              >
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void savePin()}>
+                Set PIN {card.pinSet ? "(set)" : ""}
+              </button>
+              <label className="f">
+                Daily limit (USD)
+                <input type="number" value={dailyLimit} onChange={(e) => setDailyLimit(e.target.value)} />
+              </label>
+              <p className="small muted">
+                Current daily {formatMinor(card.dailyLimitMinor, "USD")} USD · monthly{" "}
+                {formatMinor(card.monthlyLimitMinor, "USD")} USD
+              </p>
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void saveControls()}>
                 Save limits
               </button>
             </div>
-          </>
-        ) : null}
+          </div>
+        </div>
+      ) : null}
 
-        {message ? <SuccessMark label={message} /> : null}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      {message ? <SuccessMark label={message} /> : null}
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }

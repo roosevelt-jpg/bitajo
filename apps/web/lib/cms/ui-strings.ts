@@ -72,3 +72,11 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
 export function t(key: string, fallback?: string): string {
   return STRINGS[key]?.value ?? fallback ?? key;
 }
+
+export function listUiStrings() {
+  return Object.entries(STRINGS).map(([key, meta]) => ({
+    key,
+    value: meta.value,
+    description: meta.description,
+  }));
+}

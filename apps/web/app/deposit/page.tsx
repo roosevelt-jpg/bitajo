@@ -1,15 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
+import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { Icon } from "@/components/ui/Icon";
+import { t } from "@/lib/cms/ui-strings";
+
+type Tab = "crypto" | "fiat" | "usd";
 
 export default function DepositPage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [tab, setTab] = useState<Tab>("crypto");
   const [va, setVa] = useState<{
     accountNumber: string;
     bankName: string | null;
@@ -82,78 +88,130 @@ export default function DepositPage() {
   }
 
   return (
-    <AppShell country={country}>
-      <section className="rise stack">
-        <PageHeader
-          title="Deposit"
-          subtitle={`Fund Bitajo with ${fiat} or crypto via the omnibus custodian.`}
-          country={country}
-        />
-
-        <div className="panel stack">
-          <strong>{fiat} virtual account</strong>
-          {loadingVa ? <LoadingBlock label="Issuing VA…" /> : null}
-          {va && !loadingVa ? (
-            <>
-              <div className="muted">{va.bankName}</div>
-              <code style={{ color: "var(--sand)", fontSize: "1.05rem" }}>{va.accountNumber}</code>
-              <div className="muted">{va.accountName}</div>
-            </>
-          ) : null}
-          {!va && !loadingVa ? (
-            <p className="muted" style={{ margin: 0 }}>
-              Issue a partner virtual account for local bank transfers.
-            </p>
-          ) : null}
-          <button className="btn btn-ghost" type="button" onClick={() => void loadVa()} disabled={loadingVa}>
-            {va ? "Refresh VA" : "Get virtual account"}
+    <AppShell country={country} title="Add money">
+      <div className="flow">
+        <h1 style={{ fontSize: 32 }}>{t("app.home.add")}</h1>
+        <div className="tabs">
+          <button type="button" className={tab === "crypto" ? "on" : undefined} onClick={() => setTab("crypto")}>
+            Crypto
           </button>
-          <button className="btn" type="button" onClick={() => void simulate()}>
-            Simulate deposit (mock)
+          <button type="button" className={tab === "fiat" ? "on" : undefined} onClick={() => setTab("fiat")}>
+            {fiat} transfer
+          </button>
+          <button type="button" className={tab === "usd" ? "on" : undefined} onClick={() => setTab("usd")}>
+            USD
           </button>
         </div>
 
-        <div className="panel stack">
-          <strong>Crypto address</strong>
-          <div className="field">
-            <label htmlFor="asset">Asset</label>
-            <select
-              id="asset"
-              value={asset}
-              onChange={(e) => {
-                setAsset(e.target.value as "BTC" | "USDT" | "USDC");
-                setCryptoAddr(null);
-              }}
-            >
-              <option value="USDT">USDT</option>
-              <option value="USDC">USDC</option>
-              <option value="BTC">BTC</option>
-            </select>
-          </div>
-          {loadingCrypto ? <LoadingBlock label="Requesting address…" /> : null}
-          {cryptoAddr && !loadingCrypto ? (
-            <code style={{ color: "var(--sand)", wordBreak: "break-all" }}>{cryptoAddr}</code>
-          ) : null}
-          <button
-            className="btn btn-ghost"
-            type="button"
-            onClick={() => void loadCrypto()}
-            disabled={loadingCrypto}
-          >
-            Generate {asset} address
-          </button>
-        </div>
-
-        {receipt ? (
-          <div className="panel">
-            <SuccessMark label="Deposit credited" />
-            <p className="muted" style={{ textAlign: "center", margin: 0 }}>
-              {receipt}
-            </p>
+        {tab === "crypto" ? (
+          <div className="stackv">
+            <div className="grid2" style={{ gap: 12 }}>
+              <label className="f">
+                Asset
+                <select
+                  value={asset}
+                  onChange={(e) => {
+                    setAsset(e.target.value as "BTC" | "USDT" | "USDC");
+                    setCryptoAddr(null);
+                  }}
+                >
+                  <option value="USDT">USDT</option>
+                  <option value="USDC">USDC</option>
+                  <option value="BTC">BTC</option>
+                </select>
+              </label>
+              <label className="f">
+                Network
+                <select disabled>
+                  <option>{asset === "BTC" ? "Bitcoin" : "Ethereum"}</option>
+                </select>
+              </label>
+            </div>
+            <div className="card" style={{ display: "grid", justifyItems: "center", gap: 14, textAlign: "center" }}>
+              {loadingCrypto ? <LoadingBlock label="Requesting address…" /> : null}
+              {cryptoAddr && !loadingCrypto ? (
+                <>
+                  <div className="small muted">Your {asset} address</div>
+                  <code style={{ fontWeight: 600, fontSize: 15, overflowWrap: "anywhere" }}>{cryptoAddr}</code>
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    onClick={() => void navigator.clipboard?.writeText(cryptoAddr)}
+                  >
+                    <Icon name="copy" /> Copy address
+                  </button>
+                </>
+              ) : (
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  onClick={() => void loadCrypto()}
+                  disabled={loadingCrypto}
+                >
+                  Generate {asset} address
+                </button>
+              )}
+            </div>
+            <div className="banner small">
+              <Icon name="shield" />
+              Send only {asset} on the selected network. Credited after confirmations.
+            </div>
           </div>
         ) : null}
+
+        {tab === "fiat" ? (
+          <div className="stackv">
+            {loadingVa ? <LoadingBlock label="Issuing VA…" /> : null}
+            {va && !loadingVa ? (
+              <div className="card brand">
+                <div className="small" style={{ opacity: 0.8 }}>
+                  Transfer to this account from any {country === "NG" ? "Nigerian" : "Ghanaian"} bank
+                </div>
+                <div style={{ font: "800 32px/1.2 var(--display)", marginTop: 10 }} className="num">
+                  {va.accountNumber}
+                </div>
+                <div style={{ marginTop: 4 }}>
+                  {va.bankName} · {va.accountName}
+                </div>
+                <button
+                  className="btn btn-lime btn-sm"
+                  style={{ marginTop: 14 }}
+                  type="button"
+                  onClick={() => void navigator.clipboard?.writeText(va.accountNumber)}
+                >
+                  <Icon name="copy" /> Copy number
+                </button>
+              </div>
+            ) : (
+              <button className="btn btn-primary" type="button" onClick={() => void loadVa()} disabled={loadingVa}>
+                Get virtual account
+              </button>
+            )}
+            <button className="btn btn-ghost" type="button" onClick={() => void simulate()}>
+              Simulate deposit (mock)
+            </button>
+            {receipt ? (
+              <div className="card soft">
+                <SuccessMark label="Deposit credited" />
+                <p className="muted" style={{ textAlign: "center", margin: 0 }}>
+                  {receipt}
+                </p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {tab === "usd" ? (
+          <div className="stackv">
+            <p className="muted">Use your USD account details to receive ACH or wire payments.</p>
+            <Link href="/usd" className="btn btn-primary">
+              Show USD account details
+            </Link>
+          </div>
+        ) : null}
+
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
+      </div>
     </AppShell>
   );
 }

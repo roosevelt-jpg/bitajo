@@ -18,6 +18,8 @@ export default function AdminContentPages() {
           Pages
         </Link>
         <Link href="/admin/content/globals">Globals</Link>
+        <Link href="/admin/content/strings">UI strings</Link>
+        <Link href="/admin/content/media">Media</Link>
         <Link href="/">View site</Link>
       </aside>
       <div className="body">
