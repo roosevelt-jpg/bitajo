@@ -103,10 +103,10 @@ export const HOME_PAGE: CmsPage = {
           { iconKey: "swap", title: "Buy, sell and swap crypto", body: "BTC, ETH, USDT, USDC, SOL, BNB and TRX at one clear rate.", style: "brand" },
           { iconKey: "building", title: "USD account", body: "Your own US account details to get paid by clients and platforms abroad.", style: "lime" },
           { iconKey: "card", title: "Virtual dollar card", body: "Pay for Netflix, Apple, ads and shopping in USD from your balance.", style: "ink" },
-          { iconKey: "gift", title: "Gift cards", body: "Sell Amazon, Apple, Steam and more gift cards for naira, paid on approval.", style: "plain" },
-          { iconKey: "bolt", title: "Bills and airtime", body: "Airtime, data, electricity, cable TV and betting top-ups in seconds.", style: "plain" },
+          { iconKey: "gift", title: "Gift cards", body: "Sell Amazon, Apple, Steam and more for Cedis or Naira, paid on approval.", style: "plain" },
+          { iconKey: "bolt", title: "Bills and airtime", body: "Airtime, data, electricity, cable TV and betting top-ups in Ghana and Nigeria.", style: "plain" },
           { iconKey: "piggy", title: "Dollar savings", body: "Lock USDT in a vault, or auto-save a little every week.", style: "plain" },
-          { iconKey: "link", title: "Pay links", body: "Share a link, get paid in crypto or naira. Ideal for freelancers and shops.", style: "plain" },
+          { iconKey: "link", title: "Pay links", body: "Share a link, get paid in crypto, Cedis or Naira. Ideal for freelancers and shops.", style: "plain" },
           { iconKey: "users", title: "Send by @tag", body: "Free, instant transfers to any BITAJO user with just their tag.", style: "plain" },
         ],
       },
@@ -121,9 +121,9 @@ export const HOME_PAGE: CmsPage = {
         heading: "Up and running in four steps.",
         items: [
           { title: "Sign up", body: "Email or phone, a password and a 6-digit PIN. Takes a minute." },
-          { title: "Verify your ID", body: "BVN or NIN plus a quick selfie. Most checks clear in about 5 minutes." },
-          { title: "Fund your wallet", body: "Deposit crypto, receive USD, or top up with a naira bank transfer." },
-          { title: "Spend, save or cash out", body: "Convert, pay bills, use your card or withdraw to your bank." },
+          { title: "Verify your ID", body: "Ghana Card / BVN or NIN plus a quick selfie. Most checks clear in about 5 minutes." },
+          { title: "Fund your wallet", body: "Deposit crypto, receive USD, or top up with MoMo / local bank transfer." },
+          { title: "Spend, save or cash out", body: "Convert to Cedis or Naira, pay bills, use your card or withdraw." },
         ],
         ctaLabel: "Create free account",
         ctaHref: "/signup",
@@ -172,8 +172,8 @@ export const HOME_PAGE: CmsPage = {
       data: {
         background: "ink",
         pill: "For business",
-        heading: "Accept crypto, pay out naira, through one API.",
-        body: "Collections, payouts, wallets and cards for platforms, exporters and marketplaces.",
+        heading: "Accept crypto, pay out Cedis or Naira, through one API.",
+        body: "Collections, payouts, wallets and cards for platforms, exporters and marketplaces across Ghana and Nigeria.",
         ctas: [
           { label: "Explore the API", href: "/business" },
           { label: "Talk to sales", href: "/contact" },
@@ -182,9 +182,9 @@ export const HOME_PAGE: CmsPage = {
         code: `POST /v1/payouts
 {
   "amount": 250000,
-  "currency": "NGN",
-  "bank_code": "058",
-  "account_number": "0123456789",
+  "currency": "GHS",
+  "bank_code": "MTN",
+  "account_number": "0241234567",
   "source": "USDT"
 }
 → 201 { "status": "processing" }`,

@@ -68,7 +68,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           background: "white",
           eyebrowPill: "USD account",
           heading: "Get paid by clients abroad.",
-          body: "Receive ACH and wire payments from Upwork, Deel, Payoneer and US clients. Keep dollars or convert to naira when the rate suits you.",
+          body: "Receive ACH and wire payments from Upwork, Deel, Payoneer and US clients. Keep dollars or convert to Cedis or Naira when the rate suits you.",
           visual: "usdAccountCard",
           reverse: true,
           ctas: [],
@@ -84,11 +84,11 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           heading: null,
           body: null,
           items: [
-            { iconKey: "gift", title: "Gift cards to naira", body: "Upload the card, see the rate up front, get paid once it's checked." },
+            { iconKey: "gift", title: "Gift cards to local cash", body: "Upload the card, see the Cedis or Naira rate up front, get paid once it's checked." },
             { iconKey: "bolt", title: "Bills and airtime", body: "MTN, Airtel, Glo, 9mobile, DStv, GOtv, IKEDC, EKEDC and more." },
             { iconKey: "piggy", title: "Dollar vaults", body: "Set a goal, lock USDT for 30 to 365 days. Auto-save weekly or monthly." },
             { iconKey: "link", title: "Pay links", body: "One link for invoices and shop orders." },
-            { iconKey: "users", title: "Free @tag transfers", body: "Send crypto or naira to any BITAJO user instantly." },
+            { iconKey: "users", title: "Free @tag transfers", body: "Send crypto, Cedis or Naira to any BITAJO user instantly." },
             { iconKey: "star", title: "Rewards", body: "Earn cash back when friends complete their first trade." },
           ],
         },
@@ -99,7 +99,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
     "business",
     "Business",
     "BITAJO for business — APIs for payouts and wallets",
-    "Accept crypto, pay out naira, through one API.",
+    "Accept crypto, pay out Cedis or Naira, through one API.",
     [
       {
         key: "business.hero",
@@ -109,8 +109,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         data: {
           background: "ink",
           badge: "BITAJO for business",
-          headline: "Crypto collections and naira payouts for your platform.",
-          lead: "One API and dashboard to accept stablecoins, hold USD and pay suppliers, staff and users across Africa.",
+          headline: "Crypto collections and Cedis / Naira payouts for your platform.",
+          lead: "One API and dashboard to accept stablecoins, hold USD and pay suppliers, staff and users across Ghana and Nigeria.",
           primaryCta: { label: "Talk to sales", href: "/contact" },
           secondaryCta: { label: "Explore products", href: "/business#products" },
           trustPoints: [],
@@ -161,7 +161,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
     "rates",
     "Rates",
     "BITAJO rates — today's buy and sell prices",
-    "Buy and sell prices in naira, updated every 30 seconds.",
+    "Buy and sell prices in Cedis and Naira, updated every 30 seconds.",
     [
       {
         key: "rates.header",
@@ -171,7 +171,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         data: {
           background: "surface",
           heading: "Today's rates",
-          body: "Buy and sell prices in naira, updated every 30 seconds. Our fee is included in the rate.",
+          body: "Buy and sell prices in Cedis (GHS) and Naira (NGN), updated every 30 seconds. Our fee is included in the rate.",
         },
       },
       {
@@ -186,12 +186,12 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           ctaHref: "/signup",
           calculator: {
             heading: "Convert",
-            defaultAmount: "1000",
+            defaultAmount: "500",
             fromAssets: ["USDT", "USDC", "BTC", "ETH", "SOL", "BNB", "TRX", "USD"],
-            toCurrencies: ["NGN", "GHS", "KES", "USD"],
+            toCurrencies: ["GHS", "NGN", "KES", "USD"],
             ctaLabel: "Start trading",
             ctaHref: "/signup",
-            note: "Live mid-market rates refresh automatically. Spreads apply when you trade.",
+            note: "Switch between Cedis and Naira. Live mid-market rates refresh automatically; spreads apply when you trade.",
           },
         },
       },
@@ -268,6 +268,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
             { service: "Buy, sell, swap crypto", fee: "0.8% spread", notes: "Included in the rate shown" },
             { service: "@tag transfers", fee: "Free", notes: "Instant, to any BITAJO user" },
             { service: "Naira bank withdrawal", fee: "₦50", notes: "Free for the first 3 each month" },
+            { service: "Cedis MoMo / bank withdrawal", fee: "GH₵1", notes: "Corridor fees shown at checkout" },
             { service: "Crypto withdrawal", fee: "Network fee", notes: "Shown live before you confirm" },
             { service: "USD account deposit", fee: "1% (max $20)", notes: "ACH and wire" },
             { service: "Gift card sale", fee: "In rate", notes: "Rate shown per card and country" },

@@ -194,7 +194,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
             </div>
             <RateCalculator
               fromAssets={(d.fromAssets as string[]) ?? ["USDT"]}
-              toCurrencies={(d.toCurrencies as string[]) ?? ["NGN"]}
+              toCurrencies={(d.toCurrencies as string[]) ?? ["GHS", "NGN"]}
               defaultAmount={String(d.defaultAmount ?? "500")}
               ctaLabel={String(d.ctaLabel)}
               ctaHref={String(d.ctaHref)}

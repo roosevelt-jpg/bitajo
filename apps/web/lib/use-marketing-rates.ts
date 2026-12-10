@@ -72,3 +72,41 @@ export function assetUsd(rates: MarketingRatesPayload, symbol: string): number {
 export function assetChange(rates: MarketingRatesPayload, symbol: string): number {
   return assetRow(rates, symbol)?.changePct ?? 0;
 }
+
+function assetGhsMid(rates: MarketingRatesPayload, symbol: string): number {
+  const usd = assetUsd(rates, symbol);
+  if (symbol === "GHS") return 1;
+  return usd * rates.usdGhs;
+}
+
+/** Customer buys asset from us in Cedis (higher). */
+export function assetBuyGhs(rates: MarketingRatesPayload, symbol: string): number {
+  const row = assetRow(rates, symbol);
+  const mid = assetGhsMid(rates, symbol);
+  const spread = (row?.buySpreadPct ?? 0.8) / 100;
+  return mid * (1 + spread);
+}
+
+/** Customer sells asset to us for Cedis (lower). */
+export function assetSellGhs(rates: MarketingRatesPayload, symbol: string): number {
+  const row = assetRow(rates, symbol);
+  const mid = assetGhsMid(rates, symbol);
+  const spread = (row?.sellSpreadPct ?? 0.8) / 100;
+  return mid * (1 - spread);
+}
+
+export function assetBuyFiat(
+  rates: MarketingRatesPayload,
+  symbol: string,
+  fiat: "GHS" | "NGN",
+): number {
+  return fiat === "GHS" ? assetBuyGhs(rates, symbol) : assetBuyNgn(rates, symbol);
+}
+
+export function assetSellFiat(
+  rates: MarketingRatesPayload,
+  symbol: string,
+  fiat: "GHS" | "NGN",
+): number {
+  return fiat === "GHS" ? assetSellGhs(rates, symbol) : assetSellNgn(rates, symbol);
+}

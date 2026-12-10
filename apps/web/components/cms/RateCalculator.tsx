@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { safeCmsHref } from "@/lib/cms/safe-href";
-import { fmtNgn } from "@/lib/marketing-rates";
+import { fmtFiat } from "@/lib/marketing-rates";
 import {
-  assetNgn,
+  assetSellFiat,
   assetSellNgn,
   assetUsd,
   useMarketingRates,
@@ -31,47 +31,50 @@ export function RateCalculator({
   const rates = useMarketingRates();
   const [amount, setAmount] = useState(defaultAmount);
   const [from, setFrom] = useState(fromAssets[0] ?? "USDT");
-  const [to, setTo] = useState(toCurrencies[0] ?? "NGN");
+  const [to, setTo] = useState(toCurrencies[0] ?? "GHS");
   const [pulse, setPulse] = useState(false);
+
+  useEffect(() => {
+    if (toCurrencies[0] && toCurrencies[0] !== to) {
+      setTo(toCurrencies[0]);
+    }
+    // Only follow preferred corridor from parent (Cedis/Naira toggle).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toCurrencies[0]]);
 
   const { out, rateLine, live, outRaw } = useMemo(() => {
     const amt = Number(amount) || 0;
     const usdPx = assetUsd(rates, from) || 1;
-    // Customer sends crypto → receives fiat: our buy (sell-side for them).
-    const payNgn = assetSellNgn(rates, from) || assetNgn(rates, from);
     const usd = usdPx * amt;
     let outVal = usd;
-    if (to === "NGN") outVal = payNgn * amt;
-    else if (to === "GHS") outVal = usd * (rates.usdGhsSell ?? rates.usdGhs);
-    else if (to === "KES") outVal = usd * 129;
-    else if (to === "USD") outVal = usd;
+    let unit = 0;
+
+    if (to === "NGN") {
+      unit = assetSellNgn(rates, from) || assetSellFiat(rates, from, "NGN");
+      outVal = unit * amt;
+    } else if (to === "GHS") {
+      unit = assetSellFiat(rates, from, "GHS");
+      outVal = unit * amt;
+    } else if (to === "KES") {
+      unit = usdPx * 129;
+      outVal = usd * 129;
+    } else if (to === "USD") {
+      unit = usdPx;
+      outVal = usd;
+    }
 
     const rate =
       to === "USD"
         ? `1 ${from} ≈ $${usdPx.toLocaleString("en-US", { maximumFractionDigits: 4 })}`
-        : to === "GHS"
-          ? `1 ${from} ≈ GH₵${(usdPx * (rates.usdGhsSell ?? rates.usdGhs)).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-          : to === "KES"
-            ? `1 ${from} ≈ KSh${(usdPx * 129).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-            : `1 ${from} ≈ ${fmtNgn(payNgn)}`;
-
-    const formatted =
-      to === "USD"
-        ? `$${outVal.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-        : to === "GHS"
-          ? `GH₵${outVal.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-          : to === "KES"
-            ? `KSh${outVal.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-            : fmtNgn(outVal);
+        : `1 ${from} ≈ ${fmtFiat(to, unit || outVal / Math.max(amt, 1))}`;
 
     return {
-      out: formatted,
+      out: fmtFiat(to, outVal),
       rateLine: rate,
       live: rates.source === "coingecko",
       outRaw: outVal,
     };
   }, [amount, from, to, rates]);
-
 
   useEffect(() => {
     setPulse(true);

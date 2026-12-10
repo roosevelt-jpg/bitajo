@@ -35,8 +35,11 @@ export type MarketingRatesPayload = {
   assets: MarketingAssetRate[];
 };
 
+export type FiatQuote = "GHS" | "NGN";
+
 export function fallbackMarketingRates(): MarketingRatesPayload {
   const usdNgn = SAMPLE_NGN;
+  const usdGhs = 15.2;
   const assets = Object.entries(SAMPLE_PX).map(([symbol, priceUsd]) => ({
     symbol,
     priceUsd,
@@ -47,7 +50,7 @@ export function fallbackMarketingRates(): MarketingRatesPayload {
     source: "fallback",
     updatedAt: new Date().toISOString(),
     usdNgn,
-    usdGhs: 15.2,
+    usdGhs,
     assets,
   };
 }
@@ -57,4 +60,23 @@ export function fmtNgn(n: number) {
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
   })}`;
+}
+
+export function fmtGhs(n: number) {
+  return `GH₵${n.toLocaleString("en-US", {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+  })}`;
+}
+
+export function fmtFiat(currency: FiatQuote | string, n: number) {
+  if (currency === "GHS") return fmtGhs(n);
+  if (currency === "NGN") return fmtNgn(n);
+  if (currency === "USD") {
+    return `$${n.toLocaleString("en-US", {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2,
+    })}`;
+  }
+  return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
