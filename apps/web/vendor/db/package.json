@@ -1,0 +1,20 @@
+{
+  "name": "@bitajo/db",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "postinstall": "DATABASE_URL=${DATABASE_URL:-postgresql://127.0.0.1:5432/bitajo} prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.3.1",
+    "prisma": "^6.3.1"
+  }
+}

@@ -119,11 +119,14 @@ importers:
   apps/web:
     dependencies:
       '@bitajo/db':
-        specifier: workspace:*
-        version: link:../../packages/db
+        specifier: file:./vendor/db
+        version: file:apps/web/vendor/db(typescript@5.9.3)
       '@bitajo/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
+        specifier: file:./vendor/shared
+        version: file:apps/web/vendor/shared
+      '@prisma/client':
+        specifier: ^6.3.1
+        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       next:
         specifier: ^15.1.6
         version: 15.5.29(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -152,6 +155,9 @@ importers:
       eslint-config-next:
         specifier: 15.1.6
         version: 15.1.6(eslint@9.18.0(jiti@2.7.0))(typescript@5.9.3)
+      prisma:
+        specifier: ^6.3.1
+        version: 6.19.3(typescript@5.9.3)
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -231,6 +237,12 @@ packages:
   '@babel/helper-validator-identifier@7.29.17':
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
+
+  '@bitajo/db@file:apps/web/vendor/db':
+    resolution: {directory: apps/web/vendor/db, type: directory}
+
+  '@bitajo/shared@file:apps/web/vendor/shared':
+    resolution: {directory: apps/web/vendor/shared, type: directory}
 
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
@@ -4083,6 +4095,16 @@ snapshots:
       picocolors: 1.1.1
 
   '@babel/helper-validator-identifier@7.29.17': {}
+
+  '@bitajo/db@file:apps/web/vendor/db(typescript@5.9.3)':
+    dependencies:
+      '@prisma/client': 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      prisma: 6.19.3(typescript@5.9.3)
+    transitivePeerDependencies:
+      - magicast
+      - typescript
+
+  '@bitajo/shared@file:apps/web/vendor/shared': {}
 
   '@borewit/text-codec@0.2.3': {}
 

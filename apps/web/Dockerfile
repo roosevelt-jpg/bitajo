@@ -11,7 +11,8 @@ ARG NEXT_PUBLIC_API_URL=http://localhost:3001
 ARG NEXT_PUBLIC_APP_NAME=Bitajo
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
-RUN pnpm --filter @bitajo/shared --filter @bitajo/web run build
+# Web resolves @bitajo/* from apps/web/vendor (npm-publishable file: deps).
+RUN pnpm --filter @bitajo/web run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app

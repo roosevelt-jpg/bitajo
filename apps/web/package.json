@@ -11,8 +11,9 @@
     "test": "node -e \"console.log('web: no unit tests')\""
   },
   "dependencies": {
-    "@bitajo/db": "workspace:*",
-    "@bitajo/shared": "workspace:*",
+    "@bitajo/db": "file:./vendor/db",
+    "@bitajo/shared": "file:./vendor/shared",
+    "@prisma/client": "^6.3.1",
     "next": "^15.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^19.0.3",
     "eslint": "9.18.0",
     "eslint-config-next": "15.1.6",
+    "prisma": "^6.3.1",
     "typescript": "^5.7.3"
   }
 }
