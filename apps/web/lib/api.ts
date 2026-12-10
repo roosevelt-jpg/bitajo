@@ -1,3 +1,5 @@
+import { readOpsStaffKey } from "@/lib/cms/ops-key";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 export class ApiError extends Error {
@@ -50,7 +52,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers.Authorization = `Bearer ${token}`;
   }
   if (typeof window !== "undefined" && path.startsWith("/ops")) {
-    const opsKey = window.localStorage.getItem("bitajo_ops_key");
+    const opsKey = readOpsStaffKey();
     if (opsKey) headers["x-ops-key"] = opsKey;
   }
   try {

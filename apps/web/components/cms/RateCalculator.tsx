@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
+import { safeCmsHref } from "@/lib/cms/safe-href";
 
 function fmtNgn(n: number) {
   return `₦${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
@@ -99,7 +100,7 @@ export function RateCalculator({
           <div className="big num">{out}</div>
           <div className="small muted">{rateLine}</div>
         </div>
-        <Link className="btn btn-primary btn-block" href={ctaHref} style={{ minHeight: 52 }}>
+        <Link className="btn btn-primary btn-block" href={safeCmsHref(ctaHref)} style={{ minHeight: 52 }}>
           {ctaLabel}
         </Link>
         {note ? <p className="note">{note}</p> : null}

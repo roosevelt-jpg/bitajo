@@ -56,7 +56,6 @@ export function CmsRoleBadge() {
   return (
     <p className="grp" style={{ fontSize: 11, color: "#9aa3bf", padding: "4px 12px" }}>
       {me.label}
-      {me.via === "dev_open" ? " · dev open" : ""}
     </p>
   );
 }

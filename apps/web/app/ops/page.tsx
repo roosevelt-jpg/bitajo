@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor } from "@/lib/api";
+import { readOpsStaffKey, writeOpsStaffKey } from "@/lib/cms/ops-key";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Flag = { key: string; enabled: boolean; defaultOff: boolean };
@@ -69,7 +70,7 @@ export default function OpsPage() {
   useEffect(() => {
     setCountry(loadCountry() ?? "NG");
     if (typeof window !== "undefined") {
-      setOpsKey(window.localStorage.getItem("bitajo_ops_key") ?? "");
+      setOpsKey(readOpsStaffKey());
     }
     void refresh();
   }, [refresh]);
@@ -167,7 +168,7 @@ export default function OpsPage() {
             value={opsKey}
             onChange={(e) => {
               setOpsKey(e.target.value);
-              window.localStorage.setItem("bitajo_ops_key", e.target.value);
+              writeOpsStaffKey(e.target.value);
             }}
           />
           <button type="button" className="btn btn-ghost" onClick={() => void refresh()}>

@@ -5,8 +5,7 @@
  * - ADMIN   → publisher (publish/schedule + legal publish + everything)
  *
  * Auth: x-ops-key / x-cms-key via OPS_STAFF_KEYS or OPS_API_KEY.
- * Local/dev only: if neither env is set and NODE_ENV is not production,
- * open as ADMIN. Production always requires configured ops keys.
+ * Always required — no open ADMIN fallback on any host.
  */
 
 export type StaffRoleName = "VIEWER" | "ANALYST" | "ADMIN";
@@ -46,14 +45,6 @@ export function opsAuthConfigured(): boolean {
   return Boolean(process.env.OPS_API_KEY?.trim() || process.env.OPS_STAFF_KEYS?.trim());
 }
 
-/** Open CMS without keys only on non-production local/dev. */
-export function allowDevOpenCms(): boolean {
-  if (opsAuthConfigured()) return false;
-  if (process.env.NODE_ENV === "production") return false;
-  if (process.env.VERCEL_ENV === "production") return false;
-  return true;
-}
-
 export function resolveRoleFromKey(provided: string | undefined): StaffRoleName | null {
   if (!provided) return null;
   for (const [role, key] of parseStaffKeyMap()) {
@@ -82,28 +73,21 @@ export function cmsRoleLabel(role: StaffRoleName): string {
 
 export type CmsActor = {
   role: StaffRoleName;
-  via: "staff_key" | "dev_open";
+  via: "staff_key";
   capabilities: CmsCapability[];
 };
 
 export function resolveCmsActor(req: Request): CmsActor | null {
+  if (!opsAuthConfigured()) return null;
   const key =
     req.headers.get("x-ops-key")?.trim() ||
     req.headers.get("x-cms-key")?.trim() ||
     undefined;
-  let role = resolveRoleFromKey(key);
-  let via: CmsActor["via"] = "staff_key";
-  if (!role) {
-    if (allowDevOpenCms()) {
-      role = "ADMIN";
-      via = "dev_open";
-    } else {
-      return null;
-    }
-  }
+  const role = resolveRoleFromKey(key);
+  if (!role) return null;
   return {
     role,
-    via,
+    via: "staff_key",
     capabilities: [...capabilitiesFor(role)],
   };
 }
@@ -115,10 +99,17 @@ export function requireCmsCapability(
   const actor = resolveCmsActor(req);
   if (!actor) {
     return {
-      error: new Response(JSON.stringify({ error: "CMS staff key required" }), {
-        status: 401,
-        headers: { "content-type": "application/json" },
-      }),
+      error: new Response(
+        JSON.stringify({
+          error: opsAuthConfigured()
+            ? "CMS staff key required"
+            : "CMS ops keys not configured (set OPS_API_KEY or OPS_STAFF_KEYS)",
+        }),
+        {
+          status: 401,
+          headers: { "content-type": "application/json" },
+        },
+      ),
     };
   }
   if (!capabilitiesFor(actor.role).has(need)) {

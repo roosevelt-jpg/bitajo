@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
+import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
 import { RateCalculator } from "./RateCalculator";
@@ -64,7 +65,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 {d.primaryCta ? (
                   <Link
                     className="btn btn-lime"
-                    href={(d.primaryCta as { href: string }).href}
+                    href={safeCmsHref((d.primaryCta as { href: string }).href)}
                     style={{ minHeight: 54, paddingInline: 28, fontSize: 16 }}
                   >
                     {(d.primaryCta as { label: string }).label}
@@ -73,7 +74,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 {d.secondaryCta ? (
                   <Link
                     className="btn"
-                    href={(d.secondaryCta as { href: string }).href}
+                    href={safeCmsHref((d.secondaryCta as { href: string }).href)}
                     style={{
                       color: "#fff",
                       borderColor: "rgb(255 255 255 / .35)",
@@ -209,7 +210,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
             <div className="row between" style={{ alignItems: "flex-end" }}>
               {d.heading ? <h2 style={{ maxWidth: "16ch" }}>{String(d.heading)}</h2> : <span />}
               {d.linkLabel && d.linkHref ? (
-                <Link className="btn btn-ghost" href={String(d.linkHref)}>
+                <Link className="btn btn-ghost" href={safeCmsHref(d.linkHref)}>
                   {String(d.linkLabel)}
                 </Link>
               ) : null}
@@ -270,7 +271,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               ))}
             </ol>
             {d.ctaLabel && d.ctaHref ? (
-              <Link className="btn btn-primary" href={String(d.ctaHref)} style={{ marginTop: 32 }}>
+              <Link className="btn btn-primary" href={safeCmsHref(d.ctaHref)} style={{ marginTop: 32 }}>
                 {String(d.ctaLabel)}
               </Link>
             ) : null}
@@ -352,7 +353,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 <Link
                   key={c.href + c.label}
                   className={i === 0 ? "btn btn-primary" : "btn"}
-                  href={c.href}
+                  href={safeCmsHref(c.href)}
                   style={
                     i > 0 && bg === "lime"
                       ? { borderColor: "rgb(0 0 0 / .2)" }
@@ -447,7 +448,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                     <Link
                       key={c.href + c.label}
                       className={i === 0 ? (bg === "ink" ? "btn btn-lime" : "btn btn-primary") : "btn"}
-                      href={c.href}
+                      href={safeCmsHref(c.href)}
                       style={
                         i > 0 && bg === "ink"
                           ? { color: "#fff", borderColor: "#2a2f45" }
@@ -489,7 +490,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               {d.body ? (
                 <p className="muted" style={{ marginTop: 12 }}>
                   {String(d.body)}{" "}
-                  {d.helpHref ? <Link href={String(d.helpHref)}>help centre</Link> : null}
+                  {d.helpHref ? <Link href={safeCmsHref(d.helpHref)}>help centre</Link> : null}
                 </p>
               ) : null}
               <p className="small muted" style={{ marginTop: 16 }}>
@@ -524,7 +525,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               </div>
             ) : null}
             {d.ctaLabel && d.ctaHref ? (
-              <Link className="btn btn-primary" href={String(d.ctaHref)} style={{ marginTop: 24 }}>
+              <Link className="btn btn-primary" href={safeCmsHref(d.ctaHref)} style={{ marginTop: 24 }}>
                 {String(d.ctaLabel)}
               </Link>
             ) : null}
@@ -657,7 +658,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                           0.0%
                         </td>
                         <td className="n">
-                          <Link className="btn btn-sm btn-ghost" href={String(d.ctaHref ?? "/signup")}>
+                          <Link className="btn btn-sm btn-ghost" href={safeCmsHref(d.ctaHref ?? "/signup")}>
                             {String(d.ctaLabel ?? "Trade")}
                           </Link>
                         </td>

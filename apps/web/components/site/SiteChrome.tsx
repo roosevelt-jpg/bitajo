@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { Icon, Logo } from "@/components/ui/Icon";
+import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsGlobals } from "@/lib/cms/types";
 
 export function SiteHeader({ globals }: { globals: CmsGlobals }) {
@@ -17,7 +18,7 @@ export function SiteHeader({ globals }: { globals: CmsGlobals }) {
     <>
       {showAnnouncement && announcement ? (
         <div className="announce">
-          <Link href={announcement.href} style={{ color: "inherit", textDecoration: "none" }}>
+          <Link href={safeCmsHref(announcement.href)} style={{ color: "inherit", textDecoration: "none" }}>
             {announcement.text}
           </Link>
         </div>
@@ -27,19 +28,23 @@ export function SiteHeader({ globals }: { globals: CmsGlobals }) {
           <Logo />
           <nav className={open ? "open" : undefined} aria-label="Primary">
             {header.links.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
+              <Link key={l.href} href={safeCmsHref(l.href)} onClick={() => setOpen(false)}>
                 {l.label}
               </Link>
             ))}
-            <Link className="mobile-only-link" href={header.loginHref} onClick={() => setOpen(false)}>
+            <Link
+              className="mobile-only-link"
+              href={safeCmsHref(header.loginHref)}
+              onClick={() => setOpen(false)}
+            >
               {header.loginLabel}
             </Link>
           </nav>
           <ThemeToggle />
-          <Link className="btn btn-ghost hide-m" href={header.loginHref}>
+          <Link className="btn btn-ghost hide-m" href={safeCmsHref(header.loginHref)}>
             {header.loginLabel}
           </Link>
-          <Link className="btn btn-primary hide-m" href={header.ctaHref}>
+          <Link className="btn btn-primary hide-m" href={safeCmsHref(header.ctaHref)}>
             {header.ctaLabel}
           </Link>
           <button
@@ -67,21 +72,25 @@ export function SiteCtaBand({ globals }: { globals: CmsGlobals }) {
           <p style={{ opacity: 0.85, marginTop: 8 }}>{ctaBand.body}</p>
         </div>
         <div className="row" style={{ flexWrap: "wrap", gap: 10 }}>
-          <a className="storebtn" href={globals.contact.appStoreUrl || "/signup"}>
+          <a className="storebtn" href={safeCmsHref(globals.contact.appStoreUrl || "/signup")}>
             <Icon name="phone" className="i lg" />
             <span>
               <small>Download on the</small>
               <b>App Store</b>
             </span>
           </a>
-          <a className="storebtn" href={globals.contact.playStoreUrl || "/signup"}>
+          <a className="storebtn" href={safeCmsHref(globals.contact.playStoreUrl || "/signup")}>
             <Icon name="download" className="i lg" />
             <span>
               <small>Get it on</small>
               <b>Google Play</b>
             </span>
           </a>
-          <Link className="btn btn-lime" href={ctaBand.primaryCta.href} style={{ minHeight: 52 }}>
+          <Link
+            className="btn btn-lime"
+            href={safeCmsHref(ctaBand.primaryCta.href)}
+            style={{ minHeight: 52 }}
+          >
             {ctaBand.primaryCta.label}
           </Link>
         </div>
@@ -106,7 +115,7 @@ export function SiteFooter({ globals }: { globals: CmsGlobals }) {
               <ul>
                 {col.links.map((l) => (
                   <li key={l.href + l.label}>
-                    <Link href={l.href}>{l.label}</Link>
+                    <Link href={safeCmsHref(l.href)}>{l.label}</Link>
                   </li>
                 ))}
               </ul>
