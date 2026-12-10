@@ -77,7 +77,7 @@ export const HOME_PAGE: CmsPage = {
         heading: "Know exactly what lands in your account.",
         body: "Rates update every 30 seconds and include our fee. What you see is what you get, with no surprise deductions at payout.",
         fromAssets: ["USDT", "USDC", "BTC", "ETH", "SOL", "USD"],
-        toCurrencies: ["GHS", "NGN", "KES", "USD"],
+        toCurrencies: ["USD"],
         defaultAmount: "500",
         ctaLabel: "Lock this rate and start",
         ctaHref: "/signup",

@@ -51,15 +51,24 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
 
   function patchCorridor(idx: number, patch: Partial<Corridor>) {
     setConfig((c) => {
-      const corridors = c.corridors.map((row, i) =>
-        i === idx
-          ? {
-              ...row,
-              ...patch,
-              code: patch.code != null ? String(patch.code).toUpperCase() : row.code,
-            }
-          : row,
-      );
+      const corridors = c.corridors.map((row, i) => {
+        if (i !== idx) return row;
+        const nextCode =
+          patch.code != null ? String(patch.code).toUpperCase() : row.code;
+        const nextVs =
+          patch.coingeckoVs != null
+            ? String(patch.coingeckoVs).toLowerCase()
+            : patch.code != null &&
+                (!row.coingeckoVs || row.coingeckoVs === row.code.toLowerCase())
+              ? String(patch.code).toLowerCase()
+              : row.coingeckoVs;
+        return {
+          ...row,
+          ...patch,
+          code: nextCode,
+          coingeckoVs: nextVs,
+        };
+      });
       return { ...c, corridors };
     });
   }
@@ -334,7 +343,7 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
           </thead>
           <tbody>
             {(config.corridors ?? []).map((row, idx) => (
-              <tr key={`${row.code}-${idx}`}>
+              <tr key={`corridor-row-${idx}`}>
                 <td>
                   <input
                     className="switch"

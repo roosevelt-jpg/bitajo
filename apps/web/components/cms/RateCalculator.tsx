@@ -8,6 +8,7 @@ import {
   assetSellFiat,
   assetUsd,
   displayConfig,
+  enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -31,12 +32,18 @@ export function RateCalculator({
   const rates = useMarketingRates();
   const display = displayConfig(rates);
   const fromList = fromAssets?.length ? fromAssets : display.calculatorFromAssets;
-  const toList =
-    toCurrencies?.length
-      ? toCurrencies
-      : display.calculatorToCurrencies?.length
-        ? display.calculatorToCurrencies
-        : [display.defaultQuote, ...(display.calculatorExtraTo ?? ["USD"])];
+  const liveCorridors = enabledCorridorCodes(rates);
+  const toList = [
+    ...new Set(
+      [
+        ...liveCorridors,
+        ...(toCurrencies ?? []),
+        ...(display.calculatorToCurrencies ?? []),
+        ...(display.calculatorExtraTo ?? ["USD"]),
+        display.defaultQuote,
+      ].filter((c) => /^[A-Za-z]{2,8}$/.test(c)),
+    ),
+  ];
   const amountDefault = defaultAmount ?? display.calculatorDefaultAmount;
 
   const [amount, setAmount] = useState(amountDefault);

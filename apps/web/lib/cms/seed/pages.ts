@@ -161,7 +161,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
     "rates",
     "Rates",
     "BITAJO rates — today's buy and sell prices",
-    "Buy and sell prices in Cedis and Naira, updated every 30 seconds.",
+    "Buy and sell prices across your corridors, updated every 30 seconds.",
     [
       {
         key: "rates.header",
@@ -171,7 +171,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         data: {
           background: "surface",
           heading: "Today's rates",
-          body: "Buy and sell prices in Cedis (GHS) and Naira (NGN), updated every 30 seconds. Our fee is included in the rate.",
+          body: "Buy and sell prices across active corridors, updated every 30 seconds. Our fee is included in the rate.",
         },
       },
       {
@@ -188,10 +188,10 @@ export const SEED_PAGES: Record<string, CmsPage> = {
             heading: "Convert",
             defaultAmount: "500",
             fromAssets: ["USDT", "USDC", "BTC", "ETH", "SOL", "BNB", "TRX", "USD"],
-            toCurrencies: ["GHS", "NGN", "KES", "USD"],
+            toCurrencies: ["USD"],
             ctaLabel: "Start trading",
             ctaHref: "/signup",
-            note: "Switch between Cedis and Naira. Live mid-market rates refresh automatically; spreads apply when you trade.",
+            note: "Switch corridors anytime. Live mid-market rates refresh automatically; spreads apply when you trade.",
           },
         },
       },

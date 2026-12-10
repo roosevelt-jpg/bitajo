@@ -72,11 +72,14 @@ export function LiveRatesTable({
   const activeFiat = corridors.includes(fiat) ? fiat : initialFiat;
 
   const calcTo = useMemo(() => {
-    const extras = calculator?.toCurrencies?.length
-      ? calculator.toCurrencies
-      : [...corridors, ...(display.calculatorExtraTo ?? ["USD"])];
-    const rest = extras.filter((c) => c !== activeFiat);
-    return [activeFiat, ...rest];
+    // Always include live enabled corridors; CMS seed lists may lag new countries.
+    const seedExtras = calculator?.toCurrencies ?? display.calculatorExtraTo ?? ["USD"];
+    const merged = [
+      activeFiat,
+      ...corridors.filter((c) => c !== activeFiat),
+      ...seedExtras.filter((c) => c !== activeFiat && !corridors.includes(c)),
+    ];
+    return [...new Set(merged.filter((c) => /^[A-Za-z]{2,8}$/.test(c)))];
   }, [activeFiat, calculator?.toCurrencies, corridors, display.calculatorExtraTo]);
 
   const corridorMeta = rates.corridors?.find((c) => c.code === activeFiat);
@@ -85,7 +88,7 @@ export function LiveRatesTable({
     <>
       <div className="row between" style={{ marginBottom: 12 }}>
         <p className="muted small" style={{ margin: 0 }}>
-          Switch corridors anytime from Admin → Pricing &amp; FX
+          Switch corridors anytime from Admin → Pricing &amp; corridors
         </p>
         {corridors.length > 1 ? (
           <div className="seg" role="group" aria-label="Quote corridor">
