@@ -1029,6 +1029,121 @@ export const api = {
       },
     ),
 
+  opsTransactions: (query?: { q?: string; product?: string; status?: string }) => {
+    const params = new URLSearchParams();
+    if (query?.q) params.set("q", query.q);
+    if (query?.product) params.set("product", query.product);
+    if (query?.status) params.set("status", query.status);
+    const qs = params.toString();
+    return request<{
+      items: Array<{
+        id: string;
+        type: string;
+        user: string;
+        assetCode: string;
+        amountMinor: string;
+        feeMinor: string;
+        status: string;
+        createdAt: string;
+      }>;
+    }>(`/ops/transactions${qs ? `?${qs}` : ""}`);
+  },
+
+  opsWithdrawals: () =>
+    request<{
+      items: Array<{
+        id: string;
+        kind: "payout" | "crypto";
+        user: string;
+        phone: string;
+        assetCode: string;
+        amountMinor: string;
+        destination: string;
+        reasonHeld: string;
+        risk: string;
+        createdAt: string;
+      }>;
+    }>("/ops/withdrawals"),
+
+  opsWithdrawalReview: (
+    id: string,
+    input: { kind: "payout" | "crypto"; decision: "APPROVE" | "REJECT" },
+  ) =>
+    request<{ kind: string; id: string; status: string }>(
+      `/ops/withdrawals/${id}/review`,
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
+
+  opsTreasury: () =>
+    request<{
+      wallets: Array<{
+        assetCode: string;
+        network: string;
+        hotMinor: string;
+        coldMinor: string;
+        targetHotMinor: string;
+        liabilitiesMinor: string;
+        hotVsTarget: string;
+      }>;
+      proofOfReservesPct: number;
+      note: string;
+    }>("/ops/treasury"),
+
+  opsTickets: (status?: string) => {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+    return request<{
+      items: Array<{
+        id: string;
+        subject: string;
+        status: string;
+        countryCode: string;
+        email: string;
+        phone: string;
+        createdAt: string;
+        ageMinutes: number;
+      }>;
+    }>(`/ops/tickets${qs}`);
+  },
+
+  opsRates: () =>
+    request<{
+      quotes: Array<{
+        id: string;
+        pair: string;
+        side: string;
+        fromAsset: string;
+        toAsset: string;
+        fromAmountMinor: string;
+        toAmountMinor: string;
+        rateScaled: string;
+        feeMinor: string;
+        expiresAt: string;
+        createdAt: string;
+      }>;
+      sample: { USD_NGN: number; BTC_USD: number; USDT_USD: number };
+      note: string;
+    }>("/ops/rates"),
+
+  opsStaff: () =>
+    request<{
+      items: Array<{
+        id: string;
+        email: string;
+        phone: string;
+        staffRole: string | null;
+        updatedAt: string;
+      }>;
+      matrix: Array<{
+        permission: string;
+        VIEWER: boolean;
+        ANALYST: boolean;
+        ADMIN: boolean;
+      }>;
+    }>("/ops/staff"),
+
   travelRuleEvaluate: (input: {
     transferId: string;
     assetCode: "BTC" | "USDT" | "USDC";

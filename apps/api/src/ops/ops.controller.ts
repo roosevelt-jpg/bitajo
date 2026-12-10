@@ -40,6 +40,14 @@ class KycReviewDto {
   note?: string;
 }
 
+class WithdrawalReviewDto {
+  @IsIn(["payout", "crypto"])
+  kind!: "payout" | "crypto";
+
+  @IsIn(["APPROVE", "REJECT"])
+  decision!: "APPROVE" | "REJECT";
+}
+
 @UseGuards(OpsAuthGuard)
 @Controller("ops")
 export class OpsController {
@@ -161,5 +169,71 @@ export class OpsController {
       note: body.note,
       reviewerId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
     });
+  }
+
+  @Get("transactions")
+  @RequireOpsRoles("VIEWER")
+  transactions(
+    @Query("q") q?: string,
+    @Query("product") product?: string,
+    @Query("status") status?: string,
+    @Query("limit") limit?: string,
+  ) {
+    return this.ops.listTransactions({
+      q,
+      product,
+      status,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get("withdrawals")
+  @RequireOpsRoles("VIEWER")
+  withdrawals(@Query("limit") limit?: string) {
+    return this.ops.listWithdrawals({
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Post("withdrawals/:id/review")
+  @RequireOpsRoles("ANALYST")
+  withdrawalReview(
+    @Param("id") id: string,
+    @Body() body: WithdrawalReviewDto,
+    @Req() req: { user?: OpsRequestUser },
+  ) {
+    return this.ops.reviewWithdrawal({
+      id,
+      kind: body.kind,
+      decision: body.decision,
+      reviewerId: req.user?.userId ?? `ops:${req.user?.opsRole ?? "unknown"}`,
+    });
+  }
+
+  @Get("treasury")
+  @RequireOpsRoles("VIEWER")
+  treasury() {
+    return this.ops.treasury();
+  }
+
+  @Get("tickets")
+  @RequireOpsRoles("VIEWER")
+  tickets(@Query("status") status?: string, @Query("limit") limit?: string) {
+    return this.ops.listTickets({
+      status,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get("rates")
+  @RequireOpsRoles("VIEWER")
+  rates() {
+    return this.ops.ratesSnapshot();
+  }
+
+  @Get("staff")
+  @RequireOpsRoles("VIEWER")
+  staff() {
+    return this.ops.listStaff();
   }
 }

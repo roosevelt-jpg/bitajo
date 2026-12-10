@@ -6,19 +6,25 @@ export const metadata = { title: "Admin ops" };
 const SECTIONS = [
   { href: "/admin/ops/users", title: "Users", body: "Search accounts, wallets, and recent KYC cases." },
   { href: "/admin/ops/kyc", title: "KYC reviews", body: "Staff approve/reject queue (ops-gated)." },
-  { href: "/admin/ops/audit", title: "Audit log", body: "Staff actions from the ops API." },
+  { href: "/admin/ops/transactions", title: "Transactions", body: "Deposits, payouts, transfers, crypto, gifts, bills." },
+  { href: "/admin/ops/withdrawals", title: "Withdrawals", body: "Approve or reject pending payouts and crypto outs." },
+  { href: "/admin/ops/treasury", title: "Treasury", body: "Hot/cold stub balances and proof-of-reserves." },
+  { href: "/admin/ops/rates", title: "Rates", body: "Sample bases plus open convert quotes." },
+  { href: "/admin/ops/tickets", title: "Tickets", body: "Support inbox from the app." },
+  { href: "/admin/ops/staff", title: "Staff", body: "Role assignments and permission matrix." },
   { href: "/admin/ops/fraud", title: "Gift card queue", body: "Manual review for sell-side gift cards." },
   { href: "/admin/ops/compliance", title: "Compliance", body: "Screening hits and clear actions." },
+  { href: "/admin/ops/audit", title: "Audit log", body: "Staff actions from the ops API." },
   { href: "/admin/ops/flags", title: "Feature flags", body: "Toggle corridor and product flags." },
   { href: "/ops", title: "Live ops console", body: "Full interactive console in the app shell." },
   { href: "/admin/content", title: "CMS pages", body: "Marketing drafts, publish, revisions." },
 ];
 
 const ROADMAP = [
-  "Transactions + withdrawals",
-  "Cards / bills admin",
-  "Rates + treasury",
-  "Tickets / promotions / reports / staff matrix",
+  "Cards / bills admin routing",
+  "Promotions / broadcasts / reports",
+  "Rates spread editor + publish",
+  "Ticket reply macros",
 ];
 
 export default function AdminOpsHub() {
