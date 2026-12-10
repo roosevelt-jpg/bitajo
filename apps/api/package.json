@@ -9,8 +9,8 @@
     "start:prod": "node -r ./dist/instrumentation.js dist/main.js",
     "lint": "tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test 'test/*.spec.ts'",
-    "test:watch": "tsx --test --watch 'test/*.spec.ts'"
+    "test": "node ./scripts/run-tests.mjs",
+    "test:watch": "tsx --test --watch test/*.spec.ts"
   },
   "dependencies": {
     "@bitajo/db": "workspace:*",
