@@ -36,7 +36,8 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
   "auth.goals.submit": { value: "Continue" },
   "auth.welcome.title": { value: "You're all set" },
   "auth.welcome.lead": {
-    value: "Fund your wallet to make your first trade. Invite a friend and you both earn $5 after their first trade.",
+    value:
+      "Fund your wallet to make your first trade. Invite a friend and you both earn $5 after their first trade.",
   },
   "auth.welcome.cta": { value: "Go to dashboard" },
   "auth.forgot.title": { value: "Reset your password" },
@@ -68,15 +69,39 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
   },
 };
 
+declare global {
+  // eslint-disable-next-line no-var
+  var __BITAJO_UI_STRINGS__: Record<string, string> | undefined;
+}
+
+function activeOverrides(): Record<string, string> {
+  return globalThis.__BITAJO_UI_STRINGS__ ?? {};
+}
+
+/** Inject overrides for SSR + client hydrate (called from root layout). */
+export function setUiStringOverrides(overrides: Record<string, string>) {
+  globalThis.__BITAJO_UI_STRINGS__ = overrides;
+}
+
 /** CMS UiString helper — falls back to defaultValue. */
 export function t(key: string, fallback?: string): string {
+  const override = activeOverrides()[key];
+  if (override != null && override !== "") return override;
   return STRINGS[key]?.value ?? fallback ?? key;
 }
 
-export function listUiStrings() {
+export function listUiStrings(overrides = activeOverrides()) {
   return Object.entries(STRINGS).map(([key, meta]) => ({
     key,
-    value: meta.value,
+    value: overrides[key] ?? meta.value,
+    defaultValue: meta.value,
     description: meta.description,
+    overridden: Boolean(overrides[key] && overrides[key] !== meta.value),
   }));
+}
+
+export function getUiStringDefaults(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, meta] of Object.entries(STRINGS)) out[key] = meta.value;
+  return out;
 }

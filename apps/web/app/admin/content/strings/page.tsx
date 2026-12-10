@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { listUiStrings } from "@/lib/cms/ui-strings";
+import { StringsEditor } from "./StringsEditor";
 
 export const metadata = { title: "UI strings" };
 
 export default function AdminUiStringsPage() {
-  const rows = listUiStrings();
   return (
     <div className="cms-admin">
       <aside className="side">
@@ -23,37 +22,7 @@ export default function AdminUiStringsPage() {
         <Link href="/">View site</Link>
       </aside>
       <div className="body">
-        <div className="pagettl">
-          <div>
-            <h1>UI strings</h1>
-            <p>
-              Auth, KYC and app copy served by <code>t()</code>. Seed values shown; Prisma{" "}
-              <code>UiString</code> is ready for DB-backed edits.
-            </p>
-          </div>
-        </div>
-        <div className="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Key</th>
-                <th>Value</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.key}>
-                  <td>
-                    <code>{r.key}</code>
-                  </td>
-                  <td>{r.value}</td>
-                  <td className="muted">{r.description ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <StringsEditor />
       </div>
     </div>
   );

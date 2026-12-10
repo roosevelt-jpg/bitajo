@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { readStringOverrides } from "@/lib/cms/strings-store";
+import { setUiStringOverrides } from "@/lib/cms/ui-strings";
 import "./bitajo.css";
 import "./globals.css";
 
@@ -32,6 +34,10 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const overrides = readStringOverrides();
+  setUiStringOverrides(overrides);
+  const bootstrap = JSON.stringify(overrides).replace(/</g, "\\u003c");
+
   return (
     <html lang="en" data-theme="light">
       <head>
@@ -40,6 +46,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
           rel="stylesheet"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `globalThis.__BITAJO_UI_STRINGS__=${bootstrap};`,
+          }}
         />
       </head>
       <body>

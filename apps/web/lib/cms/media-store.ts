@@ -1,0 +1,371 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+
+export type MediaVersion = {
+  id: string;
+  url: string;
+  createdAt: string;
+  createdById: string;
+};
+
+export type MediaAsset = {
+  key: string;
+  url: string;
+  defaultUrl: string;
+  mime: string;
+  width: number | null;
+  height: number | null;
+  sizeBytes: number;
+  alt: string;
+  folder: string;
+  tags: string[];
+  isSeeded: boolean;
+  usage: string[];
+  versions: MediaVersion[];
+  updatedAt: string;
+};
+
+type MediaFile = { assets: Record<string, MediaAsset> };
+
+const DATA_DIR = path.join(process.cwd(), ".data", "cms");
+const STORE_PATH = path.join(DATA_DIR, "media.json");
+const UPLOAD_DIR = path.join(process.cwd(), "public", "cms-uploads");
+const SEED_DIR = path.join(process.cwd(), "public", "cms-media", "seed");
+
+const SEED_DEFS: Array<{
+  key: string;
+  folder: string;
+  alt: string;
+  tags: string[];
+  usage: string[];
+  color: string;
+  label: string;
+}> = [
+  {
+    key: "home.hero.phone",
+    folder: "marketing",
+    alt: "BITAJO app on a phone",
+    tags: ["hero", "marketing"],
+    usage: ["Home › Hero"],
+    color: "#2433ff",
+    label: "phone",
+  },
+  {
+    key: "card.hero.visual",
+    folder: "cards",
+    alt: "BITAJO virtual Visa card in cobalt",
+    tags: ["card", "hero"],
+    usage: ["Card › Hero", "Home › Card spotlight"],
+    color: "#2433ff",
+    label: "card",
+  },
+  {
+    key: "card.visual.cobalt",
+    folder: "cards",
+    alt: "Cobalt virtual card",
+    tags: ["card"],
+    usage: ["Card designs"],
+    color: "#2433ff",
+    label: "cobalt",
+  },
+  {
+    key: "coin.btc",
+    folder: "coins",
+    alt: "Bitcoin",
+    tags: ["coin", "btc"],
+    usage: ["Rates", "Assets"],
+    color: "#f7931a",
+    label: "BTC",
+  },
+  {
+    key: "coin.usdt",
+    folder: "coins",
+    alt: "Tether USDT",
+    tags: ["coin", "usdt"],
+    usage: ["Rates", "Assets"],
+    color: "#26a17b",
+    label: "USDT",
+  },
+  {
+    key: "coin.eth",
+    folder: "coins",
+    alt: "Ethereum",
+    tags: ["coin", "eth"],
+    usage: ["Rates"],
+    color: "#627eea",
+    label: "ETH",
+  },
+  {
+    key: "giftcard.amazon",
+    folder: "giftcards",
+    alt: "Amazon gift card placeholder",
+    tags: ["giftcard"],
+    usage: ["Gift cards"],
+    color: "#ff9900",
+    label: "amazon",
+  },
+  {
+    key: "giftcard.apple",
+    folder: "giftcards",
+    alt: "Apple gift card placeholder",
+    tags: ["giftcard"],
+    usage: ["Gift cards"],
+    color: "#111111",
+    label: "apple",
+  },
+  {
+    key: "auth.side.panel",
+    folder: "auth",
+    alt: "Auth side panel visual",
+    tags: ["auth"],
+    usage: ["Login", "Sign up"],
+    color: "#0b0d17",
+    label: "auth",
+  },
+];
+
+function svgFor(label: string, color: string) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <rect width="1600" height="1000" fill="${color}"/>
+  <text x="800" y="520" text-anchor="middle" fill="#ffffff" font-family="Manrope,Arial,sans-serif" font-size="72" font-weight="800">${label}</text>
+</svg>`;
+}
+
+function ensureSeedFiles() {
+  mkdirSync(SEED_DIR, { recursive: true });
+  for (const def of SEED_DEFS) {
+    const file = path.join(SEED_DIR, `${def.key.replace(/\./g, "_")}.svg`);
+    if (!existsSync(file)) {
+      writeFileSync(file, svgFor(def.label, def.color), "utf8");
+    }
+  }
+}
+
+function seedAssets(): Record<string, MediaAsset> {
+  ensureSeedFiles();
+  const now = new Date().toISOString();
+  const out: Record<string, MediaAsset> = {};
+  for (const def of SEED_DEFS) {
+    const url = `/cms-media/seed/${def.key.replace(/\./g, "_")}.svg`;
+    out[def.key] = {
+      key: def.key,
+      url,
+      defaultUrl: url,
+      mime: "image/svg+xml",
+      width: 1600,
+      height: 1000,
+      sizeBytes: 0,
+      alt: def.alt,
+      folder: def.folder,
+      tags: def.tags,
+      isSeeded: true,
+      usage: def.usage,
+      versions: [],
+      updatedAt: now,
+    };
+  }
+  return out;
+}
+
+function empty(): MediaFile {
+  return { assets: seedAssets() };
+}
+
+export function readMediaStore(): MediaFile {
+  try {
+    ensureSeedFiles();
+    if (!existsSync(STORE_PATH)) return empty();
+    const parsed = JSON.parse(readFileSync(STORE_PATH, "utf8")) as MediaFile;
+    const seeded = seedAssets();
+    const assets = { ...seeded, ...(parsed.assets ?? {}) };
+    // Keep seed defaults if missing fields
+    for (const [key, seed] of Object.entries(seeded)) {
+      if (!parsed.assets?.[key]) assets[key] = seed;
+      else {
+        assets[key] = {
+          ...seed,
+          ...parsed.assets[key],
+          defaultUrl: seed.defaultUrl,
+          isSeeded: true,
+        };
+      }
+    }
+    return { assets };
+  } catch {
+    return empty();
+  }
+}
+
+function writeMediaStore(store: MediaFile) {
+  mkdirSync(DATA_DIR, { recursive: true });
+  writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+}
+
+export function listMediaAssets(filter?: {
+  q?: string;
+  folder?: string;
+  seeded?: "seeded" | "uploaded" | "all";
+}): MediaAsset[] {
+  const items = Object.values(readMediaStore().assets);
+  return items
+    .filter((a) => {
+      if (filter?.folder && a.folder !== filter.folder) return false;
+      if (filter?.seeded === "seeded" && !a.isSeeded) return false;
+      if (filter?.seeded === "uploaded" && a.isSeeded && a.url === a.defaultUrl) return false;
+      if (filter?.q) {
+        const q = filter.q.toLowerCase();
+        const hay = `${a.key} ${a.alt} ${a.tags.join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
+
+export function getMediaAsset(key: string): MediaAsset | null {
+  return readMediaStore().assets[key] ?? null;
+}
+
+export function updateMediaMeta(
+  key: string,
+  patch: { alt?: string; tags?: string[] },
+): MediaAsset | null {
+  const store = readMediaStore();
+  const asset = store.assets[key];
+  if (!asset) return null;
+  store.assets[key] = {
+    ...asset,
+    alt: patch.alt ?? asset.alt,
+    tags: patch.tags ?? asset.tags,
+    updatedAt: new Date().toISOString(),
+  };
+  writeMediaStore(store);
+  return store.assets[key];
+}
+
+export function replaceMediaAsset(input: {
+  key: string;
+  buffer: Buffer;
+  mime: string;
+  filename: string;
+  alt?: string;
+  actorId?: string;
+}): MediaAsset {
+  const store = readMediaStore();
+  const existing = store.assets[input.key] ?? {
+    key: input.key,
+    url: "",
+    defaultUrl: "",
+    mime: input.mime,
+    width: null,
+    height: null,
+    sizeBytes: 0,
+    alt: input.alt ?? input.key,
+    folder: "uploads",
+    tags: [],
+    isSeeded: false,
+    usage: [],
+    versions: [],
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (input.buffer.byteLength > 10 * 1024 * 1024) {
+    throw new Error("File too large (max 10 MB)");
+  }
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+  if (!allowed.includes(input.mime)) {
+    throw new Error("Unsupported type — use JPG, PNG, WebP or SVG");
+  }
+
+  mkdirSync(UPLOAD_DIR, { recursive: true });
+  const ext =
+    input.mime === "image/svg+xml"
+      ? "svg"
+      : input.mime === "image/png"
+        ? "png"
+        : input.mime === "image/webp"
+          ? "webp"
+          : "jpg";
+  const versionId = `mv_${randomBytes(6).toString("hex")}`;
+  const rel = `/cms-uploads/${input.key.replace(/\./g, "_")}_${versionId}.${ext}`;
+  const abs = path.join(process.cwd(), "public", rel.replace(/^\//, ""));
+  mkdirSync(path.dirname(abs), { recursive: true });
+
+  let body = input.buffer;
+  if (input.mime === "image/svg+xml") {
+    // Basic sanitise: strip script tags
+    const text = body.toString("utf8").replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
+    body = Buffer.from(text, "utf8");
+  }
+  writeFileSync(abs, body);
+
+  const versions = [...existing.versions];
+  if (existing.url && existing.url !== existing.defaultUrl) {
+    versions.unshift({
+      id: `mv_${randomBytes(4).toString("hex")}`,
+      url: existing.url,
+      createdAt: existing.updatedAt,
+      createdById: input.actorId ?? "cms-editor",
+    });
+  }
+
+  const next: MediaAsset = {
+    ...existing,
+    url: rel,
+    mime: input.mime,
+    sizeBytes: body.byteLength,
+    alt: input.alt ?? existing.alt,
+    defaultUrl: existing.defaultUrl || rel,
+    isSeeded: existing.isSeeded || Boolean(existing.defaultUrl),
+    versions: versions.slice(0, 20),
+    updatedAt: new Date().toISOString(),
+  };
+  // First upload of non-seeded: defaultUrl locks to first file
+  if (!existing.defaultUrl) next.defaultUrl = rel;
+
+  store.assets[input.key] = next;
+  writeMediaStore(store);
+  return next;
+}
+
+export function resetMediaAsset(key: string): MediaAsset | null {
+  const store = readMediaStore();
+  const asset = store.assets[key];
+  if (!asset) return null;
+  if (!asset.defaultUrl) throw new Error("No default to restore");
+  if (asset.url !== asset.defaultUrl) {
+    asset.versions.unshift({
+      id: `mv_${randomBytes(4).toString("hex")}`,
+      url: asset.url,
+      createdAt: asset.updatedAt,
+      createdById: "cms-editor",
+    });
+  }
+  asset.url = asset.defaultUrl;
+  asset.updatedAt = new Date().toISOString();
+  store.assets[key] = asset;
+  writeMediaStore(store);
+  return asset;
+}
+
+export function restoreMediaVersion(key: string, versionId: string): MediaAsset | null {
+  const store = readMediaStore();
+  const asset = store.assets[key];
+  if (!asset) return null;
+  const ver = asset.versions.find((v) => v.id === versionId);
+  if (!ver) return null;
+  if (asset.url !== ver.url) {
+    asset.versions.unshift({
+      id: `mv_${randomBytes(4).toString("hex")}`,
+      url: asset.url,
+      createdAt: asset.updatedAt,
+      createdById: "cms-editor",
+    });
+  }
+  asset.url = ver.url;
+  asset.updatedAt = new Date().toISOString();
+  store.assets[key] = asset;
+  writeMediaStore(store);
+  return asset;
+}

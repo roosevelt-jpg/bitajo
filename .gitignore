@@ -20,4 +20,5 @@ apps/mobile/secrets/
 apps/mobile/.expo/
 apps/web/.data/
 apps/api/.data/
+apps/web/public/cms-uploads/
 # Keep placeholder google-services.json; replace with real FCM before Play submit
