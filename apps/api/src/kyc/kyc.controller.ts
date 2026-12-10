@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, ForbiddenException, Get, Param, Post } from "@nestjs/common";
 import { IsIn, IsOptional, IsString, MinLength } from "class-validator";
 import { KycService } from "./kyc.service";
 
@@ -74,9 +74,21 @@ export class KycController {
     return this.kyc.runScreening(body);
   }
 
+  /**
+   * CRY-27: public self-approve is closed. End users submit docs; staff approve via
+   * POST /ops/kyc/cases/:caseId/review. Keep route so clients get a clear 403.
+   */
   @Post("decide")
-  decide(@Body() body: CaseActionDto) {
-    return this.kyc.decide(body);
+  decide() {
+    throw new ForbiddenException(
+      "KYC self-approve is disabled. Submit documents, then wait for staff review at /ops/kyc.",
+    );
+  }
+
+  /** User finishes uploads — runs screening and leaves case PENDING / NEEDS_REVIEW. */
+  @Post("submit")
+  submit(@Body() body: CaseActionDto) {
+    return this.kyc.submitForReview(body);
   }
 
   @Get(":userId")

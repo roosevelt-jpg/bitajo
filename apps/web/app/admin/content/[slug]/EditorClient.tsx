@@ -367,6 +367,14 @@ export function EditorClient({
                   ) : null}
                 </div>
               ) : null}
+              <p className="small muted">
+                Image keys: open the{" "}
+                <Link href="/admin/content/media" target="_blank">
+                  media library
+                </Link>{" "}
+                and paste an asset <code>key</code> into JSON (<code>imageId</code> /{" "}
+                <code>assetKey</code>).
+              </p>
               <label className="f">
                 Section JSON
                 <textarea

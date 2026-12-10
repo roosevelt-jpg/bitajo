@@ -94,10 +94,14 @@ function KycInner() {
           });
         }
       }
-      const decided = await api.decideKyc(userId, caseId);
-      setTier(decided.kycTier);
-      setCaseStatus(decided.case.status);
-      setNote(`Approved to ${decided.kycTier}`);
+      const submittedCase = await api.submitKycForReview(userId, caseId);
+      setTier(submittedCase.kycTier);
+      setCaseStatus(submittedCase.case.status);
+      setNote(
+        submittedCase.case.status === "NEEDS_REVIEW"
+          ? "Submitted — screening flagged for staff review."
+          : "Submitted — waiting for staff approval in the ops KYC queue.",
+      );
       await refresh();
       if (onboard) router.push("/onboarding/welcome");
     } catch (err) {
@@ -196,9 +200,9 @@ function KycInner() {
             <button className="btn btn-ghost" type="button" disabled={pending} onClick={() => void start("L2")}>
               Start L2
             </button>
-            {caseId && caseStatus === "PENDING" ? (
+            {caseId && (caseStatus === "PENDING" || caseStatus === "NEEDS_REVIEW") ? (
               <button className="btn btn-lime" type="button" disabled={pending} onClick={() => void uploadAll()}>
-                {pending ? "Submitting…" : "Upload docs + auto-approve"}
+                {pending ? "Submitting…" : "Upload docs + submit for review"}
               </button>
             ) : null}
           </div>
@@ -210,7 +214,8 @@ function KycInner() {
           ) : null}
 
           <p className="note">
-            Mock vendor stores encrypted object keys only — never send IDs over social DMs.
+            Approval is staff-only (ops KYC queue). Document keys are mock storage references —
+            never send IDs over social DMs.
           </p>
         </>
       ) : null}

@@ -332,11 +332,21 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  /** @deprecated CRY-27 — always 403; use submitKycForReview */
   decideKyc: (userId: string, caseId: string) =>
     request<{ case: { status: string }; kycTier: string }>("/kyc/decide", {
       method: "POST",
       body: JSON.stringify({ userId, caseId }),
     }),
+
+  submitKycForReview: (userId: string, caseId: string) =>
+    request<{ case: { status: string }; kycTier: string; submitted: boolean }>(
+      "/kyc/submit",
+      {
+        method: "POST",
+        body: JSON.stringify({ userId, caseId }),
+      },
+    ),
 
   // —— Phase 2 ——
   ensureUsdAccount: (userId: string) =>

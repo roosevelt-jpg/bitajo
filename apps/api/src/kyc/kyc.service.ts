@@ -50,8 +50,57 @@ export class KycService {
     return {
       case: kycCase,
       requiredDocs: this.requiredDocs(user.countryCode, tierTarget),
-      note: "Mock vendor — submit docs + liveness, then /kyc/decide for auto-approve",
+      note: "Submit docs + liveness, then wait for staff review (ops KYC queue).",
     };
+  }
+
+  /** End-user completion — never auto-approves (CRY-27). */
+  async submitForReview(input: { userId: string; caseId: string }) {
+    const kycCase = await this.requireOwnedCase(input.userId, input.caseId);
+    if (kycCase.status === "APPROVED" || kycCase.status === "REJECTED") {
+      return {
+        case: kycCase,
+        kycTier: (await this.prisma.user.findUniqueOrThrow({ where: { id: input.userId } }))
+          .kycTier,
+        submitted: true,
+      };
+    }
+
+    const docs = await this.prisma.kycDocument.findMany({
+      where: { kycCaseId: kycCase.id },
+    });
+    const present = new Set(docs.map((d) => d.docType));
+    const required = this.requiredDocs(kycCase.countryCode, kycCase.tierTarget);
+    const missing = required.filter((d) => !present.has(d));
+    if (missing.length > 0) {
+      throw new BadRequestException(`Missing documents: ${missing.join(", ")}`);
+    }
+
+    const screening = await this.runScreening({
+      userId: input.userId,
+      caseId: input.caseId,
+    });
+
+    const updated = await this.prisma.kycCase.update({
+      where: { id: kycCase.id },
+      data: {
+        status: screening.cleared ? "PENDING" : "NEEDS_REVIEW",
+        decisionNote: screening.cleared
+          ? "Awaiting staff review"
+          : "Screening hit — manual review",
+      },
+    });
+
+    await this.audit.record({
+      actorId: input.userId,
+      action: "kyc.submitted_for_review",
+      entityType: "kyc_case",
+      entityId: kycCase.id,
+      metadata: { status: updated.status, screeningCleared: screening.cleared },
+    });
+
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: input.userId } });
+    return { case: updated, kycTier: user.kycTier, submitted: true };
   }
 
   async submitDocument(input: {
@@ -215,54 +264,14 @@ export class KycService {
     return { hit: updated };
   }
 
-  /** Mock vendor decision — approve when required docs present and screening clear. */
-  async decide(input: { userId: string; caseId: string }) {
-    const kycCase = await this.requireOwnedCase(input.userId, input.caseId);
-    if (kycCase.status === "APPROVED") {
-      return { case: kycCase, kycTier: (await this.prisma.user.findUniqueOrThrow({ where: { id: input.userId } })).kycTier };
-    }
-
-    const screening = await this.runScreening({
-      userId: input.userId,
-      caseId: input.caseId,
-    });
-    if (!screening.cleared) {
-      throw new BadRequestException("Screening hit — cannot auto-approve");
-    }
-
-    const docs = await this.prisma.kycDocument.findMany({
-      where: { kycCaseId: kycCase.id },
-    });
-    const present = new Set(docs.map((d) => d.docType));
-    const required = this.requiredDocs(kycCase.countryCode, kycCase.tierTarget);
-    const missing = required.filter((d) => !present.has(d));
-    if (missing.length > 0) {
-      throw new BadRequestException(`Missing documents: ${missing.join(", ")}`);
-    }
-
-    const updated = await this.prisma.kycCase.update({
-      where: { id: kycCase.id },
-      data: {
-        status: "APPROVED",
-        decidedAt: new Date(),
-        decisionNote: "Mock vendor auto-approve",
-      },
-    });
-
-    const user = await this.prisma.user.update({
-      where: { id: input.userId },
-      data: { kycTier: kycCase.tierTarget },
-    });
-
-    await this.audit.record({
-      actorId: input.userId,
-      action: "kyc.approved",
-      entityType: "kyc_case",
-      entityId: kycCase.id,
-      metadata: { kycTier: user.kycTier },
-    });
-
-    return { case: updated, kycTier: user.kycTier };
+  /**
+   * @deprecated Public self-approve removed (CRY-27). Prefer staffReview via ops.
+   * Kept for internal/tests that still import the method name — throws.
+   */
+  async decide(_input: { userId: string; caseId: string }): Promise<never> {
+    throw new BadRequestException(
+      "KYC self-approve is disabled. Use staff review (/ops/kyc/cases/:id/review).",
+    );
   }
 
   async getStatus(userId: string) {

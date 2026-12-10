@@ -506,6 +506,15 @@ export const mobileApi = {
       body: JSON.stringify({ userId, caseId }),
     }),
 
+  submitKycForReview: (userId: string, caseId: string) =>
+    request<{ case: { status: string }; kycTier: string; submitted: boolean }>(
+      "/kyc/submit",
+      {
+        method: "POST",
+        body: JSON.stringify({ userId, caseId }),
+      },
+    ),
+
   createSupportTicket: (input: { userId: string; subject: string; body: string }) =>
     request<{ ticket: { id: string; status: string } }>("/support/tickets", {
       method: "POST",

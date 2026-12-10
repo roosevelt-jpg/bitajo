@@ -76,11 +76,11 @@ export default function KycScreen() {
           });
         }
       }
-      const decided = await mobileApi.decideKyc(userId, caseId);
-      setMessage(`Approved · tier ${decided.kycTier}`);
+      const submitted = await mobileApi.submitKycForReview(userId, caseId);
+      setMessage(`Submitted · ${submitted.case.status} · tier ${submitted.kycTier}`);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Submit/decide failed");
+      setError(err instanceof Error ? err.message : "Submit failed");
     } finally {
       setBusy(false);
     }
@@ -89,7 +89,7 @@ export default function KycScreen() {
   return (
     <Screen>
       <Title>KYC</Title>
-      <Muted>Mock vendor path — live Smile/Youverify later.</Muted>
+      <Muted>Staff review only — public self-approve disabled (CRY-27).</Muted>
       <Panel>
         <Text style={{ color: colors.sand, fontWeight: "700" }}>Current tier: {tier}</Text>
         <Muted>{caseId ? `Case ${caseId}` : "No open case"}</Muted>
@@ -97,7 +97,7 @@ export default function KycScreen() {
       </Panel>
       <PrimaryButton label="Start L1" busy={busy} onPress={() => void start()} />
       <PrimaryButton
-        label="Submit docs + auto-approve"
+        label="Upload docs + submit for review"
         busy={busy}
         disabled={!caseId}
         onPress={() => void submitAll()}

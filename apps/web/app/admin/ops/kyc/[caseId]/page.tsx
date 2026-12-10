@@ -159,7 +159,7 @@ export default function AdminKycReviewPage() {
               </div>
               <p className="note">
                 Uses <code>/ops/kyc/cases/:id/review</code> (staff). Public{" "}
-                <code>/kyc/decide</code> left unchanged (CRY-27).
+                <code>/kyc/decide</code> returns 403 (CRY-27).
               </p>
             </div>
           </div>
