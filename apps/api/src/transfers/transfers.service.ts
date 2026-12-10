@@ -7,6 +7,7 @@ import type { AssetCode } from "@bitajo/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { LedgerService } from "../ledger/ledger.service";
 import { AuditService } from "../common/audit/audit.service";
+import { NotifyService } from "../common/notify/notify.service";
 import { PinService } from "../auth/pin.service";
 import {
   buildInternalTransferLegs,
@@ -22,6 +23,7 @@ export class TransfersService {
     private readonly prisma: PrismaService,
     private readonly ledger: LedgerService,
     private readonly audit: AuditService,
+    private readonly notify: NotifyService,
     private readonly pin: PinService,
   ) {}
 
@@ -144,6 +146,33 @@ export class TransfersService {
         amountMinor: amountMinor.toString(),
       },
     });
+
+    const when = new Date().toLocaleString();
+    const amountLabel = `${amountMinor.toString()} ${assetCode}`;
+    await Promise.all([
+      this.notify.sendActivity({
+        to: fromUser.email,
+        kind: "transfer",
+        subject: "BITAJO transfer sent",
+        html: this.notify.brandedShell({
+          headline: "Transfer sent",
+          bodyHtml: `<p>You sent <b>${amountLabel}</b>.</p><p><b>When:</b> ${when}</p>`,
+          ctaLabel: "View activity",
+          ctaHref: "https://bitajo.com/home",
+        }),
+      }),
+      this.notify.sendActivity({
+        to: toUser.email,
+        kind: "transfer",
+        subject: "BITAJO transfer received",
+        html: this.notify.brandedShell({
+          headline: "Transfer received",
+          bodyHtml: `<p>You received <b>${amountLabel}</b>.</p><p><b>When:</b> ${when}</p>`,
+          ctaLabel: "View wallet",
+          ctaHref: "https://bitajo.com/home",
+        }),
+      }),
+    ]);
 
     return { transfer: this.serialize(updated), duplicate: false };
   }

@@ -1,10 +1,17 @@
-import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
+import type { Request } from "express";
 import { AuthService } from "./auth.service";
 import { PinService } from "./pin.service";
 import { Public } from "./decorators/public.decorator";
 import { CurrentUser } from "./decorators/current-user.decorator";
+
+function clientIp(req: Request): string | undefined {
+  const xf = req.headers["x-forwarded-for"];
+  if (typeof xf === "string" && xf.length > 0) return xf.split(",")[0]?.trim();
+  return req.ip || req.socket?.remoteAddress || undefined;
+}
 
 class SignupDto {
   @IsEmail()
@@ -87,8 +94,12 @@ export class AuthController {
   @Public()
   @Post("login")
   @Throttle({ auth: { limit: 20, ttl: 60_000 } })
-  login(@Body() body: LoginDto) {
-    return this.auth.login(body);
+  login(@Body() body: LoginDto, @Req() req: Request) {
+    return this.auth.login({
+      ...body,
+      ip: clientIp(req),
+      userAgent: typeof req.headers["user-agent"] === "string" ? req.headers["user-agent"] : undefined,
+    });
   }
 
   @Public()

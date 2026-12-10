@@ -25,6 +25,7 @@ import {
   isQuoteExpired,
 } from "../domain/money-rails";
 import { AuditService } from "../common/audit/audit.service";
+import { NotifyService } from "../common/notify/notify.service";
 import { assertKycAtLeast } from "../common/kyc-gate";
 import { PinService } from "../auth/pin.service";
 import { WalletsService } from "../wallets/wallets.service";
@@ -36,6 +37,7 @@ export class ConvertService {
     private readonly flags: FeatureFlagsService,
     private readonly ledger: LedgerService,
     private readonly audit: AuditService,
+    private readonly notify: NotifyService,
     private readonly pin: PinService,
     private readonly wallets: WalletsService,
   ) {}
@@ -271,6 +273,25 @@ export class ConvertService {
         toAmountMinor: accepted.toAmountMinor.toString(),
       },
     });
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: input.userId },
+      select: { email: true },
+    });
+    if (user?.email) {
+      const summary = `Converted ${accepted.fromAsset} → ${accepted.toAsset} (${accepted.pair}).`;
+      await this.notify.sendActivity({
+        to: user.email,
+        kind: "convert",
+        subject: "BITAJO convert confirmation",
+        html: this.notify.brandedShell({
+          headline: "Convert completed",
+          bodyHtml: `<p>${summary}</p><p><b>When:</b> ${new Date().toLocaleString()}</p>`,
+          ctaLabel: "Open wallet",
+          ctaHref: "https://bitajo.com/home",
+        }),
+      });
+    }
 
     return this.serializeQuote(accepted);
   }

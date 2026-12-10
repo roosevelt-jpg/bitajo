@@ -10,7 +10,7 @@ import {
   type AssetMarkup,
   type FxControl,
   type PricingConfig,
-} from "@/lib/cms/pricing-store";
+} from "@/lib/cms/pricing-types";
 
 function pct(n: number) {
   return Number.isFinite(n) ? n : 0;

@@ -1305,6 +1305,14 @@ export const api = {
       qualifyingTradeUsdMinor: number;
       live: boolean;
     };
+    codes?: Array<{
+      code: string;
+      offer: string;
+      used: number;
+      cap: number;
+      endsAt: string;
+      status: "Live" | "Scheduled" | "Ended";
+    }>;
   }) =>
     request<{ config: Record<string, unknown> }>("/ops/promotions", {
       method: "POST",

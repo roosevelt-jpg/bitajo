@@ -365,6 +365,122 @@ export function EditorClient({
                       />
                     </label>
                   ) : null}
+                  {selected.type === "hero" ? (
+                    <div className="stackv" style={{ gap: 8 }}>
+                      <label className="f">
+                        Hero media
+                        <select
+                          value={String(quick.media ?? "phoneMockup")}
+                          disabled={!canEdit || pending}
+                          onChange={(e) => {
+                            const media = e.target.value;
+                            const next: Record<string, unknown> = { ...quick, media };
+                            if (media === "imageSlider" && !Array.isArray(quick.slides)) {
+                              next.slides = [
+                                {
+                                  src: "/cms-media/seed/home_hero_phone.svg",
+                                  alt: "BITAJO product",
+                                  caption: "Wallets & rates",
+                                },
+                              ];
+                            }
+                            setJsonDraft(JSON.stringify(next, null, 2));
+                            if (selected) {
+                              setSections((list) =>
+                                list.map((s) =>
+                                  s.key === selected.key ? { ...s, data: next } : s,
+                                ),
+                              );
+                            }
+                          }}
+                        >
+                          <option value="phoneMockup">Phone mockup</option>
+                          <option value="imageSlider">Product image slider</option>
+                        </select>
+                      </label>
+                      {String(quick.media) === "imageSlider" && Array.isArray(quick.slides) ? (
+                        <div className="stackv" style={{ gap: 10 }}>
+                          <p className="small muted" style={{ margin: 0 }}>
+                            Replace slide image URLs from the{" "}
+                            <Link href="/admin/content/media" target="_blank">
+                              media library
+                            </Link>
+                            .
+                          </p>
+                          {(quick.slides as Array<{ src?: string; alt?: string; caption?: string }>).map(
+                            (slide, idx) => (
+                              <div key={idx} className="card soft stackv" style={{ padding: 12 }}>
+                                <label className="f">
+                                  Slide {idx + 1} image URL
+                                  <input
+                                    value={String(slide.src ?? "")}
+                                    disabled={!canEdit || pending}
+                                    onChange={(e) => {
+                                      const slides = [
+                                        ...(quick.slides as Array<Record<string, string>>),
+                                      ];
+                                      slides[idx] = { ...slides[idx], src: e.target.value };
+                                      const next = { ...quick, slides };
+                                      setJsonDraft(JSON.stringify(next, null, 2));
+                                      setSections((list) =>
+                                        list.map((s) =>
+                                          s.key === selected.key ? { ...s, data: next } : s,
+                                        ),
+                                      );
+                                    }}
+                                  />
+                                </label>
+                                <label className="f">
+                                  Caption
+                                  <input
+                                    value={String(slide.caption ?? "")}
+                                    disabled={!canEdit || pending}
+                                    onChange={(e) => {
+                                      const slides = [
+                                        ...(quick.slides as Array<Record<string, string>>),
+                                      ];
+                                      slides[idx] = { ...slides[idx], caption: e.target.value };
+                                      const next = { ...quick, slides };
+                                      setJsonDraft(JSON.stringify(next, null, 2));
+                                      setSections((list) =>
+                                        list.map((s) =>
+                                          s.key === selected.key ? { ...s, data: next } : s,
+                                        ),
+                                      );
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                            ),
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-ghost"
+                            disabled={!canEdit || pending}
+                            onClick={() => {
+                              const slides = [
+                                ...((quick.slides as Array<Record<string, string>>) ?? []),
+                                {
+                                  src: "/cms-media/seed/coin_usdt.svg",
+                                  alt: "New slide",
+                                  caption: "New product",
+                                },
+                              ];
+                              const next = { ...quick, media: "imageSlider", slides };
+                              setJsonDraft(JSON.stringify(next, null, 2));
+                              setSections((list) =>
+                                list.map((s) =>
+                                  s.key === selected.key ? { ...s, data: next } : s,
+                                ),
+                              );
+                            }}
+                          >
+                            Add slide
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
               <p className="small muted">
@@ -372,8 +488,8 @@ export function EditorClient({
                 <Link href="/admin/content/media" target="_blank">
                   media library
                 </Link>{" "}
-                and paste an asset <code>key</code> into JSON (<code>imageId</code> /{" "}
-                <code>assetKey</code>).
+                and paste an asset <code>key</code> or public <code>url</code> into JSON (
+                <code>imageId</code> / <code>assetKey</code> / hero <code>slides[].src</code>).
               </p>
               <label className="f">
                 Section JSON

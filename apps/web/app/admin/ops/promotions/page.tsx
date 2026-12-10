@@ -25,6 +25,10 @@ export default function AdminPromotionsPage() {
   const [message, setMessage] = useState("Sell USDT with no withdrawal fee from Friday to Sunday.");
   const [audience, setAudience] = useState("All users");
   const [sendAt, setSendAt] = useState("");
+  const [newCode, setNewCode] = useState("CEDIS10");
+  const [newOffer, setNewOffer] = useState("10% off USDT→Cedis convert fee");
+  const [newCap, setNewCap] = useState(2000);
+  const [newEnds, setNewEnds] = useState("");
 
   const load = useCallback(() => {
     setLoading(true);
@@ -67,6 +71,49 @@ export default function AdminPromotionsPage() {
         },
       });
       setToast("Referral settings saved");
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function addPromoCode() {
+    if (!newCode.trim()) return;
+    setBusy(true);
+    setToast(null);
+    try {
+      const endsAt =
+        newEnds ||
+        (() => {
+          const d = new Date();
+          d.setMonth(d.getMonth() + 2);
+          return d.toISOString().slice(0, 10);
+        })();
+      const next = [
+        {
+          code: newCode.trim().toUpperCase(),
+          offer: newOffer.trim() || "Promo offer",
+          used: 0,
+          cap: newCap || 1000,
+          endsAt,
+          status: "Live" as const,
+        },
+        ...codes.map((c) => ({
+          code: c.code,
+          offer: c.offer,
+          used: c.used,
+          cap: c.cap,
+          endsAt: c.endsAt,
+          status: (c.status === "Live" || c.status === "Scheduled" || c.status === "Ended"
+            ? c.status
+            : "Live") as "Live" | "Scheduled" | "Ended",
+        })),
+      ];
+      await api.opsSavePromotions({ codes: next });
+      setToast(`Promo ${newCode.trim().toUpperCase()} live`);
+      setNewCode("");
       load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
@@ -197,6 +244,45 @@ export default function AdminPromotionsPage() {
                 Schedule
               </button>
             </div>
+          </div>
+
+          <div className="card stackv" style={{ marginTop: 16 }}>
+            <h3>Create promo code</h3>
+            <div className="grid2">
+              <label className="f">
+                Code
+                <input value={newCode} onChange={(e) => setNewCode(e.target.value)} />
+              </label>
+              <label className="f">
+                Cap
+                <input
+                  type="number"
+                  value={newCap}
+                  onChange={(e) => setNewCap(Number(e.target.value) || 0)}
+                />
+              </label>
+              <label className="f">
+                Offer
+                <input value={newOffer} onChange={(e) => setNewOffer(e.target.value)} />
+              </label>
+              <label className="f">
+                Ends
+                <input
+                  type="date"
+                  value={newEnds}
+                  onChange={(e) => setNewEnds(e.target.value)}
+                />
+              </label>
+            </div>
+            <button
+              type="button"
+              className="btn btn-gradient"
+              style={{ justifySelf: "start" }}
+              disabled={busy}
+              onClick={() => void addPromoCode()}
+            >
+              Add promo code
+            </button>
           </div>
 
           <div className="tablewrap" style={{ marginTop: 16 }}>

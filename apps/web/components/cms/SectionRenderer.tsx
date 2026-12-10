@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
+import { HeroImageSlider, type HeroSlide } from "./HeroImageSlider";
 import { LiveRateHighlights } from "./LiveRateHighlights";
 import { LiveRateTicker } from "./LiveRateTicker";
 import { LiveRatesTable } from "./LiveRatesTable";
@@ -94,7 +95,38 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 </div>
               ) : null}
             </div>
-            {d.media === "phoneMockup" ? (
+            {d.media === "imageSlider" ? (
+              <div className="stage">
+                <HeroImageSlider
+                  slides={(Array.isArray(d.slides) ? d.slides : []) as HeroSlide[]}
+                  intervalMs={Number(d.slideIntervalMs ?? 4500)}
+                />
+                {Array.isArray(d.floatingCards) ? (
+                  <>
+                    <div className="floatcard" style={{ left: "-8%", top: "42%" }}>
+                      <span className="stamp" style={{ width: 36, height: 36 }}>
+                        <Icon name="check" />
+                      </span>
+                      <div>
+                        <b>{(d.floatingCards as Array<{ title: string }>)[0]?.title}</b>
+                        <div className="muted small">
+                          {(d.floatingCards as Array<{ subtitle: string }>)[0]?.subtitle}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="floatcard" style={{ right: 0, bottom: "16%" }}>
+                      <span className="coin sm c-usdt">T</span>
+                      <div>
+                        <b className="num">{(d.floatingCards as Array<{ title: string }>)[1]?.title}</b>
+                        <div className="up small">
+                          {(d.floatingCards as Array<{ subtitle: string }>)[1]?.subtitle}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            ) : d.media === "phoneMockup" ? (
               <div className="stage">
                 <PhoneMockup />
                 {Array.isArray(d.floatingCards) ? (

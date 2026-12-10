@@ -14,6 +14,7 @@ import { HealthModule } from "./health/health.module";
 import { PaymentsModule } from "./payments/payments.module";
 import { FeatureFlagsModule } from "./common/feature-flags/feature-flags.module";
 import { AuditModule } from "./common/audit/audit.module";
+import { NotifyModule } from "./common/notify/notify.module";
 import { UsdModule } from "./usd/usd.module";
 import { GiftCardsModule } from "./gift-cards/gift-cards.module";
 import { BillsModule } from "./bills/bills.module";
@@ -52,6 +53,7 @@ import { MarketsModule } from "./markets/markets.module";
     ]),
     PrismaModule,
     AuditModule,
+    NotifyModule,
     FeatureFlagsModule,
     AuthModule,
     KycModule,

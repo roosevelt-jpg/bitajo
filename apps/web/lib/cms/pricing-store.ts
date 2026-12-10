@@ -1,33 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import type { AssetMarkup, PricingConfig } from "@/lib/cms/pricing-types";
 
-export type AssetMarkup = {
-  symbol: string;
-  buySpreadPct: number;
-  sellSpreadPct: number;
-  enabled: boolean;
-};
-
-export type FxControl = {
-  /** live = CoinGecko mid; manual = use override mids */
-  mode: "live" | "manual";
-  usdNgnMid: number;
-  usdGhsMid: number;
-  /** Markup when customer buys USD with NGN (we sell USD). */
-  usdNgnBuyMarkupPct: number;
-  /** Markdown when customer sells USD for NGN (we buy USD). */
-  usdNgnSellMarkupPct: number;
-  usdGhsBuyMarkupPct: number;
-  usdGhsSellMarkupPct: number;
-};
-
-export type PricingConfig = {
-  defaultBuySpreadPct: number;
-  defaultSellSpreadPct: number;
-  fx: FxControl;
-  assets: AssetMarkup[];
-  updatedAt: string;
-};
+export type { AssetMarkup, FxControl, PricingConfig } from "@/lib/cms/pricing-types";
+export { applyBuySpread, applySellSpread } from "@/lib/cms/pricing-types";
 
 const DATA_DIR = path.join(process.cwd(), ".data", "cms");
 const STORE_PATH = path.join(DATA_DIR, "pricing.json");
@@ -89,7 +65,10 @@ export function writePricingConfig(patch: Partial<PricingConfig>): PricingConfig
   return next;
 }
 
-export function markupForSymbol(config: PricingConfig, symbol: string): {
+export function markupForSymbol(
+  config: PricingConfig,
+  symbol: string,
+): {
   buySpreadPct: number;
   sellSpreadPct: number;
   enabled: boolean;
@@ -102,12 +81,6 @@ export function markupForSymbol(config: PricingConfig, symbol: string): {
   };
 }
 
-/** Customer buys asset from us → higher ₦ (our sell). */
-export function applyBuySpread(mid: number, buySpreadPct: number) {
-  return mid * (1 + buySpreadPct / 100);
-}
-
-/** Customer sells asset to us → lower ₦ (our buy). */
-export function applySellSpread(mid: number, sellSpreadPct: number) {
-  return mid * (1 - sellSpreadPct / 100);
+export function listAssetMarkups(config: PricingConfig): AssetMarkup[] {
+  return config.assets;
 }

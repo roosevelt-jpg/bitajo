@@ -15,6 +15,7 @@ import {
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit/audit.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
+import { NotifyService } from "../common/notify/notify.service";
 
 @Injectable()
 export class AuthService {
@@ -23,6 +24,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly audit: AuditService,
     private readonly flags: FeatureFlagsService,
+    private readonly notify: NotifyService,
   ) {}
 
   async signup(input: {
@@ -122,6 +124,8 @@ export class AuthService {
     password: string;
     deviceFingerprint: string;
     totpCode?: string;
+    ip?: string;
+    userAgent?: string;
   }) {
     const user = await this.prisma.user.findUnique({
       where: { email: input.email.toLowerCase() },
@@ -137,7 +141,19 @@ export class AuthService {
     );
     const isNewDevice = !device;
 
+    const lastSession = device
+      ? await this.prisma.session.findFirst({
+          where: { userId: user.id, deviceId: device.id },
+          orderBy: { createdAt: "desc" },
+        })
+      : null;
+    const previousIp = lastSession?.ip ?? undefined;
+    const ipChanged = Boolean(
+      input.ip && previousIp && previousIp !== input.ip,
+    );
+
     // New device always requires TOTP step-up when MFA enrolled; otherwise reject until MFA set.
+    // IP change on a known device also requires step-up when MFA is enabled.
     if (isNewDevice) {
       if (!user.totpEnabled || !user.totpSecret) {
         throw new UnauthorizedException(
@@ -146,6 +162,13 @@ export class AuthService {
       }
       if (!input.totpCode) {
         throw new UnauthorizedException("New device — TOTP step-up required");
+      }
+      if (!authenticator.check(input.totpCode, user.totpSecret)) {
+        throw new UnauthorizedException("Invalid TOTP");
+      }
+    } else if (ipChanged && user.totpEnabled) {
+      if (!input.totpCode || !user.totpSecret) {
+        throw new UnauthorizedException("IP change — TOTP step-up required");
       }
       if (!authenticator.check(input.totpCode, user.totpSecret)) {
         throw new UnauthorizedException("Invalid TOTP");
@@ -164,6 +187,7 @@ export class AuthService {
           userId: user.id,
           fingerprint: input.deviceFingerprint,
           label: "New device (step-up verified)",
+          platform: input.userAgent?.slice(0, 120),
         },
       });
       await this.audit.record({
@@ -171,7 +195,23 @@ export class AuthService {
         action: "auth.new_device",
         entityType: "device",
         entityId: device.id,
-        metadata: { stepUp: "totp" },
+        metadata: { stepUp: "totp", ip: input.ip },
+        ip: input.ip,
+      });
+      await this.notify.sendActivity({
+        to: user.email,
+        kind: "new_device",
+        subject: "New device signed in to BITAJO",
+        html: this.notify.brandedShell({
+          headline: "New device detected",
+          bodyHtml: `<p>A new device just accessed your account.</p>
+            <ul><li><b>When:</b> ${new Date().toLocaleString()}</li>
+            ${input.ip ? `<li><b>IP:</b> ${input.ip}</li>` : ""}
+            ${input.userAgent ? `<li><b>Client:</b> ${input.userAgent.slice(0, 80)}</li>` : ""}</ul>
+            <p>If this wasn’t you, secure your account now.</p>`,
+          ctaLabel: "Review security",
+          ctaHref: "https://bitajo.com/security",
+        }),
       });
     } else {
       await this.prisma.device.update({
@@ -180,18 +220,62 @@ export class AuthService {
       });
     }
 
+    if (ipChanged) {
+      await this.audit.record({
+        actorId: user.id,
+        action: "auth.ip_change",
+        entityType: "device",
+        entityId: device.id,
+        metadata: { previousIp, ip: input.ip },
+        ip: input.ip,
+      });
+      await this.notify.sendActivity({
+        to: user.email,
+        kind: "ip_change",
+        subject: "Unusual IP on your BITAJO account",
+        html: this.notify.brandedShell({
+          headline: "Sign-in from a new location",
+          bodyHtml: `<p>Your device signed in from a new IP.</p>
+            <ul><li><b>When:</b> ${new Date().toLocaleString()}</li>
+            <li><b>New IP:</b> ${input.ip}</li>
+            <li><b>Previous IP:</b> ${previousIp}</li></ul>`,
+          ctaLabel: "Confirm it’s me",
+          ctaHref: "https://bitajo.com/security",
+        }),
+      });
+    }
+
     await this.audit.record({
       actorId: user.id,
       action: "auth.login",
       entityType: "user",
       entityId: user.id,
-      metadata: { newDevice: isNewDevice },
+      metadata: { newDevice: isNewDevice, ipChanged, ip: input.ip },
+      ip: input.ip,
     });
 
-    const session = await this.issueSession(user.id, device.id);
+    await this.notify.sendActivity({
+      to: user.email,
+      kind: "login",
+      subject: "BITAJO sign-in alert",
+      html: this.notify.brandedShell({
+        headline: "Successful sign-in",
+        bodyHtml: `<p>We recorded a successful sign-in to your BITAJO account.</p>
+          <ul><li><b>When:</b> ${new Date().toLocaleString()}</li>
+          ${input.ip ? `<li><b>IP:</b> ${input.ip}</li>` : ""}</ul>`,
+        ctaLabel: "Security settings",
+        ctaHref: "https://bitajo.com/security",
+      }),
+    });
+
+    const session = await this.issueSession(user.id, device.id, {
+      ip: input.ip,
+      userAgent: input.userAgent,
+    });
     return {
       ...session,
       newDevice: isNewDevice,
+      ipChanged,
       withdrawCoolDownHours: isNewDevice ? 24 : 0,
     };
   }
@@ -270,7 +354,11 @@ export class AuthService {
     return { revoked: false };
   }
 
-  private async issueSession(userId: string, deviceId?: string) {
+  private async issueSession(
+    userId: string,
+    deviceId?: string,
+    meta?: { ip?: string; userAgent?: string },
+  ) {
     const accessToken = await this.jwt.signAsync({ sub: userId, deviceId });
     const refreshRaw = `${userId}.${Date.now()}.${Math.random().toString(36).slice(2)}`;
     const refreshTokenHash = await bcrypt.hash(refreshRaw, 10);
@@ -281,6 +369,8 @@ export class AuthService {
         deviceId,
         refreshTokenHash,
         expiresAt,
+        ip: meta?.ip,
+        userAgent: meta?.userAgent?.slice(0, 255),
       },
     });
     return { accessToken, refreshToken: refreshRaw, expiresAt };

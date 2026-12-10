@@ -389,3 +389,17 @@ tbody tr:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .mcard b{font-size:14px}
 .mthumb{display:grid;place-items:center;height:110px;border-radius:12px;background:var(--surface)}
 @media(max-width:1100px){.cmsgrid{grid-template-columns:minmax(0,1fr)!important}}
+
+/* hero product slider */
+.hero-slider{position:relative;width:min(420px,100%);aspect-ratio:4/5;margin-inline:auto;border-radius:28px;overflow:hidden;background:#0b0d17;box-shadow:0 36px 70px rgb(0 0 20/.35)}
+.hero-slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .7s ease}
+.hero-slide.on{opacity:1;transform:scale(1);z-index:1}
+.hero-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-slide-caption{position:absolute;left:16px;right:16px;bottom:18px;padding:10px 14px;border-radius:14px;background:rgb(11 13 23/.72);color:#fff;font-weight:700;font-size:14px;backdrop-filter:blur(8px)}
+.hero-slider-dots{position:absolute;z-index:2;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px}
+.hero-slider-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgb(255 255 255/.35);cursor:pointer}
+.hero-slider-dots button.on{background:#d6ff3c;width:22px;border-radius:999px}
+.hero-slide-fallback{display:grid;place-items:center;height:100%;color:#fff;font:800 28px/1 var(--display)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
+
