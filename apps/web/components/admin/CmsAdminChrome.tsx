@@ -2,12 +2,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CmsRoleBadge } from "@/components/admin/CmsRoleBadge";
 
-const LINKS = [
+const WEB_LINKS = [
   { href: "/admin/content", label: "Pages" },
   { href: "/admin/content/globals", label: "Globals" },
   { href: "/admin/content/collections", label: "Collections" },
   { href: "/admin/content/strings", label: "UI strings" },
   { href: "/admin/content/media", label: "Media" },
+];
+
+const MOBILE_LINKS = [
+  { href: "/admin/content/mobile", label: "Mobile app" },
+];
+
+const OTHER = [
   { href: "/admin/ops", label: "Ops hub" },
   { href: "/", label: "View site" },
 ];
@@ -29,7 +36,23 @@ export function CmsAdminChrome({
           Website content
         </p>
         <CmsRoleBadge />
-        {LINKS.map((l) => (
+        {WEB_LINKS.map((l) => (
+          <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
+            {l.label}
+          </Link>
+        ))}
+        <p className="grp" style={{ fontSize: 12, color: "#6c7390", padding: "16px 12px 8px" }}>
+          Mobile app
+        </p>
+        {MOBILE_LINKS.map((l) => (
+          <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
+            {l.label}
+          </Link>
+        ))}
+        <p className="grp" style={{ fontSize: 12, color: "#6c7390", padding: "16px 12px 8px" }}>
+          More
+        </p>
+        {OTHER.map((l) => (
           <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
             {l.label}
           </Link>

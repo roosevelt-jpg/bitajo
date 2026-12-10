@@ -26,6 +26,8 @@ export type MobileAppConfig = {
   maintenanceMessage: string;
   featureFlags: Record<string, boolean>;
   supportHours: string;
+  iosStoreUrl?: string;
+  androidStoreUrl?: string;
 };
 
 export const DEFAULT_STRINGS: Record<string, string> = {
@@ -160,6 +162,8 @@ export const DEFAULT_CONFIG: MobileAppConfig = {
     paylinks: true,
   },
   supportHours: "Mon–Sun 8:00–22:00 WAT",
+  iosStoreUrl: "https://apps.apple.com/app/bitajo",
+  androidStoreUrl: "https://play.google.com/store/apps/details?id=app.bitajo.mobile",
 };
 
 export const CONTENT_HASH = "bundled-v1";

@@ -16,6 +16,7 @@ import {
 } from "@expo-google-fonts/manrope";
 import { attachPushListeners } from "@/lib/push";
 import { attachAppLifecycle } from "@/lib/lifecycle";
+import { attachDeepLinkListeners } from "@/lib/deepLinks";
 import { colors, fonts } from "@/lib/theme";
 
 export default function RootLayout() {
@@ -32,9 +33,11 @@ export default function RootLayout() {
   useEffect(() => {
     const stopLifecycle = attachAppLifecycle();
     const stopPush = attachPushListeners({});
+    const stopLinks = attachDeepLinkListeners();
     return () => {
       stopLifecycle();
       stopPush();
+      stopLinks();
     };
   }, []);
 

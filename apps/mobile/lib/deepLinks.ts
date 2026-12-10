@@ -1,0 +1,54 @@
+import { router } from "expo-router";
+import * as Linking from "expo-linking";
+
+/** Map bitajo:// and https://bitajo.me URLs onto Expo Router paths. */
+export function routeFromDeepLink(url: string): string | null {
+  try {
+    const parsed = Linking.parse(url);
+    const path = (parsed.path ?? "").replace(/^\//, "");
+
+    if (path.startsWith("receipt/")) return `/receipt/${path.slice("receipt/".length)}`;
+    if (path.startsWith("r/") && path.length > 2) {
+      const code = path.slice(2);
+      // short receipt refs look like BTJ-…; otherwise treat as referral
+      if (code.toUpperCase().startsWith("BTJ")) return `/receipt/${code}`;
+      return "/referrals";
+    }
+    if (path.startsWith("paylink") || path === "paylinks") return "/paylinks";
+    if (path.startsWith("asset/")) return `/${path}`;
+    if (path.startsWith("receive/")) return `/${path}`;
+    if (path.startsWith("invite/")) return "/referrals";
+
+    const simple = [
+      "buy",
+      "sell",
+      "swap",
+      "send",
+      "scan",
+      "markets",
+      "savings",
+      "cards",
+      "history",
+      "notifications",
+      "support",
+      "usd",
+    ];
+    if (simple.includes(path)) return `/${path}`;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function openDeepLink(url: string) {
+  const dest = routeFromDeepLink(url);
+  if (dest) router.push(dest as never);
+}
+
+export function attachDeepLinkListeners(): () => void {
+  const sub = Linking.addEventListener("url", ({ url }) => openDeepLink(url));
+  void Linking.getInitialURL().then((url) => {
+    if (url) openDeepLink(url);
+  });
+  return () => sub.remove();
+}
