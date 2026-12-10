@@ -1,39 +1,36 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Header, Panel, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
 
 const OPTIONS = [
-  "Deposits and payouts",
-  "Card charges",
-  "Login alerts",
-  "Price alerts",
-  "Offers and news",
+  { id: "deposits", key: "mobile.notifSettings.deposits", defaultOn: true },
+  { id: "cardCharges", key: "mobile.notifSettings.cardCharges", defaultOn: true },
+  { id: "loginAlerts", key: "mobile.notifSettings.loginAlerts", defaultOn: true },
+  { id: "priceAlerts", key: "mobile.notifSettings.priceAlerts", defaultOn: true },
+  { id: "offers", key: "mobile.notifSettings.offers", defaultOn: false },
 ] as const;
 
 export default function NotifSettingsScreen() {
-  const [on, setOn] = useState<Record<string, boolean>>({
-    "Deposits and payouts": true,
-    "Card charges": true,
-    "Login alerts": true,
-    "Price alerts": true,
-    "Offers and news": false,
-  });
+  const [on, setOn] = useState<Record<string, boolean>>(
+    Object.fromEntries(OPTIONS.map((o) => [o.id, o.defaultOn])),
+  );
 
   return (
     <Screen>
-      <Header title="Notifications" onBack={() => router.back()} />
+      <Header title={t("mobile.notifSettings.title")} onBack={() => router.back()} />
       <Panel soft>
-        {OPTIONS.map((label) => (
+        {OPTIONS.map((opt) => (
           <Pressable
-            key={label}
+            key={opt.id}
             style={styles.row}
-            onPress={() => setOn((s) => ({ ...s, [label]: !s[label] }))}
+            onPress={() => setOn((s) => ({ ...s, [opt.id]: !s[opt.id] }))}
           >
-            <Text style={styles.label}>{label}</Text>
-            <View style={[styles.track, on[label] && styles.trackOn]}>
-              <View style={[styles.thumb, on[label] && styles.thumbOn]} />
+            <Text style={styles.label}>{t(opt.key)}</Text>
+            <View style={[styles.track, on[opt.id] && styles.trackOn]}>
+              <View style={[styles.thumb, on[opt.id] && styles.thumbOn]} />
             </View>
           </Pressable>
         ))}
@@ -51,7 +48,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
   },
-  label: { color: colors.ink, fontFamily: fonts.textSemi, fontWeight: "600", flex: 1, paddingRight: 12 },
+  label: {
+    color: colors.ink,
+    fontFamily: fonts.textSemi,
+    fontWeight: "600",
+    flex: 1,
+    paddingRight: 12,
+  },
   track: {
     width: 48,
     height: 28,

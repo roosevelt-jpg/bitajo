@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Avatar, Header, ListItem, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
@@ -11,7 +12,7 @@ const BANKS = [
 export default function BanksScreen() {
   return (
     <Screen>
-      <Header title="Bank accounts" onBack={() => router.back()} />
+      <Header title={t("mobile.banks.title")} onBack={() => router.back()} />
       {BANKS.map((b) => (
         <ListItem
           key={b.id}
@@ -20,10 +21,10 @@ export default function BanksScreen() {
           subtitle={b.sub}
         />
       ))}
-      <Muted>Accounts must be in your own name.</Muted>
-      <PrimaryButton label="Add bank account" onPress={() => undefined} />
+      <Muted>{t("mobile.banks.note")}</Muted>
+      <PrimaryButton label={t("mobile.banks.add")} onPress={() => undefined} />
       <View style={styles.sp} />
-      <Text style={styles.note}>Live bank linking ships with payout rails.</Text>
+      <Text style={styles.note}>{t("mobile.banks.liveNote")}</Text>
     </Screen>
   );
 }
