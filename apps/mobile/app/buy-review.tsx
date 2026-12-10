@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { t } from "@/lib/content";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Header, Muted, Panel, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
@@ -16,8 +17,11 @@ export default function BuyReviewScreen() {
     router.replace({
       pathname: "/success",
       params: {
-        title: "Purchase complete",
-        body: `You bought ${get} USDT for ₦${pay.toLocaleString()}.`,
+        title: t("mobile.buyReview.successTitle"),
+        body: t("mobile.buyReview.successBody", {
+          amount: get,
+          pay: pay.toLocaleString(),
+        }),
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
     });
@@ -25,25 +29,28 @@ export default function BuyReviewScreen() {
 
   return (
     <Screen>
-      <Header title="Review" onBack={() => router.back()} />
+      <Header title={t("mobile.buyReview.title")} onBack={() => router.back()} />
       <View style={styles.stub}>
         <View style={styles.coin}>
           <Text style={styles.coinMark}>T</Text>
         </View>
-        <Muted>You'll get</Muted>
-        <Text style={styles.big}>{get} USDT</Text>
+        <Muted>{t("mobile.buyReview.youllGet")}</Muted>
+        <Text style={styles.big}>{t("mobile.buyReview.amount", { amount: get })}</Text>
         <View style={styles.perf} />
         <Panel soft style={{ width: "100%" }}>
-          <Row label="You pay" value={`₦${pay.toLocaleString()}`} />
-          <Row label="Rate" value="₦1,611.00" />
-          <Row label="From" value="Naira wallet" />
+          <Row label={t("mobile.buyReview.youPay")} value={`₦${pay.toLocaleString()}`} />
+          <Row label={t("mobile.buyReview.rate")} value="₦1,611.00" />
+          <Row label={t("mobile.buyReview.from")} value={t("mobile.buyReview.fromValue")} />
         </Panel>
       </View>
-      <PrimaryButton label="Confirm purchase" onPress={() => setPinOpen(true)} />
+      <PrimaryButton
+        label={t("mobile.buyReview.cta")}
+        onPress={() => setPinOpen(true)}
+      />
       <PinConfirmSheet
         visible={pinOpen}
-        title="Confirm with PIN"
-        subtitle={`Buy ${get} USDT`}
+        title={t("mobile.buyReview.pinTitle")}
+        subtitle={t("mobile.buyReview.pinSub", { amount: get })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

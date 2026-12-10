@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -9,35 +9,71 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
+import { mobileApi } from "@/lib/api";
 import { t, useAppConfig } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
-import { Field, Header, Muted, Pill, Toast } from "@/lib/ui";
+import { ErrorText, Field, Header, Muted, Pill, Toast } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 type Msg = { id: string; from: "agent" | "me"; text: string };
 
 export default function SupportScreen() {
   const config = useAppConfig();
-  const [msgs, setMsgs] = useState<Msg[]>(() => [
-    { id: "1", from: "agent", text: t("mobile.support.demo.agent1") },
-    { id: "2", from: "me", text: t("mobile.support.demo.me1") },
-    { id: "3", from: "agent", text: t("mobile.support.demo.agent2") },
-  ]);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const chips = [
     t("mobile.support.chip.withdrawal"),
     t("mobile.support.chip.network"),
     t("mobile.support.chip.card"),
   ];
 
-  function send(text: string) {
+  const refresh = useCallback(async () => {
+    const userId = getUserId();
+    if (!userId) return;
+    try {
+      const res = await mobileApi.listSupportTickets(userId);
+      setMsgs(
+        (res.items ?? []).flatMap((ticket) => [
+          {
+            id: `${ticket.id}-me`,
+            from: "me" as const,
+            text: `${ticket.subject}: ${ticket.status}`,
+          },
+        ]),
+      );
+    } catch {
+      // keep local thread
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  async function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed) return;
-    setMsgs((m) => [...m, { id: `m-${Date.now()}`, from: "me", text: trimmed }]);
+    const userId = getUserId();
     setDraft("");
-    setToast(t("mobile.support.sent"));
-    setTimeout(() => setToast(null), 1600);
+    setMsgs((m) => [...m, { id: `m-${Date.now()}`, from: "me", text: trimmed }]);
+    if (!userId) return;
+    try {
+      await mobileApi.createSupportTicket({
+        userId,
+        subject: t("mobile.support.ticketSubject"),
+        body: trimmed.length >= 10 ? trimmed : `${trimmed} — follow-up`,
+      });
+      setToast(t("mobile.support.sent"));
+      setError(null);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("mobile.support.ticketFailed"));
+    } finally {
+      setTimeout(() => setToast(null), 1600);
+    }
   }
 
   return (
@@ -52,6 +88,7 @@ export default function SupportScreen() {
         </View>
         <ScrollView contentContainerStyle={styles.thread}>
           <Text style={styles.day}>{t("mobile.support.today")}</Text>
+          {msgs.length === 0 ? <Muted>{t("mobile.support.empty")}</Muted> : null}
           {msgs.map((m) => (
             <View
               key={m.id}
@@ -64,7 +101,7 @@ export default function SupportScreen() {
           ))}
           <View style={styles.chips}>
             {chips.map((c) => (
-              <Pill key={c} label={c} onPress={() => send(c)} />
+              <Pill key={c} label={c} onPress={() => void send(c)} />
             ))}
           </View>
         </ScrollView>
@@ -78,10 +115,11 @@ export default function SupportScreen() {
             placeholder={t("mobile.support.message")}
             style={{ flex: 1, marginBottom: 0 }}
           />
-          <Pressable style={styles.send} onPress={() => send(draft)}>
+          <Pressable style={styles.send} onPress={() => void send(draft)}>
             <Text style={styles.sendT}>{t("mobile.support.send")}</Text>
           </Pressable>
         </View>
+        <ErrorText>{error}</ErrorText>
         <Toast message={toast} />
       </View>
     </KeyboardAvoidingView>
@@ -98,30 +136,20 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   day: {
-    textAlign: "center",
     color: colors.muted,
+    textAlign: "center",
     fontFamily: fonts.text,
     fontSize: 12,
-    marginBottom: 8,
   },
   bubble: {
-    maxWidth: "80%",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 18,
+    maxWidth: "82%",
+    borderRadius: radius.lg,
+    padding: spacing.md,
   },
-  agent: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.surface,
-    borderBottomLeftRadius: 4,
-  },
-  me: {
-    alignSelf: "flex-end",
-    backgroundColor: colors.brand,
-    borderBottomRightRadius: 4,
-  },
+  agent: { alignSelf: "flex-start", backgroundColor: colors.surface },
+  me: { alignSelf: "flex-end", backgroundColor: colors.brand },
   bubbleT: { color: colors.ink, fontFamily: fonts.text, lineHeight: 20 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   composer: {
     flexDirection: "row",
     alignItems: "center",
@@ -133,9 +161,8 @@ const styles = StyleSheet.create({
   attach: {
     width: 44,
     height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },

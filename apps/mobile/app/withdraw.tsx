@@ -72,9 +72,8 @@ export default function WithdrawScreen() {
       setError(t("mobile.withdraw.bioFailed"));
       return;
     }
-    // Face ID unlocks the device gate; still need a server-verified PIN in production.
-    // For demo, use a placeholder PIN the API accepts in mock mode if set.
-    await run("000000");
+    // Device biometrics unlock the local gate; money actions still need a server PIN sheet.
+    setPinOpen(true);
   }
 
   return (

@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import { PinConfirmSheet } from "@/lib/pin";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
@@ -17,9 +19,19 @@ const AMOUNTS = [500, 1000, 2000, 3000, 5000, 10000];
 
 export default function AirtimeScreen() {
   const [network, setNetwork] = useState<(typeof NETWORKS)[number]["id"]>("mtn");
-  const [phone, setPhone] = useState("0803 123 4567");
+  const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState(2000);
   const [pinOpen, setPinOpen] = useState(false);
+  const [balance, setBalance] = useState(0);
+
+  useEffect(() => {
+    const userId = getUserId();
+    if (!userId) return;
+    void mobileApi.balances(userId).then((data) => {
+      const ngn = data.balances.find((b) => b.assetCode === "NGN");
+      setBalance(ngn?.available ?? 0);
+    });
+  }, []);
 
   function confirm(_pin: string) {
     setPinOpen(false);
@@ -69,7 +81,11 @@ export default function AirtimeScreen() {
           </Pressable>
         ))}
       </View>
-      <Muted>{t("mobile.bills.walletBal")}</Muted>
+      <Muted>
+        {t("mobile.bills.walletBal", {
+          balance: `₦${balance.toLocaleString()}`,
+        })}
+      </Muted>
       <PrimaryButton
         label={t("mobile.bills.airtime.cta", { amount: amount.toLocaleString() })}
         onPress={() => setPinOpen(true)}

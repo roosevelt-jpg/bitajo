@@ -1,27 +1,52 @@
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
 import { Title, Muted } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 
 const LINKS = [
-  { href: "/deposit", title: "Deposit", sub: "Local VA or simulate credit" },
-  { href: "/withdraw", title: "Withdraw", sub: "Bank payout with PIN" },
-  { href: "/convert", title: "Convert", sub: "USDT ↔ home fiat" },
-  { href: "/send", title: "Send", sub: "P2P to Bitajo users" },
-  { href: "/crypto-withdraw", title: "Crypto withdraw", sub: "BTC / USDT / USDC out" },
-  { href: "/history", title: "History", sub: "All money movement" },
+  {
+    href: "/deposit",
+    titleKey: "mobile.move.deposit",
+    subKey: "mobile.move.deposit.sub",
+  },
+  {
+    href: "/withdraw",
+    titleKey: "mobile.move.withdraw",
+    subKey: "mobile.move.withdraw.sub",
+  },
+  {
+    href: "/convert",
+    titleKey: "mobile.move.convert",
+    subKey: "mobile.move.convert.sub",
+  },
+  {
+    href: "/send",
+    titleKey: "mobile.move.send",
+    subKey: "mobile.move.send.sub",
+  },
+  {
+    href: "/crypto-withdraw",
+    titleKey: "mobile.move.crypto",
+    subKey: "mobile.move.crypto.sub",
+  },
+  {
+    href: "/history",
+    titleKey: "mobile.move.history",
+    subKey: "mobile.move.history.sub",
+  },
 ] as const;
 
 export default function MoveTab() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
-      <Title>Move money</Title>
-      <Muted>Fund, convert, send, and cash out.</Muted>
+      <Title>{t("mobile.move.title")}</Title>
+      <Muted>{t("mobile.move.lead")}</Muted>
       {LINKS.map((l) => (
         <Pressable key={l.href} style={styles.card} onPress={() => router.push(l.href)}>
           <View>
-            <Text style={styles.cardTitle}>{l.title}</Text>
-            <Text style={styles.cardSub}>{l.sub}</Text>
+            <Text style={styles.cardTitle}>{t(l.titleKey)}</Text>
+            <Text style={styles.cardSub}>{t(l.subKey)}</Text>
           </View>
           <Text style={styles.chev}>›</Text>
         </Pressable>

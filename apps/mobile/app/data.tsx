@@ -21,7 +21,7 @@ const PLANS = [
 
 export default function DataScreen() {
   const [network, setNetwork] = useState<(typeof NETWORKS)[number]["id"]>("mtn");
-  const [phone, setPhone] = useState("0803 123 4567");
+  const [phone, setPhone] = useState("");
   const [plan, setPlan] = useState<(typeof PLANS)[number]>(PLANS[1]);
   const [pinOpen, setPinOpen] = useState(false);
   const planLabel = t(plan.labelKey);

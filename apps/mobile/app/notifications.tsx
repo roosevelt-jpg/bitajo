@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
+import { mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import { Icon, type IconName } from "@/lib/Icon";
-import { Header, ListItem, Pill } from "@/lib/ui";
+import { EmptyState, ErrorText, Header, ListItem, Pill, SkeletonList } from "@/lib/ui";
 import { colors, spacing } from "@/lib/theme";
 
 const FILTERS = [
@@ -13,67 +15,69 @@ const FILTERS = [
   { id: "Offers", key: "mobile.notifications.filter.offers" },
 ] as const;
 
-function sampleRows(): Array<{
+type Row = {
   id: string;
   icon: IconName;
   title: string;
   subtitle: string;
-  tone?: "up" | "warn";
   filter: string;
   href: string;
-}> {
-  return [
-    {
-      id: "1",
-      icon: "check",
-      title: t("mobile.notifications.demo.paid"),
-      subtitle: t("mobile.notifications.demo.paid.sub"),
-      tone: "up",
-      filter: "Transactions",
-      href: "/receipt/BTJ-24D9-7781",
-    },
-    {
-      id: "2",
-      icon: "receive",
-      title: t("mobile.notifications.demo.btc"),
-      subtitle: t("mobile.notifications.demo.btc.sub"),
-      filter: "Transactions",
-      href: "/receipt/BTJ-BTC-0914",
-    },
-    {
-      id: "3",
-      icon: "shield",
-      title: t("mobile.notifications.demo.login"),
-      subtitle: t("mobile.notifications.demo.login.sub"),
-      tone: "warn",
-      filter: "Security",
-      href: "/security",
-    },
-    {
-      id: "4",
-      icon: "gift",
-      title: t("mobile.notifications.demo.gc"),
-      subtitle: t("mobile.notifications.demo.gc.sub"),
-      filter: "Offers",
-      href: "/giftcards/trade/GC-4471",
-    },
-    {
-      id: "5",
-      icon: "trend",
-      title: t("mobile.notifications.demo.btcPrice"),
-      subtitle: t("mobile.notifications.demo.btcPrice.sub"),
-      filter: "Offers",
-      href: "/markets",
-    },
-  ];
-}
+};
 
 export default function NotificationsScreen() {
   const [filter, setFilter] = useState("All");
-  const sample = useMemo(() => sampleRows(), []);
-  const rows = useMemo(
-    () => sample.filter((n) => filter === "All" || n.filter === filter),
-    [filter, sample],
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    const userId = getUserId();
+    setLoading(true);
+    if (!userId) {
+      setRows([]);
+      setLoading(false);
+      return;
+    }
+    try {
+      const res = await mobileApi.history(userId);
+      setRows(
+        res.items.map((item) => {
+          const type = item.type.toLowerCase();
+          const icon: IconName = type.includes("deposit")
+            ? "receive"
+            : type.includes("payout") || type.includes("withdraw")
+              ? "check"
+              : type.includes("gift")
+                ? "gift"
+                : "swap";
+          return {
+            id: item.id,
+            icon,
+            title: `${item.type} · ${item.status}`,
+            subtitle: new Date(item.createdAt).toLocaleString(),
+            filter: "Transactions",
+            href: `/receipt/${item.id}`,
+          };
+        }),
+      );
+      setError(null);
+    } catch (err) {
+      setRows([]);
+      setError(
+        err instanceof Error ? err.message : t("mobile.notifications.loadFailed"),
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const visible = useMemo(
+    () => rows.filter((n) => filter === "All" || n.filter === filter),
+    [filter, rows],
   );
 
   return (
@@ -89,30 +93,30 @@ export default function NotificationsScreen() {
           />
         ))}
       </View>
-      {rows.map((n) => (
-        <ListItem
-          key={n.id}
-          icon={
-            <View
-              style={[
-                styles.ic,
-                n.tone === "up" && { backgroundColor: colors.upSoft },
-                n.tone === "warn" && { backgroundColor: colors.warnSoft },
-              ]}
-            >
-              <Icon
-                name={n.icon}
-                color={
-                  n.tone === "up" ? colors.up : n.tone === "warn" ? colors.warn : colors.ink
-                }
-              />
-            </View>
-          }
-          title={n.title}
-          subtitle={n.subtitle}
-          onPress={() => router.push(n.href as never)}
+      {loading ? <SkeletonList rows={4} /> : null}
+      {!loading
+        ? visible.map((n) => (
+            <ListItem
+              key={n.id}
+              icon={
+                <View style={styles.ic}>
+                  <Icon name={n.icon} color={colors.ink} />
+                </View>
+              }
+              title={n.title}
+              subtitle={n.subtitle}
+              onPress={() => router.push(n.href as never)}
+            />
+          ))
+        : null}
+      {!loading && visible.length === 0 ? (
+        <EmptyState
+          icon="bell"
+          title={t("mobile.notifications.empty.title")}
+          body={t("mobile.notifications.empty.body")}
         />
-      ))}
+      ) : null}
+      <ErrorText>{error}</ErrorText>
     </ScrollView>
   );
 }

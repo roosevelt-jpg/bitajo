@@ -1,113 +1,158 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { mobileApi } from "@/lib/api";
+import { t } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import {
   Button,
+  ErrorText,
   Header,
   Muted,
+  OkText,
   Panel,
   PrimaryButton,
   Screen,
 } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
-const VAULTS: Record<
-  string,
-  { name: string; saved: number; target: number; rate: string; unlocks: string; auto: string; interest: string }
-> = {
-  japa: {
-    name: "Japa fund",
-    saved: 1200,
-    target: 5000,
-    rate: "7% p.a.",
-    unlocks: "Apr 14, 2027",
-    auto: "$50 every Friday",
-    interest: "+$14.10",
-  },
-  emergency: {
-    name: "Emergency",
-    saved: 640,
-    target: 1000,
-    rate: "4% p.a.",
-    unlocks: "Anytime",
-    auto: "$25 every week",
-    interest: "+$4.12",
-  },
+type Plan = {
+  id: string;
+  assetCode: string;
+  amountMinor: string;
+  interval: string;
+  status: string;
+  nextRunAt?: string;
+  label?: string;
 };
 
 export default function VaultDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const vault = VAULTS[id ?? ""] ?? {
-    name: id ?? "Vault",
-    saved: 0,
-    target: 1000,
-    rate: "4% p.a.",
-    unlocks: "Anytime",
-    auto: "Off",
-    interest: "$0.00",
-  };
-  const pct = Math.max(0, Math.min(100, (vault.saved / vault.target) * 100));
+  const [plan, setPlan] = useState<Plan | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const refresh = useCallback(async () => {
+    const userId = getUserId();
+    if (!userId || !id) return;
+    try {
+      const res = await mobileApi.listSavingsPlans(userId);
+      const hit = (res.items ?? []).find((p) => p.id === id) ?? null;
+      setPlan(hit);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("mobile.savings.loadFailed"));
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const amount = Number(plan?.amountMinor || 0) / 100;
+  const asset = (plan?.assetCode === "BTC" ? "BTC" : "USD") as "USD" | "BTC";
+
+  async function topUp() {
+    const userId = getUserId();
+    if (!userId || !plan) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await mobileApi.runSavings({
+        userId,
+        planId: plan.id,
+        idempotencyKey: `sav-run-${plan.id}-${Date.now()}`,
+      });
+      setNote(t("mobile.vaultDetail.added"));
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("mobile.vaultDetail.runFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function withdraw() {
+    const userId = getUserId();
+    if (!userId || !plan) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await mobileApi.unlockSavings({
+        userId,
+        assetCode: asset,
+        amountMinor: plan.amountMinor,
+        idempotencyKey: `sav-unlock-${plan.id}-${Date.now()}`,
+      });
+      setNote(t("mobile.vaultDetail.added"));
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("mobile.vaultDetail.unlockFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <Screen>
-      <Header title={vault.name} onBack={() => router.back()} />
+      <Header
+        title={plan?.label ?? plan?.assetCode ?? t("mobile.vaultDetail.fallbackName")}
+        onBack={() => router.back()}
+      />
       <View style={styles.ringWrap}>
         <View style={[styles.ring, { borderColor: colors.brand }]}>
-          <View
-            style={[
-              styles.ringFill,
-              {
-                // visual stand-in for conic progress
-                borderTopColor: colors.brand,
-                borderRightColor: pct > 25 ? colors.brand : colors.surface2,
-                borderBottomColor: pct > 50 ? colors.brand : colors.surface2,
-                borderLeftColor: pct > 75 ? colors.brand : colors.surface2,
-              },
-            ]}
-          />
           <View style={styles.ringInner}>
-            <Text style={styles.amt}>${vault.saved.toLocaleString()}</Text>
-            <Muted>{`of $${vault.target.toLocaleString()}`}</Muted>
+            <Text style={styles.amt}>${amount.toLocaleString()}</Text>
+            <Muted>{plan?.assetCode ?? "—"}</Muted>
           </View>
         </View>
       </View>
 
       <Panel soft>
-        <Row label="Rate" value={vault.rate} />
-        <Row label="Unlocks" value={vault.unlocks} />
-        <Row label="Auto-save" value={vault.auto} />
-        <Row label="Interest so far" value={vault.interest} up />
+        <Row label={t("mobile.vaultDetail.rate")} value={plan?.interval ?? "—"} />
+        <Row label={t("mobile.vaultDetail.unlocks")} value={plan?.status ?? "—"} />
+        <Row
+          label={t("mobile.vaultDetail.autoSave")}
+          value={
+            plan?.nextRunAt
+              ? new Date(plan.nextRunAt).toLocaleString()
+              : "—"
+          }
+        />
+        <Row
+          label={t("mobile.vaultDetail.interest")}
+          value={`${amount.toLocaleString()} ${plan?.assetCode ?? ""}`}
+        />
       </Panel>
 
-      {note ? <Muted>{note}</Muted> : null}
+      {note ? <OkText>{note}</OkText> : null}
+      <ErrorText>{error}</ErrorText>
 
       <View style={styles.actions}>
-        <PrimaryButton label="Top up" onPress={() => setNote("Added $50 (demo)")} />
+        <PrimaryButton
+          label={t("mobile.vaultDetail.topUp")}
+          busy={busy}
+          disabled={!plan}
+          onPress={() => void topUp()}
+        />
         <Button
-          label="Withdraw"
+          label={t("mobile.vaultDetail.withdraw")}
           variant="ghost"
           block
-          onPress={() => setNote(`Locked until ${vault.unlocks}`)}
+          disabled={!plan || busy}
+          onPress={() => void withdraw()}
         />
       </View>
     </Screen>
   );
 }
 
-function Row({
-  label,
-  value,
-  up,
-}: {
-  label: string;
-  value: string;
-  up?: boolean;
-}) {
+function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
-      <Text style={[styles.value, up && { color: colors.up }]}>{value}</Text>
+      <Text style={styles.value}>{value}</Text>
     </View>
   );
 }
@@ -121,13 +166,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.surface,
-  },
-  ringFill: {
-    position: "absolute",
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    borderWidth: 14,
   },
   ringInner: {
     width: 140,

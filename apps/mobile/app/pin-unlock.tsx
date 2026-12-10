@@ -1,18 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { unlockWithBiometrics } from "@/lib/biometrics";
 import { establishSession } from "@/lib/session";
 import { t } from "@/lib/content";
+import {
+  loadProfile,
+  profileDisplayName,
+  profileInitials,
+  type UserProfile,
+} from "@/lib/profile";
 import { Avatar, Button, Muted, Screen, Title } from "@/lib/ui";
 import { PinPad } from "@/lib/pin";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 export default function PinUnlockScreen() {
   const [error, setError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    void loadProfile().then(setProfile);
+  }, []);
 
   function onPin(_pin: string) {
-    // Local gate only — server re-checks on money actions.
     setError(null);
     router.replace("/(tabs)");
   }
@@ -20,7 +30,7 @@ export default function PinUnlockScreen() {
   async function faceId() {
     const unlocked = await unlockWithBiometrics();
     if (!unlocked) {
-      setError("Biometrics failed");
+      setError(t("mobile.security.bio.failed"));
       return;
     }
     await establishSession({
@@ -30,11 +40,16 @@ export default function PinUnlockScreen() {
     router.replace("/(tabs)");
   }
 
+  const name = profile ? profileDisplayName(profile) : "";
+  const title = t("mobile.pinUnlock.title", {
+    namePart: name ? t("mobile.pinUnlock.namePart", { name }) : "",
+  });
+
   return (
     <Screen>
       <View style={styles.hero}>
-        <Avatar initials="AO" size={72} />
-        <Title>{t("mobile.pinUnlock.title")}</Title>
+        <Avatar initials={profile ? profileInitials(profile) : "?"} size={72} />
+        <Title>{title}</Title>
         <Muted>{t("mobile.pinUnlock.lead")}</Muted>
       </View>
       <PinPad onComplete={onPin} />

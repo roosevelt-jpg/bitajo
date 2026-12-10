@@ -62,10 +62,10 @@ export default function ReferralsScreen() {
   }
 
   async function share() {
-    const c = code ?? "ADA25";
+    if (!code) return;
     try {
       await Share.share({
-        message: t("mobile.referrals.shareMsg", { code: c }),
+        message: t("mobile.referrals.shareMsg", { code }),
       });
     } catch {
       // ignore
@@ -96,11 +96,11 @@ export default function ReferralsScreen() {
     }
   }
 
-  const displayCode = code ?? "ADA25";
+  const displayCode = code ?? "—";
   const earned =
     rewards
       .filter((r) => r.status === "PAID" || r.status === "EARNED")
-      .reduce((s, r) => s + Number(r.amountMinor || 0), 0) / 100 || 35;
+      .reduce((s, r) => s + Number(r.amountMinor || 0), 0) / 100;
 
   return (
     <Screen>
@@ -123,7 +123,7 @@ export default function ReferralsScreen() {
         </Panel>
         <Panel soft style={styles.stat}>
           <Muted>{t("mobile.referrals.joined")}</Muted>
-          <Text style={styles.statBig}>{invited || 11}</Text>
+          <Text style={styles.statBig}>{invited}</Text>
         </Panel>
       </View>
 

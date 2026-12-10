@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { getAsset } from "@/lib/assets";
+import { mobileApi } from "@/lib/api";
+import { getAssetMeta } from "@/lib/assets";
 import { t } from "@/lib/content";
-import { Sparkline } from "@/lib/Sparkline";
+import { getUserId } from "@/lib/session";
 import { Button, Header, IconButton, Muted, Panel, Screen } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
@@ -11,9 +12,25 @@ const RANGES = ["1H", "1D", "1W", "1M", "1Y"] as const;
 
 export default function AssetScreen() {
   const { symbol } = useLocalSearchParams<{ symbol: string }>();
-  const asset = getAsset(symbol ?? "BTC");
+  const asset = getAssetMeta(symbol ?? "BTC");
   const [range, setRange] = useState<(typeof RANGES)[number]>("1D");
-  const up = asset.changePct >= 0;
+  const [balance, setBalance] = useState(0);
+
+  const refresh = useCallback(async () => {
+    const userId = getUserId();
+    if (!userId) return;
+    try {
+      const data = await mobileApi.balances(userId);
+      const hit = data.balances.find((b) => b.assetCode === asset.symbol);
+      setBalance(hit?.available ?? 0);
+    } catch {
+      setBalance(0);
+    }
+  }, [asset.symbol]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   return (
     <Screen>
@@ -28,23 +45,15 @@ export default function AssetScreen() {
           />
         }
       />
-      <Text style={styles.price}>
-        ${asset.priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-      </Text>
-      <Text style={[styles.chg, { color: up ? colors.up : colors.down }]}>
-        {up ? "+" : ""}
-        {((asset.priceUsd * asset.changePct) / 100).toLocaleString(undefined, {
-          style: "currency",
-          currency: "USD",
-          maximumFractionDigits: 0,
-        })}{" "}
-        ({up ? "+" : ""}
-        {asset.changePct.toFixed(1)}%) {t("mobile.asset.today")}
-      </Text>
-      <Sparkline points={asset.spark} color={asset.color} />
+      <Text style={styles.price}>{t("mobile.markets.noPrice")}</Text>
+      <Muted>{t("mobile.asset.today")}</Muted>
       <View style={styles.seg}>
         {RANGES.map((r) => (
-          <Pressable key={r} onPress={() => setRange(r)} style={[styles.segBtn, range === r && styles.segOn]}>
+          <Pressable
+            key={r}
+            onPress={() => setRange(r)}
+            style={[styles.segBtn, range === r && styles.segOn]}
+          >
             <Text style={[styles.segText, range === r && { color: colors.brand }]}>{r}</Text>
           </Pressable>
         ))}
@@ -53,17 +62,14 @@ export default function AssetScreen() {
         <View>
           <Muted>{t("mobile.asset.balance")}</Muted>
           <Text style={styles.balAmt}>
-            {asset.balance.toLocaleString(undefined, { maximumFractionDigits: 6 })} {asset.symbol}
+            {balance.toLocaleString(undefined, { maximumFractionDigits: 6 })} {asset.symbol}
           </Text>
         </View>
-        <Text style={styles.balUsd}>
-          ${asset.balanceUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-        </Text>
       </Panel>
       <Panel soft>
-        <Kv label={t("mobile.asset.marketCap")} value={asset.marketCap} />
-        <Kv label={t("mobile.asset.volume")} value={asset.volume24h} />
-        <Kv label={t("mobile.asset.range")} value={asset.range24h} />
+        <Kv label={t("mobile.asset.marketCap")} value={t("mobile.markets.noPrice")} />
+        <Kv label={t("mobile.asset.volume")} value={t("mobile.markets.noPrice")} />
+        <Kv label={t("mobile.asset.range")} value={t("mobile.markets.noPrice")} />
       </Panel>
       <View style={styles.actions}>
         <Button
@@ -103,14 +109,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.displayExtra,
     letterSpacing: -1,
   },
-  chg: { fontFamily: fonts.textSemi, fontWeight: "600", marginBottom: spacing.sm },
   seg: { flexDirection: "row", alignSelf: "center", gap: 4, marginVertical: spacing.sm },
   segBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill },
   segOn: { backgroundColor: colors.brandSoft },
   segText: { color: colors.muted, fontWeight: "700", fontFamily: fonts.textBold, fontSize: 13 },
   bal: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   balAmt: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textBold, marginTop: 2 },
-  balUsd: { color: colors.ink, fontWeight: "700", fontFamily: fonts.displaySemi },
   kv: {
     flexDirection: "row",
     justifyContent: "space-between",

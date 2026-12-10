@@ -224,7 +224,7 @@ export default function CardsScreen() {
         userId,
         cardId: active.id,
         amountMinor: String(Math.round(Number(topUpAmount) * 100)),
-        merchantName: "Bitajo demo merchant",
+        merchantName: "Bitajo",
       });
       setChallengeId(res.challengeId);
       setMessage(`3DS ${res.status}${res.acsUrl ? ` · ACS ready` : ""}`);

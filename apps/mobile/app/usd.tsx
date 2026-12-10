@@ -25,6 +25,7 @@ export default function UsdScreen() {
     routingNumber: string;
     swiftCode?: string | null;
   } | null>(null);
+  const [available, setAvailable] = useState(0);
   const [simAmount, setSimAmount] = useState("100");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,8 +37,13 @@ export default function UsdScreen() {
     setBusy(true);
     setError(null);
     try {
-      const res = await mobileApi.ensureUsdAccount(userId);
+      const [res, bals] = await Promise.all([
+        mobileApi.ensureUsdAccount(userId),
+        mobileApi.balances(userId),
+      ]);
       setDetails(res);
+      const usd = bals.balances.find((b) => b.assetCode === "USD" || b.assetCode === "USDT");
+      setAvailable(usd?.available ?? 0);
       setMessage(t("mobile.usd.ready"));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("mobile.usd.failed"));
@@ -82,7 +88,9 @@ export default function UsdScreen() {
         >
           <View>
             <Text style={styles.smallOnBrand}>{t("mobile.usd.available")}</Text>
-            <Text style={styles.bigOnBrand}>$391.56</Text>
+            <Text style={styles.bigOnBrand}>
+              ${available.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </Text>
           </View>
           <View style={styles.divider} />
           <Kv label={t("mobile.usd.holder")} value={details.accountName} />

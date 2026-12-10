@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { MARKET_ASSETS } from "@/lib/assets";
+import { mobileApi } from "@/lib/api";
+import { ASSET_CATALOG } from "@/lib/assets";
 import { t } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import { Field, Header, ListItem, Pill, Screen } from "@/lib/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
@@ -16,20 +18,45 @@ const FILTERS = [
 export default function MarketsScreen() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("All");
+  const [balances, setBalances] = useState<Record<string, number>>({});
+
+  const refresh = useCallback(async () => {
+    const userId = getUserId();
+    if (!userId) return;
+    try {
+      const data = await mobileApi.balances(userId);
+      const map: Record<string, number> = {};
+      for (const b of data.balances) map[b.assetCode] = b.available;
+      setBalances(map);
+    } catch {
+      // catalog still usable offline
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const rows = useMemo(() => {
-    let list = MARKET_ASSETS;
-    if (filter === "Gainers") list = list.filter((a) => a.changePct > 0);
-    if (filter === "Stablecoins") list = list.filter((a) => a.symbol === "USDT" || a.symbol === "USDC");
-    if (filter === "Watchlist") list = list.filter((a) => a.balance > 0);
+    let list = ASSET_CATALOG.filter((a) =>
+      ["BTC", "ETH", "USDT", "SOL", "USDC"].includes(a.symbol),
+    );
+    if (filter === "Stablecoins") {
+      list = list.filter((a) => a.symbol === "USDT" || a.symbol === "USDC");
+    }
+    if (filter === "Watchlist") {
+      list = list.filter((a) => (balances[a.symbol] ?? 0) > 0);
+    }
     if (q.trim()) {
       const needle = q.trim().toLowerCase();
       list = list.filter(
-        (a) => a.symbol.toLowerCase().includes(needle) || a.name.toLowerCase().includes(needle),
+        (a) =>
+          a.symbol.toLowerCase().includes(needle) ||
+          a.name.toLowerCase().includes(needle),
       );
     }
     return list;
-  }, [q, filter]);
+  }, [q, filter, balances]);
 
   return (
     <Screen>
@@ -51,8 +78,7 @@ export default function MarketsScreen() {
         ))}
       </View>
       {rows.map((a) => {
-        const up = a.changePct > 0;
-        const down = a.changePct < 0;
+        const bal = balances[a.symbol] ?? 0;
         return (
           <ListItem
             key={a.symbol}
@@ -62,21 +88,15 @@ export default function MarketsScreen() {
               </View>
             }
             title={a.symbol}
-            subtitle={t("mobile.markets.sellRate")}
+            subtitle={a.name}
             right={
               <View style={{ alignItems: "flex-end" }}>
-                <Text style={styles.price}>
-                  ₦{(a.priceUsd * 1585).toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </Text>
-                <Text
-                  style={{
-                    color: up ? colors.up : down ? colors.down : colors.muted,
-                    fontFamily: fonts.textSemi,
-                    fontSize: 12,
-                  }}
-                >
-                  {up ? "+" : ""}
-                  {a.changePct.toFixed(1)}%
+                <Text style={styles.price}>{t("mobile.markets.noPrice")}</Text>
+                <Text style={styles.bal}>
+                  {t("mobile.markets.balance", {
+                    amount: bal.toLocaleString(undefined, { maximumFractionDigits: 6 }),
+                    symbol: a.symbol,
+                  })}
                 </Text>
               </View>
             }
@@ -84,7 +104,6 @@ export default function MarketsScreen() {
           />
         );
       })}
-      <Text style={styles.note}>{t("mobile.markets.note")}</Text>
     </Screen>
   );
 }
@@ -98,7 +117,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  mark: { fontWeight: "800", fontFamily: fonts.displaySemi },
-  price: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textBold },
-  note: { color: colors.muted, fontFamily: fonts.text, marginTop: spacing.sm, fontSize: 12 },
+  mark: { fontWeight: "800", fontFamily: fonts.displayExtra },
+  price: { color: colors.muted, fontFamily: fonts.textSemi, fontSize: 12 },
+  bal: { color: colors.ink, fontFamily: fonts.textSemi, fontSize: 13 },
 });

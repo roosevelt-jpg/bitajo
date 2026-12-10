@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
@@ -10,10 +11,8 @@ export default function SuccessScreen() {
     body?: string;
     receipt?: string;
   }>();
-  const title = params.title ?? "Done!";
-  const body =
-    params.body ??
-    "Your transfer is on its way. It usually lands in about 5 minutes.";
+  const title = params.title ?? t("mobile.success.defaultTitle");
+  const body = params.body ?? t("mobile.success.defaultBody");
 
   return (
     <SafeAreaView style={styles.root}>
@@ -30,11 +29,11 @@ export default function SuccessScreen() {
             style={styles.lime}
             onPress={() => router.replace(params.receipt as never)}
           >
-            <Text style={styles.limeText}>View receipt</Text>
+            <Text style={styles.limeText}>{t("mobile.success.receipt")}</Text>
           </Pressable>
         ) : null}
         <Pressable style={styles.ghost} onPress={() => router.replace("/(tabs)")}>
-          <Text style={styles.ghostText}>Back to home</Text>
+          <Text style={styles.ghostText}>{t("mobile.success.home")}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

@@ -1,13 +1,23 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
-import { MARKET_ASSETS } from "@/lib/assets";
+import { getAssetMeta } from "@/lib/assets";
 import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
-import { ErrorText, IconButton, ListItem, Muted, Pill, SkeletonList } from "@/lib/ui";
+import {
+  EmptyState,
+  ErrorText,
+  IconButton,
+  ListItem,
+  Muted,
+  Pill,
+  SkeletonList,
+} from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
+
+const FIAT = new Set(["NGN", "GHS", "USD"]);
 
 export default function WalletsTab() {
   const [balances, setBalances] = useState<
@@ -39,9 +49,21 @@ export default function WalletsTab() {
     void refresh();
   }, [refresh]);
 
-  const total =
-    balances.reduce((s, b) => s + b.available, 0) ||
-    MARKET_ASSETS.reduce((s, a) => s + a.balanceUsd, 0) + 391;
+  const fiatBalances = useMemo(
+    () => balances.filter((b) => FIAT.has(b.assetCode) || b.isForeignFiat),
+    [balances],
+  );
+  const cryptoBalances = useMemo(
+    () => balances.filter((b) => !FIAT.has(b.assetCode) && !b.isForeignFiat),
+    [balances],
+  );
+  const total = balances.reduce((s, b) => s + b.available, 0);
+  const cryptoTotal = cryptoBalances.reduce((s, b) => s + b.available, 0);
+  const usdBal = balances.find((b) => b.assetCode === "USD" || b.assetCode === "USDT");
+  const ngnBal = balances.find((b) => b.assetCode === "NGN");
+
+  const list =
+    seg === "fiat" ? fiatBalances : seg === "assets" ? cryptoBalances.length ? cryptoBalances : balances : [];
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
@@ -53,20 +75,26 @@ export default function WalletsTab() {
       <View style={styles.total}>
         <Muted>{t("mobile.wallets.total")}</Muted>
         <Text style={styles.totalAmt}>
-          ${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          {total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </Text>
         <View style={styles.split}>
           <View>
             <Muted>{t("mobile.wallets.crypto")}</Muted>
-            <Text style={styles.splitAmt}>$3,894</Text>
+            <Text style={styles.splitAmt}>
+              {cryptoTotal.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+            </Text>
           </View>
           <View>
             <Muted>{t("mobile.wallets.usd")}</Muted>
-            <Text style={styles.splitAmt}>$391</Text>
+            <Text style={styles.splitAmt}>
+              {(usdBal?.available ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+            </Text>
           </View>
           <View>
             <Muted>{t("mobile.wallets.naira")}</Muted>
-            <Text style={styles.splitAmt}>₦184k</Text>
+            <Text style={styles.splitAmt}>
+              {(ngnBal?.available ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+            </Text>
           </View>
         </View>
       </View>
@@ -96,88 +124,42 @@ export default function WalletsTab() {
         </Pressable>
       ) : null}
 
-      {!loading && seg === "fiat" ? (
-        <>
-          <ListItem
-            icon={
-              <View style={styles.coin}>
-                <Text style={styles.mark}>$</Text>
-              </View>
-            }
-            title={t("mobile.wallets.usd")}
-            subtitle={t("mobile.wallets.usd.sub")}
-            right={<Text style={styles.amt}>$391.56</Text>}
-            onPress={() => router.push("/usd")}
-          />
-          <ListItem
-            icon={
-              <View style={styles.coin}>
-                <Text style={styles.mark}>₦</Text>
-              </View>
-            }
-            title="NGN"
-            subtitle={t("mobile.wallets.ngn.sub")}
-            right={<Text style={styles.amt}>₦184,250</Text>}
-            onPress={() => router.push("/deposit")}
-          />
-        </>
-      ) : null}
-
-      {!loading && seg === "assets"
-        ? (balances.length
-            ? balances.map((b) => {
-                const meta = MARKET_ASSETS.find((a) => a.symbol === b.assetCode);
-                return (
-                  <ListItem
-                    key={b.assetCode}
-                    icon={
-                      <View style={[styles.coin, meta && { backgroundColor: meta.color + "22" }]}>
-                        <Text style={[styles.mark, meta && { color: meta.color }]}>
-                          {meta?.mark ?? b.assetCode.slice(0, 1)}
-                        </Text>
-                      </View>
-                    }
-                    title={meta?.name ?? b.assetCode}
-                    subtitle={`${b.available.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${b.assetCode}`}
-                    right={
-                      <Icon name="right" color={colors.muted} size={16} />
-                    }
-                    onPress={() => router.push(`/asset/${b.assetCode}`)}
-                  />
-                );
-              })
-            : MARKET_ASSETS.map((a) => (
-                <ListItem
-                  key={a.symbol}
-                  icon={
-                    <View style={[styles.coin, { backgroundColor: a.color + "22" }]}>
-                      <Text style={[styles.mark, { color: a.color }]}>{a.mark}</Text>
-                    </View>
-                  }
-                  title={a.name}
-                  subtitle={`${a.balance.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${a.symbol}`}
-                  right={
-                    <View style={{ alignItems: "flex-end" }}>
-                      <Text style={styles.amt}>
-                        ${a.balanceUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                      </Text>
-                      <Text
-                        style={{
-                          color: a.changePct >= 0 ? colors.up : colors.down,
-                          fontSize: 12,
-                          fontFamily: fonts.textSemi,
-                        }}
-                      >
-                        {a.changePct >= 0 ? "+" : ""}
-                        {a.changePct.toFixed(1)}%
-                      </Text>
-                    </View>
-                  }
-                  onPress={() => router.push(`/asset/${a.symbol}`)}
-                />
-              ))
-          )
+      {!loading && seg !== "savings"
+        ? list.map((b) => {
+            const meta = getAssetMeta(b.assetCode);
+            return (
+              <ListItem
+                key={b.assetCode}
+                icon={
+                  <View style={[styles.coin, { backgroundColor: meta.color + "22" }]}>
+                    <Text style={[styles.mark, { color: meta.color }]}>{meta.mark}</Text>
+                  </View>
+                }
+                title={meta.name}
+                subtitle={`${b.available.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${b.assetCode}`}
+                right={<Icon name="right" color={colors.muted} size={16} />}
+                onPress={() =>
+                  router.push(
+                    b.assetCode === "USD" || b.assetCode === "USDT"
+                      ? "/usd"
+                      : b.assetCode === "NGN"
+                        ? "/deposit"
+                        : `/asset/${b.assetCode}`,
+                  )
+                }
+              />
+            );
+          })
         : null}
+
+      {!loading && seg !== "savings" && list.length === 0 ? (
+        <EmptyState
+          icon="wallet"
+          title={t("mobile.wallets.empty")}
+          actionLabel={t("mobile.home.add")}
+          onAction={() => router.push("/add-money")}
+        />
+      ) : null}
 
       <Pressable style={styles.link} onPress={() => router.push("/markets")}>
         <Text style={styles.linkText}>{t("mobile.wallets.markets")}</Text>
@@ -220,7 +202,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   mark: { fontWeight: "800", fontFamily: fonts.displayExtra, color: colors.ink },
-  amt: { color: colors.ink, fontWeight: "700", fontFamily: fonts.displaySemi },
   link: {
     marginTop: spacing.sm,
     minHeight: 44,

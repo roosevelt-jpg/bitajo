@@ -10,7 +10,7 @@ const BOOKIES = ["Bet9ja", "SportyBet", "BetKing", "1xBet"] as const;
 
 export default function BettingScreen() {
   const [bookie, setBookie] = useState<(typeof BOOKIES)[number]>("Bet9ja");
-  const [userId, setUserId] = useState("ADAOKAFOR");
+  const [userId, setUserId] = useState("");
   const [amount, setAmount] = useState("5000");
   const [pinOpen, setPinOpen] = useState(false);
   const naira = Number(amount.replace(/,/g, "")) || 0;

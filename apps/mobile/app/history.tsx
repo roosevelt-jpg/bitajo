@@ -38,72 +38,46 @@ const FILTERS = [
   { id: "Bills", key: "mobile.history.filter.bills" },
 ] as const;
 
-function demoRows(): Row[] {
-  return [
-    {
-      id: "d1",
-      title: t("mobile.history.demo.soldUsdt"),
-      subtitle: "11:02 · GTBank",
-      amount: "+₦792,610",
-      tone: "up",
-      icon: "minus",
-      href: "/receipt/BTJ-24D9-7781",
-      group: t("mobile.history.group.today"),
-      filter: "Trades",
-    },
-    {
-      id: "d2",
-      title: t("mobile.history.demo.receivedBtc"),
-      subtitle: "09:14",
-      amount: "+0.0021 BTC",
-      tone: "up",
-      icon: "receive",
-      href: "/receipt/BTJ-BTC-0914",
-      group: t("mobile.history.group.today"),
-      filter: "Transfers",
-    },
-    {
-      id: "d3",
-      title: t("mobile.history.demo.amazon"),
-      subtitle: `08:40 · ${t("mobile.history.demo.pending")}`,
-      amount: "₦118,000",
-      icon: "gift",
-      href: "/giftcards/trade/GC-4471",
-      group: t("mobile.history.group.today"),
-      filter: "Cards",
-    },
-    {
-      id: "d4",
-      title: t("mobile.history.demo.toTag"),
-      subtitle: "19:22",
-      amount: "−50 USDT",
-      icon: "send",
-      href: "/receipt/BTJ-TAG-1922",
-      group: t("mobile.history.group.yesterday"),
-      filter: "Transfers",
-    },
-    {
-      id: "d5",
-      title: t("mobile.history.demo.netflix"),
-      subtitle: "07:00",
-      amount: "−$15.49",
-      icon: "card",
-      href: "/receipt/BTJ-CARD-0700",
-      group: t("mobile.history.group.yesterday"),
-      filter: "Cards",
-    },
-    {
-      id: "d6",
-      title: t("mobile.history.demo.toBank"),
-      subtitle: t("mobile.history.demo.failed"),
-      amount: "−₦75,000",
-      tone: "down",
-      icon: "send",
-      href: "/receipt/BTJ-BANK-FAIL",
-      group: t("mobile.history.group.yesterday"),
-      filter: "Transfers",
-    },
-  ];
+function mapHistoryItem(item: {
+  id: string;
+  type: string;
+  status: string;
+  amountMinor?: string;
+  assetCode?: string;
+  createdAt: string;
+}): Row {
+  const type = item.type.toLowerCase();
+  const icon: IconName = type.includes("deposit")
+    ? "receive"
+    : type.includes("payout") || type.includes("withdraw")
+      ? "send"
+      : type.includes("gift")
+        ? "gift"
+        : type.includes("card")
+          ? "card"
+          : "swap";
+  const filter =
+    type.includes("gift") || type.includes("card")
+      ? "Cards"
+      : type.includes("bill")
+        ? "Bills"
+        : type.includes("convert") || type.includes("trade") || type.includes("sell") || type.includes("buy")
+          ? "Trades"
+          : "Transfers";
+  return {
+    id: `${item.type}-${item.id}`,
+    title: `${item.type} · ${item.status}`,
+    subtitle: new Date(item.createdAt).toLocaleString(),
+    amount:
+      item.amountMinor && item.assetCode
+        ? `${(Number(item.amountMinor) / 100).toLocaleString()} ${item.assetCode}`
+        : "—",
+    tone: type.includes("deposit") ? "up" : undefined,
+    icon,
+    href: `/receipt/${item.id}`,
+    group: t("mobile.history.group.recent"),
+    filter,
+  };
 }
 
 export default function HistoryScreen() {
@@ -117,39 +91,17 @@ export default function HistoryScreen() {
     const userId = getUserId();
     setLoading(true);
     if (!userId) {
-      setItems(demoRows());
+      setItems([]);
       setLoading(false);
       return;
     }
     try {
       const res = await mobileApi.history(userId);
-      if (!res.items.length) {
-        setItems(demoRows());
-      } else {
-        setItems(
-          res.items.map((item) => ({
-            id: `${item.type}-${item.id}`,
-            title: `${item.type} · ${item.status}`,
-            subtitle: new Date(item.createdAt).toLocaleString(),
-            amount:
-              item.amountMinor && item.assetCode
-                ? `${(Number(item.amountMinor) / 100).toLocaleString()} ${item.assetCode}`
-                : "—",
-            icon: item.type.toLowerCase().includes("deposit")
-              ? "receive"
-              : item.type.toLowerCase().includes("payout")
-                ? "send"
-                : "swap",
-            href: `/receipt/${item.id}`,
-            group: t("mobile.history.group.recent"),
-            filter: "All",
-          })),
-        );
-      }
+      setItems(res.items.map(mapHistoryItem));
       setError(null);
     } catch (err) {
-      setItems(demoRows());
-      setError(err instanceof Error ? err.message : "History failed");
+      setItems([]);
+      setError(err instanceof Error ? err.message : t("mobile.history.empty.title"));
     } finally {
       setLoading(false);
     }

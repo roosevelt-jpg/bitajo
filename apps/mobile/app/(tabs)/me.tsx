@@ -3,6 +3,12 @@ import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
+import {
+  loadProfile,
+  profileDisplayName,
+  profileInitials,
+  type UserProfile,
+} from "@/lib/profile";
 import { Avatar, Muted, PrimaryButton, Switch, Title } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { endSession, getUserId } from "@/lib/session";
@@ -93,9 +99,11 @@ const LINKS: Array<{
 export default function MeTab() {
   const [, setTick] = useState(0);
   const [dark, setDark] = useState(false);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     void hydrateTheme().then(() => setDark(isDarkTheme()));
+    void loadProfile().then(setProfile);
     return subscribeTheme(() => {
       setDark(isDarkTheme());
       setTick((n) => n + 1);
@@ -122,8 +130,12 @@ export default function MeTab() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
       <View style={styles.head}>
-        <Avatar initials="AO" size={64} />
-        <Title>{t("mobile.me.title")}</Title>
+        <Avatar initials={profile ? profileInitials(profile) : "?"} size={64} />
+        <Title>
+          {profile && profileDisplayName(profile)
+            ? profileDisplayName(profile)
+            : t("mobile.me.title")}
+        </Title>
         <Muted>{t("mobile.me.lead")}</Muted>
       </View>
       {LINKS.map((l) => (

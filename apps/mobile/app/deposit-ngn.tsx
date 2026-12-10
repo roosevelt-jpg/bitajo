@@ -16,9 +16,9 @@ import {
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 export default function DepositNgnScreen() {
-  const [account, setAccount] = useState("9024118734");
-  const [bank, setBank] = useState("Wema Bank");
-  const [holder, setHolder] = useState("BITAJO / Ada Okafor");
+  const [account, setAccount] = useState("");
+  const [bank, setBank] = useState("");
+  const [holder, setHolder] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,8 +30,8 @@ export default function DepositNgnScreen() {
     try {
       const res = await mobileApi.ensureVirtualAccount(userId);
       setAccount(res.accountNumber);
-      setBank(res.bankName ?? "Bank");
-      if (res.accountName) setHolder(res.accountName);
+      setBank(res.bankName ?? t("mobile.deposit.ngn.bankFallback"));
+      setHolder(res.accountName ?? "");
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("mobile.deposit.ngn.failed"));
@@ -45,10 +45,13 @@ export default function DepositNgnScreen() {
   }, [refresh]);
 
   function copy() {
+    if (!account) return;
     setMessage(`Ready to paste · ${account.replace(/\s/g, "")}`);
   }
 
-  const pretty = account.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+  const pretty = account
+    ? account.replace(/(\d{4})(?=\d)/g, "$1 ").trim()
+    : t("mobile.deposit.ngn.loading");
 
   return (
     <Screen>
@@ -57,9 +60,9 @@ export default function DepositNgnScreen() {
         <Text style={styles.small}>{t("mobile.deposit.ngn.to")}</Text>
         <Text style={styles.num}>{pretty}</Text>
         <Text style={styles.meta}>
-          {bank} · {holder}
+          {[bank, holder].filter(Boolean).join(" · ") || "—"}
         </Text>
-        <Pressable style={styles.copy} onPress={copy}>
+        <Pressable style={styles.copy} onPress={copy} disabled={!account}>
           <Icon name="copy" color={colors.limeInk} size={16} />
           <Text style={styles.copyT}>{t("mobile.deposit.ngn.copy")}</Text>
         </Pressable>
@@ -99,19 +102,19 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "800",
     fontFamily: fonts.displayExtra,
-    marginVertical: 8,
+    letterSpacing: 1,
   },
-  meta: { color: "#fff", fontFamily: fonts.textSemi, fontWeight: "600" },
+  meta: { color: "rgba(255,255,255,0.85)", fontFamily: fonts.text },
   copy: {
+    marginTop: 10,
     alignSelf: "flex-start",
-    marginTop: 12,
-    backgroundColor: colors.lime,
-    borderRadius: radius.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    backgroundColor: colors.lime,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   copyT: { color: colors.limeInk, fontWeight: "700", fontFamily: fonts.textBold },
 });

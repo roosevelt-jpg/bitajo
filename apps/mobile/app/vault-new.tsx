@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import {
+  ErrorText,
   Field,
   Header,
   Muted,
@@ -12,17 +15,33 @@ import {
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 export default function VaultNewScreen() {
-  const [name, setName] = useState("New laptop");
-  const [target, setTarget] = useState("1500");
+  const [name, setName] = useState("");
+  const [target, setTarget] = useState("");
   const [kind, setKind] = useState<"flex" | "locked">("flex");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function create() {
+  async function create() {
+    const userId = getUserId();
+    if (!userId) return;
+    const amount = Number(target);
+    if (!Number.isFinite(amount) || amount <= 0) return;
     setBusy(true);
-    setTimeout(() => {
+    setError(null);
+    try {
+      const res = await mobileApi.createSavingsPlan({
+        userId,
+        assetCode: "USD",
+        amountMinor: String(Math.round(amount * 100)),
+        interval: kind === "locked" ? "monthly" : "weekly",
+        label: name.trim() || t("mobile.vaultNew.defaultLabel"),
+      });
+      router.replace(`/savings/${res.plan.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("mobile.vaultNew.createFailed"));
+    } finally {
       setBusy(false);
-      router.replace("/savings");
-    }, 400);
+    }
   }
 
   return (
@@ -59,8 +78,10 @@ export default function VaultNewScreen() {
       <PrimaryButton
         label={t("mobile.vaultNew.cta")}
         busy={busy}
-        onPress={create}
+        disabled={!target.trim()}
+        onPress={() => void create()}
       />
+      <ErrorText>{error}</ErrorText>
     </Screen>
   );
 }

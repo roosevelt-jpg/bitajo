@@ -18,6 +18,12 @@ import {
   setHideBalances,
   subscribePrefs,
 } from "@/lib/prefs";
+import {
+  loadProfile,
+  profileDisplayName,
+  profileInitials,
+  type UserProfile,
+} from "@/lib/profile";
 import { getUserId } from "@/lib/session";
 import {
   Avatar,
@@ -25,9 +31,19 @@ import {
   ErrorText,
   IconButton,
   ListItem,
+  Muted,
   Tile,
 } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
+
+type Recent = {
+  id: string;
+  title: string;
+  subtitle: string;
+  amount: string;
+  icon: IconName;
+  href: string;
+};
 
 export default function HomeTab() {
   const [balances, setBalances] = useState<
@@ -40,6 +56,8 @@ export default function HomeTab() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [hidden, setHidden] = useState(areBalancesHidden());
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [recent, setRecent] = useState<Recent[]>([]);
   const actions = useQuickActions("home");
   const homeBanner = useBanner("mobile.home");
 
@@ -56,12 +74,41 @@ export default function HomeTab() {
     }
     try {
       void syncMobileContent();
-      const data = await mobileApi.balances(id);
+      const [data, p, hist] = await Promise.all([
+        mobileApi.balances(id),
+        loadProfile(),
+        mobileApi.history(id).catch(() => ({ items: [] as Array<{
+          id: string;
+          type: string;
+          status: string;
+          amountMinor?: string;
+          assetCode?: string;
+          createdAt: string;
+        }> })),
+      ]);
       setBalances(data.balances);
       setHomeFiat(data.homeFiat);
       setForeignFiat(data.foreignFiat);
       setCrossHold(data.crossHoldEnabled);
       setCountry(data.countryCode);
+      setProfile(p);
+      setRecent(
+        hist.items.slice(0, 5).map((item) => ({
+          id: item.id,
+          title: `${item.type} · ${item.status}`,
+          subtitle: new Date(item.createdAt).toLocaleString(),
+          amount:
+            item.amountMinor && item.assetCode
+              ? `${(Number(item.amountMinor) / 100).toLocaleString()} ${item.assetCode}`
+              : "—",
+          icon: item.type.toLowerCase().includes("deposit")
+            ? "receive"
+            : item.type.toLowerCase().includes("gift")
+              ? "gift"
+              : "swap",
+          href: `/receipt/${item.id}`,
+        })),
+      );
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load");
@@ -78,6 +125,8 @@ export default function HomeTab() {
     ? primary.available.toLocaleString(undefined, { minimumFractionDigits: 2 })
     : "—";
   const amountLabel = primary ? `${hidden ? "••••••" : amount} ${primary.assetCode}` : "—";
+  const name = profile ? profileDisplayName(profile) : "";
+  const greetName = name || t("mobile.home.guest");
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
@@ -97,17 +146,17 @@ export default function HomeTab() {
       >
         <View style={styles.topRow}>
           <View style={styles.greet}>
-            <Avatar initials="AO" />
+            <Avatar initials={profile ? profileInitials(profile) : "?"} />
             <View>
               <Text style={styles.greetMuted}>{t("mobile.home.greeting")}</Text>
-              <Text style={styles.greetName}>Ada</Text>
+              <Text style={styles.greetName}>{greetName}</Text>
             </View>
           </View>
           <View style={styles.topActions}>
             <IconButton name="qr" onPress={() => router.push("/scan")} accessibilityLabel="Scan" />
             <IconButton
               name="bell"
-              badge
+              badge={recent.length > 0}
               onPress={() => router.push("/notifications")}
               accessibilityLabel="Notifications"
             />
@@ -176,33 +225,24 @@ export default function HomeTab() {
             <Text style={styles.seeAll}>{t("mobile.home.seeAll")}</Text>
           </Pressable>
         </View>
-        <ListItem
-          icon={
-            <View style={styles.avatarIc}>
-              <Icon name="minus" color={colors.ink} />
-            </View>
-          }
-          title={t("mobile.history.demo.soldUsdt")}
-          subtitle={t("mobile.history.group.today")}
-          right={<Text style={styles.up}>+₦792,610</Text>}
-          onPress={() => router.push("/history")}
-        />
-        <ListItem
-          icon={
-            <View style={styles.avatarIc}>
-              <Icon name="gift" color={colors.ink} />
-            </View>
-          }
-          title={t("mobile.history.demo.amazon")}
-          subtitle={t("mobile.history.demo.pending")}
-          right={<Text style={styles.amt}>₦118,000</Text>}
-          onPress={() =>
-            router.push({
-              pathname: "/giftcards/trade/[id]",
-              params: { id: "GC-4471", amount: "118000", brand: "Amazon" },
-            })
-          }
-        />
+        {recent.length === 0 ? (
+          <Muted>{t("mobile.home.recentEmpty")}</Muted>
+        ) : (
+          recent.map((r) => (
+            <ListItem
+              key={r.id}
+              icon={
+                <View style={styles.avatarIc}>
+                  <Icon name={r.icon} color={colors.ink} />
+                </View>
+              }
+              title={r.title}
+              subtitle={r.subtitle}
+              right={<Text style={styles.amt}>{r.amount}</Text>}
+              onPress={() => router.push(r.href as never)}
+            />
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -230,7 +270,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.displayExtra,
     letterSpacing: -1,
   },
-  balanceMeta: { color: colors.muted, fontSize: 13, fontFamily: fonts.text },
+  balanceMeta: { color: colors.muted, fontFamily: fonts.text },
   ctaRow: { flexDirection: "row", gap: 10, marginTop: 8 },
   ctaPrimary: {
     flex: 1,
@@ -242,29 +282,27 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
   },
-  ctaPrimaryText: { color: colors.onBrand, fontWeight: "600", fontFamily: fonts.textSemi },
+  ctaPrimaryText: { color: colors.onBrand, fontWeight: "700", fontFamily: fonts.textBold },
   ctaGhost: {
     flex: 1,
     minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.bg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
   ctaGhostText: { color: colors.ink, fontWeight: "600", fontFamily: fonts.textSemi },
-  tiles: {
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  sectionHead: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
     justifyContent: "space-between",
+    alignItems: "center",
   },
-  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  sectionTitle: { fontSize: 17, fontWeight: "700", color: colors.ink, fontFamily: fonts.displaySemi },
-  seeAll: { color: colors.brand, fontWeight: "600", fontSize: 13, fontFamily: fonts.textSemi },
+  sectionTitle: { color: colors.ink, fontWeight: "700", fontFamily: fonts.displaySemi, fontSize: 16 },
+  seeAll: { color: colors.brand, fontFamily: fonts.textSemi, fontWeight: "600" },
   avatarIc: {
     width: 40,
     height: 40,
@@ -273,6 +311,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  up: { color: colors.up, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  amt: { color: colors.ink, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  amt: { color: colors.ink, fontWeight: "700", fontFamily: fonts.textBold },
 });

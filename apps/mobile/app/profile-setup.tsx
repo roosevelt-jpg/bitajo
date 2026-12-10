@@ -2,14 +2,15 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
+import { saveProfile } from "@/lib/profile";
 import { Field, Header, Muted, PrimaryButton, ProgressBar, Screen, Title } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
 export default function ProfileSetupScreen() {
-  const [first, setFirst] = useState("Ada");
-  const [last, setLast] = useState("Okafor");
-  const [dob, setDob] = useState("18 / 04 / 1996");
-  const [tag, setTag] = useState("adaokafor");
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [dob, setDob] = useState("");
+  const [tag, setTag] = useState("");
 
   return (
     <Screen>
@@ -47,7 +48,15 @@ export default function ProfileSetupScreen() {
       <Text style={styles.hint}>{t("mobile.profile.available")}</Text>
       <PrimaryButton
         label={t("mobile.profile.continue")}
-        onPress={() => router.replace("/kyc-intro")}
+        disabled={!first.trim() || !last.trim()}
+        onPress={() => {
+          void saveProfile({
+            firstName: first.trim(),
+            lastName: last.trim(),
+            dob: dob.trim(),
+            tag: tag.replace(/^@/, "").trim(),
+          }).then(() => router.replace("/kyc-intro"));
+        }}
       />
     </Screen>
   );

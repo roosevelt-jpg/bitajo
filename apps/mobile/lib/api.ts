@@ -535,6 +535,7 @@ export const mobileApi = {
         interval: string;
         status: string;
         nextRunAt?: string;
+        label?: string;
       }>;
     }>(`/savings/plans/${userId}`),
 

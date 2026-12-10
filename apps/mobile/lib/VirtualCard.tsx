@@ -5,7 +5,7 @@ export function VirtualCard({
   last4,
   status,
   balanceLabel,
-  holder = "ADA OKAFOR",
+  holder = "CARD HOLDER",
   frozen,
   pan,
   expiry = "09/29",

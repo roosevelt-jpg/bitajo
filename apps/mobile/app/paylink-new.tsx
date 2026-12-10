@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import {
+  ErrorText,
   Field,
   Header,
   Muted,
@@ -14,35 +17,48 @@ import {
 import { colors, fonts } from "@/lib/theme";
 
 export default function PaylinkNewScreen() {
-  const [title, setTitle] = useState("Website build, 50% deposit");
-  const [amount, setAmount] = useState("400");
+  const [title, setTitle] = useState("");
+  const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<"USD" | "NGN" | "USDT">("USD");
   const [flexible, setFlexible] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 24);
-  const url = `https://bitajo.me/ada/${slug || "link"}`;
+  const [url, setUrl] = useState<string | null>(null);
 
-  async function shareUrl() {
+  async function shareUrl(link: string) {
     try {
-      await Share.share({ message: url, url });
+      await Share.share({ message: link, url: link });
       setMessage(t("mobile.paylinkNew.shared"));
     } catch {
-      setMessage(url);
+      setMessage(link);
     }
   }
 
-  function create() {
+  async function create() {
+    const userId = getUserId();
+    if (!userId) return;
+    const value = Number(amount);
+    if (!flexible && (!Number.isFinite(value) || value <= 0)) return;
     setBusy(true);
-    setTimeout(() => {
-      setBusy(false);
-      void shareUrl();
+    setError(null);
+    try {
+      const res = await mobileApi.createCheckout({
+        merchantUserId: userId,
+        assetCode: currency === "NGN" ? "NGN" : currency === "USDT" ? "USDT" : "USD",
+        amountMinor: String(Math.round((flexible ? 1 : value) * 100)),
+        description: title.trim() || t("mobile.checkout.defaultDesc"),
+        idempotencyKey: `paylink-${Date.now()}`,
+      });
+      const link = res.widgetUrl;
+      setUrl(link);
+      await shareUrl(link);
       router.replace("/paylinks");
-    }, 350);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("mobile.checkout.createFailed"));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -82,20 +98,24 @@ export default function PaylinkNewScreen() {
         <View style={[styles.box, flexible && styles.boxOn]} />
         <Muted>{t("mobile.paylinkNew.flexible")}</Muted>
       </Pressable>
-      <Panel soft style={styles.urlRow}>
-        <Text style={styles.url} numberOfLines={2}>
-          {url}
-        </Text>
-        <Pressable onPress={() => void shareUrl()}>
-          <Text style={styles.copy}>{t("mobile.paylinkNew.share")}</Text>
-        </Pressable>
-      </Panel>
+      {url ? (
+        <Panel soft style={styles.urlRow}>
+          <Text style={styles.url} numberOfLines={2}>
+            {url}
+          </Text>
+          <Pressable onPress={() => void shareUrl(url)}>
+            <Text style={styles.copy}>{t("mobile.paylinkNew.share")}</Text>
+          </Pressable>
+        </Panel>
+      ) : null}
       <PrimaryButton
         label={t("mobile.paylinkNew.cta")}
         busy={busy}
-        onPress={create}
+        disabled={!flexible && !amount.trim()}
+        onPress={() => void create()}
       />
       <OkText>{message}</OkText>
+      <ErrorText>{error}</ErrorText>
     </Screen>
   );
 }

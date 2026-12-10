@@ -30,10 +30,14 @@ export default function DepositScreen() {
     try {
       const res = await mobileApi.ensureVirtualAccount(userId);
       setVa(
-        `${res.bankName ?? "Bank"} · ${res.accountNumber} (${res.assetCode})`,
+        t("mobile.deposit.vaLine", {
+          bank: res.bankName ?? t("mobile.deposit.bankFallback"),
+          account: res.accountNumber,
+          asset: res.assetCode,
+        }),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "VA failed");
+      setError(err instanceof Error ? err.message : t("mobile.deposit.vaFailed"));
     } finally {
       setBusy(false);
     }
@@ -51,9 +55,9 @@ export default function DepositScreen() {
         minor,
         `mobile-${Date.now()}`,
       );
-      setMessage(`Credited · ${res.deposit.status}`);
+      setMessage(t("mobile.deposit.credited", { status: res.deposit.status }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Deposit failed");
+      setError(err instanceof Error ? err.message : t("mobile.deposit.failed"));
     } finally {
       setBusy(false);
     }
@@ -62,9 +66,9 @@ export default function DepositScreen() {
   return (
     <Screen>
       <Title>{t("mobile.deposit.title")}</Title>
-      <Muted>Get a local virtual account or simulate a mock credit.</Muted>
+      <Muted>{t("mobile.deposit.lead")}</Muted>
       <PrimaryButton
-        label="Show virtual account"
+        label={t("mobile.deposit.showVa")}
         busy={busy}
         onPress={() => void ensureVa()}
       />
@@ -78,9 +82,13 @@ export default function DepositScreen() {
         keyboardType="decimal-pad"
         value={amount}
         onChangeText={setAmount}
-        placeholder="Simulate amount"
+        placeholder={t("mobile.deposit.amountPh")}
       />
-      <PrimaryButton label="Simulate deposit" busy={busy} onPress={() => void simulate()} />
+      <PrimaryButton
+        label={t("mobile.deposit.simulate")}
+        busy={busy}
+        onPress={() => void simulate()}
+      />
       <OkText>{message}</OkText>
       <ErrorText>{error}</ErrorText>
     </Screen>

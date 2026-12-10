@@ -1,38 +1,77 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
+import { t } from "@/lib/content";
+import { loadProfile, saveProfile } from "@/lib/profile";
 import { Field, Header, Muted, PrimaryButton, Screen } from "@/lib/ui";
 import { colors, fonts } from "@/lib/theme";
 
 export default function PersonalScreen() {
-  const [email, setEmail] = useState("ada@example.com");
-  const [phone, setPhone] = useState("+234 803 123 4567");
-  const [tag, setTag] = useState("adaokafor");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [dob, setDob] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [tag, setTag] = useState("");
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    void loadProfile().then((p) => {
+      setFirstName(p.firstName);
+      setLastName(p.lastName);
+      setDob(p.dob);
+      setEmail(p.email);
+      setPhone(p.phone);
+      setTag(p.tag);
+    });
+  }, []);
 
   return (
     <Screen>
-      <Header title="Personal details" onBack={() => router.back()} />
-      <Field value="Ada Okafor" editable={false} placeholder="Full name" />
-      <Field value="18 Apr 1996" editable={false} placeholder="Date of birth" />
+      <Header title={t("mobile.personal.title")} onBack={() => router.back()} />
+      <Field
+        value={firstName}
+        onChangeText={setFirstName}
+        placeholder={t("mobile.personal.namePh")}
+      />
+      <Field value={dob} onChangeText={setDob} placeholder={t("mobile.personal.dobPh")} />
       <Field
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         keyboardType="email-address"
-        placeholder="Email"
+        placeholder={t("mobile.personal.emailPh")}
       />
-      <Field value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Phone" />
-      <Field value={tag} onChangeText={setTag} autoCapitalize="none" placeholder="@tag" />
-      <Muted>Name and birth date come from your verified ID.</Muted>
+      <Field
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        placeholder={t("mobile.personal.phonePh")}
+      />
+      <Field
+        value={tag}
+        onChangeText={setTag}
+        autoCapitalize="none"
+        placeholder={t("mobile.personal.tagPh")}
+      />
+      <Muted>{t("mobile.personal.hint")}</Muted>
       <PrimaryButton
-        label="Save"
+        label={t("mobile.personal.save")}
         onPress={() => {
-          setSaved(true);
-          router.back();
+          void saveProfile({
+            firstName,
+            lastName: lastName || firstName.split(/\s+/).slice(1).join(" "),
+            dob,
+            email,
+            phone,
+            tag: tag.replace(/^@/, ""),
+          }).then(() => {
+            setSaved(true);
+            router.back();
+          });
         }}
       />
-      {saved ? <Text style={styles.ok}>Saved</Text> : null}
+      {saved ? <Text style={styles.ok}>{t("mobile.personal.saved")}</Text> : null}
     </Screen>
   );
 }

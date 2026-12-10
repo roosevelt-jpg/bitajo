@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
+import { getUserId } from "@/lib/session";
 import { PinConfirmSheet } from "@/lib/pin";
 import {
   Field,
@@ -13,46 +15,77 @@ import {
 } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
 
-const BANKS = ["Access Bank", "GTBank", "Zenith", "Kuda", "Opay", "Moniepoint"] as const;
-
-const NAMES: Record<string, string> = {
-  "0091221022": "CHIOMA NWOSU",
-  "0123456789": "ADA OKAFOR",
-};
+const BANKS = [
+  { name: "Access Bank", code: "044" },
+  { name: "GTBank", code: "058" },
+  { name: "Zenith", code: "057" },
+  { name: "Kuda", code: "090267" },
+  { name: "Opay", code: "100004" },
+  { name: "Moniepoint", code: "50515" },
+] as const;
 
 export default function SendBankScreen() {
-  const [bank, setBank] = useState<(typeof BANKS)[number]>("Access Bank");
-  const [account, setAccount] = useState("0091221022");
-  const [amount, setAmount] = useState("75000");
+  const [bank, setBank] = useState<(typeof BANKS)[number]>(BANKS[0]);
+  const [account, setAccount] = useState("");
+  const [amount, setAmount] = useState("");
   const [narration, setNarration] = useState("");
   const [save, setSave] = useState(true);
   const [pinOpen, setPinOpen] = useState(false);
   const [resolving, setResolving] = useState(false);
-  const [resolved, setResolved] = useState<string | null>("CHIOMA NWOSU");
+  const [resolved, setResolved] = useState<string | null>(null);
+  const [balance, setBalance] = useState(0);
   const naira = Number(amount.replace(/,/g, "")) || 0;
+  const fee = 50;
 
   useEffect(() => {
-    if (account.length < 10) {
+    const userId = getUserId();
+    if (!userId) return;
+    void mobileApi.balances(userId).then((data) => {
+      const ngn = data.balances.find((b) => b.assetCode === "NGN");
+      setBalance(ngn?.available ?? 0);
+    });
+  }, []);
+
+  const enquire = useCallback(async () => {
+    const userId = getUserId();
+    if (!userId || account.length < 10) {
       setResolved(null);
       setResolving(false);
       return;
     }
     setResolving(true);
     setResolved(null);
-    const id = setTimeout(() => {
-      setResolved(NAMES[account] ?? "ACCOUNT HOLDER");
+    try {
+      const res = await mobileApi.nameEnquiry({
+        userId,
+        bankCode: bank.code,
+        accountNumber: account.trim(),
+      });
+      setResolved(res.accountName);
+    } catch {
+      setResolved(null);
+    } finally {
       setResolving(false);
-    }, 650);
+    }
+  }, [account, bank.code]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      void enquire();
+    }, 400);
     return () => clearTimeout(id);
-  }, [account]);
+  }, [enquire]);
 
   function confirm(_pin: string) {
     setPinOpen(false);
     router.replace({
       pathname: "/success",
       params: {
-        title: "Transfer sent",
-        body: `₦${naira.toLocaleString()} to ${bank}${save ? " · saved beneficiary" : ""}`,
+        title: t("mobile.send.bank.successTitle"),
+        body: t("mobile.send.bank.successBody", {
+          amount: naira.toLocaleString(),
+          bank: bank.name,
+        }),
         receipt: `/receipt/BTJ-${Date.now()}`,
       },
     });
@@ -65,11 +98,13 @@ export default function SendBankScreen() {
       <View style={styles.banks}>
         {BANKS.map((b) => (
           <Pressable
-            key={b}
-            style={[styles.bank, bank === b && styles.bankOn]}
+            key={b.code}
+            style={[styles.bank, bank.code === b.code && styles.bankOn]}
             onPress={() => setBank(b)}
           >
-            <Text style={[styles.bankT, bank === b && { color: colors.brand }]}>{b}</Text>
+            <Text style={[styles.bankT, bank.code === b.code && { color: colors.brand }]}>
+              {b.name}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -89,7 +124,12 @@ export default function SendBankScreen() {
         keyboardType="number-pad"
         placeholder={t("mobile.send.bank.amount")}
       />
-      <Muted>{t("mobile.send.bank.balanceFee")}</Muted>
+      <Muted>
+        {t("mobile.send.bank.balanceFee", {
+          balance: `₦${balance.toLocaleString()}`,
+          fee: `₦${fee}`,
+        })}
+      </Muted>
       <Field
         value={narration}
         onChangeText={setNarration}
@@ -107,14 +147,17 @@ export default function SendBankScreen() {
         />
       </Panel>
       <PrimaryButton
-        label={`Send ₦${naira.toLocaleString()}`}
+        label={t("mobile.send.bank.cta", { amount: naira.toLocaleString() })}
         disabled={!resolved || naira <= 0 || resolving}
         onPress={() => setPinOpen(true)}
       />
       <PinConfirmSheet
         visible={pinOpen}
         title={t("mobile.pin.confirmTitle")}
-        subtitle={`Send ₦${naira.toLocaleString()} via ${bank}`}
+        subtitle={t("mobile.send.bank.pinSub", {
+          amount: naira.toLocaleString(),
+          bank: bank.name,
+        })}
         onCancel={() => setPinOpen(false)}
         onConfirm={confirm}
       />

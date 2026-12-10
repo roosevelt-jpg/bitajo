@@ -120,31 +120,12 @@ export default function SecurityScreen() {
               <Icon name="phone" color={colors.ink} />
             </View>
           }
-          title={t("mobile.security.device.phone")}
-          subtitle={t("mobile.security.device.phone.sub")}
+          title={t("mobile.security.device.this")}
+          subtitle={t("mobile.security.device.this.sub")}
           right={
             <View style={styles.pill}>
               <Text style={styles.pillT}>{t("mobile.security.active")}</Text>
             </View>
-          }
-        />
-        <ListItem
-          icon={
-            <View style={styles.ic}>
-              <Icon name="globe" color={colors.ink} />
-            </View>
-          }
-          title={t("mobile.security.device.web")}
-          subtitle={t("mobile.security.device.web.sub")}
-          right={
-            <Pressable
-              onPress={() => {
-                setToast(t("mobile.security.loggedOut"));
-                setTimeout(() => setToast(null), 1600);
-              }}
-            >
-              <Text style={styles.logout}>{t("mobile.security.logout")}</Text>
-            </Pressable>
           }
         />
         <OkText>{message}</OkText>
