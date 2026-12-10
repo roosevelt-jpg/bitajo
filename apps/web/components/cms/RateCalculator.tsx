@@ -31,7 +31,12 @@ export function RateCalculator({
   const rates = useMarketingRates();
   const display = displayConfig(rates);
   const fromList = fromAssets?.length ? fromAssets : display.calculatorFromAssets;
-  const toList = toCurrencies?.length ? toCurrencies : display.calculatorToCurrencies;
+  const toList =
+    toCurrencies?.length
+      ? toCurrencies
+      : display.calculatorToCurrencies?.length
+        ? display.calculatorToCurrencies
+        : [display.defaultQuote, ...(display.calculatorExtraTo ?? ["USD"])];
   const amountDefault = defaultAmount ?? display.calculatorDefaultAmount;
 
   const [amount, setAmount] = useState(amountDefault);
@@ -48,14 +53,18 @@ export function RateCalculator({
     if (!fromList.includes(from) && fromList[0]) setFrom(fromList[0]);
   }, [fromList, from]);
 
+  useEffect(() => {
+    if (!toList.includes(to) && toList[0]) setTo(toList[0]);
+  }, [toList, to]);
+
   const { out, rateLine, live, outRaw } = useMemo(() => {
     const amt = Number(amount) || 0;
     const usdPx = assetUsd(rates, from) || 1;
     const unit = assetSellFiat(rates, from, to);
     const outVal = unit * amt;
     return {
-      out: fmtFiat(to, outVal, display),
-      rateLine: `1 ${from} ≈ ${fmtFiat(to, unit || 0, display)}`,
+      out: fmtFiat(to, outVal, display, rates.corridors),
+      rateLine: `1 ${from} ≈ ${fmtFiat(to, unit || 0, display, rates.corridors)}`,
       live: rates.source === "coingecko",
       outRaw: outVal,
     };

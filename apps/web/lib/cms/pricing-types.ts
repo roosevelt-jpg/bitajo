@@ -5,78 +5,186 @@ export type AssetMarkup = {
   enabled: boolean;
 };
 
+/** Legacy FX fields kept for older pricing.json files. */
 export type FxControl = {
-  /** live = CoinGecko mid; manual = use override mids */
   mode: "live" | "manual";
   usdNgnMid: number;
   usdGhsMid: number;
-  /** Markup when customer buys USD with NGN (we sell USD). */
   usdNgnBuyMarkupPct: number;
-  /** Markdown when customer sells USD for NGN (we buy USD). */
   usdNgnSellMarkupPct: number;
   usdGhsBuyMarkupPct: number;
   usdGhsSellMarkupPct: number;
 };
 
-/** Public marketing display — editable in admin, not hardcoded in UI. */
+/**
+ * One payout / quote corridor. Admin can add any country code anytime —
+ * not limited to Ghana or Nigeria.
+ */
+export type Corridor = {
+  /** ISO-ish currency code, e.g. GHS, NGN, KES, ZAR */
+  code: string;
+  /** Country label, e.g. Ghana */
+  country: string;
+  /** UI label, e.g. Cedis (GHS) */
+  label: string;
+  /** Amount prefix, e.g. GH₵ */
+  symbol: string;
+  enabled: boolean;
+  /** Units of this currency per 1 USD (mid) */
+  usdMid: number;
+  buyMarkupPct: number;
+  sellMarkupPct: number;
+  /**
+   * live = pull mid from CoinGecko when `coingeckoVs` is set;
+   * manual = always use usdMid.
+   */
+  rateMode: "live" | "manual";
+  /** CoinGecko vs_currency slug, e.g. ngn, ghs, kes */
+  coingeckoVs?: string;
+};
+
+/** Public marketing display — editable in admin. */
 export type RatesDisplayConfig = {
-  /** Corridors shown in ticker + rates toggle, e.g. GHS, NGN */
-  quoteCurrencies: string[];
-  /** Default selected corridor */
+  /** Default selected corridor code */
   defaultQuote: string;
-  /** Button / pill labels */
-  currencyLabels: Record<string, string>;
-  /** Prefixes for formatted amounts */
-  currencySymbols: Record<string, string>;
-  /** Default ticker assets when a section omits assets */
   tickerAssets: string[];
-  /** Calculator defaults when a section omits them */
   calculatorFromAssets: string[];
-  calculatorToCurrencies: string[];
+  /** Extra receive currencies beyond enabled corridors (e.g. USD) */
+  calculatorExtraTo: string[];
   calculatorDefaultAmount: string;
-  /** Extra fiat mids vs USD (e.g. KES) for calculator */
-  extraFxPerUsd: Record<string, number>;
+  currencyLabels: Record<string, string>;
+  currencySymbols: Record<string, string>;
+  /** @deprecated derived from corridors — kept for older clients */
+  quoteCurrencies?: string[];
+  calculatorToCurrencies?: string[];
+  extraFxPerUsd?: Record<string, number>;
 };
 
 export type PricingConfig = {
   defaultBuySpreadPct: number;
   defaultSellSpreadPct: number;
   fx: FxControl;
+  corridors: Corridor[];
   assets: AssetMarkup[];
   display: RatesDisplayConfig;
   updatedAt: string;
 };
 
-/** Customer buys asset from us → higher quote (our sell). */
 export function applyBuySpread(mid: number, buySpreadPct: number) {
   return mid * (1 + buySpreadPct / 100);
 }
 
-/** Customer sells asset to us → lower quote (our buy). */
 export function applySellSpread(mid: number, sellSpreadPct: number) {
   return mid * (1 - sellSpreadPct / 100);
 }
 
+export function defaultCorridors(): Corridor[] {
+  return [
+    {
+      code: "GHS",
+      country: "Ghana",
+      label: "Cedis (GHS)",
+      symbol: "GH₵",
+      enabled: true,
+      usdMid: 15.4,
+      buyMarkupPct: 0.6,
+      sellMarkupPct: 0.6,
+      rateMode: "live",
+      coingeckoVs: "ghs",
+    },
+    {
+      code: "NGN",
+      country: "Nigeria",
+      label: "Naira (NGN)",
+      symbol: "₦",
+      enabled: true,
+      usdMid: 1598,
+      buyMarkupPct: 0.6,
+      sellMarkupPct: 0.6,
+      rateMode: "live",
+      coingeckoVs: "ngn",
+    },
+    {
+      code: "KES",
+      country: "Kenya",
+      label: "Shilling (KES)",
+      symbol: "KSh",
+      enabled: false,
+      usdMid: 129,
+      buyMarkupPct: 0.7,
+      sellMarkupPct: 0.7,
+      rateMode: "manual",
+      coingeckoVs: "kes",
+    },
+  ];
+}
+
 export function defaultRatesDisplay(): RatesDisplayConfig {
+  const corridors = defaultCorridors();
+  const enabled = corridors.filter((c) => c.enabled);
   return {
-    quoteCurrencies: ["GHS", "NGN"],
-    defaultQuote: "GHS",
-    currencyLabels: {
-      GHS: "Cedis (GHS)",
-      NGN: "Naira (NGN)",
-      USD: "US Dollar",
-      KES: "Kenyan Shilling",
-    },
-    currencySymbols: {
-      GHS: "GH₵",
-      NGN: "₦",
-      USD: "$",
-      KES: "KSh",
-    },
+    defaultQuote: enabled[0]?.code ?? "GHS",
     tickerAssets: ["BTC", "ETH", "USDT", "USDC", "SOL", "BNB", "TRX"],
     calculatorFromAssets: ["USDT", "USDC", "BTC", "ETH", "SOL", "USD"],
-    calculatorToCurrencies: ["GHS", "NGN", "KES", "USD"],
+    calculatorExtraTo: ["USD"],
     calculatorDefaultAmount: "500",
-    extraFxPerUsd: { KES: 129 },
+    currencyLabels: Object.fromEntries(corridors.map((c) => [c.code, c.label])),
+    currencySymbols: Object.fromEntries(corridors.map((c) => [c.code, c.symbol])),
+    quoteCurrencies: enabled.map((c) => c.code),
+    calculatorToCurrencies: [...enabled.map((c) => c.code), "USD"],
+    extraFxPerUsd: Object.fromEntries(corridors.map((c) => [c.code, c.usdMid])),
+  };
+}
+
+export function enabledCorridors(config: {
+  corridors?: Corridor[];
+}): Corridor[] {
+  const list = config.corridors?.length ? config.corridors : defaultCorridors();
+  return list.filter((c) => c.enabled && c.code);
+}
+
+export function syncDisplayFromCorridors(
+  display: RatesDisplayConfig,
+  corridors: Corridor[],
+): RatesDisplayConfig {
+  const enabled = corridors.filter((c) => c.enabled);
+  const labels = { ...display.currencyLabels };
+  const symbols = { ...display.currencySymbols };
+  const extra: Record<string, number> = { ...(display.extraFxPerUsd ?? {}) };
+  for (const c of corridors) {
+    labels[c.code] = c.label;
+    symbols[c.code] = c.symbol;
+    extra[c.code] = c.usdMid;
+  }
+  const defaultQuote =
+    enabled.find((c) => c.code === display.defaultQuote)?.code ??
+    enabled[0]?.code ??
+    display.defaultQuote;
+  return {
+    ...display,
+    defaultQuote,
+    currencyLabels: labels,
+    currencySymbols: symbols,
+    quoteCurrencies: enabled.map((c) => c.code),
+    calculatorToCurrencies: [
+      ...enabled.map((c) => c.code),
+      ...(display.calculatorExtraTo ?? ["USD"]),
+    ],
+    extraFxPerUsd: extra,
+  };
+}
+
+export function blankCorridor(): Corridor {
+  return {
+    code: "",
+    country: "",
+    label: "",
+    symbol: "",
+    enabled: true,
+    usdMid: 1,
+    buyMarkupPct: 0.6,
+    sellMarkupPct: 0.6,
+    rateMode: "manual",
+    coingeckoVs: "",
   };
 }

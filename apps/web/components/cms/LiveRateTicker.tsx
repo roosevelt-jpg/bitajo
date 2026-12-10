@@ -4,6 +4,7 @@ import { fmtFiat } from "@/lib/marketing-rates";
 import {
   assetBuyFiat,
   displayConfig,
+  enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -30,13 +31,12 @@ export function LiveRateTicker({
   quoteCurrencies,
 }: {
   assets?: string[];
-  /** Optional CMS override; otherwise admin Pricing → Display corridors */
   quoteCurrencies?: string[];
 }) {
   const rates = useMarketingRates();
   const display = displayConfig(rates);
   const fiats = (
-    quoteCurrencies?.length ? quoteCurrencies : display.quoteCurrencies
+    quoteCurrencies?.length ? quoteCurrencies : enabledCorridorCodes(rates)
   ).filter((c) => /^[A-Za-z]{2,8}$/.test(c));
   const safe = (assets?.length ? assets : display.tickerAssets).filter((c) =>
     /^[A-Za-z0-9]{1,16}$/.test(c),
@@ -50,7 +50,7 @@ export function LiveRateTicker({
           {asset}/{fiat}
         </b>
         <span className="num rate-flash">
-          {fmtFiat(fiat, assetBuyFiat(rates, asset, fiat) || 1, display)}
+          {fmtFiat(fiat, assetBuyFiat(rates, asset, fiat) || 1, display, rates.corridors)}
         </span>
       </span>
     )),
@@ -59,7 +59,7 @@ export function LiveRateTicker({
   return (
     <div
       className="ticker"
-      aria-label="Live rates"
+      aria-label="Live corridor rates"
       data-rates-source={rates.source}
       title={`Updated ${new Date(rates.updatedAt).toLocaleTimeString()}`}
     >

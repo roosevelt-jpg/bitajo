@@ -5,6 +5,7 @@ import {
   assetBuyFiat,
   assetSellFiat,
   displayConfig,
+  enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -51,6 +52,8 @@ export function LiveRateHighlights({
 }) {
   const rates = useMarketingRates();
   const display = displayConfig(rates);
+  const quoteCurrencies =
+    display.quoteCurrencies?.length ? display.quoteCurrencies : enabledCorridorCodes(rates);
   return (
     <div className="list rise-in" style={{ marginTop: 24 }}>
       {rows.map((row, i) => {
@@ -59,7 +62,7 @@ export function LiveRateHighlights({
           row.sublabel,
           row.quote,
           display.defaultQuote,
-          display.quoteCurrencies,
+          quoteCurrencies,
         );
         const px = assetSellFiat(rates, row.symbol, fiat) || assetBuyFiat(rates, row.symbol, fiat);
         return (
@@ -69,7 +72,9 @@ export function LiveRateHighlights({
               <div className="t">{row.label}</div>
               <div className="s">{row.sublabel}</div>
             </div>
-            <b className="num rate-flash">{fmtFiat(fiat, px || 0, display)}</b>
+            <b className="num rate-flash">
+              {fmtFiat(fiat, px || 0, display, rates.corridors)}
+            </b>
           </div>
         );
       })}

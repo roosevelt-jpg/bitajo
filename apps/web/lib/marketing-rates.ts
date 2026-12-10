@@ -26,6 +26,17 @@ export type MarketingAssetRate = {
   sellSpreadPct?: number;
 };
 
+export type CorridorQuote = {
+  code: string;
+  country: string;
+  label: string;
+  symbol: string;
+  enabled: boolean;
+  usdMid: number;
+  usdBuy: number;
+  usdSell: number;
+};
+
 export type MarketingRatesPayload = {
   source: "coingecko" | "fallback";
   updatedAt: string;
@@ -37,6 +48,7 @@ export type MarketingRatesPayload = {
   usdGhsSell?: number;
   pricingUpdatedAt?: string;
   display: RatesDisplayConfig;
+  corridors: CorridorQuote[];
   assets: MarketingAssetRate[];
 };
 
@@ -49,12 +61,35 @@ export function fallbackMarketingRates(): MarketingRatesPayload {
     priceNgn: priceUsd * usdNgn,
     changePct: 0,
   }));
+  const display = defaultRatesDisplay();
   return {
     source: "fallback",
     updatedAt: new Date().toISOString(),
     usdNgn,
     usdGhs,
-    display: defaultRatesDisplay(),
+    display,
+    corridors: [
+      {
+        code: "GHS",
+        country: "Ghana",
+        label: "Cedis (GHS)",
+        symbol: "GH₵",
+        enabled: true,
+        usdMid: usdGhs,
+        usdBuy: usdGhs * 1.006,
+        usdSell: usdGhs * 0.994,
+      },
+      {
+        code: "NGN",
+        country: "Nigeria",
+        label: "Naira (NGN)",
+        symbol: "₦",
+        enabled: true,
+        usdMid: usdNgn,
+        usdBuy: usdNgn * 1.006,
+        usdSell: usdNgn * 0.994,
+      },
+    ],
     assets,
   };
 }
@@ -63,9 +98,11 @@ export function fmtFiat(
   currency: string,
   n: number,
   display?: RatesDisplayConfig | null,
+  corridors?: CorridorQuote[] | null,
 ) {
+  const fromCorridor = corridors?.find((c) => c.code === currency)?.symbol;
   const symbols = display?.currencySymbols ?? defaultRatesDisplay().currencySymbols;
-  const prefix = symbols[currency] ?? `${currency} `;
+  const prefix = fromCorridor ?? symbols[currency] ?? `${currency} `;
   const digits = currency === "USD" && n < 2 ? 4 : 2;
   return `${prefix}${n.toLocaleString("en-US", {
     maximumFractionDigits: digits,
@@ -73,7 +110,6 @@ export function fmtFiat(
   })}`;
 }
 
-/** @deprecated prefer fmtFiat */
 export function fmtNgn(n: number, display?: RatesDisplayConfig | null) {
   return fmtFiat("NGN", n, display);
 }

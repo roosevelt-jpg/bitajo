@@ -10,6 +10,7 @@ import {
   assetChange,
   assetSellFiat,
   displayConfig,
+  enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
 
@@ -59,7 +60,7 @@ export function LiveRatesTable({
   const rates = useMarketingRates();
   const display = displayConfig(rates);
   const corridors = (
-    quoteCurrencies?.length ? quoteCurrencies : display.quoteCurrencies
+    quoteCurrencies?.length ? quoteCurrencies : enabledCorridorCodes(rates)
   ).filter((c) => /^[A-Za-z]{2,8}$/.test(c));
   const safe = (assets?.length ? assets : display.tickerAssets).filter((c) =>
     /^[A-Za-z0-9]{1,16}$/.test(c),
@@ -68,35 +69,39 @@ export function LiveRatesTable({
   const initialFiat =
     corridors.find((c) => c === display.defaultQuote) ?? corridors[0] ?? display.defaultQuote;
   const [fiat, setFiat] = useState(initialFiat);
-
   const activeFiat = corridors.includes(fiat) ? fiat : initialFiat;
 
   const calcTo = useMemo(() => {
-    const fromCalc = calculator?.toCurrencies?.length
+    const extras = calculator?.toCurrencies?.length
       ? calculator.toCurrencies
-      : display.calculatorToCurrencies;
-    const rest = fromCalc.filter((c) => c !== activeFiat);
+      : [...corridors, ...(display.calculatorExtraTo ?? ["USD"])];
+    const rest = extras.filter((c) => c !== activeFiat);
     return [activeFiat, ...rest];
-  }, [activeFiat, calculator?.toCurrencies, display.calculatorToCurrencies]);
+  }, [activeFiat, calculator?.toCurrencies, corridors, display.calculatorExtraTo]);
+
+  const corridorMeta = rates.corridors?.find((c) => c.code === activeFiat);
 
   return (
     <>
       <div className="row between" style={{ marginBottom: 12 }}>
         <p className="muted small" style={{ margin: 0 }}>
-          Quote currency is set in Admin → Pricing &amp; FX → Display
+          Switch corridors anytime from Admin → Pricing &amp; FX
         </p>
         {corridors.length > 1 ? (
-          <div className="seg" role="group" aria-label="Quote currency">
-            {corridors.map((code) => (
-              <button
-                key={code}
-                type="button"
-                className={activeFiat === code ? "on" : undefined}
-                onClick={() => setFiat(code)}
-              >
-                {display.currencyLabels[code] ?? code}
-              </button>
-            ))}
+          <div className="seg" role="group" aria-label="Quote corridor">
+            {corridors.map((code) => {
+              const meta = rates.corridors?.find((c) => c.code === code);
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  className={activeFiat === code ? "on" : undefined}
+                  onClick={() => setFiat(code)}
+                >
+                  {meta?.label ?? display.currencyLabels[code] ?? code}
+                </button>
+              );
+            })}
           </div>
         ) : null}
       </div>
@@ -131,10 +136,10 @@ export function LiveRatesTable({
                     </div>
                   </td>
                   <td className="n rate-flash" data-l={`We buy (${activeFiat})`}>
-                    {fmtFiat(activeFiat, buy || 1, display)}
+                    {fmtFiat(activeFiat, buy || 1, display, rates.corridors)}
                   </td>
                   <td className="n rate-flash" data-l={`We sell (${activeFiat})`}>
-                    {fmtFiat(activeFiat, sell || 1, display)}
+                    {fmtFiat(activeFiat, sell || 1, display, rates.corridors)}
                   </td>
                   <td className={`n ${chClass}`} data-l="24h">
                     {fmtPct(ch)}
@@ -150,8 +155,9 @@ export function LiveRatesTable({
           </tbody>
         </table>
         <p className="small muted" style={{ margin: "10px 16px 14px" }}>
-          Live mid + admin markup · {display.currencyLabels[activeFiat] ?? activeFiat} ·{" "}
-          {rates.source} · {new Date(rates.updatedAt).toLocaleTimeString()}
+          {corridorMeta?.country ? `${corridorMeta.country} · ` : ""}
+          {corridorMeta?.label ?? activeFiat} · {rates.source} ·{" "}
+          {new Date(rates.updatedAt).toLocaleTimeString()}
         </p>
       </div>
       {calculator ? (

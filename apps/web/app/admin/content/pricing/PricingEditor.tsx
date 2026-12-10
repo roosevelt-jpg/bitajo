@@ -7,9 +7,11 @@ import { cmsFetch } from "@/lib/cms/cms-fetch";
 import {
   applyBuySpread,
   applySellSpread,
+  blankCorridor,
+  defaultCorridors,
   defaultRatesDisplay,
   type AssetMarkup,
-  type FxControl,
+  type Corridor,
   type PricingConfig,
   type RatesDisplayConfig,
 } from "@/lib/cms/pricing-types";
@@ -30,6 +32,7 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
   const canEdit = can("edit_draft");
   const [config, setConfig] = useState<PricingConfig>(() => ({
     ...initial,
+    corridors: initial.corridors?.length ? initial.corridors : defaultCorridors(),
     display: initial.display ?? defaultRatesDisplay(),
   }));
   const [busy, setBusy] = useState(false);
@@ -42,33 +45,23 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
       display: {
         ...(c.display ?? defaultRatesDisplay()),
         ...patch,
-        currencyLabels: {
-          ...(c.display ?? defaultRatesDisplay()).currencyLabels,
-          ...(patch.currencyLabels ?? {}),
-        },
-        currencySymbols: {
-          ...(c.display ?? defaultRatesDisplay()).currencySymbols,
-          ...(patch.currencySymbols ?? {}),
-        },
-        extraFxPerUsd: {
-          ...(c.display ?? defaultRatesDisplay()).extraFxPerUsd,
-          ...(patch.extraFxPerUsd ?? {}),
-        },
       },
     }));
   }
 
-  const preview = useMemo(() => {
-    const mid = config.fx.usdNgnMid;
-    return {
-      usdBuy: applyBuySpread(mid, config.fx.usdNgnBuyMarkupPct),
-      usdSell: applySellSpread(mid, config.fx.usdNgnSellMarkupPct),
-      spread: applyBuySpread(mid, config.fx.usdNgnBuyMarkupPct) - applySellSpread(mid, config.fx.usdNgnSellMarkupPct),
-    };
-  }, [config.fx]);
-
-  function patchFx(patch: Partial<FxControl>) {
-    setConfig((c) => ({ ...c, fx: { ...c.fx, ...patch } }));
+  function patchCorridor(idx: number, patch: Partial<Corridor>) {
+    setConfig((c) => {
+      const corridors = c.corridors.map((row, i) =>
+        i === idx
+          ? {
+              ...row,
+              ...patch,
+              code: patch.code != null ? String(patch.code).toUpperCase() : row.code,
+            }
+          : row,
+      );
+      return { ...c, corridors };
+    });
   }
 
   function patchAsset(idx: number, patch: Partial<AssetMarkup>) {
@@ -78,19 +71,52 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
     });
   }
 
+  const enabled = useMemo(
+    () => (config.corridors ?? []).filter((c) => c.enabled && c.code),
+    [config.corridors],
+  );
+
+  const preview = useMemo(() => {
+    const primary = enabled[0];
+    if (!primary) return null;
+    return {
+      code: primary.code,
+      symbol: primary.symbol,
+      buy: applyBuySpread(primary.usdMid, primary.buyMarkupPct),
+      sell: applySellSpread(primary.usdMid, primary.sellMarkupPct),
+      spread:
+        applyBuySpread(primary.usdMid, primary.buyMarkupPct) -
+        applySellSpread(primary.usdMid, primary.sellMarkupPct),
+      label: primary.label,
+    };
+  }, [enabled]);
+
   async function save() {
     setBusy(true);
     setToast(null);
     setError(null);
     try {
+      const corridors = (config.corridors ?? [])
+        .map((c) => ({
+          ...c,
+          code: c.code.trim().toUpperCase(),
+          coingeckoVs: (c.coingeckoVs || c.code).trim().toLowerCase(),
+        }))
+        .filter((c) => c.code);
+      if (corridors.filter((c) => c.enabled).length === 0) {
+        throw new Error("Enable at least one corridor");
+      }
       const res = await cmsFetch("/api/cms/pricing", {
         method: "PUT",
         body: JSON.stringify({
           defaultBuySpreadPct: config.defaultBuySpreadPct,
           defaultSellSpreadPct: config.defaultSellSpreadPct,
-          fx: config.fx,
+          corridors,
           assets: config.assets,
-          display: config.display,
+          display: {
+            ...config.display,
+            defaultQuote: config.display.defaultQuote || corridors.find((c) => c.enabled)?.code,
+          },
         }),
       });
       const data = (await res.json()) as { config?: PricingConfig; error?: string };
@@ -98,10 +124,13 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
       if (data.config) {
         setConfig({
           ...data.config,
+          corridors: data.config.corridors?.length
+            ? data.config.corridors
+            : defaultCorridors(),
           display: data.config.display ?? defaultRatesDisplay(),
         });
       }
-      setToast("Pricing, FX & display saved — live site picks this up within ~45s");
+      setToast("Corridors & pricing saved — live site updates within ~45s");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -113,10 +142,10 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
     <>
       <div className="pagettl">
         <div>
-          <h1 className="gradient-text">Pricing & FX</h1>
+          <h1 className="gradient-text">Pricing &amp; corridors</h1>
           <p>
-            Markups, FX, and which corridors/assets the public site shows — nothing is hardcoded in
-            the UI; change it here or in page sections.
+            Add or switch any country corridor anytime (not just Ghana / Nigeria). Enable what you
+            serve today; grow the list as you expand.
           </p>
         </div>
         <button
@@ -135,98 +164,53 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
       <div className="grid2" style={{ marginBottom: 20 }}>
         <div className="card stackv pricing-hero-card">
           <div className="row between">
-            <h3>USD / NGN preview</h3>
-            <span className={`pill ${config.fx.mode === "live" ? "up" : "brand"}`}>
-              {config.fx.mode === "live" ? "Live mid" : "Manual mid"}
-            </span>
+            <h3>Active corridors</h3>
+            <span className="pill brand">{enabled.length} live</span>
           </div>
-          <div className="pricing-preview">
-            <div>
-              <div className="small muted">We sell USD at</div>
-              <div className="big num rate-flash">₦{money(preview.usdBuy)}</div>
+          {preview ? (
+            <div className="pricing-preview">
+              <div>
+                <div className="small muted">We sell USD ({preview.code})</div>
+                <div className="big num rate-flash">
+                  {preview.symbol}
+                  {money(preview.buy)}
+                </div>
+              </div>
+              <div>
+                <div className="small muted">We buy USD ({preview.code})</div>
+                <div className="big num rate-flash">
+                  {preview.symbol}
+                  {money(preview.sell)}
+                </div>
+              </div>
+              <div>
+                <div className="small muted">Spread / $</div>
+                <div className="big num gradient-text">
+                  {preview.symbol}
+                  {money(preview.spread)}
+                </div>
+              </div>
             </div>
-            <div>
-              <div className="small muted">We buy USD at</div>
-              <div className="big num rate-flash">₦{money(preview.usdSell)}</div>
-            </div>
-            <div>
-              <div className="small muted">Gross spread / $</div>
-              <div className="big num gradient-text">₦{money(preview.spread)}</div>
-            </div>
-          </div>
+          ) : (
+            <p className="muted">Enable a corridor to preview spreads.</p>
+          )}
           <p className="note" style={{ margin: 0 }}>
             Updated {config.updatedAt ? new Date(config.updatedAt).toLocaleString() : "—"}
           </p>
         </div>
 
         <div className="card stackv">
-          <h3>Defaults</h3>
-          <div className="grid2">
-            <label className="f">
-              Default buy spread %
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                value={config.defaultBuySpreadPct}
-                disabled={!canEdit}
-                onChange={(e) =>
-                  setConfig((c) => ({ ...c, defaultBuySpreadPct: pct(Number(e.target.value)) }))
-                }
-              />
-              <span className="hint">Added when customer buys crypto from you</span>
-            </label>
-            <label className="f">
-              Default sell spread %
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                value={config.defaultSellSpreadPct}
-                disabled={!canEdit}
-                onChange={(e) =>
-                  setConfig((c) => ({ ...c, defaultSellSpreadPct: pct(Number(e.target.value)) }))
-                }
-              />
-              <span className="hint">Taken when customer sells crypto to you</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <div className="card stackv" style={{ marginBottom: 20 }}>
-        <h3>Public display (corridors & calculator)</h3>
-        <p className="small muted" style={{ marginTop: 0 }}>
-          Controls the ticker pairs, rates-table toggles, symbols, and calculator defaults site-wide.
-          Page CMS sections can still override per-block lists.
-        </p>
-        <div className="grid2">
+          <h3>Site defaults</h3>
           <label className="f">
-            Quote currencies (comma-separated)
-            <input
-              value={(config.display?.quoteCurrencies ?? []).join(", ")}
-              disabled={!canEdit}
-              onChange={(e) =>
-                patchDisplay({
-                  quoteCurrencies: e.target.value
-                    .split(",")
-                    .map((s) => s.trim().toUpperCase())
-                    .filter(Boolean),
-                })
-              }
-              placeholder="GHS, NGN"
-            />
-          </label>
-          <label className="f">
-            Default quote
+            Default quote corridor
             <select
-              value={config.display?.defaultQuote ?? "GHS"}
+              value={config.display?.defaultQuote ?? enabled[0]?.code ?? ""}
               disabled={!canEdit}
               onChange={(e) => patchDisplay({ defaultQuote: e.target.value })}
             >
-              {(config.display?.quoteCurrencies ?? ["GHS", "NGN"]).map((c) => (
-                <option key={c} value={c}>
-                  {config.display?.currencyLabels?.[c] ?? c}
+              {enabled.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.country} — {c.label}
                 </option>
               ))}
             </select>
@@ -247,14 +231,6 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
             />
           </label>
           <label className="f">
-            Calculator default amount
-            <input
-              value={config.display?.calculatorDefaultAmount ?? "500"}
-              disabled={!canEdit}
-              onChange={(e) => patchDisplay({ calculatorDefaultAmount: e.target.value })}
-            />
-          </label>
-          <label className="f">
             Calculator from assets
             <input
               value={(config.display?.calculatorFromAssets ?? []).join(", ")}
@@ -270,13 +246,13 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
             />
           </label>
           <label className="f">
-            Calculator to currencies
+            Extra receive currencies (e.g. USD)
             <input
-              value={(config.display?.calculatorToCurrencies ?? []).join(", ")}
+              value={(config.display?.calculatorExtraTo ?? ["USD"]).join(", ")}
               disabled={!canEdit}
               onChange={(e) =>
                 patchDisplay({
-                  calculatorToCurrencies: e.target.value
+                  calculatorExtraTo: e.target.value
                     .split(",")
                     .map((s) => s.trim().toUpperCase())
                     .filter(Boolean),
@@ -285,151 +261,212 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
             />
           </label>
           <label className="f">
-            Currency labels (JSON)
-            <textarea
-              rows={3}
-              value={JSON.stringify(config.display?.currencyLabels ?? {}, null, 0)}
+            Default convert amount
+            <input
+              value={config.display?.calculatorDefaultAmount ?? "500"}
               disabled={!canEdit}
-              onChange={(e) => {
-                try {
-                  patchDisplay({
-                    currencyLabels: JSON.parse(e.target.value) as Record<string, string>,
-                  });
-                } catch {
-                  /* keep typing */
-                }
-              }}
+              onChange={(e) => patchDisplay({ calculatorDefaultAmount: e.target.value })}
             />
           </label>
-          <label className="f">
-            Currency symbols (JSON)
-            <textarea
-              rows={3}
-              value={JSON.stringify(config.display?.currencySymbols ?? {}, null, 0)}
-              disabled={!canEdit}
-              onChange={(e) => {
-                try {
-                  patchDisplay({
-                    currencySymbols: JSON.parse(e.target.value) as Record<string, string>,
-                  });
-                } catch {
-                  /* keep typing */
+          <div className="grid2">
+            <label className="f">
+              Default buy spread %
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                value={config.defaultBuySpreadPct}
+                disabled={!canEdit}
+                onChange={(e) =>
+                  setConfig((c) => ({ ...c, defaultBuySpreadPct: pct(Number(e.target.value)) }))
                 }
-              }}
-            />
-          </label>
-          <label className="f">
-            Extra FX per USD (JSON, e.g. KES)
-            <textarea
-              rows={2}
-              value={JSON.stringify(config.display?.extraFxPerUsd ?? {}, null, 0)}
-              disabled={!canEdit}
-              onChange={(e) => {
-                try {
-                  patchDisplay({
-                    extraFxPerUsd: JSON.parse(e.target.value) as Record<string, number>,
-                  });
-                } catch {
-                  /* keep typing */
+              />
+            </label>
+            <label className="f">
+              Default sell spread %
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                value={config.defaultSellSpreadPct}
+                disabled={!canEdit}
+                onChange={(e) =>
+                  setConfig((c) => ({ ...c, defaultSellSpreadPct: pct(Number(e.target.value)) }))
                 }
-              }}
-            />
-          </label>
-        </div>
-      </div>
-
-      <div className="card stackv" style={{ marginBottom: 20 }}>
-        <div className="row between">
-          <h3>FX control</h3>
-          <div className="seg" role="group" aria-label="FX mode">
-            <button
-              type="button"
-              className={config.fx.mode === "live" ? "on" : undefined}
-              disabled={!canEdit}
-              onClick={() => patchFx({ mode: "live" })}
-            >
-              Live mid
-            </button>
-            <button
-              type="button"
-              className={config.fx.mode === "manual" ? "on" : undefined}
-              disabled={!canEdit}
-              onClick={() => patchFx({ mode: "manual" })}
-            >
-              Manual mid
-            </button>
+              />
+            </label>
           </div>
         </div>
-        <div className="grid2">
-          <label className="f">
-            USD/NGN mid
-            <input
-              type="number"
-              step="0.01"
-              min="1"
-              value={config.fx.usdNgnMid}
-              disabled={!canEdit || config.fx.mode === "live"}
-              onChange={(e) => patchFx({ usdNgnMid: pct(Number(e.target.value)) })}
-            />
-          </label>
-          <label className="f">
-            USD/GHS mid
-            <input
-              type="number"
-              step="0.01"
-              min="0.1"
-              value={config.fx.usdGhsMid}
-              disabled={!canEdit || config.fx.mode === "live"}
-              onChange={(e) => patchFx({ usdGhsMid: pct(Number(e.target.value)) })}
-            />
-          </label>
-          <label className="f">
-            USD/NGN buy markup %
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={config.fx.usdNgnBuyMarkupPct}
-              disabled={!canEdit}
-              onChange={(e) => patchFx({ usdNgnBuyMarkupPct: pct(Number(e.target.value)) })}
-            />
-          </label>
-          <label className="f">
-            USD/NGN sell markup %
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={config.fx.usdNgnSellMarkupPct}
-              disabled={!canEdit}
-              onChange={(e) => patchFx({ usdNgnSellMarkupPct: pct(Number(e.target.value)) })}
-            />
-          </label>
-          <label className="f">
-            USD/GHS buy markup %
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={config.fx.usdGhsBuyMarkupPct}
-              disabled={!canEdit}
-              onChange={(e) => patchFx({ usdGhsBuyMarkupPct: pct(Number(e.target.value)) })}
-            />
-          </label>
-          <label className="f">
-            USD/GHS sell markup %
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={config.fx.usdGhsSellMarkupPct}
-              disabled={!canEdit}
-              onChange={(e) => patchFx({ usdGhsSellMarkupPct: pct(Number(e.target.value)) })}
-            />
-          </label>
-        </div>
       </div>
 
+      <div className="row between" style={{ marginBottom: 8 }}>
+        <h3 style={{ margin: 0 }}>Corridors</h3>
+        <button
+          type="button"
+          className="btn btn-sm btn-primary"
+          disabled={!canEdit}
+          onClick={() =>
+            setConfig((c) => ({
+              ...c,
+              corridors: [...(c.corridors ?? []), blankCorridor()],
+            }))
+          }
+        >
+          Add corridor
+        </button>
+      </div>
+      <div className="tablewrap" style={{ marginBottom: 20 }}>
+        <table>
+          <thead>
+            <tr>
+              <th>On</th>
+              <th>Code</th>
+              <th>Country</th>
+              <th>Label</th>
+              <th>Symbol</th>
+              <th className="n">USD mid</th>
+              <th className="n">Buy %</th>
+              <th className="n">Sell %</th>
+              <th>Rate</th>
+              <th>CoinGecko vs</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {(config.corridors ?? []).map((row, idx) => (
+              <tr key={`${row.code}-${idx}`}>
+                <td>
+                  <input
+                    className="switch"
+                    type="checkbox"
+                    checked={row.enabled}
+                    disabled={!canEdit}
+                    onChange={(e) => patchCorridor(idx, { enabled: e.target.checked })}
+                    aria-label={`${row.code || "corridor"} enabled`}
+                  />
+                </td>
+                <td>
+                  <input
+                    style={{ maxWidth: 72 }}
+                    value={row.code}
+                    disabled={!canEdit}
+                    placeholder="ZAR"
+                    onChange={(e) => patchCorridor(idx, { code: e.target.value })}
+                  />
+                </td>
+                <td>
+                  <input
+                    style={{ maxWidth: 110 }}
+                    value={row.country}
+                    disabled={!canEdit}
+                    placeholder="South Africa"
+                    onChange={(e) => patchCorridor(idx, { country: e.target.value })}
+                  />
+                </td>
+                <td>
+                  <input
+                    style={{ maxWidth: 140 }}
+                    value={row.label}
+                    disabled={!canEdit}
+                    placeholder="Rand (ZAR)"
+                    onChange={(e) => patchCorridor(idx, { label: e.target.value })}
+                  />
+                </td>
+                <td>
+                  <input
+                    style={{ maxWidth: 64 }}
+                    value={row.symbol}
+                    disabled={!canEdit}
+                    placeholder="R"
+                    onChange={(e) => patchCorridor(idx, { symbol: e.target.value })}
+                  />
+                </td>
+                <td className="n">
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    style={{ maxWidth: 100, marginLeft: "auto" }}
+                    value={row.usdMid}
+                    disabled={!canEdit || row.rateMode === "live"}
+                    onChange={(e) => patchCorridor(idx, { usdMid: pct(Number(e.target.value)) })}
+                  />
+                </td>
+                <td className="n">
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    style={{ maxWidth: 72, marginLeft: "auto" }}
+                    value={row.buyMarkupPct}
+                    disabled={!canEdit}
+                    onChange={(e) =>
+                      patchCorridor(idx, { buyMarkupPct: pct(Number(e.target.value)) })
+                    }
+                  />
+                </td>
+                <td className="n">
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    style={{ maxWidth: 72, marginLeft: "auto" }}
+                    value={row.sellMarkupPct}
+                    disabled={!canEdit}
+                    onChange={(e) =>
+                      patchCorridor(idx, { sellMarkupPct: pct(Number(e.target.value)) })
+                    }
+                  />
+                </td>
+                <td>
+                  <select
+                    value={row.rateMode}
+                    disabled={!canEdit}
+                    onChange={(e) =>
+                      patchCorridor(idx, {
+                        rateMode: e.target.value === "live" ? "live" : "manual",
+                      })
+                    }
+                  >
+                    <option value="live">Live</option>
+                    <option value="manual">Manual</option>
+                  </select>
+                </td>
+                <td>
+                  <input
+                    style={{ maxWidth: 80 }}
+                    value={row.coingeckoVs ?? ""}
+                    disabled={!canEdit}
+                    placeholder="zar"
+                    onChange={(e) => patchCorridor(idx, { coingeckoVs: e.target.value })}
+                  />
+                </td>
+                <td className="n">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-ghost"
+                    disabled={!canEdit}
+                    onClick={() =>
+                      setConfig((c) => ({
+                        ...c,
+                        corridors: c.corridors.filter((_, i) => i !== idx),
+                      }))
+                    }
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="small muted" style={{ marginTop: -12, marginBottom: 20 }}>
+        Live mode uses CoinGecko <code>vs_currency</code> when available; otherwise the manual USD
+        mid is used. Toggle <b>On</b> to show a corridor on the marketing site.
+      </p>
+
+      <h3 style={{ marginBottom: 8 }}>Asset markups</h3>
       <div className="tablewrap">
         <table>
           <thead>
@@ -465,7 +502,9 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
                     style={{ maxWidth: 110, marginLeft: "auto" }}
                     value={row.sellSpreadPct}
                     disabled={!canEdit}
-                    onChange={(e) => patchAsset(idx, { sellSpreadPct: pct(Number(e.target.value)) })}
+                    onChange={(e) =>
+                      patchAsset(idx, { sellSpreadPct: pct(Number(e.target.value)) })
+                    }
                   />
                 </td>
                 <td className="n">
