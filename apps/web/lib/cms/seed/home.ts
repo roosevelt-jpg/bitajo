@@ -32,23 +32,33 @@ export const HOME_PAGE: CmsPage = {
         media: "imageSlider",
         slides: [
           {
+            mockup: "wallet",
             src: "/cms-media/seed/home_hero_phone.svg",
-            alt: "BITAJO app — wallets and rates",
+            alt: "BITAJO app — wallets with USD, USDT, cedis and naira",
             caption: "Crypto + USD wallet",
           },
           {
-            src: "/cms-media/seed/card_hero_visual.svg",
-            alt: "BITAJO virtual USD card",
-            caption: "Virtual USD cards",
-          },
-          {
-            src: "/cms-media/seed/coin_usdt.svg",
-            alt: "USDT to Cedis and Naira",
+            mockup: "rates",
+            src: "/cms-media/seed/home_hero_rates.svg",
+            alt: "Convert USDT to Cedis and Naira at live rates",
             caption: "USDT → Cedis & Naira",
           },
           {
-            src: "/cms-media/seed/giftcard_amazon.svg",
-            alt: "Gift cards and bill pay",
+            mockup: "card",
+            src: "/cms-media/seed/home_hero_card.svg",
+            alt: "BITAJO virtual USD Visa card",
+            caption: "Virtual USD cards",
+          },
+          {
+            mockup: "crypto",
+            src: "/cms-media/seed/home_hero_crypto.svg",
+            alt: "Crypto markets and MoMo cash out",
+            caption: "Crypto & cash out",
+          },
+          {
+            mockup: "giftcards",
+            src: "/cms-media/seed/home_hero_giftcards.svg",
+            alt: "Gift cards, MoMo airtime and bill pay",
             caption: "Gift cards & bills",
           },
         ],

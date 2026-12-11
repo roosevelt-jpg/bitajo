@@ -1,4 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="BITAJO virtual card">
+  <defs>
+    <linearGradient id="bal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2433ff"/>
+      <stop offset="100%" stop-color="#1a24c4"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#000028" flood-opacity="0.35"/>
+    </filter>
+  </defs>
   <rect width="1600" height="1000" fill="#2433ff"/>
-  <text x="800" y="520" text-anchor="middle" fill="#ffffff" font-family="Manrope,Arial,sans-serif" font-size="72" font-weight="800">card</text>
+  <g filter="url(#sh)" transform="translate(610,70)">
+    <rect width="380" height="860" rx="54" fill="#0b0d17"/>
+    <rect x="12" y="12" width="356" height="836" rx="44" fill="#f7f8fc"/>
+    <rect x="145" y="22" width="90" height="22" rx="11" fill="#0b0d17"/>
+    
+  <text x="40" y="70" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="600" fill="#0b0d17">9:41</text>
+  <text x="28" y="118" font-family="Manrope,Arial,sans-serif" font-size="20" font-weight="800" fill="#0b0d17">Cards</text>
+  <rect x="250" y="98" width="102" height="28" rx="14" fill="#d6ff3c"/>
+  <text x="301" y="117" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#0b0d17">Premium</text>
+  <rect x="28" y="146" width="324" height="200" rx="22" fill="#2433ff"/>
+  <text x="48" y="182" font-family="Manrope,Arial,sans-serif" font-size="16" font-weight="700" fill="#fff">bitajo</text>
+  <text x="320" y="182" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#d6ff3c">Virtual</text>
+  <rect x="48" y="204" width="42" height="30" rx="6" fill="#d4af37"/>
+  <text x="48" y="268" font-family="Manrope,Arial,sans-serif" font-size="18" font-weight="700" fill="#fff" letter-spacing="2">4111 •••• •••• 2041</text>
+  <text x="48" y="300" font-family="Inter,Arial,sans-serif" font-size="10" fill="#cfd3e2">CARDHOLDER</text>
+  <text x="48" y="320" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">JULIAN HARTWELL</text>
+  <text x="300" y="300" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="10" fill="#cfd3e2">EXP</text>
+  <text x="300" y="320" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">08/28</text>
+  <text x="28" y="380" font-family="Inter,Arial,sans-serif" font-size="12" fill="#6b728a">Available to spend</text>
+  <text x="352" y="380" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="700" fill="#0b0d17">$842.50</text>
+  
+    <rect x="28" y="400" width="100" height="40" rx="12" fill="#eef0f7"/>
+    <text x="78" y="425" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0b0d17">Freeze</text>
+  
+    <rect x="138" y="400" width="100" height="40" rx="12" fill="#eef0f7"/>
+    <text x="188" y="425" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0b0d17">Fund</text>
+  
+    <rect x="248" y="400" width="100" height="40" rx="12" fill="#eef0f7"/>
+    <text x="298" y="425" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0b0d17">Details</text>
+  
+  <text x="28" y="480" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">Netflix</text>
+  <text x="352" y="480" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">-$15.99</text>
+  <text x="28" y="510" font-family="Inter,Arial,sans-serif" font-size="11" fill="#6b728a">Today · USD</text>
+  <text x="28" y="550" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">Apple.com</text>
+  <text x="352" y="550" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">-$29.00</text>
+  <text x="28" y="580" font-family="Inter,Arial,sans-serif" font-size="11" fill="#6b728a">Yesterday · USD</text>
+
+  </g>
 </svg>

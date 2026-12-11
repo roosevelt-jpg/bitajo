@@ -88,11 +88,47 @@ const SEED_DEFS: Array<{
   {
     key: "home.hero.phone",
     folder: "marketing",
-    alt: "BITAJO app on a phone",
-    tags: ["hero", "marketing"],
-    usage: ["Home › Hero"],
+    alt: "BITAJO app — wallets with USD, USDT, cedis and naira",
+    tags: ["hero", "marketing", "wallet"],
+    usage: ["Home › Hero › Wallet"],
     color: "#2433ff",
-    label: "phone",
+    label: "wallet",
+  },
+  {
+    key: "home.hero.rates",
+    folder: "marketing",
+    alt: "Convert USDT to Cedis and Naira at live rates",
+    tags: ["hero", "marketing", "rates"],
+    usage: ["Home › Hero › Rates"],
+    color: "#2433ff",
+    label: "rates",
+  },
+  {
+    key: "home.hero.card",
+    folder: "marketing",
+    alt: "BITAJO virtual USD Visa card",
+    tags: ["hero", "marketing", "card"],
+    usage: ["Home › Hero › Card"],
+    color: "#2433ff",
+    label: "card",
+  },
+  {
+    key: "home.hero.crypto",
+    folder: "marketing",
+    alt: "Crypto markets and MoMo cash out",
+    tags: ["hero", "marketing", "crypto"],
+    usage: ["Home › Hero › Crypto"],
+    color: "#2433ff",
+    label: "crypto",
+  },
+  {
+    key: "home.hero.giftcards",
+    folder: "marketing",
+    alt: "Gift cards, MoMo airtime and bill pay",
+    tags: ["hero", "marketing", "giftcards"],
+    usage: ["Home › Hero › Gift cards"],
+    color: "#2433ff",
+    label: "gifts",
   },
   {
     key: "card.hero.visual",
@@ -239,12 +275,48 @@ function svgFor(label: string, color: string) {
 </svg>`;
 }
 
+/** Hero product keys ship committed mockup SVGs — never regenerate as word placeholders. */
+const PRESERVE_SEED_KEYS = new Set([
+  "home.hero.phone",
+  "home.hero.rates",
+  "home.hero.card",
+  "home.hero.crypto",
+  "home.hero.giftcards",
+  "card.hero.visual",
+]);
+
+function isPlaceholderSeedSvg(raw: string): boolean {
+  const text = raw.replace(/\s+/g, " ");
+  // Tiny single-word label artboards from the early seed generator.
+  return (
+    text.length < 800 &&
+    /font-size="72"/.test(text) &&
+    /<(text)[^>]*>[^<]{1,24}<\/text>/.test(text)
+  );
+}
+
 function ensureSeedFiles() {
   mkdirSync(SEED_DIR, { recursive: true });
   for (const def of SEED_DEFS) {
     const file = path.join(SEED_DIR, `${def.key.replace(/\./g, "_")}.svg`);
     if (!existsSync(file)) {
+      if (PRESERVE_SEED_KEYS.has(def.key)) {
+        // Rich mockups must be present in public/cms-media/seed — skip word stub.
+        continue;
+      }
       writeFileSync(file, svgFor(def.label, def.color), "utf8");
+      continue;
+    }
+    // Replace leftover word placeholders for non-hero keys only when still stubby.
+    if (!PRESERVE_SEED_KEYS.has(def.key)) {
+      try {
+        const raw = readFileSync(file, "utf8");
+        if (isPlaceholderSeedSvg(raw) && raw.includes(`>${def.label}<`)) {
+          // leave generic coins/icons as labeled tiles until redesigned
+        }
+      } catch {
+        /* ignore */
+      }
     }
   }
 }

@@ -378,9 +378,10 @@ export function EditorClient({
                             if (media === "imageSlider" && !Array.isArray(quick.slides)) {
                               next.slides = [
                                 {
+                                  mockup: "wallet",
                                   src: "/cms-media/seed/home_hero_phone.svg",
                                   alt: "BITAJO product",
-                                  caption: "Wallets & rates",
+                                  caption: "Crypto + USD wallet",
                                 },
                               ];
                             }
@@ -407,11 +408,51 @@ export function EditorClient({
                             </Link>
                             .
                           </p>
-                          {(quick.slides as Array<{ src?: string; alt?: string; caption?: string }>).map(
-                            (slide, idx) => (
+                          {(
+                            quick.slides as Array<{
+                              src?: string;
+                              alt?: string;
+                              caption?: string;
+                              mockup?: string;
+                            }>
+                          ).map((slide, idx) => (
                               <div key={idx} className="card soft stackv" style={{ padding: 12 }}>
                                 <label className="f">
-                                  Slide {idx + 1} image URL
+                                  Slide {idx + 1} product mockup
+                                  <select
+                                    value={String(slide.mockup ?? "")}
+                                    disabled={!canEdit || pending}
+                                    onChange={(e) => {
+                                      const slides = [
+                                        ...(quick.slides as Array<Record<string, string>>),
+                                      ];
+                                      const mockup = e.target.value;
+                                      slides[idx] = {
+                                        ...slides[idx],
+                                        mockup,
+                                        src:
+                                          slides[idx].src ||
+                                          `/cms-media/seed/home_hero_${mockup === "wallet" ? "phone" : mockup}.svg`,
+                                      };
+                                      const next = { ...quick, slides };
+                                      setJsonDraft(JSON.stringify(next, null, 2));
+                                      setSections((list) =>
+                                        list.map((s) =>
+                                          s.key === selected.key ? { ...s, data: next } : s,
+                                        ),
+                                      );
+                                    }}
+                                  >
+                                    <option value="">Image URL only</option>
+                                    <option value="wallet">Wallet</option>
+                                    <option value="rates">Rates / convert</option>
+                                    <option value="card">Virtual card</option>
+                                    <option value="crypto">Crypto markets</option>
+                                    <option value="giftcards">Gift cards &amp; bills</option>
+                                  </select>
+                                </label>
+                                <label className="f">
+                                  Slide {idx + 1} image URL (CMS media fallback)
                                   <input
                                     value={String(slide.src ?? "")}
                                     disabled={!canEdit || pending}
@@ -461,7 +502,8 @@ export function EditorClient({
                               const slides = [
                                 ...((quick.slides as Array<Record<string, string>>) ?? []),
                                 {
-                                  src: "/cms-media/seed/coin_usdt.svg",
+                                  mockup: "rates",
+                                  src: "/cms-media/seed/home_hero_rates.svg",
                                   alt: "New slide",
                                   caption: "New product",
                                 },

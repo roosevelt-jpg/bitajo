@@ -104,7 +104,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 />
                 {Array.isArray(d.floatingCards) ? (
                   <>
-                    <div className="floatcard" style={{ left: "-8%", top: "42%" }}>
+                    <div className="floatcard" style={{ left: "-2%", top: "12%" }}>
                       <span className="stamp" style={{ width: 36, height: 36 }}>
                         <Icon name="check" />
                       </span>
@@ -115,7 +115,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                         </div>
                       </div>
                     </div>
-                    <div className="floatcard" style={{ right: 0, bottom: "16%" }}>
+                    <div className="floatcard" style={{ right: "-2%", bottom: "10%" }}>
                       <span className="coin sm c-usdt">T</span>
                       <div>
                         <b className="num">{(d.floatingCards as Array<{ title: string }>)[1]?.title}</b>
@@ -132,7 +132,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 <PhoneMockup />
                 {Array.isArray(d.floatingCards) ? (
                   <>
-                    <div className="floatcard" style={{ left: "-8%", top: "42%" }}>
+                    <div className="floatcard" style={{ left: "-2%", top: "12%" }}>
                       <span className="stamp" style={{ width: 36, height: 36 }}>
                         <Icon name="check" />
                       </span>
@@ -143,7 +143,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                         </div>
                       </div>
                     </div>
-                    <div className="floatcard" style={{ right: 0, bottom: "16%" }}>
+                    <div className="floatcard" style={{ right: "-2%", bottom: "10%" }}>
                       <span className="coin sm c-usdt">T</span>
                       <div>
                         <b className="num">{(d.floatingCards as Array<{ title: string }>)[1]?.title}</b>
