@@ -85,10 +85,16 @@ export class KycController {
     );
   }
 
-  /** User finishes uploads — runs screening and leaves case PENDING / NEEDS_REVIEW. */
+  /** User finishes uploads — runs screening + vendor submit; leaves PENDING / NEEDS_REVIEW. */
   @Post("submit")
   submit(@Body() body: CaseActionDto) {
     return this.kyc.submitForReview(body);
+  }
+
+  /** Refresh live vendor status (Youverify) without auto-approving. */
+  @Post("vendor-status")
+  vendorStatus(@Body() body: CaseActionDto) {
+    return this.kyc.refreshVendorStatus(body);
   }
 
   @Get(":userId")

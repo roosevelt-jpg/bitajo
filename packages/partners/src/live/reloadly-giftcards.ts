@@ -53,7 +53,7 @@ const USD_TO_LOCAL: Record<"NGN" | "GHS", number> = {
 
 /**
  * Reloadly gift-card **buy** adapter (catalog + purchase).
- * Sell of used codes is not Reloadly's model — submitSell stays local mock scoring.
+ * Sell of used codes is not Reloadly — live factory uses Cardtonic via LiveGiftCardProcessor.
  * Env: RELOADLY_CLIENT_ID, RELOADLY_CLIENT_SECRET (never logged).
  */
 export class ReloadlyGiftCardAdapter extends GiftCardProcessorBase {
@@ -82,7 +82,10 @@ export class ReloadlyGiftCardAdapter extends GiftCardProcessorBase {
     ).replace(/\/$/, "");
   }
 
-  /** Sell path: local fraud/settlement only (Reloadly is buy-side). */
+  /**
+   * Reloadly is buy-only. Prefer LiveGiftCardProcessor (Cardtonic sell).
+   * Kept for direct unit use: local mock scoring only when explicitly constructed.
+   */
   async submitSell(
     input: SubmitGiftCardSellInput,
   ): Promise<GiftCardSellSubmissionResult> {
@@ -102,7 +105,7 @@ export class ReloadlyGiftCardAdapter extends GiftCardProcessorBase {
       settlementMinor,
       message:
         fraudDecision === "auto_approve"
-          ? "Auto-approved (local sell scorer; Reloadly is buy-only)"
+          ? "Auto-approved (local sell scorer; use LiveGiftCardProcessor for Cardtonic)"
           : fraudDecision === "manual_review"
             ? "Queued for ops fraud review"
             : "Rejected by local fraud rules",

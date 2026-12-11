@@ -12,17 +12,24 @@ export class WebhooksController {
   async fiat(
     @Param("country") country: string,
     @Headers("x-signature") signature: string | undefined,
+    @Headers("x-paystack-signature") paystackSignature: string | undefined,
     @Body() body: Record<string, unknown>,
     @Req() req: Request & { rawBody?: Buffer },
   ) {
     const countryCode = country.toUpperCase() === "GH" ? "GH" : "NG";
-    const providerEventId = String(body.event_id ?? body.id ?? `evt-${Date.now()}`);
+    const data =
+      body.data && typeof body.data === "object"
+        ? (body.data as Record<string, unknown>)
+        : {};
+    const providerEventId = String(
+      body.event_id ?? data.id ?? data.reference ?? body.id ?? `evt-${Date.now()}`,
+    );
     const rawBody = req.rawBody?.toString("utf8") ?? JSON.stringify(body);
     return this.webhooks.ingestFiat({
       countryCode,
       providerEventId,
       rawBody,
-      signatureHeader: signature ?? "",
+      signatureHeader: paystackSignature ?? signature ?? "",
       payload: body,
     });
   }
@@ -30,15 +37,45 @@ export class WebhooksController {
   @Post("crypto")
   async crypto(
     @Headers("x-signature") signature: string | undefined,
+    @Headers("fireblocks-signature") fireblocksSignature: string | undefined,
     @Body() body: Record<string, unknown>,
     @Req() req: Request & { rawBody?: Buffer },
   ) {
-    const providerEventId = String(body.event_id ?? body.id ?? `crypto-${Date.now()}`);
+    const data =
+      body.data && typeof body.data === "object"
+        ? (body.data as Record<string, unknown>)
+        : {};
+    const providerEventId = String(
+      body.event_id ?? data.id ?? body.id ?? `crypto-${Date.now()}`,
+    );
     const rawBody = req.rawBody?.toString("utf8") ?? JSON.stringify(body);
     return this.webhooks.ingestCrypto({
       providerEventId,
       rawBody,
-      signatureHeader: signature ?? "",
+      signatureHeader: fireblocksSignature ?? signature ?? "",
+      payload: body,
+    });
+  }
+
+  @Post("kyc")
+  async kyc(
+    @Headers("x-signature") signature: string | undefined,
+    @Headers("x-youverify-signature") youverifySignature: string | undefined,
+    @Body() body: Record<string, unknown>,
+    @Req() req: Request & { rawBody?: Buffer },
+  ) {
+    const data =
+      body.data && typeof body.data === "object"
+        ? (body.data as Record<string, unknown>)
+        : {};
+    const providerEventId = String(
+      body.event_id ?? data.id ?? body.id ?? `kyc-${Date.now()}`,
+    );
+    const rawBody = req.rawBody?.toString("utf8") ?? JSON.stringify(body);
+    return this.webhooks.ingestKyc({
+      providerEventId,
+      rawBody,
+      signatureHeader: youverifySignature ?? signature ?? "",
       payload: body,
     });
   }

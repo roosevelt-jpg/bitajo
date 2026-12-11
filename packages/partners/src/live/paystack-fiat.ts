@@ -213,3 +213,88 @@ export class PaystackGhanaFiatAdapter extends GhanaFiatAdapter {
     return verifyPaystackSignature(input);
   }
 }
+
+/** Paystack event → Bitajo fiat credit fields (NGN kobo / GHS pesewas). */
+export function mapPaystackWebhookPayload(payload: Record<string, unknown>): {
+  providerEventId: string;
+  userId?: string;
+  amountMinor?: bigint;
+  accountNumber?: string;
+  eventType: string;
+  creditDeposit: boolean;
+} {
+  const eventType = String(payload.event ?? payload.type ?? "");
+  const data =
+    payload.data && typeof payload.data === "object"
+      ? (payload.data as Record<string, unknown>)
+      : payload;
+
+  const providerEventId = String(
+    data.id ??
+      data.reference ??
+      payload.id ??
+      payload.event_id ??
+      `ps-${Date.now()}`,
+  );
+
+  const meta =
+    data.metadata && typeof data.metadata === "object"
+      ? (data.metadata as Record<string, unknown>)
+      : {};
+
+  const userIdRaw =
+    meta.user_id ??
+    meta.userId ??
+    payload.user_id ??
+    payload.userId ??
+    data.customer_code;
+  const userId =
+    userIdRaw != null && String(userIdRaw).length > 0
+      ? String(userIdRaw)
+      : undefined;
+
+  const dedicated =
+    data.dedicated_account && typeof data.dedicated_account === "object"
+      ? (data.dedicated_account as Record<string, unknown>)
+      : data.authorization && typeof data.authorization === "object"
+        ? (data.authorization as Record<string, unknown>)
+        : {};
+  const accountNumber =
+    String(
+      dedicated.account_number ??
+        data.account_number ??
+        meta.account_number ??
+        "",
+    ) || undefined;
+
+  // Paystack amounts are already in minor units (kobo / pesewas).
+  let amountMinor: bigint | undefined;
+  if (data.amount != null) {
+    amountMinor = BigInt(String(data.amount));
+  } else if (payload.amount_minor != null || payload.amountMinor != null) {
+    amountMinor = BigInt(String(payload.amount_minor ?? payload.amountMinor));
+  }
+
+  const creditDeposit =
+    eventType === "charge.success" ||
+    eventType === "dedicatedaccount.assign.success" ||
+    Boolean(payload.amount_minor || payload.amountMinor);
+
+  return {
+    providerEventId,
+    userId,
+    amountMinor,
+    accountNumber,
+    eventType: eventType || "paystack.unknown",
+    creditDeposit,
+  };
+}
+
+/** Prefer Paystack secret for HMAC when live; fall back to WEBHOOK_SECRET_*. */
+export function resolvePaystackWebhookSecret(fallback: string): string {
+  return (
+    process.env.PAYSTACK_SECRET_KEY?.trim() ||
+    process.env.PAYSTACK_WEBHOOK_SECRET?.trim() ||
+    fallback
+  );
+}

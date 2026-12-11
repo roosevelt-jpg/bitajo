@@ -71,6 +71,17 @@ export type {
 } from "./cards/types.js";
 export { CardProgramBaseAdapter } from "./cards/adapter.js";
 
+export type {
+  KycIdType,
+  KycVendorAdapter,
+  KycVendorDecisionStatus,
+  KycVendorStatusResult,
+  KycVendorSubmitResult,
+  MappedKycWebhook,
+  SubmitKycIdentityInput,
+  VerifyKycWebhookInput,
+} from "./kyc/types.js";
+
 export { MockNigeriaFiatAdapter } from "./mocks/mock-ng-fiat.js";
 export { MockGhanaFiatAdapter } from "./mocks/mock-gh-fiat.js";
 export { MockCustodianAdapter } from "./mocks/mock-custodian.js";
@@ -82,6 +93,7 @@ export {
 } from "./mocks/mock-giftcards.js";
 export { MockBillerAdapter } from "./mocks/mock-billers.js";
 export { MockCardProgramAdapter } from "./mocks/mock-card-program.js";
+export { MockKycVendorAdapter } from "./mocks/mock-kyc.js";
 
 export type {
   CreateExpansionVaInput,
@@ -94,20 +106,35 @@ export type {
 } from "./corridors/types.js";
 export { MockExpansionCorridorAdapter } from "./mocks/mock-expansion-corridors.js";
 
-export { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
-export { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
+export {
+  PaystackNigeriaFiatAdapter,
+  PaystackGhanaFiatAdapter,
+  mapPaystackWebhookPayload,
+  resolvePaystackWebhookSecret,
+} from "./live/paystack-fiat.js";
+export {
+  FireblocksStyleCustodianAdapter,
+  mapFireblocksWebhookPayload,
+} from "./live/fireblocks-custodian.js";
 export { HttpCardProgramAdapter } from "./live/http-card-program.js";
 export { ReloadlyGiftCardAdapter } from "./live/reloadly-giftcards.js";
+export { CardtonicSellClient } from "./live/cardtonic-sell.js";
+export { LiveGiftCardProcessor } from "./live/live-giftcards.js";
 export { LithicCardProgramAdapter } from "./live/lithic-cards.js";
 export { HttpUsdRailAdapter } from "./live/http-usd-rail.js";
 export { HttpBillerAdapter } from "./live/http-billers.js";
 export { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
+export { YouverifyKycAdapter } from "./live/youverify-kyc.js";
 export { resolvePartnerMode, type PartnerMode } from "./mode.js";
 export { PartnerHttpError } from "./live/http.js";
 
 export type { FxPair, FxRateAdapter, FxRateQuote } from "./fx/types.js";
 export { MockFxRateAdapter } from "./mocks/mock-fx.js";
 export { HttpFxRateAdapter } from "./live/http-fx.js";
+export {
+  OpenExchangeRatesFxAdapter,
+  FixerStyleFxRateAdapter,
+} from "./live/open-exchange-rates-fx.js";
 
 import type { ExpansionCountry, LaunchCountry } from "@bitajo/shared";
 import type { FiatRailAdapter } from "./fiat/types.js";
@@ -118,6 +145,7 @@ import type { BillerAdapter } from "./billers/types.js";
 import type { CardProgramAdapter } from "./cards/types.js";
 import type { ExpansionCorridorAdapter } from "./corridors/types.js";
 import type { FxRateAdapter } from "./fx/types.js";
+import type { KycVendorAdapter } from "./kyc/types.js";
 import { MockNigeriaFiatAdapter } from "./mocks/mock-ng-fiat.js";
 import { MockGhanaFiatAdapter } from "./mocks/mock-gh-fiat.js";
 import { MockCustodianAdapter } from "./mocks/mock-custodian.js";
@@ -127,14 +155,20 @@ import { MockBillerAdapter } from "./mocks/mock-billers.js";
 import { MockCardProgramAdapter } from "./mocks/mock-card-program.js";
 import { MockExpansionCorridorAdapter } from "./mocks/mock-expansion-corridors.js";
 import { MockFxRateAdapter } from "./mocks/mock-fx.js";
+import { MockKycVendorAdapter } from "./mocks/mock-kyc.js";
 import { PaystackNigeriaFiatAdapter, PaystackGhanaFiatAdapter } from "./live/paystack-fiat.js";
 import { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js";
-import { ReloadlyGiftCardAdapter } from "./live/reloadly-giftcards.js";
+import { LiveGiftCardProcessor } from "./live/live-giftcards.js";
 import { LithicCardProgramAdapter } from "./live/lithic-cards.js";
 import { HttpUsdRailAdapter } from "./live/http-usd-rail.js";
 import { HttpBillerAdapter } from "./live/http-billers.js";
 import { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
 import { HttpFxRateAdapter } from "./live/http-fx.js";
+import {
+  OpenExchangeRatesFxAdapter,
+  FixerStyleFxRateAdapter,
+} from "./live/open-exchange-rates-fx.js";
+import { YouverifyKycAdapter } from "./live/youverify-kyc.js";
 import { resolvePartnerMode } from "./mode.js";
 
 export function createFiatAdapter(
@@ -173,7 +207,8 @@ export function createGiftCardProcessor(
 ): GiftCardProcessorAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
-    return new ReloadlyGiftCardAdapter();
+    // Fail-closed: requires RELOADLY_* (buy) + CARDTONIC_API_KEY (sell).
+    return new LiveGiftCardProcessor();
   }
   return new MockGiftCardProcessor();
 }
@@ -224,7 +259,27 @@ export function createFxRateAdapter(
 ): FxRateAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
-    return new HttpFxRateAdapter();
+    const provider = (process.env.FX_PROVIDER ?? "openexchangerates")
+      .trim()
+      .toLowerCase();
+    if (provider === "http" || provider === "generic") {
+      return new HttpFxRateAdapter();
+    }
+    if (provider === "fixer" || provider === "currencylayer") {
+      return new FixerStyleFxRateAdapter();
+    }
+    // Primary: Open Exchange Rates
+    return new OpenExchangeRatesFxAdapter();
   }
   return new MockFxRateAdapter();
+}
+
+export function createKycVendorAdapter(
+  mode = process.env.KYC_ADAPTER_MODE,
+): KycVendorAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    return new YouverifyKycAdapter();
+  }
+  return new MockKycVendorAdapter();
 }

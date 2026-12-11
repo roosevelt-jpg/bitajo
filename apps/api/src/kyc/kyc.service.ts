@@ -1,16 +1,25 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import type { CountryCode, KycTier } from "@bitajo/db";
+import {
+  createKycVendorAdapter,
+  type KycIdType,
+  type KycVendorDecisionStatus,
+} from "@bitajo/partners";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit/audit.service";
 import { runMockScreening, screeningCleared } from "../domain/screening";
 
-/** Country-aware KYC orchestration — mock vendor auto-decision until Smile/Youverify wired. */
+/** Country-aware KYC — mock default; Youverify when KYC_ADAPTER_MODE/PARTNERS_MODE=live. */
 @Injectable()
 export class KycService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
   ) {}
+
+  private vendor() {
+    return createKycVendorAdapter(process.env.KYC_ADAPTER_MODE);
+  }
 
   requiredDocs(country: CountryCode, tier: KycTier): string[] {
     if (tier === "L0") return [];
@@ -29,13 +38,14 @@ export class KycService {
     if (!user) throw new NotFoundException("User not found");
     if (tierTarget === "L0") throw new BadRequestException("L0 requires no case");
 
+    const vendor = this.vendor();
     const kycCase = await this.prisma.kycCase.create({
       data: {
         userId,
         countryCode: user.countryCode,
         tierTarget,
         status: "PENDING",
-        vendorRef: `mock-${user.countryCode.toLowerCase()}-${Date.now()}`,
+        vendorRef: `${vendor.provider}-${user.countryCode.toLowerCase()}-${Date.now()}`,
       },
     });
 
@@ -81,13 +91,43 @@ export class KycService {
       caseId: input.caseId,
     });
 
+    const vendorResult = await this.submitToVendor({
+      userId: input.userId,
+      caseId: input.caseId,
+      docs,
+    });
+
+    let status: "PENDING" | "NEEDS_REVIEW" = screening.cleared ? "PENDING" : "NEEDS_REVIEW";
+    let decisionNote = screening.cleared
+      ? "Awaiting staff review"
+      : "Screening hit — manual review";
+
+    if (vendorResult) {
+      if (
+        vendorResult.status === "not_found" ||
+        vendorResult.status === "failed" ||
+        vendorResult.status === "needs_review"
+      ) {
+        status = "NEEDS_REVIEW";
+        decisionNote = `Vendor ${vendorResult.provider}: ${vendorResult.status}${
+          vendorResult.message ? ` — ${vendorResult.message}` : ""
+        }`;
+      } else if (vendorResult.status === "found" && screening.cleared) {
+        status = "PENDING";
+        decisionNote = `Vendor ${vendorResult.provider}: identity found — awaiting staff review`;
+      } else if (vendorResult.status === "pending") {
+        decisionNote = `Vendor ${vendorResult.provider}: pending (webhook may update)`;
+      }
+    }
+
     const updated = await this.prisma.kycCase.update({
       where: { id: kycCase.id },
       data: {
-        status: screening.cleared ? "PENDING" : "NEEDS_REVIEW",
-        decisionNote: screening.cleared
-          ? "Awaiting staff review"
-          : "Screening hit — manual review",
+        status,
+        decisionNote,
+        ...(vendorResult?.providerRef
+          ? { vendorRef: vendorResult.providerRef }
+          : {}),
       },
     });
 
@@ -96,11 +136,183 @@ export class KycService {
       action: "kyc.submitted_for_review",
       entityType: "kyc_case",
       entityId: kycCase.id,
-      metadata: { status: updated.status, screeningCleared: screening.cleared },
+      metadata: {
+        status: updated.status,
+        screeningCleared: screening.cleared,
+        vendor: vendorResult?.provider ?? null,
+        vendorStatus: vendorResult?.status ?? null,
+      },
     });
 
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: input.userId } });
     return { case: updated, kycTier: user.kycTier, submitted: true };
+  }
+
+  /** Poll live vendor status (Youverify) and refresh case notes — staff still decides. */
+  async refreshVendorStatus(input: { userId: string; caseId: string }) {
+    const kycCase = await this.requireOwnedCase(input.userId, input.caseId);
+    if (!kycCase.vendorRef) {
+      throw new BadRequestException("No vendor reference on case");
+    }
+    const vendor = this.vendor();
+    const status = await vendor.getStatus(kycCase.vendorRef);
+    const mapped = mapVendorToCaseNote(status.status, vendor.provider, status.message);
+    const updated = await this.prisma.kycCase.update({
+      where: { id: kycCase.id },
+      data: {
+        status: mapped.caseStatus,
+        decisionNote: mapped.note,
+      },
+    });
+    await this.audit.record({
+      actorId: input.userId,
+      action: "kyc.vendor_status_refreshed",
+      entityType: "kyc_case",
+      entityId: kycCase.id,
+      metadata: { vendorStatus: status.status, provider: vendor.provider },
+    });
+    return { case: updated, vendor: status };
+  }
+
+  /** Inbound Youverify (or mock) webhook — updates case; never auto-approves tier. */
+  async applyVendorWebhook(input: {
+    providerEventId: string;
+    rawBody: string;
+    signatureHeader: string;
+    payload: Record<string, unknown>;
+  }) {
+    const vendor = this.vendor();
+    const secret =
+      process.env.YOUVERIFY_WEBHOOK_SECRET?.trim() ||
+      process.env.WEBHOOK_SECRET_KYC?.trim() ||
+      "";
+    const valid = vendor.verifyWebhookSignature({
+      rawBody: input.rawBody,
+      signatureHeader: input.signatureHeader,
+      secret,
+    });
+    if (!valid && process.env.NODE_ENV === "production") {
+      throw new BadRequestException("Invalid KYC webhook signature");
+    }
+
+    const mapped = vendor.mapWebhook(input.payload);
+    if (!mapped) {
+      return { status: "IGNORED" as const, reason: "unmapped_event" };
+    }
+
+    const existing = await this.prisma.webhookEvent.findUnique({
+      where: {
+        provider_providerEventId: {
+          provider: vendor.provider,
+          providerEventId: mapped.providerEventId || input.providerEventId,
+        },
+      },
+    });
+    if (existing) {
+      return { status: "DUPLICATE" as const, id: existing.id };
+    }
+
+    const event = await this.prisma.webhookEvent.create({
+      data: {
+        provider: vendor.provider,
+        providerEventId: mapped.providerEventId || input.providerEventId,
+        payload: input.payload as object,
+        signatureValid: valid,
+        status: "RECEIVED",
+      },
+    });
+
+    const kycCase = mapped.caseId
+      ? await this.prisma.kycCase.findUnique({ where: { id: mapped.caseId } })
+      : await this.prisma.kycCase.findFirst({
+          where: { vendorRef: mapped.providerRef },
+          orderBy: { createdAt: "desc" },
+        });
+
+    if (kycCase && kycCase.status !== "APPROVED" && kycCase.status !== "REJECTED") {
+      const note = mapVendorToCaseNote(
+        mapped.status,
+        vendor.provider,
+        mapped.allValidationPassed === false
+          ? "validation mismatch"
+          : undefined,
+      );
+      await this.prisma.kycCase.update({
+        where: { id: kycCase.id },
+        data: {
+          status: note.caseStatus,
+          decisionNote: note.note,
+          vendorRef: mapped.providerRef,
+        },
+      });
+    }
+
+    await this.prisma.webhookEvent.update({
+      where: { id: event.id },
+      data: { status: "PROCESSED", processedAt: new Date() },
+    });
+
+    await this.audit.record({
+      action: "webhook.kyc.processed",
+      entityType: "webhook_event",
+      entityId: event.id,
+      metadata: {
+        providerRef: mapped.providerRef,
+        vendorStatus: mapped.status,
+        caseId: kycCase?.id ?? null,
+      },
+    });
+
+    return {
+      status: "PROCESSED" as const,
+      id: event.id,
+      caseId: kycCase?.id ?? null,
+      signatureValid: valid,
+    };
+  }
+
+  private async submitToVendor(input: {
+    userId: string;
+    caseId: string;
+    docs: Array<{ docType: string; storageKey: string }>;
+  }) {
+    const vendor = this.vendor();
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: input.userId },
+    });
+    const idDoc = pickPrimaryIdDoc(user.countryCode, input.docs);
+    if (!idDoc) {
+      return null;
+    }
+    const selfie = input.docs.find((d) => d.docType === "SELFIE_LIVENESS");
+    try {
+      return await vendor.submitIdentity({
+        caseId: input.caseId,
+        userId: input.userId,
+        countryCode: user.countryCode as "NG" | "GH",
+        idType: idDoc.docType as KycIdType,
+        idNumber: idDoc.storageKey,
+        selfieImageUrlOrBase64: selfie?.storageKey,
+        metadata: { email: user.email, phone: user.phone },
+      });
+    } catch (err) {
+      await this.audit.record({
+        actorId: input.userId,
+        action: "kyc.vendor_submit_failed",
+        entityType: "kyc_case",
+        entityId: input.caseId,
+        metadata: {
+          provider: vendor.provider,
+          error: err instanceof Error ? err.message : "vendor error",
+        },
+      });
+      return {
+        provider: vendor.provider,
+        providerRef: `fail-${input.caseId}`,
+        status: "failed" as KycVendorDecisionStatus,
+        message: err instanceof Error ? err.message : "vendor submit failed",
+      };
+    }
   }
 
   async submitDocument(input: {
@@ -421,4 +633,36 @@ export class KycService {
     }
     return kycCase;
   }
+}
+
+function pickPrimaryIdDoc(
+  country: CountryCode,
+  docs: Array<{ docType: string; storageKey: string }>,
+): { docType: string; storageKey: string } | null {
+  const preference =
+    country === "NG"
+      ? ["NIN", "BVN", "GOV_ID", "PASSPORT"]
+      : ["GHANA_CARD", "SSNIT", "GOV_ID", "PASSPORT"];
+  for (const type of preference) {
+    const hit = docs.find((d) => d.docType === type && d.storageKey?.trim());
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function mapVendorToCaseNote(
+  status: KycVendorDecisionStatus,
+  provider: string,
+  message?: string,
+): { caseStatus: "PENDING" | "NEEDS_REVIEW"; note: string } {
+  if (status === "found" || status === "pending") {
+    return {
+      caseStatus: "PENDING",
+      note: `Vendor ${provider}: ${status}${message ? ` — ${message}` : ""} — awaiting staff review`,
+    };
+  }
+  return {
+    caseStatus: "NEEDS_REVIEW",
+    note: `Vendor ${provider}: ${status}${message ? ` — ${message}` : ""}`,
+  };
 }

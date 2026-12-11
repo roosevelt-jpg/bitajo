@@ -3,13 +3,18 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import {
   createBillerAdapter,
   createCardProgramAdapter,
+  createCustodianAdapter,
   createExpansionCorridorAdapter,
+  createFiatAdapter,
   createFxRateAdapter,
   createGiftCardProcessor,
+  createKycVendorAdapter,
   createUsdRailAdapter,
+  mapPaystackWebhookPayload,
   MockGiftCardProcessor,
   MockCardProgramAdapter,
   MockFxRateAdapter,
+  MockKycVendorAdapter,
   resetCardProgramAdapterForTests,
   resolvePartnerMode,
 } from "../src/index.js";
@@ -26,8 +31,13 @@ describe("partner adapter selection", () => {
       "BILLER_ADAPTER_MODE",
       "EXPANSION_ADAPTER_MODE",
       "FX_ADAPTER_MODE",
+      "KYC_ADAPTER_MODE",
+      "FIAT_ADAPTER_MODE",
+      "CUSTODIAN_ADAPTER_MODE",
+      "FX_PROVIDER",
       "RELOADLY_CLIENT_ID",
       "RELOADLY_CLIENT_SECRET",
+      "CARDTONIC_API_KEY",
       "LITHIC_API_KEY",
       "USD_RAIL_BASE_URL",
       "USD_RAIL_API_KEY",
@@ -37,6 +47,12 @@ describe("partner adapter selection", () => {
       "EXPANSION_API_KEY",
       "FX_BASE_URL",
       "FX_API_KEY",
+      "YOUVERIFY_API_KEY",
+      "PAYSTACK_SECRET_KEY",
+      "FIREBLOCKS_API_KEY",
+      "FIREBLOCKS_SECRET_KEY",
+      "CUSTODIAN_BASE_URL",
+      "CUSTODIAN_API_KEY",
     ]) {
       saved[k] = process.env[k];
       delete process.env[k];
@@ -67,6 +83,55 @@ describe("partner adapter selection", () => {
     assert.throws(() => createGiftCardProcessor("live"), /RELOADLY_CLIENT_ID/);
   });
 
+  it("live gift-card without Cardtonic key fail-closes after Reloadly keys", () => {
+    process.env.RELOADLY_CLIENT_ID = "id";
+    process.env.RELOADLY_CLIENT_SECRET = "secret";
+    assert.throws(() => createGiftCardProcessor("live"), /CARDTONIC_API_KEY/);
+  });
+
+  it("live KYC without Youverify key fail-closes at construct", () => {
+    process.env.KYC_ADAPTER_MODE = "live";
+    assert.throws(() => createKycVendorAdapter("live"), /YOUVERIFY_API_KEY/);
+  });
+
+  it("defaults KYC factory to mock", () => {
+    const kyc = createKycVendorAdapter();
+    assert.ok(kyc instanceof MockKycVendorAdapter);
+  });
+
+  it("live fiat without Paystack key fail-closes at construct", () => {
+    assert.throws(() => createFiatAdapter("NG", "live"), /PAYSTACK_SECRET_KEY/);
+  });
+
+  it("live custodian without Fireblocks or gateway secrets fail-closes", () => {
+    assert.throws(
+      () => createCustodianAdapter("live"),
+      /FIREBLOCKS_API_KEY|CUSTODIAN_BASE_URL/,
+    );
+  });
+
+  it("live FX defaults to Open Exchange Rates and needs FX_API_KEY", () => {
+    process.env.FX_ADAPTER_MODE = "live";
+    assert.throws(() => createFxRateAdapter("live"), /FX_API_KEY/);
+  });
+
+  it("maps Paystack charge.success payload", () => {
+    const mapped = mapPaystackWebhookPayload({
+      event: "charge.success",
+      data: {
+        id: 991,
+        amount: 50000,
+        metadata: { user_id: "user-1" },
+        dedicated_account: { account_number: "1234567890" },
+      },
+    });
+    assert.equal(mapped.providerEventId, "991");
+    assert.equal(mapped.userId, "user-1");
+    assert.equal(mapped.amountMinor, 50000n);
+    assert.equal(mapped.creditDeposit, true);
+    assert.equal(mapped.accountNumber, "1234567890");
+  });
+
   it("live card without Lithic secret fail-closes at construct", () => {
     process.env.CARD_ADAPTER_MODE = "live";
     assert.throws(() => createCardProgramAdapter("live"), /LITHIC_API_KEY/);
@@ -89,8 +154,9 @@ describe("partner adapter selection", () => {
     assert.ok(q.rateScaled > 0n);
   });
 
-  it("live FX without keys fail-closes at construct", () => {
+  it("live generic HTTP FX without keys fail-closes at construct", () => {
     process.env.FX_ADAPTER_MODE = "live";
+    process.env.FX_PROVIDER = "http";
     assert.throws(() => createFxRateAdapter("live"), /FX_BASE_URL/);
   });
 

@@ -2,8 +2,10 @@ import type { FxPair, FxRateAdapter, FxRateQuote } from "../fx/types.js";
 import { partnerFetchJson, requireEnv } from "./http.js";
 
 /**
- * Live FX HTTP client — fail-closed without FX_BASE_URL + FX_API_KEY.
+ * Generic live FX HTTP client — fail-closed without FX_BASE_URL + FX_API_KEY.
  * Expects GET {base}/v1/rates/{pair} → { rateScaled: string|number, asOf?: string }.
+ * Prefer OpenExchangeRatesFxAdapter (FX_PROVIDER=openexchangerates, factory default).
+ * Selected only when FX_PROVIDER=http|generic.
  */
 export class HttpFxRateAdapter implements FxRateAdapter {
   readonly provider = process.env.FX_PROVIDER_NAME?.trim() || "fx-http";
