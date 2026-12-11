@@ -18,7 +18,8 @@ Canonical Vercel project name: **`bitajo`** (team `life-star`). If a duplicate l
 5. Env (Production + Preview as needed):
    - `DATABASE_URL` — Supabase/Postgres connection string (pooler URI is fine for the web app).
    - `NEXT_PUBLIC_API_URL` — public Nest API origin when API is hosted.
-   - Do **not** rely on this doc to set declined ops secrets (`OPS_*`, `CRON_SECRET`, `PARTNERS_MODE`).
+   - `CRON_SECRET` — required for CMS scheduled publish (`POST /api/cms/cron/publish`). Set on **Production and Preview**; Vercel Cron sends it as `Authorization: Bearer …`. Route returns 503 if unset.
+   - Do **not** re-prompt declined ops secrets (`OPS_*`, `PARTNERS_MODE`).
 
 ## Redeploy after Root Directory fix
 
