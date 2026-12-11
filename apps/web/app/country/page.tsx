@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { CountryFlag } from "@/components/ui/CountryFlag";
 import { saveCountry, type CountryChoice } from "@/lib/country";
 import { t } from "@/lib/cms/ui-strings";
 
@@ -56,13 +57,15 @@ export default function CountryPage() {
               aria-label={`Select ${o.title}`}
               style={{ width: "100%", textAlign: "left", font: "inherit", color: "inherit" }}
             >
-              <span className="avatar">{o.code}</span>
+              <span className="avatar avatar-flag" aria-hidden>
+                <CountryFlag iso={o.code} title={o.title} className="choice-flag" />
+              </span>
               <div>
                 <b>
                   {o.title} · {o.code}
                 </b>
                 <div className="small muted">
-                  Phone {o.phone} · Home currency {o.fiat}
+                  Default phone {o.phone} · Home currency {o.fiat}
                 </div>
                 <div className="small muted">{o.hint}</div>
               </div>

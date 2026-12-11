@@ -16,6 +16,7 @@ import {
   signUpWithPassword,
 } from "@/lib/supabase";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { PhoneCountrySelect } from "@/components/auth/PhoneCountrySelect";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
 
@@ -36,12 +37,15 @@ export default function SignupPage() {
       return;
     }
     setCountry(c);
-    setPhone(c === "NG" ? "+234" : "+233");
   }, [router]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!country) return;
+    if (!phone || phone.length < 8) {
+      setError("Enter a valid phone number");
+      return;
+    }
     setPending(true);
     setError(null);
     try {
@@ -105,7 +109,8 @@ export default function SignupPage() {
         <div>
           <h2 id="signup-title">{t("auth.signup.title")}</h2>
           <p className="muted" style={{ marginTop: 6 }}>
-            {t("auth.signup.lead")} Country locked to {country}.
+            {t("auth.signup.lead")} Home market {country} (KYC / currency). Phone
+            accepts any country.
           </p>
         </div>
         <label className="f">
@@ -122,18 +127,14 @@ export default function SignupPage() {
         </label>
         <label className="f">
           Phone number
-          <div className="inputgrp">
-            <span className="addon">{country === "NG" ? "NG +234" : "GH +233"}</span>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-          </div>
+          <PhoneCountrySelect
+            id="phone"
+            name="phone"
+            homeCountry={country}
+            value={phone}
+            onChange={setPhone}
+            required
+          />
         </label>
         <label className="f">
           Password

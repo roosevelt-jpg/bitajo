@@ -17,7 +17,8 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
   "auth.help": { value: "Help" },
   "auth.country.title": { value: "Where do you live?" },
   "auth.country.lead": {
-    value: "Launch markets only. Your country locks KYC, phone prefix, and home currency.",
+    value:
+      "Launch markets only. Your country locks KYC and home currency. Phone numbers accept any country dial code.",
   },
   "auth.verify.title": { value: "Check your email" },
   "auth.verify.lead": { value: "Enter the 6-digit code we sent you." },
