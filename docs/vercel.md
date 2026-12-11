@@ -26,9 +26,22 @@ Canonical Vercel project name: **`bitajo`** (team `life-star`). If a duplicate l
 
 After Auth schema lands, run `pnpm --filter @bitajo/db migrate:deploy` (includes `20261211120000_supabase_auth`) when `DATABASE_URL` is available.
 
+## Fix `https://bitajo.vercel.app` (404 DEPLOYMENT_NOT_FOUND)
+
+Agent cannot change project settings without a `VERCEL_TOKEN`. Do this in the dashboard:
+
+1. Open [vercel.com/life-star/bitajo](https://vercel.com/life-star/bitajo) (sign in as the life-star owner).
+2. **Settings → General → Root Directory** → Edit → enter `apps/web` → Save.
+3. Same page: **Framework Preset** = Next.js. Clear **Install Command**, **Build Command**, and **Output Directory** overrides (use defaults).
+4. **Settings → Domains**: confirm `bitajo.vercel.app` is assigned to this project (add it if missing).
+5. Copy Production env from working **bitajo-eudq** if this project lacks `CRON_SECRET` / `DATABASE_URL` / Supabase / OPS keys (names only; paste values in UI).
+6. **Deployments** → open latest Production → **⋯ → Redeploy** (use current Production env; branch `main`). Or **Deploy** → Production.
+7. Wait for **Ready**, then `curl -sI https://bitajo.vercel.app` should be **200**.
+8. Optional: once canonical `bitajo` is Ready, delete duplicate project **bitajo-eudq** to stop double GitHub statuses.
+
 ## Redeploy after Root Directory fix
 
-Deployments → Redeploy latest `main`, or push any commit to `main`.
+Deployments → Redeploy latest `main`, or push any commit to `main` that changes `apps/web` (empty commits may be “Skipped - Not affected”).
 
 ## Prisma migrate deploy
 
