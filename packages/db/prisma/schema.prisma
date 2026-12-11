@@ -178,7 +178,10 @@ model User {
   id           String      @id @default(cuid())
   email        String      @unique
   phone        String      @unique
-  passwordHash String
+  /// Null when the account is provisioned via Supabase Auth (no local password).
+  passwordHash String?
+  /// Supabase Auth user id (`auth.users.id`). Unique when set.
+  supabaseUserId String?   @unique
   countryCode  CountryCode
   kycTier      KycTier     @default(L0)
   staffRole    StaffRole?

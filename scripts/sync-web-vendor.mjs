@@ -52,6 +52,11 @@ cpSync(
   path.join(root, "packages/db/prisma/schema.prisma"),
   path.join(vendorRoot, "db/prisma/schema.prisma"),
 );
+cpSync(
+  path.join(root, "packages/db/prisma/migrations"),
+  path.join(vendorRoot, "db/prisma/migrations"),
+  { recursive: true },
+);
 const dbPkg = JSON.parse(readFileSync(path.join(root, "packages/db/package.json"), "utf8"));
 writeFileSync(
   path.join(vendorRoot, "db/package.json"),

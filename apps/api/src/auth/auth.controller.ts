@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, Headers, Post, Req } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
 import type { Request } from "express";
 import { AuthService } from "./auth.service";
 import { PinService } from "./pin.service";
+import { SupabaseAuthService } from "./supabase-auth.service";
 import { Public } from "./decorators/public.decorator";
 import { CurrentUser } from "./decorators/current-user.decorator";
 
@@ -77,11 +78,29 @@ class SetPinDto {
   pin!: string;
 }
 
+class SupabaseEnsureDto {
+  @IsString()
+  deviceFingerprint!: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsString()
+  countryCode?: string;
+
+  @IsOptional()
+  @IsString()
+  platform?: string;
+}
+
 @Controller("auth")
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly pin: PinService,
+    private readonly supabaseAuth: SupabaseAuthService,
   ) {}
 
   @Public()
@@ -107,6 +126,37 @@ export class AuthController {
   @Throttle({ auth: { limit: 30, ttl: 60_000 } })
   refresh(@Body() body: RefreshDto) {
     return this.auth.refresh(body.refreshToken);
+  }
+
+  /**
+   * Sync Supabase Auth → Bitajo User after web login/signup.
+   * Authorization: Bearer <supabase access token>
+   * Admin CMS stays on OPS_API_KEY — do not use this for ops.
+   */
+  @Public()
+  @Post("supabase/ensure")
+  @Throttle({ auth: { limit: 20, ttl: 60_000 } })
+  ensureSupabase(
+    @Headers("authorization") authorization: string | undefined,
+    @Body() body: SupabaseEnsureDto,
+  ) {
+    const token =
+      typeof authorization === "string" && authorization.startsWith("Bearer ")
+        ? authorization.slice("Bearer ".length).trim()
+        : "";
+    return this.supabaseAuth.ensureFromAccessToken({
+      accessToken: token,
+      phone: body.phone,
+      countryCode: body.countryCode,
+      deviceFingerprint: body.deviceFingerprint,
+      platform: body.platform,
+    });
+  }
+
+  @Public()
+  @Get("supabase/status")
+  supabaseStatus() {
+    return { configured: this.supabaseAuth.isConfigured() };
   }
 
   @Post("logout")

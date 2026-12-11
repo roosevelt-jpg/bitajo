@@ -133,6 +133,12 @@ export class AuthService {
     });
     if (!user) throw new UnauthorizedException("Invalid credentials");
 
+    if (!user.passwordHash) {
+      throw new UnauthorizedException(
+        "This account uses Supabase Auth — sign in via the web client",
+      );
+    }
+
     const ok = await bcrypt.compare(input.password, user.passwordHash);
     if (!ok) throw new UnauthorizedException("Invalid credentials");
 

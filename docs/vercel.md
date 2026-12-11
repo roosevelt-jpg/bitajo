@@ -15,11 +15,16 @@ Canonical Vercel project name: **`bitajo`** (team `life-star`). If a duplicate l
 2. **Root Directory:** `apps/web` (required — building from repo root fails: no `app/` / `pages/` at root).
 3. **Framework Preset:** Next.js. Leave Install / Build / Output empty unless you know you need overrides.
 4. **Production Branch:** `main`.
-5. Env (Production + Preview as needed):
-   - `DATABASE_URL` — Supabase/Postgres connection string (pooler URI is fine for the web app).
+5. Env (Production + Preview as needed) — paste from Supabase Dashboard (Settings → API / Database); do not invent values:
+   - `DATABASE_URL` — Supabase Postgres connection string (pooler URI is fine for the web app).
    - `NEXT_PUBLIC_API_URL` — public Nest API origin when API is hosted.
+   - Customer Auth (web): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+   - Nest API (not Vercel): `SUPABASE_JWT_SECRET` **or** `SUPABASE_URL` / `SUPABASE_JWKS_URL`; keep `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` for dual-path until legacy JWT is retired. Optional `SUPABASE_SERVICE_ROLE_KEY` (server-only Admin API; not required for JWT verify).
+   - Admin CMS stays `OPS_*` — not Supabase Auth.
    - `CRON_SECRET` — required for CMS scheduled publish (`POST /api/cms/cron/publish`). Set on **Production and Preview**; Vercel Cron sends it as `Authorization: Bearer …`. Route returns 503 if unset.
    - Do **not** re-prompt declined ops secrets (`OPS_*`, `PARTNERS_MODE`).
+
+After Auth schema lands, run `pnpm --filter @bitajo/db migrate:deploy` (includes `20261211120000_supabase_auth`) when `DATABASE_URL` is available.
 
 ## Redeploy after Root Directory fix
 
@@ -27,7 +32,7 @@ Deployments → Redeploy latest `main`, or push any commit to `main`.
 
 ## Prisma migrate deploy
 
-Migrations live in `packages/db/prisma/migrations` (including `20261211090000_expansion_countries_assets`). They do **not** auto-apply on Vercel connect.
+Migrations live in `packages/db/prisma/migrations` (including `20261211090000_expansion_countries_assets` and `20261211120000_supabase_auth`). They do **not** auto-apply on Vercel connect.
 
 From a machine that can reach Supabase (local or CI), with `DATABASE_URL` set to the same URL as Vercel Production:
 
@@ -47,4 +52,4 @@ set -a && source .env.production && set +a
 pnpm --filter @bitajo/db migrate:deploy
 ```
 
-Confirm the deploy output lists applied migrations through `20261211090000_expansion_countries_assets` with no pending rows (`prisma migrate status`).
+Confirm the deploy output lists applied migrations through `20261211120000_supabase_auth` with no pending rows (`prisma migrate status`).

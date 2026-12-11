@@ -11,6 +11,10 @@ import {
   saveUserId,
   userIdFromAccessToken,
 } from "@/lib/api";
+import {
+  isSupabaseAuthEnabled,
+  signUpWithPassword,
+} from "@/lib/supabase";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
@@ -23,6 +27,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const supabaseOn = isSupabaseAuthEnabled();
 
   useEffect(() => {
     const c = loadCountry();
@@ -40,6 +45,28 @@ export default function SignupPage() {
     setPending(true);
     setError(null);
     try {
+      if (supabaseOn) {
+        const data = await signUpWithPassword({ email, password });
+        const accessToken = data.session?.access_token;
+        const refreshToken = data.session?.refresh_token;
+        if (!accessToken) {
+          throw new Error(
+            "Check your email to confirm the account, then sign in",
+          );
+        }
+        const linked = await api.ensureSupabaseUser({
+          accessToken,
+          deviceFingerprint: deviceFingerprint(),
+          phone,
+          countryCode: country,
+          platform: "web",
+        });
+        saveUserId(linked.userId);
+        saveTokens(accessToken, refreshToken);
+        router.push("/signup/verify");
+        return;
+      }
+
       const session = await api.signup({
         email,
         phone,

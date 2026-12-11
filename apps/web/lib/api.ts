@@ -257,6 +257,34 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  /** Sync Supabase Auth identity → Bitajo User (Bearer = Supabase access token). */
+  ensureSupabaseUser: (input: {
+    accessToken: string;
+    deviceFingerprint: string;
+    phone?: string;
+    countryCode?: string;
+    platform?: string;
+  }) =>
+    request<{
+      userId: string;
+      email: string;
+      countryCode: string;
+      supabaseUserId: string;
+      created: boolean;
+    }>("/auth/supabase/ensure", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${input.accessToken}` },
+      body: JSON.stringify({
+        deviceFingerprint: input.deviceFingerprint,
+        phone: input.phone,
+        countryCode: input.countryCode,
+        platform: input.platform,
+      }),
+    }),
+
+  supabaseStatus: () =>
+    request<{ configured: boolean }>("/auth/supabase/status"),
+
   refresh: (refreshToken: string) =>
     request<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
       method: "POST",

@@ -4,6 +4,7 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { PinService } from "./pin.service";
 import { JwtAuthGuard } from "./guards/jwt-auth.guard";
+import { SupabaseAuthService } from "./supabase-auth.service";
 
 @Module({
   imports: [
@@ -14,7 +15,7 @@ import { JwtAuthGuard } from "./guards/jwt-auth.guard";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, PinService, JwtAuthGuard],
-  exports: [AuthService, PinService, JwtAuthGuard],
+  providers: [AuthService, PinService, SupabaseAuthService, JwtAuthGuard],
+  exports: [AuthService, PinService, SupabaseAuthService, JwtAuthGuard],
 })
 export class AuthModule {}

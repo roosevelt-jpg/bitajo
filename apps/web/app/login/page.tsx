@@ -10,6 +10,10 @@ import {
   saveUserId,
   userIdFromAccessToken,
 } from "@/lib/api";
+import {
+  isSupabaseAuthEnabled,
+  signInWithPassword,
+} from "@/lib/supabase";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
@@ -21,12 +25,30 @@ export default function LoginPage() {
   const [totp, setTotp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const supabaseOn = isSupabaseAuthEnabled();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setPending(true);
     setError(null);
     try {
+      if (supabaseOn) {
+        const data = await signInWithPassword({ email, password });
+        const accessToken = data.session?.access_token;
+        const refreshToken = data.session?.refresh_token;
+        if (!accessToken) {
+          throw new Error("No session returned — confirm your email if required");
+        }
+        const linked = await api.ensureSupabaseUser({
+          accessToken,
+          deviceFingerprint: deviceFingerprint(),
+        });
+        saveUserId(linked.userId);
+        saveTokens(accessToken, refreshToken);
+        router.push("/home");
+        return;
+      }
+
       const session = await api.login({
         email,
         password,
@@ -82,17 +104,19 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <label className="f">
-          Authenticator code <span className="hint">(if enabled)</span>
-          <input
-            id="totp"
-            name="totp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={totp}
-            onChange={(e) => setTotp(e.target.value)}
-          />
-        </label>
+        {!supabaseOn ? (
+          <label className="f">
+            Authenticator code <span className="hint">(if enabled)</span>
+            <input
+              id="totp"
+              name="totp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={totp}
+              onChange={(e) => setTotp(e.target.value)}
+            />
+          </label>
+        ) : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
         <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending}>
           {pending ? "Signing in…" : t("auth.login.submit")}

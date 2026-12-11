@@ -9,12 +9,15 @@ import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
 import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
 import type { AuthUser } from "../decorators/current-user.decorator";
+import { SupabaseAuthService } from "../supabase-auth.service";
+import { supabaseJwtConfigured } from "../supabase-jwt";
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
+    private readonly supabaseAuth: SupabaseAuthService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -39,23 +42,52 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException("Bearer access token required");
     }
 
-    let payload: { sub?: string; deviceId?: string };
-    try {
-      payload = await this.jwt.verifyAsync(token);
-    } catch {
-      throw new UnauthorizedException("Invalid or expired access token");
+    // Dual-path: Bitajo JWT first (legacy), then Supabase access token.
+    const bitajo = await this.tryBitajoJwt(token);
+    if (bitajo) {
+      req.user = bitajo;
+    } else {
+      const supabase = await this.trySupabaseJwt(token);
+      if (!supabase) {
+        throw new UnauthorizedException("Invalid or expired access token");
+      }
+      req.user = supabase;
     }
-
-    if (!payload.sub) {
-      throw new UnauthorizedException("Invalid token subject");
-    }
-
-    req.user = { userId: payload.sub, deviceId: payload.deviceId };
 
     this.assertUserIdMatch(req.user.userId, req.body?.userId, "body.userId");
     this.assertUserIdMatch(req.user.userId, req.params?.userId, "path.userId");
 
     return true;
+  }
+
+  private async tryBitajoJwt(token: string): Promise<AuthUser | null> {
+    try {
+      const payload = await this.jwt.verifyAsync<{
+        sub?: string;
+        deviceId?: string;
+      }>(token);
+      if (!payload.sub) return null;
+      return { userId: payload.sub, deviceId: payload.deviceId };
+    } catch {
+      return null;
+    }
+  }
+
+  private async trySupabaseJwt(token: string): Promise<AuthUser | null> {
+    if (!supabaseJwtConfigured()) return null;
+    try {
+      const claims = await this.supabaseAuth.verifyAccessToken(token);
+      const userId = await this.supabaseAuth.resolveBitajoUserId(claims);
+      if (!userId) {
+        throw new UnauthorizedException(
+          "Supabase user not linked — POST /auth/supabase/ensure first",
+        );
+      }
+      return { userId };
+    } catch (err) {
+      if (err instanceof UnauthorizedException) throw err;
+      return null;
+    }
   }
 
   private assertUserIdMatch(
