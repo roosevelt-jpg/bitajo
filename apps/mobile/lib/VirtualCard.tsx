@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { CardNetworkLogo, normalizeCardNetwork } from "./CardNetworkLogo";
 import { t } from "./content";
 import { colors, fonts, radius, spacing } from "./theme";
 
@@ -11,6 +12,7 @@ export function VirtualCard({
   pan,
   expiry = "09/29",
   cvv,
+  network = "visa",
 }: {
   last4: string;
   status?: string;
@@ -21,8 +23,13 @@ export function VirtualCard({
   pan?: string;
   expiry?: string;
   cvv?: string;
+  /** Card scheme shown as a logo (never plain brand text). */
+  network?: string;
 }) {
   const holderLabel = holder ?? t("mobile.cards.holder");
+  const scheme = normalizeCardNetwork(network);
+  const logoColor = scheme === "mastercard" ? undefined : colors.onBrand;
+
   return (
     <View style={[styles.card, frozen && styles.frozen]}>
       <View style={styles.row}>
@@ -39,9 +46,15 @@ export function VirtualCard({
         <Text style={styles.meta}>
           {t("mobile.cards.holderExpiry", { holder: holderLabel, expiry })}
         </Text>
-        <Text style={styles.meta}>
-          {cvv ? t("mobile.cards.cvv", { cvv }) : t("mobile.cards.network")}
-        </Text>
+        {cvv ? (
+          <Text style={styles.meta}>{t("mobile.cards.cvv", { cvv })}</Text>
+        ) : (
+          <CardNetworkLogo
+            network={scheme}
+            height={scheme === "mastercard" ? 26 : 20}
+            color={logoColor ?? colors.onBrand}
+          />
+        )}
       </View>
       {frozen ? <Text style={styles.freezeTag}>{t("mobile.cards.frozen")}</Text> : null}
     </View>

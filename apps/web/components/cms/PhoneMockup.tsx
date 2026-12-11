@@ -1,3 +1,4 @@
+import { CardNetworkLogo } from "@/components/ui/CardNetworkLogo";
 import { Icon, LogoMark } from "@/components/ui/Icon";
 
 const CARDHOLDER = "JULIAN HARTWELL";
@@ -142,13 +143,13 @@ export function VirtualCardsVisual() {
           <CardChip />
           <Contactless />
         </div>
-        <div className="pan">5399 •••• •••• 2041</div>
+        <div className="pan">4111 •••• •••• 2041</div>
         <div className="row between small vcard-footer">
           <span>
             <small className="vcard-label">Cardholder</small>
             {CARDHOLDER}
           </span>
-          <span className="vcard-network">VISA</span>
+          <CardNetworkLogo network="visa" height={22} />
         </div>
       </div>
       <div className="vcard premium metal vcards-offset">
@@ -163,13 +164,13 @@ export function VirtualCardsVisual() {
           <CardChip />
           <Contactless />
         </div>
-        <div className="pan">4111 •••• •••• 7720</div>
+        <div className="pan">5399 •••• •••• 7720</div>
         <div className="row between small vcard-footer">
           <span>
             <small className="vcard-label">Cardholder</small>
             {CARDHOLDER}
           </span>
-          <span className="vcard-network">MASTERCARD</span>
+          <CardNetworkLogo network="mastercard" height={28} />
         </div>
       </div>
     </div>

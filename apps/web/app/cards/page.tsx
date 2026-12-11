@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
+import { CardNetworkLogo, networkFromBinHint } from "@/components/ui/CardNetworkLogo";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Card = {
@@ -230,11 +231,18 @@ export default function CardsPage() {
                 <span style={{ fontWeight: 700 }}>{card.status}</span>
               </div>
               <div className="pan">•••• •••• •••• {card.last4}</div>
-              <div className="row between small">
+              <div className="row between small" style={{ alignItems: "flex-end" }}>
                 <span>
                   Exp {String(card.expMonth).padStart(2, "0")}/{card.expYear} · CVV •••
                 </span>
-                <span>VISA</span>
+                <CardNetworkLogo
+                  // Issued cards omit brand today; prefer BIN hint, else Visa.
+                  network={(() => {
+                    const fromBin = networkFromBinHint(card.last4);
+                    return fromBin === "unknown" ? "visa" : fromBin;
+                  })()}
+                  height={22}
+                />
               </div>
             </div>
             <div className="row">

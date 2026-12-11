@@ -293,10 +293,11 @@ export default function CardsScreen() {
             frozen={active.status === "FROZEN"}
             pan={
               revealed
-                ? `5399 4812 9033 ${active.last4}`
+                ? `4111 4812 9033 ${active.last4}`
                 : undefined
             }
             cvv={revealed ? "318" : undefined}
+            network="visa"
           />
         ) : (
           <Muted>{t("mobile.cards.empty")}</Muted>

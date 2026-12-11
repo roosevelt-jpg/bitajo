@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
+import { CardNetworkLogo } from "@/lib/CardNetworkLogo";
 import { VirtualCard } from "@/lib/VirtualCard";
 import { PinConfirmSheet } from "@/lib/pin";
 import {
@@ -15,7 +16,7 @@ import {
   PrimaryButton,
   Screen,
 } from "@/lib/ui";
-import { colors, fonts, radius } from "@/lib/theme";
+import { colors, radius } from "@/lib/theme";
 
 export default function CardCreateScreen() {
   const [brand, setBrand] = useState<"Visa" | "Mastercard">("Visa");
@@ -63,15 +64,27 @@ export default function CardCreateScreen() {
   return (
     <Screen>
       <Header title={t("mobile.cards.create.title")} onBack={() => router.back()} />
-      <VirtualCard last4="4242" holder={name.toUpperCase()} balanceLabel={brand} />
+      <VirtualCard
+        last4="4242"
+        holder={name.toUpperCase()}
+        balanceLabel={t("mobile.cards.virtual")}
+        network={brand}
+      />
       <View style={styles.row}>
         {(["Visa", "Mastercard"] as const).map((b) => (
           <Pressable
             key={b}
             style={[styles.choice, brand === b && styles.choiceOn]}
             onPress={() => setBrand(b)}
+            accessibilityRole="button"
+            accessibilityLabel={b}
+            accessibilityState={{ selected: brand === b }}
           >
-            <Text style={styles.choiceT}>{b}</Text>
+            <CardNetworkLogo
+              network={b}
+              height={b === "Mastercard" ? 28 : 20}
+              color={b === "Visa" ? colors.ink : colors.onBrand}
+            />
           </Pressable>
         ))}
       </View>
@@ -120,6 +133,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   choiceOn: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
-  choiceT: { fontWeight: "700", fontFamily: fonts.textBold, color: colors.ink },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });
