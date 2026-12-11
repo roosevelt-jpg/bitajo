@@ -2,15 +2,30 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { CountryFlag, flagEmoji, resolveCountryIso } from "@/components/ui/CountryFlag";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import { fmtFiat } from "@/lib/marketing-rates";
 import {
   assetSellFiat,
-  assetUsd,
   displayConfig,
   enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
+
+function currencyOptionLabel(
+  code: string,
+  corridors: Array<{ code: string; country?: string; countryCode?: string; label?: string }>,
+  labels: Record<string, string>,
+) {
+  const meta = corridors.find((c) => c.code === code);
+  const iso =
+    resolveCountryIso(meta?.countryCode) ??
+    resolveCountryIso(meta?.country) ??
+    resolveCountryIso(code);
+  const flag = iso ? flagEmoji(iso) : "";
+  const name = meta?.label ?? labels[code] ?? code;
+  return flag ? `${flag} ${name}` : name;
+}
 
 export function RateCalculator({
   fromAssets,
@@ -66,7 +81,6 @@ export function RateCalculator({
 
   const { out, rateLine, live, outRaw } = useMemo(() => {
     const amt = Number(amount) || 0;
-    const usdPx = assetUsd(rates, from) || 1;
     const unit = assetSellFiat(rates, from, to);
     const outVal = unit * amt;
     return {
@@ -83,13 +97,15 @@ export function RateCalculator({
     return () => window.clearTimeout(t);
   }, [outRaw, rates.updatedAt]);
 
+  const toMeta = rates.corridors?.find((c) => c.code === to);
+
   return (
     <form className="calc rise-in" onSubmit={(e) => e.preventDefault()}>
       <div className="row between">
         <h3 className="gradient-text">{compact ? "Convert" : "Rate calculator"}</h3>
         <span className={`pill ${live ? "up live-pill" : ""}`}>{live ? "Live" : "Cached"}</span>
       </div>
-      <div className="stackv" style={{ marginTop: 18 }}>
+      <div className="stackv" style={{ marginTop: 12 }}>
         <label className="f">
           You send
           <div className="inputgrp">
@@ -103,9 +119,12 @@ export function RateCalculator({
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
                 className="calc-select"
+                aria-label="Send asset"
               >
                 {fromList.map((a) => (
-                  <option key={a}>{a}</option>
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
                 ))}
               </select>
             </span>
@@ -116,28 +135,33 @@ export function RateCalculator({
           <div className="inputgrp">
             <input readOnly tabIndex={-1} value={out} />
             <span className="addon">
+              <CountryFlag
+                iso={toMeta?.countryCode}
+                country={toMeta?.country}
+                currency={to}
+                title={toMeta?.country ?? to}
+              />
               <select
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 className="calc-select"
+                aria-label="Receive currency"
               >
                 {toList.map((a) => (
-                  <option key={a}>{a}</option>
+                  <option key={a} value={a}>
+                    {currencyOptionLabel(a, rates.corridors ?? [], display.currencyLabels)}
+                  </option>
                 ))}
               </select>
             </span>
           </div>
         </label>
-        <div className={`card soft convert-result ${pulse ? "pulse" : ""}`} style={{ padding: 16 }}>
+        <div className={`card soft convert-result ${pulse ? "pulse" : ""}`}>
           <div className="small muted">They get</div>
           <div className="big num rate-flash">{out}</div>
           <div className="small muted">{rateLine}</div>
         </div>
-        <Link
-          className="btn btn-gradient btn-block"
-          href={safeCmsHref(ctaHref)}
-          style={{ minHeight: 52 }}
-        >
+        <Link className="btn btn-gradient btn-block" href={safeCmsHref(ctaHref)}>
           {ctaLabel}
         </Link>
         {note ? <p className="note">{note}</p> : null}

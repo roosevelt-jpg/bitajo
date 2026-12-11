@@ -121,6 +121,32 @@ export function defaultCorridors(): Corridor[] {
       rateMode: "manual",
       coingeckoVs: "kes",
     },
+    {
+      code: "CAD",
+      country: "Canada",
+      countryCode: "CA",
+      label: "Dollar (CAD)",
+      symbol: "C$",
+      enabled: true,
+      usdMid: 1.36,
+      buyMarkupPct: 0.6,
+      sellMarkupPct: 0.6,
+      rateMode: "live",
+      coingeckoVs: "cad",
+    },
+    {
+      code: "AED",
+      country: "United Arab Emirates",
+      countryCode: "AE",
+      label: "Dirham (AED)",
+      symbol: "د.إ",
+      enabled: true,
+      usdMid: 3.6725,
+      buyMarkupPct: 0.6,
+      sellMarkupPct: 0.6,
+      rateMode: "live",
+      coingeckoVs: "aed",
+    },
   ];
 }
 

@@ -86,16 +86,31 @@ function mergeDisplay(
   };
 }
 
+/** Ensure seeded default corridors (e.g. CAD, AED) appear even on older pricing.json. */
+function mergeMissingDefaultCorridors(existing: Corridor[]): Corridor[] {
+  const byCode = new Map(
+    existing
+      .filter((c) => c.code)
+      .map((c) => [c.code.toUpperCase(), c] as const),
+  );
+  for (const seed of defaultCorridors()) {
+    if (!byCode.has(seed.code)) byCode.set(seed.code, seed);
+  }
+  return [...byCode.values()];
+}
+
 /** Lift legacy fx + display.extraFxPerUsd into corridors when missing. */
 function hydrateCorridors(parsed: Partial<PricingConfig>): Corridor[] {
   if (Array.isArray(parsed.corridors) && parsed.corridors.length > 0) {
-    return parsed.corridors.map((c) => ({
-      ...blankish(),
-      ...c,
-      code: String(c.code || "").toUpperCase(),
-      enabled: c.enabled !== false,
-      rateMode: c.rateMode === "live" ? "live" : "manual",
-    }));
+    return mergeMissingDefaultCorridors(
+      parsed.corridors.map((c) => ({
+        ...blankish(),
+        ...c,
+        code: String(c.code || "").toUpperCase(),
+        enabled: c.enabled !== false,
+        rateMode: c.rateMode === "live" ? "live" : "manual",
+      })),
+    );
   }
 
   const base = defaultCorridors();

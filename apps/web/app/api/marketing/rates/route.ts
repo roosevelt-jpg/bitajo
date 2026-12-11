@@ -172,7 +172,12 @@ export async function GET() {
     const body = withMarkups(
       {
         assets: fb.assets,
-        vsMids: { ngn: fb.usdNgn, ghs: fb.usdGhs },
+        vsMids: {
+          ngn: fb.usdNgn,
+          ghs: fb.usdGhs,
+          cad: 1.36,
+          aed: 3.6725,
+        },
       },
       cache?.body.source === "coingecko" ? "coingecko" : "fallback",
     );

@@ -42,6 +42,12 @@ function resolveQuote(
   }
   if (hay.includes("cedi")) return quoteCurrencies.find((c) => c === "GHS") ?? defaultQuote;
   if (hay.includes("naira")) return quoteCurrencies.find((c) => c === "NGN") ?? defaultQuote;
+  if (hay.includes("canada") || hay.includes("cad")) {
+    return quoteCurrencies.find((c) => c === "CAD") ?? defaultQuote;
+  }
+  if (hay.includes("uae") || hay.includes("dirham") || hay.includes("aed")) {
+    return quoteCurrencies.find((c) => c === "AED") ?? defaultQuote;
+  }
   return defaultQuote;
 }
 
@@ -55,7 +61,7 @@ export function LiveRateHighlights({
   const quoteCurrencies =
     display.quoteCurrencies?.length ? display.quoteCurrencies : enabledCorridorCodes(rates);
   return (
-    <div className="list rise-in" style={{ marginTop: 24 }}>
+    <div className="list rise-in" style={{ marginTop: 16 }}>
       {rows.map((row, i) => {
         const fiat = resolveQuote(
           row.label,

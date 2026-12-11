@@ -170,15 +170,17 @@ export function LiveRatesTable({
         </p>
       </div>
       {calculator ? (
-        <RateCalculator
-          compact
-          fromAssets={calculator.fromAssets ?? display.calculatorFromAssets}
-          toCurrencies={calcTo}
-          defaultAmount={calculator.defaultAmount ?? display.calculatorDefaultAmount}
-          ctaLabel={calculator.ctaLabel}
-          ctaHref={calculator.ctaHref}
-          note={calculator.note}
-        />
+        <div style={{ marginTop: 16, maxWidth: 420 }}>
+          <RateCalculator
+            compact
+            fromAssets={calculator.fromAssets ?? display.calculatorFromAssets}
+            toCurrencies={calcTo}
+            defaultAmount={calculator.defaultAmount ?? display.calculatorDefaultAmount}
+            ctaLabel={calculator.ctaLabel}
+            ctaHref={calculator.ctaHref}
+            note={calculator.note}
+          />
+        </div>
       ) : null}
     </>
   );

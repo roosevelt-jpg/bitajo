@@ -178,10 +178,10 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
     case "rateCalculator":
       return (
         <div className="band" style={bandStyle(bg)}>
-          <div className="wrap grid2" style={{ alignItems: "center", gap: 48 }}>
+          <div className="wrap grid2" style={{ alignItems: "center", gap: 28 }}>
             <div>
               <h2 className="gradient-text">{String(d.heading)}</h2>
-              <p className="muted" style={{ marginTop: 14, fontSize: 18 }}>
+              <p className="muted" style={{ marginTop: 10, fontSize: 15, lineHeight: 1.5, maxWidth: "42ch" }}>
                 {String(d.body)}
               </p>
               {Array.isArray(d.highlightRows) ? (
@@ -232,7 +232,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 </Link>
               ) : null}
             </div>
-            <div className="grid4" style={{ marginTop: 32 }}>
+            <div className="grid4" style={{ marginTop: 20 }}>
               {(
                 d.items as Array<{
                   iconKey: string;
