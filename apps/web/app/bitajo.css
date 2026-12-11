@@ -131,7 +131,7 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 .divider{height:1px;background:var(--line);margin:16px 0}
 .coin{position:relative;display:inline-block;width:36px;height:36px;border-radius:50%;color:#fff;font:800 14px/1 var(--text);flex:none;flex-shrink:0;line-height:0;box-sizing:border-box;padding:0;margin:0;overflow:hidden;vertical-align:middle;text-align:center}
 .coin.sm{width:28px;height:28px;font-size:12px}
-.coin-glyph{position:absolute;left:50%;top:50%;/* optical center: em-box ink sits left/high for Latin + crypto glyphs */transform:translate(-42%,-54%);line-height:1;font:inherit;font-weight:800;letter-spacing:0;white-space:nowrap;pointer-events:none}
+.coin-glyph{position:absolute;left:50%;top:50%;/* optical center: em-box ink sits left/high for Latin + crypto glyphs */transform:translate(-46%,-50%);line-height:1;font:inherit;font-weight:800;letter-spacing:0;white-space:nowrap;pointer-events:none}
 .c-btc{background:#f7931a}.c-eth{background:#627eea}.c-usdt{background:#26a17b}.c-usdc{background:#2775ca}.c-sol{background:#14b789}.c-bnb{background:#e6a800}.c-trx{background:#e5193b}.c-ngn{background:#0b8a4c}.c-usd{background:#1d3b2f}.c-ghs{background:#c8102e}.c-kes{background:#006600}.c-cad{background:#d80621}.c-aed{background:#00732f}
 .avatar{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font:700 14px/1 var(--display);flex:none}
 .list{display:grid}
