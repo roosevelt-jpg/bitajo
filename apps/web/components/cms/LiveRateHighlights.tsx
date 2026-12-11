@@ -1,5 +1,6 @@
 "use client";
 
+import { CoinBadge } from "@/components/ui/CoinBadge";
 import { fmtFiat } from "@/lib/marketing-rates";
 import {
   assetBuyFiat,
@@ -8,24 +9,6 @@ import {
   enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
-
-function coinClass(symbol: string) {
-  return `coin sm c-${symbol.toLowerCase()}`;
-}
-
-function coinGlyph(symbol: string) {
-  const map: Record<string, string> = {
-    BTC: "₿",
-    ETH: "Ξ",
-    USDT: "T",
-    USDC: "$",
-    SOL: "S",
-    BNB: "B",
-    TRX: "T",
-    USD: "$",
-  };
-  return map[symbol] ?? symbol[0];
-}
 
 function resolveQuote(
   label: string,
@@ -73,7 +56,7 @@ export function LiveRateHighlights({
         const px = assetSellFiat(rates, row.symbol, fiat) || assetBuyFiat(rates, row.symbol, fiat);
         return (
           <div className="li rate-row" key={`${row.symbol}-${row.label}-${i}`}>
-            <span className={coinClass(row.symbol)}>{coinGlyph(row.symbol)}</span>
+            <CoinBadge symbol={row.symbol} />
             <div className="grow">
               <div className="t">{row.label}</div>
               <div className="s">{row.sublabel}</div>

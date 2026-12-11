@@ -87,7 +87,7 @@ export function WalletScreen() {
       <div style={{ fontWeight: 700 }}>Assets</div>
       <div className="list" style={{ fontSize: 12 }}>
         <div className="li" style={{ padding: "7px 0" }}>
-          <span className="coin sm c-usdt">T</span>
+          <span className="coin sm c-usdt"><span className="coin-glyph">T</span></span>
           <div className="grow">
             <div className="t">USDT</div>
             <div className="s">2,140.00</div>
@@ -95,7 +95,7 @@ export function WalletScreen() {
           <b className="num">$2,140.00</b>
         </div>
         <div className="li" style={{ padding: "7px 0" }}>
-          <span className="coin sm c-btc">₿</span>
+          <span className="coin sm c-btc"><span className="coin-glyph">₿</span></span>
           <div className="grow">
             <div className="t">Bitcoin</div>
             <div className="s">0.0182</div>
@@ -103,7 +103,7 @@ export function WalletScreen() {
           <b className="num">$1,754.84</b>
         </div>
         <div className="li" style={{ padding: "7px 0" }}>
-          <span className="coin sm c-usd">$</span>
+          <span className="coin sm c-usd"><span className="coin-glyph">$</span></span>
           <div className="grow">
             <div className="t">USD account</div>
             <div className="s">Virtual account</div>
@@ -112,7 +112,7 @@ export function WalletScreen() {
         </div>
         <div className="li" style={{ padding: "7px 0" }}>
           <span className="coin sm" style={{ background: "#e8f5e9", color: "#1b5e20" }}>
-            ₵
+            <span className="coin-glyph">₵</span>
           </span>
           <div className="grow">
             <div className="t">Cedis</div>
@@ -144,7 +144,7 @@ export function RatesScreen() {
             500
           </b>
           <span className="row" style={{ gap: 6, fontWeight: 700 }}>
-            <span className="coin sm c-usdt">T</span> USDT
+            <span className="coin sm c-usdt"><span className="coin-glyph">T</span></span> USDT
           </span>
         </div>
       </div>
@@ -170,7 +170,7 @@ export function RatesScreen() {
       </div>
       <div className="list" style={{ fontSize: 12 }}>
         <div className="li" style={{ padding: "8px 0" }}>
-          <span className="coin sm c-usdt">T</span>
+          <span className="coin sm c-usdt"><span className="coin-glyph">T</span></span>
           <div className="grow">
             <div className="t">USDT → Cedis</div>
             <div className="s">TRC20 · fee included</div>
@@ -178,7 +178,7 @@ export function RatesScreen() {
           <b className="num">₵15.32</b>
         </div>
         <div className="li" style={{ padding: "8px 0" }}>
-          <span className="coin sm c-usdt">T</span>
+          <span className="coin sm c-usdt"><span className="coin-glyph">T</span></span>
           <div className="grow">
             <div className="t">USDT → Naira</div>
             <div className="s">TRC20 · fee included</div>
@@ -186,7 +186,7 @@ export function RatesScreen() {
           <b className="num">₦1,585.22</b>
         </div>
         <div className="li" style={{ padding: "8px 0" }}>
-          <span className="coin sm c-usd">$</span>
+          <span className="coin sm c-usd"><span className="coin-glyph">$</span></span>
           <div className="grow">
             <div className="t">USD → Cedis</div>
             <div className="s">ACH / wire</div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CoinBadge } from "@/components/ui/CoinBadge";
 import { fmtFiat } from "@/lib/marketing-rates";
 import {
   assetBuyFiat,
@@ -7,24 +8,6 @@ import {
   enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
-
-function coinClass(symbol: string) {
-  return `coin sm c-${symbol.toLowerCase()}`;
-}
-
-function coinGlyph(symbol: string) {
-  const map: Record<string, string> = {
-    BTC: "₿",
-    ETH: "Ξ",
-    USDT: "T",
-    USDC: "$",
-    SOL: "S",
-    BNB: "B",
-    TRX: "T",
-    USD: "$",
-  };
-  return map[symbol] ?? symbol[0];
-}
 
 export function LiveRateTicker({
   assets,
@@ -45,7 +28,7 @@ export function LiveRateTicker({
   const ticks = [0, 1].flatMap((dup) =>
     pairs.map(({ asset, fiat }) => (
       <span key={`${dup}-${asset}-${fiat}`} className="tick-item">
-        <span className={coinClass(asset)}>{coinGlyph(asset)}</span>
+        <CoinBadge symbol={asset} />
         <b>
           {asset}/{fiat}
         </b>

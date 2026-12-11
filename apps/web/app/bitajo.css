@@ -129,8 +129,9 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 .pill.lime{background:var(--lime);color:var(--lime-ink)}
 .up{color:var(--up)}.down{color:var(--down)}
 .divider{height:1px;background:var(--line);margin:16px 0}
-.coin{display:inline-grid;place-items:center;place-content:center;width:36px;height:36px;border-radius:50%;color:#fff;font:800 14px/1 var(--display);flex:none;text-align:center;line-height:1;box-sizing:border-box;padding:0;overflow:hidden}
+.coin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;color:#fff;font:800 14px/1 var(--text);flex:none;flex-shrink:0;text-align:center;line-height:1;box-sizing:border-box;padding:0;margin:0;overflow:hidden;vertical-align:middle}
 .coin.sm{width:28px;height:28px;font-size:12px;line-height:1}
+.coin-glyph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:1;font:inherit;font-weight:800;letter-spacing:0;/* optical: Latin/crypto glyphs sit left in the em-box */transform:translate(.55px,.35px)}
 .c-btc{background:#f7931a}.c-eth{background:#627eea}.c-usdt{background:#26a17b}.c-usdc{background:#2775ca}.c-sol{background:#14b789}.c-bnb{background:#e6a800}.c-trx{background:#e5193b}.c-ngn{background:#0b8a4c}.c-usd{background:#1d3b2f}.c-ghs{background:#c8102e}.c-kes{background:#006600}.c-cad{background:#d80621}.c-aed{background:#00732f}
 .avatar{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font:700 14px/1 var(--display);flex:none}
 .list{display:grid}
@@ -218,8 +219,8 @@ tbody tr:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .calc-select{border:0;background:none;min-height:0;padding:0 20px 0 4px;font-weight:700;min-width:88px;max-width:140px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230b0d17' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;cursor:pointer;font-size:13px}
 .ticker .track{display:inline-flex;gap:32px;padding:10px 0;animation:tick 40s linear infinite;align-items:center}
 .ticker .tick-item{display:inline-flex;gap:8px;align-items:center;font-size:13px}
-/* Keep token badges as grid circles — do not let ticker flex rules restyle .coin */
-.ticker .coin,.cellu .coin,.li .coin{display:inline-grid;place-items:center;place-content:center;text-align:center;line-height:1}
+/* Keep token badges as flex circles — never let ticker row flex restyle .coin */
+.ticker .coin,.cellu .coin,.li .coin{display:inline-flex!important;align-items:center;justify-content:center;flex:none}
 @keyframes tick{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker .track{animation:none}}
 .feature{border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:0;position:relative;overflow:hidden}

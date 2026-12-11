@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { AskAiPanel } from "@/components/ai/AskAiPanel";
+import { CoinBadge } from "@/components/ui/CoinBadge";
 import { Icon } from "@/components/ui/Icon";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
@@ -24,24 +25,6 @@ function featureStyle(style: string): CSSProperties {
   if (style === "lime") return { background: "var(--lime)", color: "#0b0d17" };
   if (style === "ink") return { background: "#0b0d17", color: "#fff" };
   return {};
-}
-
-function coinClass(symbol: string) {
-  return `coin sm c-${symbol.toLowerCase()}`;
-}
-
-function coinGlyph(symbol: string) {
-  const map: Record<string, string> = {
-    BTC: "₿",
-    ETH: "Ξ",
-    USDT: "T",
-    USDC: "$",
-    SOL: "S",
-    BNB: "B",
-    TRX: "T",
-    USD: "$",
-  };
-  return map[symbol] ?? symbol[0];
 }
 
 export function SectionRenderer({ section }: { section: CmsSection }) {
@@ -116,7 +99,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                       </div>
                     </div>
                     <div className="floatcard" style={{ right: "-2%", bottom: "10%" }}>
-                      <span className="coin sm c-usdt">T</span>
+                      <CoinBadge symbol="USDT" />
                       <div>
                         <b className="num">{(d.floatingCards as Array<{ title: string }>)[1]?.title}</b>
                         <div className="up small">
@@ -144,7 +127,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                       </div>
                     </div>
                     <div className="floatcard" style={{ right: "-2%", bottom: "10%" }}>
-                      <span className="coin sm c-usdt">T</span>
+                      <CoinBadge symbol="USDT" />
                       <div>
                         <b className="num">{(d.floatingCards as Array<{ title: string }>)[1]?.title}</b>
                         <div className="up small">
@@ -335,7 +318,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 ["SOL", "Solana", "$212.40", "+5.1%", "up"],
               ].map(([sym, name, price, ch, cls]) => (
                 <div className="li" key={sym}>
-                  <span className={coinClass(sym)}>{coinGlyph(sym)}</span>
+                  <CoinBadge symbol={sym} />
                   <div className="grow">
                     <div className="t">{name}</div>
                     <div className="s">{sym}</div>

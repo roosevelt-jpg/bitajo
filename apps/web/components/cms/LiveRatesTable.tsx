@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { RateCalculator } from "@/components/cms/RateCalculator";
+import { CoinBadge } from "@/components/ui/CoinBadge";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import { fmtFiat } from "@/lib/marketing-rates";
 import { safeCmsHref } from "@/lib/cms/safe-href";
@@ -14,24 +15,6 @@ import {
   enabledCorridorCodes,
   useMarketingRates,
 } from "@/lib/use-marketing-rates";
-
-function coinClass(symbol: string) {
-  return `coin sm c-${symbol.toLowerCase()}`;
-}
-
-function coinGlyph(symbol: string) {
-  const map: Record<string, string> = {
-    BTC: "₿",
-    ETH: "Ξ",
-    USDT: "T",
-    USDC: "$",
-    SOL: "S",
-    BNB: "B",
-    TRX: "T",
-    USD: "$",
-  };
-  return map[symbol] ?? symbol[0];
-}
 
 function fmtPct(n: number) {
   const sign = n > 0 ? "+" : "";
@@ -135,7 +118,7 @@ export function LiveRatesTable({
                 <tr key={c} className="rate-row">
                   <td data-l="Asset">
                     <div className="cellu">
-                      <span className={coinClass(c)}>{coinGlyph(c)}</span>
+                      <CoinBadge symbol={c} />
                       <div>
                         <b>{c}</b>
                         <span>
