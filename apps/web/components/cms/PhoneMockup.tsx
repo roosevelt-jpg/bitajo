@@ -139,9 +139,12 @@ export function VirtualCardsVisual() {
           </span>
           <span className="vcard-tier">Premium</span>
         </div>
-        <div className="row" style={{ gap: 14, alignItems: "center", marginTop: 8 }}>
-          <CardChip />
-          <Contactless />
+        <div className="row between" style={{ marginTop: 8, alignItems: "center" }}>
+          <div className="row" style={{ gap: 14, alignItems: "center" }}>
+            <CardChip />
+            <Contactless />
+          </div>
+          <CardNetworkLogo network="visa" height={18} />
         </div>
         <div className="pan">4111 •••• •••• 2041</div>
         <div className="row between small vcard-footer">
@@ -149,7 +152,6 @@ export function VirtualCardsVisual() {
             <small className="vcard-label">Cardholder</small>
             {CARDHOLDER}
           </span>
-          <CardNetworkLogo network="visa" height={22} />
         </div>
       </div>
       <div className="vcard premium metal vcards-offset">
@@ -160,9 +162,12 @@ export function VirtualCardsVisual() {
           </span>
           <span className="vcard-tier gold">Metal</span>
         </div>
-        <div className="row" style={{ gap: 14, alignItems: "center", marginTop: 8 }}>
-          <CardChip />
-          <Contactless />
+        <div className="row between" style={{ marginTop: 8, alignItems: "center" }}>
+          <div className="row" style={{ gap: 14, alignItems: "center" }}>
+            <CardChip />
+            <Contactless />
+          </div>
+          <CardNetworkLogo network="mastercard" height={26} />
         </div>
         <div className="pan">5399 •••• •••• 7720</div>
         <div className="row between small vcard-footer">
@@ -170,7 +175,6 @@ export function VirtualCardsVisual() {
             <small className="vcard-label">Cardholder</small>
             {CARDHOLDER}
           </span>
-          <CardNetworkLogo network="mastercard" height={28} />
         </div>
       </div>
     </div>

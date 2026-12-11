@@ -210,8 +210,9 @@ tbody tr:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .announce{background:#0b0d17;color:#fff;text-align:center;padding:10px 16px;font-size:14px}
 .vcards-stage{display:grid;gap:16px;justify-items:center;width:100%;max-width:440px;margin-inline:auto;overflow:visible;padding:20px 12px 36px}
 .vcards-stage .vcard{max-width:min(340px,92%)}
-.vcards-offset{transform:rotate(3deg);margin-top:-140px;margin-left:clamp(12px,7vw,64px);max-width:100%}
-@media(max-width:600px){.vcards-offset{margin-top:-100px;margin-left:20px}.vcards-stage{padding-inline:4px}}
+.vcards-stage .vcard:first-child{z-index:1;position:relative}
+.vcards-offset{transform:rotate(3deg);margin-top:-100px;margin-left:clamp(48px,14vw,120px);max-width:100%;z-index:2;position:relative}
+@media(max-width:600px){.vcards-offset{margin-top:-72px;margin-left:36px}.vcards-stage{padding-inline:4px}}
 .calc-select{border:0;background:none;min-height:0;padding:0 22px 0 6px;font-weight:700;min-width:72px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230b0d17' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;cursor:pointer}
 .ticker .track{display:inline-flex;gap:40px;padding:14px 0;animation:tick 40s linear infinite}
 .ticker span{display:inline-flex;gap:8px;align-items:center;font-size:14px}
