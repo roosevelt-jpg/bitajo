@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import {
   api,
   deviceFingerprint,
@@ -18,8 +18,10 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const search = useSearchParams();
+  const confirmed = search.get("confirmed") === "1";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totp, setTotp] = useState("");
@@ -117,6 +119,11 @@ export default function LoginPage() {
             />
           </label>
         ) : null}
+        {confirmed && !error ? (
+          <StatusMessage kind="ok">
+            Email confirmed. Sign in to continue.
+          </StatusMessage>
+        ) : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
         <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending}>
           {pending ? "Signing in…" : t("auth.login.submit")}
@@ -127,5 +134,21 @@ export default function LoginPage() {
         </p>
       </form>
     </AuthShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <AuthShell>
+          <div className="formbox">
+            <p className="muted">Loading…</p>
+          </div>
+        </AuthShell>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

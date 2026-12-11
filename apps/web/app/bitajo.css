@@ -363,7 +363,11 @@ tbody tr:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .vcard-hologram{pointer-events:none;position:absolute;right:18px;top:58px;width:54px;height:36px;border-radius:6px;background:linear-gradient(135deg,#7cf5ff,#c084fc 35%,#f9a8d4 55%,#fde68a 75%,#7cf5ff);opacity:.28;mix-blend-mode:screen;box-shadow:inset 0 0 0 1px rgb(255 255 255/.35)}
 .vcard.premium.metal .vcard-hologram,.vcard.silver .vcard-hologram{opacity:.4;mix-blend-mode:multiply;filter:saturate(1.2)}
 .vcard > *:not(.vcard-shine):not(.vcard-watermark):not(.vcard-hologram){position:relative;z-index:1}
-.country-flag{display:inline-block;line-height:1;font-size:1.15em;margin-right:.35em;vertical-align:-.08em}
+.country-flag{display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:1.15em;margin-right:.35em;vertical-align:middle;flex-shrink:0}
+.country-flag-img{display:block;width:22px;height:16px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgb(11 13 23/.12)}
+.country-flag-emoji{display:inline-block;line-height:1;font-size:1.15em}
+.phone-list .country-flag-img,.phone-flag .country-flag-img{width:24px;height:18px}
+.choice-flag .country-flag-img{width:36px;height:27px;border-radius:4px}
 .inputgrp .addon .country-flag{margin-right:0;font-size:1.2em}
 .vcard-chip{width:40px;height:30px;flex:none;filter:drop-shadow(0 2px 4px rgb(0 0 0/.35))}
 .vcard-contactless{width:22px;height:22px;color:rgb(255 255 255/.75)}

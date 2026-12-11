@@ -19,10 +19,16 @@ Canonical Vercel project name: **`bitajo`** (team `life-star`). If a duplicate l
    - `DATABASE_URL` — Supabase Postgres connection string (pooler URI is fine for the web app).
    - `NEXT_PUBLIC_API_URL` — public Nest API origin when API is hosted.
    - Customer Auth (web): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+   - **`NEXT_PUBLIC_SITE_URL=https://bitajo.myflynai.com`** — required so confirm emails redirect to production `/auth/callback` (not localhost). See [`supabase-auth.md`](./supabase-auth.md).
    - Nest API (not Vercel): `SUPABASE_JWT_SECRET` **or** `SUPABASE_URL` / `SUPABASE_JWKS_URL`; keep `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` for dual-path until legacy JWT is retired. Optional `SUPABASE_SERVICE_ROLE_KEY` (server-only Admin API; not required for JWT verify).
    - Admin CMS stays `OPS_*` — not Supabase Auth.
    - `CRON_SECRET` — required for CMS scheduled publish (`POST /api/cms/cron/publish`). Set on **Production and Preview**; Vercel Cron sends it as `Authorization: Bearer …`. Route returns 503 if unset.
    - Do **not** re-prompt declined ops secrets (`OPS_*`, `PARTNERS_MODE`).
+
+6. **Supabase Dashboard** (same project as the keys above) — **Authentication → URL Configuration**:
+   - Site URL = `https://bitajo.myflynai.com` (never localhost-only for prod).
+   - Redirect URLs include `https://bitajo.myflynai.com/**`, `/auth/callback`, and Vercel preview domains.
+   - Email Templates + SMTP sender name **Bitajo** — steps in [`supabase-auth.md`](./supabase-auth.md).
 
 After Auth schema lands, run `pnpm --filter @bitajo/db migrate:deploy` (includes `20261211120000_supabase_auth`) when `DATABASE_URL` is available.
 

@@ -5,6 +5,7 @@
  */
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getAuthEmailRedirectTo } from "@/lib/site-url";
 
 let browserClient: SupabaseClient | null = null;
 
@@ -29,6 +30,7 @@ export function getSupabaseBrowserClient(): SupabaseClient {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+        flowType: "pkce",
       },
     },
   );
@@ -38,11 +40,18 @@ export function getSupabaseBrowserClient(): SupabaseClient {
 export async function signUpWithPassword(input: {
   email: string;
   password: string;
+  /** Override email confirm redirect; defaults to production site /auth/callback. */
+  emailRedirectTo?: string;
 }) {
   const supabase = getSupabaseBrowserClient();
+  const emailRedirectTo =
+    input.emailRedirectTo ?? getAuthEmailRedirectTo("/auth/callback");
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
+    options: {
+      emailRedirectTo,
+    },
   });
   if (error) throw new Error(error.message);
   return data;
@@ -64,9 +73,10 @@ export async function signInWithPassword(input: {
 /** Reserved for magic-link / email OTP (not enabled in UI yet). */
 export async function signInWithMagicLink(email: string, redirectTo?: string) {
   const supabase = getSupabaseBrowserClient();
+  const emailRedirectTo = redirectTo ?? getAuthEmailRedirectTo("/auth/callback");
   const { data, error } = await supabase.auth.signInWithOtp({
     email,
-    options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
+    options: { emailRedirectTo },
   });
   if (error) throw new Error(error.message);
   return data;

@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 /** Map common corridor country names / ISO codes → ISO 3166-1 alpha-2. */
 const NAME_TO_ISO: Record<string, string> = {
   ghana: "GH",
@@ -50,6 +54,12 @@ export function flagEmoji(iso: string): string {
   );
 }
 
+/** CDN flag PNG — Windows often renders emoji flags as letter-code circles. */
+export function flagImageUrl(iso: string, width = 40): string {
+  const cc = iso.toLowerCase();
+  return `https://flagcdn.com/w${width}/${cc}.png`;
+}
+
 export function CountryFlag({
   country,
   currency,
@@ -67,16 +77,36 @@ export function CountryFlag({
     resolveCountryIso(iso) ??
     resolveCountryIso(country) ??
     resolveCountryIso(currency);
+  const [imgFailed, setImgFailed] = useState(false);
   if (!code) return null;
+  const label = title ?? `${code} flag`;
   const emoji = flagEmoji(code);
+
   return (
     <span
       className={`country-flag${className ? ` ${className}` : ""}`}
       role="img"
-      aria-label={title ?? `${code} flag`}
+      aria-label={label}
       title={title ?? code}
     >
-      {emoji}
+      {imgFailed ? (
+        <span className="country-flag-emoji" aria-hidden>
+          {emoji}
+        </span>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- small CDN flags; next/image remotePatterns not required
+        <img
+          className="country-flag-img"
+          src={flagImageUrl(code, 40)}
+          srcSet={`${flagImageUrl(code, 40)} 1x, ${flagImageUrl(code, 80)} 2x`}
+          width={22}
+          height={16}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setImgFailed(true)}
+        />
+      )}
     </span>
   );
 }
