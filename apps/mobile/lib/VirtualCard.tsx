@@ -32,6 +32,13 @@ export function VirtualCard({
 
   return (
     <View style={[styles.card, frozen && styles.frozen]}>
+      <View pointerEvents="none" style={styles.watermarkWrap}>
+        {Array.from({ length: 12 }).map((_, i) => (
+          <Text key={i} style={styles.watermark}>
+            bitajo
+          </Text>
+        ))}
+      </View>
       <View style={styles.row}>
         <Text style={styles.brand}>{t("mobile.brand")}</Text>
         <Text style={styles.bal}>
@@ -102,5 +109,23 @@ const styles = StyleSheet.create({
     color: colors.warn,
     fontFamily: fonts.textBold,
     fontWeight: "700",
+  },
+  watermarkWrap: {
+    ...StyleSheet.absoluteFillObject,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 18,
+    opacity: 0.1,
+    transform: [{ rotate: "-18deg" }, { scale: 1.2 }],
+    padding: 8,
+  },
+  watermark: {
+    color: colors.onBrand,
+    fontFamily: fonts.displayExtra,
+    fontWeight: "800",
+    fontSize: 18,
+    letterSpacing: 1,
+    marginRight: 20,
+    marginBottom: 28,
   },
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { Icon, Logo } from "@/components/ui/Icon";
+import { AppStoreBadge, GooglePlayBadge } from "@/components/ui/StoreBadges";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsGlobals } from "@/lib/cms/types";
 
@@ -73,14 +74,14 @@ export function SiteCtaBand({ globals }: { globals: CmsGlobals }) {
         </div>
         <div className="row" style={{ flexWrap: "wrap", gap: 10 }}>
           <a className="storebtn" href={safeCmsHref(globals.contact.appStoreUrl || "/signup")}>
-            <Icon name="phone" className="i lg" />
+            <AppStoreBadge />
             <span>
               <small>Download on the</small>
               <b>App Store</b>
             </span>
           </a>
           <a className="storebtn" href={safeCmsHref(globals.contact.playStoreUrl || "/signup")}>
-            <Icon name="download" className="i lg" />
+            <GooglePlayBadge />
             <span>
               <small>Get it on</small>
               <b>Google Play</b>

@@ -223,7 +223,9 @@ export default function CardsPage() {
       {card ? (
         <div className="panel2">
           <div className="stackv">
-            <div className={`vcard${card.status !== "ACTIVE" ? " frozen" : ""}`}>
+            <div className={`vcard premium${card.status !== "ACTIVE" ? " frozen" : ""}`}>
+              <div className="vcard-watermark" aria-hidden />
+              <div className="vcard-shine" aria-hidden />
               <div className="row between">
                 <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
                   bitajo

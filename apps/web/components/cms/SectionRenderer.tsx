@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { AskAiPanel } from "@/components/ai/AskAiPanel";
 import { Icon } from "@/components/ui/Icon";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
@@ -525,6 +526,15 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         </div>
       );
     }
+
+    case "askAi":
+      return (
+        <div className="band" style={bandStyle(bg)}>
+          <div className="wrap" style={{ maxWidth: 820 }}>
+            <AskAiPanel />
+          </div>
+        </div>
+      );
 
     case "pageHeader":
       return (

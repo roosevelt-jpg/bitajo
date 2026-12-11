@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { RateCalculator } from "@/components/cms/RateCalculator";
+import { CountryFlag } from "@/components/ui/CountryFlag";
 import { fmtFiat } from "@/lib/marketing-rates";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import {
@@ -101,6 +102,11 @@ export function LiveRatesTable({
                   className={activeFiat === code ? "on" : undefined}
                   onClick={() => setFiat(code)}
                 >
+                  <CountryFlag
+                    iso={meta?.countryCode}
+                    country={meta?.country}
+                    currency={code}
+                  />
                   {meta?.label ?? display.currencyLabels[code] ?? code}
                 </button>
               );

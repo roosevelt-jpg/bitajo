@@ -25,6 +25,8 @@ export type Corridor = {
   code: string;
   /** Country label, e.g. Ghana */
   country: string;
+  /** ISO 3166-1 alpha-2 for flags, e.g. GH */
+  countryCode?: string;
   /** UI label, e.g. Cedis (GHS) */
   label: string;
   /** Amount prefix, e.g. GH₵ */
@@ -83,6 +85,7 @@ export function defaultCorridors(): Corridor[] {
     {
       code: "GHS",
       country: "Ghana",
+      countryCode: "GH",
       label: "Cedis (GHS)",
       symbol: "GH₵",
       enabled: true,
@@ -95,6 +98,7 @@ export function defaultCorridors(): Corridor[] {
     {
       code: "NGN",
       country: "Nigeria",
+      countryCode: "NG",
       label: "Naira (NGN)",
       symbol: "₦",
       enabled: true,
@@ -107,6 +111,7 @@ export function defaultCorridors(): Corridor[] {
     {
       code: "KES",
       country: "Kenya",
+      countryCode: "KE",
       label: "Shilling (KES)",
       symbol: "KSh",
       enabled: false,
@@ -178,6 +183,7 @@ export function blankCorridor(): Corridor {
   return {
     code: "",
     country: "",
+    countryCode: "",
     label: "",
     symbol: "",
     enabled: true,

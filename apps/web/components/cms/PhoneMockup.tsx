@@ -132,6 +132,7 @@ export function VirtualCardsVisual() {
   return (
     <div className="vcards-stage">
       <div className="vcard premium" style={{ transform: "rotate(-6deg)" }}>
+        <div className="vcard-watermark" aria-hidden />
         <div className="vcard-shine" aria-hidden />
         <div className="row between">
           <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
@@ -154,13 +155,14 @@ export function VirtualCardsVisual() {
           </span>
         </div>
       </div>
-      <div className="vcard premium metal vcards-offset">
+      <div className="vcard premium metal silver vcards-offset">
+        <div className="vcard-watermark" aria-hidden />
         <div className="vcard-shine" aria-hidden />
         <div className="row between">
-          <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
+          <span className="logo" style={{ fontSize: 18 }}>
             <LogoMark size={28} /> bitajo
           </span>
-          <span className="vcard-tier gold">Metal</span>
+          <span className="vcard-tier gold">Silver</span>
         </div>
         <div className="row between" style={{ marginTop: 8, alignItems: "center" }}>
           <div className="row" style={{ gap: 14, alignItems: "center" }}>

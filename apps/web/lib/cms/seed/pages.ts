@@ -375,6 +375,15 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           items: [],
         },
       },
+      {
+        key: "help.askAi",
+        type: "askAi",
+        order: 40,
+        visible: true,
+        data: {
+          background: "surface",
+        },
+      },
     ],
   ),
   contact: page(

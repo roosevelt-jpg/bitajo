@@ -90,6 +90,7 @@ function withMarkups(
     return {
       code: c.code,
       country: c.country,
+      countryCode: c.countryCode,
       label: c.label,
       symbol: c.symbol,
       enabled: c.enabled !== false,

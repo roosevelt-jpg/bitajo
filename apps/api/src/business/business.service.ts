@@ -4,17 +4,22 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { createHash, randomBytes } from "node:crypto";
-import { HOME_FIAT, type LaunchCountry } from "@bitajo/shared";
+import { randomBytes } from "node:crypto";
+import { HOME_FIAT, isLaunchCountry, type LaunchCountry } from "@bitajo/shared";
 import { createBillerAdapter, createFiatAdapter } from "@bitajo/partners";
 import type { Prisma } from "@bitajo/db";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { AuditService } from "../common/audit/audit.service";
 import { resourceDedupeStatus, signOutboundWebhook } from "../domain/money-rails";
+import {
+  businessCountryHomeFiat,
+  hashBusinessApiKey,
+  isBusinessOrgCountry,
+} from "../domain/business-api";
 
 function hashApiKey(raw: string): string {
-  return createHash("sha256").update(raw).digest("hex");
+  return hashBusinessApiKey(raw);
 }
 
 @Injectable()
@@ -33,8 +38,10 @@ export class BusinessService {
   }) {
     await this.flags.assertEnabled("b2b.api");
     const user = await this.requireUser(input.userId);
-    if (input.countryCode !== "NG" && input.countryCode !== "GH") {
-      throw new BadRequestException("Organization country must be NG or GH");
+    if (!isBusinessOrgCountry(input.countryCode)) {
+      throw new BadRequestException(
+        "Organization country must be NG, GH, KE, ZA, UG, or RW",
+      );
     }
 
     const org = await this.prisma.organization.create({
@@ -240,12 +247,19 @@ export class BusinessService {
       throw new BadRequestException("Live payouts require licensed rails — sandbox only in Phase 3");
     }
 
-    const country = org.countryCode as LaunchCountry;
-    const assetCode = HOME_FIAT[country];
-    await this.flags.assertEnabled(
-      country === "NG" ? "payouts.ngn" : "payouts.ghs",
-      country,
-    );
+    if (!isBusinessOrgCountry(org.countryCode)) {
+      throw new BadRequestException("Unsupported organization country");
+    }
+    const country = org.countryCode;
+    const assetCode = isLaunchCountry(country)
+      ? HOME_FIAT[country as LaunchCountry]
+      : businessCountryHomeFiat(country);
+    if (isLaunchCountry(country)) {
+      await this.flags.assertEnabled(
+        country === "NG" ? "payouts.ngn" : "payouts.ghs",
+        country,
+      );
+    }
 
     const existing = await this.prisma.payout.findUnique({
       where: { idempotencyKey: input.idempotencyKey },
@@ -267,17 +281,25 @@ export class BusinessService {
     const amountMinor = BigInt(input.amountMinor);
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
-    const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
-    const result = await adapter.initiatePayout({
-      idempotencyKey: input.idempotencyKey,
-      countryCode: country,
-      assetCode,
-      amountMinor,
-      bankCode: input.bankCode,
-      accountNumber: input.accountNumber,
-      accountName: input.accountName,
-      narration: `Bitajo B2B sandbox ${org.id}`,
-    });
+    let provider = "sandbox-mock";
+    let providerRef = `sbx_${input.idempotencyKey.slice(0, 24)}`;
+    let submitted = true;
+    if (isLaunchCountry(country)) {
+      const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
+      const result = await adapter.initiatePayout({
+        idempotencyKey: input.idempotencyKey,
+        countryCode: country,
+        assetCode: assetCode as "NGN" | "GHS",
+        amountMinor,
+        bankCode: input.bankCode,
+        accountNumber: input.accountNumber,
+        accountName: input.accountName,
+        narration: `Bitajo B2B sandbox ${org.id}`,
+      });
+      provider = result.provider;
+      providerRef = result.providerRef;
+      submitted = result.status === "submitted";
+    }
 
     // Sandbox B2B: provider submission + webhook only (org treasury ledger lands with live rails)
     const owner = await this.prisma.orgMember.findFirstOrThrow({
@@ -290,9 +312,9 @@ export class BusinessService {
         assetCode,
         amountMinor,
         feeMinor: 0n,
-        status: result.status === "submitted" ? "SUBMITTED" : "FAILED",
-        provider: result.provider,
-        providerRef: result.providerRef,
+        status: submitted ? "SUBMITTED" : "FAILED",
+        provider,
+        providerRef,
         countryCode: country,
         idempotencyKey: input.idempotencyKey,
       },

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useCmsMe } from "@/components/admin/CmsRoleBadge";
 import { StatusMessage } from "@/components/ui";
 import { cmsFetch } from "@/lib/cms/cms-fetch";
+import { CountryFlag } from "@/components/ui/CountryFlag";
 import {
   applyBuySpread,
   applySellSpread,
@@ -331,6 +332,7 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
               <th>On</th>
               <th>Code</th>
               <th>Country</th>
+              <th>ISO</th>
               <th>Label</th>
               <th>Symbol</th>
               <th className="n">USD mid</th>
@@ -364,12 +366,32 @@ export function PricingEditor({ initial }: { initial: PricingConfig }) {
                   />
                 </td>
                 <td>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <CountryFlag
+                      iso={row.countryCode}
+                      country={row.country}
+                      currency={row.code}
+                    />
+                    <input
+                      style={{ maxWidth: 110 }}
+                      value={row.country}
+                      disabled={!canEdit}
+                      placeholder="South Africa"
+                      onChange={(e) => patchCorridor(idx, { country: e.target.value })}
+                    />
+                  </span>
+                </td>
+                <td>
                   <input
-                    style={{ maxWidth: 110 }}
-                    value={row.country}
+                    style={{ maxWidth: 52 }}
+                    value={row.countryCode ?? ""}
                     disabled={!canEdit}
-                    placeholder="South Africa"
-                    onChange={(e) => patchCorridor(idx, { country: e.target.value })}
+                    placeholder="ZA"
+                    onChange={(e) =>
+                      patchCorridor(idx, {
+                        countryCode: String(e.target.value).toUpperCase().slice(0, 2),
+                      })
+                    }
                   />
                 </td>
                 <td>

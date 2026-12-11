@@ -17,8 +17,8 @@ class CreateOrgDto {
   @IsString()
   name!: string;
 
-  @IsIn(["NG", "GH"])
-  countryCode!: "NG" | "GH";
+  @IsIn(["NG", "GH", "KE", "ZA", "UG", "RW"])
+  countryCode!: "NG" | "GH" | "KE" | "ZA" | "UG" | "RW";
 
   @IsOptional()
   @IsBoolean()

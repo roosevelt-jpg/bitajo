@@ -29,6 +29,7 @@ export type MarketingAssetRate = {
 export type CorridorQuote = {
   code: string;
   country: string;
+  countryCode?: string;
   label: string;
   symbol: string;
   enabled: boolean;

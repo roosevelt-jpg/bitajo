@@ -13,6 +13,10 @@ datasource db {
 enum CountryCode {
   NG
   GH
+  KE
+  ZA
+  UG
+  RW
 }
 
 enum KycTier {
