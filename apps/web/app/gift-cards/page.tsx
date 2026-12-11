@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
+import { giftCardArtForBrand, GIFT_CARD_ART } from "@/lib/gift-card-art";
 import { StatusMessage, SuccessMark } from "@/components/ui";
 
-const BRANDS = ["Amazon", "Apple", "Google Play", "Steam", "Xbox", "Nike"];
+const BRANDS = Object.keys(GIFT_CARD_ART);
 
 type CatalogItem = {
   productId: string;
@@ -50,8 +51,7 @@ export default function GiftCardsPage() {
       const first = res.items[0];
       if (first) {
         setSelectedProductId(first.productId);
-        const price =
-          first.fixedDenominations[0] ?? first.minAmount ?? 25;
+        const price = first.fixedDenominations[0] ?? first.minAmount ?? 25;
         setBuyUnitPrice(String(price));
       }
     } catch (err) {
@@ -121,6 +121,8 @@ export default function GiftCardsPage() {
     }
   }
 
+  const sellArt = giftCardArtForBrand(brand);
+
   return (
     <AppShell country={country} title="Gift cards">
       <div className="pagettl">
@@ -136,21 +138,38 @@ export default function GiftCardsPage() {
       <div className="panel2">
         <div className="card stackv">
           <h3>Sell a gift card</h3>
+          <div
+            className="gc-face"
+            style={{
+              backgroundImage: `url(${sellArt.src})`,
+            }}
+            aria-hidden
+          />
           <div className="grid2" style={{ gap: 10 }}>
-            {BRANDS.map((b) => (
-              <button
-                key={b}
-                type="button"
-                className={`gc${brand === b ? "" : ""}`}
-                onClick={() => setBrand(b)}
-                style={{
-                  background: brand === b ? "var(--brand)" : "var(--surface2)",
-                  color: brand === b ? "#fff" : "var(--ink)",
-                }}
-              >
-                <b>{b}</b>
-              </button>
-            ))}
+            {BRANDS.map((b) => {
+              const art = giftCardArtForBrand(b);
+              const on = brand === b;
+              return (
+                <button
+                  key={b}
+                  type="button"
+                  className="gc"
+                  onClick={() => setBrand(b)}
+                  style={{
+                    backgroundImage: `linear-gradient(180deg, transparent 35%, rgb(0 0 0 / .55)), url(${art.src})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    outline: on ? `2px solid ${art.accent}` : undefined,
+                    boxShadow: on ? `0 0 0 2px ${art.accent}` : undefined,
+                  }}
+                >
+                  <b>{b}</b>
+                  <span className="small" style={{ opacity: 0.9 }}>
+                    Partner card
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <label className="f">
             Face value (USD)
@@ -172,8 +191,18 @@ export default function GiftCardsPage() {
         <div className="card soft stackv">
           <h3>Buy</h3>
           <p className="muted" style={{ margin: 0 }}>
-            Catalog + purchase behind PARTNERS_MODE (mock default; Reloadly when live).
+            Catalog + purchase behind PARTNERS_MODE (mock default; Reloadly when live). Bitajo buy
+            margin is set in Admin → Rates → Gift cards.
           </p>
+          {selected ? (
+            <div
+              className="gc-face"
+              style={{
+                backgroundImage: `url(${giftCardArtForBrand(selected.brand).src})`,
+              }}
+              aria-hidden
+            />
+          ) : null}
           <label className="f">
             Product
             <select

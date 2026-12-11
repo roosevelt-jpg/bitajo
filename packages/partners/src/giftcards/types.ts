@@ -44,6 +44,8 @@ export interface GiftCardCatalogItem {
   maxAmount?: number;
   fixedDenominations?: number[];
   discountPercentage?: number;
+  /** Retail-style partner face URL when available (CMS/public). */
+  imageUrl?: string;
 }
 
 export interface GiftCardBuyInput {

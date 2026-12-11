@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Nike gift card">
+  <rect width="1600" height="1000" rx="48" fill="#111111"/>
+  <path fill="#fff" d="M220 560c220-120 480-210 780-250 40-5 70 8 40 28-260 160-560 280-820 340-30 8-50-20 0-118z"/>
+  <text x="220" y="320" font-family="Helvetica Neue,Arial,sans-serif" font-size="88" font-weight="800" fill="#fff" letter-spacing="8">NIKE</text>
+  <text x="220" y="760" font-family="Helvetica Neue,Arial,sans-serif" font-size="42" fill="#aaa">Gift Card</text>
+  <text x="220" y="900" font-family="Helvetica Neue,Arial,sans-serif" font-size="34" fill="#777">USA · Bitajo partner placeholder</text>
+</svg>

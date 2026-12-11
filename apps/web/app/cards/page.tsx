@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
-import { CardNetworkLogo, networkFromBinHint } from "@/components/ui/CardNetworkLogo";
+import { networkFromBinHint } from "@/components/ui/CardNetworkLogo";
+import { VirtualCardFace } from "@/components/ui/VirtualCardFace";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Card = {
@@ -223,30 +224,19 @@ export default function CardsPage() {
       {card ? (
         <div className="panel2">
           <div className="stackv">
-            <div className={`vcard premium${card.status !== "ACTIVE" ? " frozen" : ""}`}>
-              <div className="vcard-watermark" aria-hidden />
-              <div className="vcard-shine" aria-hidden />
-              <div className="row between">
-                <span className="logo" style={{ color: "#fff", fontSize: 18 }}>
-                  bitajo
-                </span>
-                <span style={{ fontWeight: 700 }}>{card.status}</span>
-              </div>
-              <div className="pan">•••• •••• •••• {card.last4}</div>
-              <div className="row between small" style={{ alignItems: "flex-end" }}>
-                <span>
-                  Exp {String(card.expMonth).padStart(2, "0")}/{card.expYear} · CVV •••
-                </span>
-                <CardNetworkLogo
-                  // Issued cards omit brand today; prefer BIN hint, else Visa.
-                  network={(() => {
-                    const fromBin = networkFromBinHint(card.last4);
-                    return fromBin === "unknown" ? "visa" : fromBin;
-                  })()}
-                  height={22}
-                />
-              </div>
-            </div>
+            <VirtualCardFace
+              variant="premium"
+              frozen={card.status !== "ACTIVE"}
+              pan={`•••• •••• •••• ${card.last4}`}
+              holder="CARDHOLDER"
+              expiry={`${String(card.expMonth).padStart(2, "0")}/${String(card.expYear).slice(-2)}`}
+              status={card.status}
+              chipId={`issued-${card.id}`}
+              network={(() => {
+                const fromBin = networkFromBinHint(card.last4);
+                return fromBin === "unknown" ? "visa" : fromBin;
+              })()}
+            />
             <div className="row">
               <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void topUp()}>
                 Fund

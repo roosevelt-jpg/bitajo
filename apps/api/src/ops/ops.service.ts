@@ -14,6 +14,7 @@ import { isStaffRole, type StaffRoleName } from "./ops-roles";
 import {
   readOpsConfig,
   writeOpsConfig,
+  normalizeGiftCardMargins,
   type OpsRatesConfig,
   type OpsPromoConfig,
   type OpsBillsRouting,
@@ -621,6 +622,7 @@ export class OpsService {
     crypto?: OpsRatesConfig["crypto"];
     fx?: OpsRatesConfig["fx"];
     giftCards?: OpsRatesConfig["giftCards"];
+    giftCardMargins?: Partial<OpsRatesConfig["giftCardMargins"]>;
     fees?: Partial<OpsRatesConfig["fees"]>;
   }) {
     await this.flags.assertEnabled("ops.console");
@@ -634,6 +636,12 @@ export class OpsService {
       crypto: patch.crypto ?? store.rates.crypto,
       fx: patch.fx ?? store.rates.fx,
       giftCards: patch.giftCards ?? store.rates.giftCards,
+      giftCardMargins: patch.giftCardMargins
+        ? normalizeGiftCardMargins({
+            ...store.rates.giftCardMargins,
+            ...patch.giftCardMargins,
+          })
+        : store.rates.giftCardMargins,
       fees: patch.fees ? { ...store.rates.fees, ...patch.fees } : store.rates.fees,
       updatedAt: new Date().toISOString(),
     };

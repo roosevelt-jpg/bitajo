@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Xbox gift card">
+  <defs>
+    <linearGradient id="xb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#107c10"/>
+      <stop offset="100%" stop-color="#054b05"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" rx="48" fill="url(#xb)"/>
+  <circle cx="300" cy="420" r="160" fill="#fff" opacity=".12"/>
+  <path fill="#fff" d="M300 280c-70 55-110 120-110 180 0 35 12 65 30 90 40-55 80-100 80-100s40 45 80 100c18-25 30-55 30-90 0-60-40-125-110-180z"/>
+  <text x="560" y="400" font-family="Segoe UI,Arial,sans-serif" font-size="92" font-weight="800" fill="#fff">Xbox</text>
+  <text x="560" y="490" font-family="Segoe UI,Arial,sans-serif" font-size="48" fill="#9bf09b">Gift Card</text>
+  <text x="560" y="700" font-family="Segoe UI,Arial,sans-serif" font-size="36" fill="#d4f5d4">Games · Console · Game Pass</text>
+  <text x="120" y="900" font-family="Segoe UI,Arial,sans-serif" font-size="34" fill="#c8e6c8">USA · Bitajo partner</text>
+</svg>

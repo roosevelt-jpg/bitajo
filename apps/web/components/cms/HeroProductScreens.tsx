@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { CardNetworkLogo } from "@/components/ui/CardNetworkLogo";
-import { Icon, LogoMark } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
+import { VirtualCardFace } from "@/components/ui/VirtualCardFace";
 
 export type HeroMockupKind = "wallet" | "rates" | "card" | "giftcards" | "crypto";
 
@@ -212,22 +212,6 @@ export function RatesScreen() {
   );
 }
 
-function CardChip() {
-  return (
-    <svg className="vcard-chip" viewBox="0 0 40 30" aria-hidden width={36} height={27}>
-      <rect x="0.5" y="0.5" width="39" height="29" rx="5" fill="url(#heroChipGrad)" stroke="#c9a227" strokeWidth="0.8" />
-      <path d="M0 10h40M0 20h40M14 0v30M26 0v30" stroke="#b8922a" strokeWidth="0.7" opacity="0.7" />
-      <defs>
-        <linearGradient id="heroChipGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f3e0a0" />
-          <stop offset="45%" stopColor="#d4af37" />
-          <stop offset="100%" stopColor="#8a6b1f" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
 export function CardScreen() {
   return (
     <div style={{ padding: "14px 16px", display: "grid", gap: 14 }}>
@@ -237,8 +221,14 @@ export function CardScreen() {
           Premium
         </span>
       </div>
-      <div
-        className="vcard premium"
+      <VirtualCardFace
+        variant="premium"
+        network="visa"
+        pan="4111 •••• •••• 2041"
+        holder="JULIAN H."
+        expiry="08/28"
+        tier="Virtual"
+        chipId="heroCardChip"
         style={{
           width: "100%",
           maxWidth: "100%",
@@ -246,33 +236,7 @@ export function CardScreen() {
           margin: 0,
           minHeight: 168,
         }}
-      >
-        <div className="vcard-watermark" aria-hidden />
-        <div className="vcard-shine" aria-hidden />
-        <div className="row between">
-          <span className="logo" style={{ color: "#fff", fontSize: 16 }}>
-            <LogoMark size={24} /> bitajo
-          </span>
-          <span className="vcard-tier">Virtual</span>
-        </div>
-        <div className="row between" style={{ marginTop: 10, alignItems: "center" }}>
-          <CardChip />
-          <CardNetworkLogo network="visa" height={16} />
-        </div>
-        <div className="pan" style={{ marginTop: 14, fontSize: 13, letterSpacing: "0.1em" }}>
-          4111&nbsp;••••&nbsp;••••&nbsp;2041
-        </div>
-        <div className="row between small vcard-footer">
-          <span>
-            <small className="vcard-label">Cardholder</small>
-            JULIAN H.
-          </span>
-          <span>
-            <small className="vcard-label">Exp</small>
-            08/28
-          </span>
-        </div>
-      </div>
+      />
       <div className="row between" style={{ fontSize: 12 }}>
         <span className="muted">Available</span>
         <b className="num">$842.50</b>

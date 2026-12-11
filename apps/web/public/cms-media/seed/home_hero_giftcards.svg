@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="BITAJO gift cards and bills">
   <defs>
-    <linearGradient id="bal" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#2433ff"/>
-      <stop offset="100%" stop-color="#1a24c4"/>
-    </linearGradient>
     <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#000028" flood-opacity="0.35"/>
     </filter>
@@ -14,46 +10,33 @@
     <rect width="380" height="860" rx="54" fill="#0b0d17"/>
     <rect x="12" y="12" width="356" height="836" rx="44" fill="#f7f8fc"/>
     <rect x="145" y="22" width="90" height="22" rx="11" fill="#0b0d17"/>
-    
-  <text x="40" y="70" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="600" fill="#0b0d17">9:41</text>
-  <text x="28" y="118" font-family="Manrope,Arial,sans-serif" font-size="18" font-weight="800" fill="#0b0d17">Gift cards &amp; bills</text>
-  
-    <rect x="28" y="140" width="154" height="78" rx="16" fill="#ff9900"/>
-    <text x="44" y="172" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Amazon</text>
-    <text x="44" y="196" font-family="Inter,Arial,sans-serif" font-size="12" fill="#ffffff" opacity="0.9">$100 · sell</text>
-  
-    <rect x="198" y="140" width="154" height="78" rx="16" fill="#111111"/>
-    <text x="214" y="172" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Apple</text>
-    <text x="214" y="196" font-family="Inter,Arial,sans-serif" font-size="12" fill="#ffffff" opacity="0.9">$50 · sell</text>
-  
-    <rect x="28" y="230" width="154" height="78" rx="16" fill="#1b2838"/>
-    <text x="44" y="262" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Steam</text>
-    <text x="44" y="286" font-family="Inter,Arial,sans-serif" font-size="12" fill="#ffffff" opacity="0.9">$25 · sell</text>
-  
-    <rect x="198" y="230" width="154" height="78" rx="16" fill="#4285f4"/>
-    <text x="214" y="262" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Google</text>
-    <text x="214" y="286" font-family="Inter,Arial,sans-serif" font-size="12" fill="#ffffff" opacity="0.9">$40 · sell</text>
-  
-  <text x="28" y="350" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="700" fill="#0b0d17">Pay bills</text>
-  
-    <rect x="28" y="370" width="36" height="36" rx="12" fill="#ffcc00"/>
-    <text x="46" y="393" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">M</text>
-    <text x="78" y="386" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">MTN MoMo</text>
-    <text x="78" y="406" font-family="Inter,Arial,sans-serif" font-size="11" fill="#6b728a">Airtime · Ghana</text>
-    <text x="352" y="396" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">₵20</text>
-  
-    <rect x="28" y="440" width="36" height="36" rx="12" fill="#e60000"/>
-    <text x="46" y="463" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">A</text>
-    <text x="78" y="456" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">AirtelTigo</text>
-    <text x="78" y="476" font-family="Inter,Arial,sans-serif" font-size="11" fill="#6b728a">Data · 5GB</text>
-    <text x="352" y="466" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">₵35</text>
-  
-    <rect x="28" y="510" width="36" height="36" rx="12" fill="#2433ff"/>
-    <text x="46" y="533" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">E</text>
-    <text x="78" y="526" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">ECG prepaid</text>
-    <text x="78" y="546" font-family="Inter,Arial,sans-serif" font-size="11" fill="#6b728a">Electricity</text>
-    <text x="352" y="536" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">₵80</text>
-  
-
+    <text x="40" y="70" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="600" fill="#0b0d17">9:41</text>
+    <text x="28" y="118" font-family="Manrope,Arial,sans-serif" font-size="18" font-weight="800" fill="#0b0d17">Gift cards &amp; bills</text>
+    <rect x="28" y="140" width="154" height="96" rx="14" fill="#131921"/>
+    <rect x="28" y="210" width="154" height="26" rx="0" fill="#ff9900"/>
+    <text x="40" y="178" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#fff">amazon</text>
+    <text x="40" y="228" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#131921">$100 · sell</text>
+    <rect x="198" y="140" width="154" height="96" rx="14" fill="#111"/>
+    <text x="250" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#fff"></text>
+    <text x="275" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#ccc">$50 · sell</text>
+    <rect x="28" y="250" width="154" height="96" rx="14" fill="#1b2838"/>
+    <circle cx="56" cy="286" r="16" fill="#66c0f4"/>
+    <text x="84" y="292" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#fff">STEAM</text>
+    <text x="40" y="330" font-family="Arial,sans-serif" font-size="11" fill="#c7d5e0">$25 · sell</text>
+    <rect x="198" y="250" width="154" height="96" rx="14" fill="#202124"/>
+    <rect x="210" y="268" width="40" height="40" rx="8" fill="#4285f4"/>
+    <text x="260" y="294" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Play</text>
+    <text x="210" y="330" font-family="Arial,sans-serif" font-size="11" fill="#ddd">$40 · sell</text>
+    <text x="28" y="390" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="700" fill="#0b0d17">Pay bills</text>
+    <rect x="28" y="410" width="36" height="36" rx="12" fill="#ffcc00"/>
+    <text x="46" y="433" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">M</text>
+    <text x="78" y="426" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">MTN MoMo</text>
+    <text x="78" y="446" font-family="Inter,Arial,sans-serif" font-size="11" fill="#6b728a">Airtime · Ghana</text>
+    <text x="352" y="436" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">₵20</text>
+    <rect x="28" y="480" width="36" height="36" rx="12" fill="#e60000"/>
+    <text x="46" y="503" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">A</text>
+    <text x="78" y="496" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">AirtelTigo</text>
+    <text x="78" y="516" font-family="Inter,Arial,sans-serif" font-size="11" fill="#6b728a">Data · 5GB</text>
+    <text x="352" y="506" text-anchor="end" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#0b0d17">₵35</text>
   </g>
 </svg>

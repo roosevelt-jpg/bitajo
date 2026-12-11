@@ -158,8 +158,8 @@ function resolveSettlementMinor(
     return BigInt(Math.round(major * 100));
   }
   // Fallback estimate if partner omits settlement (should be rare once live).
+  // Gross only — Bitajo sell margin is applied in GiftCardsService.
   const rate = settlementAsset === "NGN" ? 1650 : 15.5;
   const gross = Math.round((Number(faceValueMinor) / 100) * rate * 100);
-  const fee = Math.round(gross * 0.03);
-  return BigInt(Math.max(0, gross - fee));
+  return BigInt(Math.max(0, gross));
 }

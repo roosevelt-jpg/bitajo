@@ -26,6 +26,7 @@ const MOCK_CATALOG: GiftCardCatalogItem[] = [
     denominationType: "FIXED",
     fixedDenominations: [10, 25, 50, 100],
     discountPercentage: 3.5,
+    imageUrl: "/cms-media/seed/giftcard_amazon.svg",
   },
   {
     productId: "mock-apple-us",
@@ -36,6 +37,7 @@ const MOCK_CATALOG: GiftCardCatalogItem[] = [
     denominationType: "FIXED",
     fixedDenominations: [15, 25, 50],
     discountPercentage: 2,
+    imageUrl: "/cms-media/seed/giftcard_apple.svg",
   },
   {
     productId: "mock-google-play",
@@ -47,6 +49,7 @@ const MOCK_CATALOG: GiftCardCatalogItem[] = [
     minAmount: 10,
     maxAmount: 100,
     discountPercentage: 4,
+    imageUrl: "/cms-media/seed/giftcard_google.svg",
   },
   {
     productId: "mock-steam",
@@ -57,6 +60,7 @@ const MOCK_CATALOG: GiftCardCatalogItem[] = [
     denominationType: "FIXED",
     fixedDenominations: [20, 50],
     discountPercentage: 5,
+    imageUrl: "/cms-media/seed/giftcard_steam.svg",
   },
 ];
 
@@ -84,10 +88,9 @@ export class MockGiftCardProcessor extends GiftCardProcessorBase {
     const fraudDecision = mockGiftCardFraudDecision(riskScore);
     const settlementAsset = HOME_FIAT[input.countryCode];
     const rate = USD_TO_LOCAL[settlementAsset];
-    // faceValueMinor is USD cents; convert then apply 3% fee
+    // Partner-style gross only — Bitajo sell margin is applied in GiftCardsService.
     const grossLocal = Math.round((Number(input.faceValueMinor) / 100) * rate * 100);
-    const fee = Math.round(grossLocal * 0.03);
-    const settlementMinor = BigInt(Math.max(0, grossLocal - fee));
+    const settlementMinor = BigInt(Math.max(0, grossLocal));
 
     return {
       provider: this.provider,

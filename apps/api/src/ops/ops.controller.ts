@@ -149,6 +149,13 @@ class SaveRatesDto {
   }>;
 
   @IsOptional()
+  giftCardMargins?: {
+    sellMarkupPct?: number;
+    sellFixedFeeMinor?: number;
+    buyMarkupPct?: number;
+  };
+
+  @IsOptional()
   fees?: {
     ngnWithdrawalMinor?: number;
     freeWithdrawalsPerMonth?: number;

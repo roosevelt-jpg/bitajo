@@ -20,6 +20,19 @@ export type OpsRatesConfig = {
     rateNgnPerUsd: number;
     active: boolean;
   }>;
+  /**
+   * Bitajo profit on gift-card trades (applied after partner quote).
+   * Fail-closed defaults: non-zero sell + buy margins so missing config
+   * never pays users partner face without Bitajo take.
+   */
+  giftCardMargins: {
+    /** % taken from sell settlement (user receives less). */
+    sellMarkupPct: number;
+    /** Flat fee in settlement-currency minor units (kobo/pesewas). */
+    sellFixedFeeMinor: number;
+    /** % added to buy debit (user pays more than catalog face). */
+    buyMarkupPct: number;
+  };
   fees: {
     ngnWithdrawalMinor: number;
     freeWithdrawalsPerMonth: number;
@@ -30,6 +43,63 @@ export type OpsRatesConfig = {
   };
   updatedAt: string;
 };
+
+/** Fail-closed gift-card margin defaults (protect Bitajo take). */
+export const DEFAULT_GIFT_CARD_MARGINS: OpsRatesConfig["giftCardMargins"] = {
+  sellMarkupPct: 3,
+  sellFixedFeeMinor: 0,
+  buyMarkupPct: 2,
+};
+
+export function normalizeGiftCardMargins(
+  input?: Partial<OpsRatesConfig["giftCardMargins"]> | null,
+): OpsRatesConfig["giftCardMargins"] {
+  const sellMarkupPct = Number(input?.sellMarkupPct);
+  const sellFixedFeeMinor = Number(input?.sellFixedFeeMinor);
+  const buyMarkupPct = Number(input?.buyMarkupPct);
+  return {
+    sellMarkupPct:
+      Number.isFinite(sellMarkupPct) && sellMarkupPct >= 0
+        ? sellMarkupPct
+        : DEFAULT_GIFT_CARD_MARGINS.sellMarkupPct,
+    sellFixedFeeMinor:
+      Number.isFinite(sellFixedFeeMinor) && sellFixedFeeMinor >= 0
+        ? Math.round(sellFixedFeeMinor)
+        : DEFAULT_GIFT_CARD_MARGINS.sellFixedFeeMinor,
+    buyMarkupPct:
+      Number.isFinite(buyMarkupPct) && buyMarkupPct >= 0
+        ? buyMarkupPct
+        : DEFAULT_GIFT_CARD_MARGINS.buyMarkupPct,
+  };
+}
+
+/** Apply Bitajo sell profit to a partner settlement amount (minor units). */
+export function applyGiftCardSellMargin(
+  settlementMinor: bigint,
+  margins?: Partial<OpsRatesConfig["giftCardMargins"]> | null,
+): bigint {
+  const m = normalizeGiftCardMargins(margins);
+  let out = settlementMinor;
+  if (m.sellMarkupPct > 0) {
+    const cut = BigInt(Math.round(Number(out) * (m.sellMarkupPct / 100)));
+    out -= cut;
+  }
+  if (m.sellFixedFeeMinor > 0) {
+    out -= BigInt(m.sellFixedFeeMinor);
+  }
+  return out < 0n ? 0n : out;
+}
+
+/** Inflate buy cost by Bitajo buy margin (minor units). */
+export function applyGiftCardBuyMargin(
+  costMinor: bigint,
+  margins?: Partial<OpsRatesConfig["giftCardMargins"]> | null,
+): bigint {
+  const m = normalizeGiftCardMargins(margins);
+  if (m.buyMarkupPct <= 0) return costMinor;
+  const bump = BigInt(Math.round(Number(costMinor) * (m.buyMarkupPct / 100)));
+  return costMinor + bump;
+}
 
 export type OpsPromoConfig = {
   referral: {
@@ -127,6 +197,7 @@ function defaults(): OpsConfigFile {
         { card: "Apple", country: "USA", type: "Physical", rateNgnPerUsd: 1240, active: true },
         { card: "Steam", country: "USA", type: "E-code", rateNgnPerUsd: 1150, active: true },
       ],
+      giftCardMargins: { ...DEFAULT_GIFT_CARD_MARGINS },
       fees: {
         ngnWithdrawalMinor: 5000,
         freeWithdrawalsPerMonth: 3,
@@ -215,7 +286,18 @@ export function readOpsConfig(): OpsConfigFile {
     const parsed = JSON.parse(readFileSync(STORE_PATH, "utf8")) as Partial<OpsConfigFile>;
     const base = defaults();
     return {
-      rates: { ...base.rates, ...(parsed.rates ?? {}) },
+      rates: {
+        ...base.rates,
+        ...(parsed.rates ?? {}),
+        giftCardMargins: normalizeGiftCardMargins(
+          (parsed.rates as Partial<OpsRatesConfig> | undefined)?.giftCardMargins ??
+            base.rates.giftCardMargins,
+        ),
+        giftCards: parsed.rates?.giftCards ?? base.rates.giftCards,
+        fees: { ...base.rates.fees, ...(parsed.rates?.fees ?? {}) },
+        crypto: parsed.rates?.crypto ?? base.rates.crypto,
+        fx: parsed.rates?.fx ?? base.rates.fx,
+      },
       promos: {
         ...base.promos,
         ...(parsed.promos ?? {}),

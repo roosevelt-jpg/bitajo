@@ -17,6 +17,11 @@ import {
 import type { AssetCode } from "@bitajo/shared";
 import { assertKycAtLeast } from "../common/kyc-gate";
 import { assertFraudAllow, scoreFraudStub } from "../domain/fraud";
+import {
+  applyGiftCardBuyMargin,
+  applyGiftCardSellMargin,
+  readOpsConfig,
+} from "../ops/ops-config-store";
 
 @Injectable()
 export class GiftCardsService {
@@ -80,6 +85,12 @@ export class GiftCardsService {
       idempotencyKey: input.idempotencyKey,
     });
 
+    const margins = readOpsConfig().rates.giftCardMargins;
+    const settlementMinor = applyGiftCardSellMargin(
+      result.settlementMinor,
+      margins,
+    );
+
     const settlementAsset = result.settlementAsset;
     let status: "SUBMITTED" | "FRAUD_REVIEW" | "APPROVED" | "REJECTED" | "SETTLED" =
       "SUBMITTED";
@@ -95,7 +106,7 @@ export class GiftCardsService {
         faceValueMinor,
         faceCurrency: "USD",
         settlementAsset,
-        settlementMinor: result.settlementMinor,
+        settlementMinor,
         status,
         fraudDecision: result.fraudDecision,
         riskScore: result.riskScore,
@@ -116,6 +127,10 @@ export class GiftCardsService {
         fraudDecision: result.fraudDecision,
         riskScore: result.riskScore,
         status,
+        partnerSettlementMinor: result.settlementMinor.toString(),
+        bitajoSettlementMinor: settlementMinor.toString(),
+        sellMarkupPct: margins.sellMarkupPct,
+        sellFixedFeeMinor: margins.sellFixedFeeMinor,
       },
     });
 
@@ -205,6 +220,7 @@ export class GiftCardsService {
         maxAmount: p.maxAmount ?? null,
         fixedDenominations: p.fixedDenominations ?? [],
         discountPercentage: p.discountPercentage ?? null,
+        imageUrl: p.imageUrl ?? null,
       })),
     };
   }
@@ -245,9 +261,13 @@ export class GiftCardsService {
       if (!(unitPrice > 0)) {
         throw new BadRequestException("unitPrice required for catalog purchase");
       }
-      // unitPrice is major units (USD); ledger uses minor
-      costMinor = BigInt(Math.round(unitPrice * 100)) * BigInt(qty);
-      faceValueMinor = costMinor;
+      // unitPrice is major units (USD); ledger uses minor + Bitajo buy margin
+      const faceCost = BigInt(Math.round(unitPrice * 100)) * BigInt(qty);
+      faceValueMinor = faceCost;
+      costMinor = applyGiftCardBuyMargin(
+        faceCost,
+        readOpsConfig().rates.giftCardMargins,
+      );
       brand = `product:${input.productId}`;
 
       purchaseResult = await processor.purchase({
@@ -273,7 +293,10 @@ export class GiftCardsService {
       }
       brand = input.brand;
       faceValueMinor = BigInt(input.faceValueMinor);
-      costMinor = faceValueMinor;
+      costMinor = applyGiftCardBuyMargin(
+        faceValueMinor,
+        readOpsConfig().rates.giftCardMargins,
+      );
       const stub = await processor.buyStub({
         userId: input.userId,
         brand: input.brand,

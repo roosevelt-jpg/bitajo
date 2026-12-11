@@ -1,4 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <rect width="1600" height="1000" fill="#ff9900"/>
-  <text x="800" y="520" text-anchor="middle" fill="#ffffff" font-family="Manrope,Arial,sans-serif" font-size="72" font-weight="800">amazon</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Amazon gift card">
+  <defs>
+    <linearGradient id="az" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#232f3e"/>
+      <stop offset="55%" stop-color="#131921"/>
+      <stop offset="100%" stop-color="#0f1111"/>
+    </linearGradient>
+    <linearGradient id="azBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ffb84d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" rx="48" fill="url(#az)"/>
+  <rect x="0" y="820" width="1600" height="180" fill="url(#azBand)"/>
+  <text x="96" y="180" font-family="Arial Black,Arial,sans-serif" font-size="92" font-weight="800" fill="#fff">amazon</text>
+  <path d="M110 210c180 90 420 110 620 40" fill="none" stroke="#ff9900" stroke-width="18" stroke-linecap="round"/>
+  <path d="M700 250l40-55 12 62z" fill="#ff9900"/>
+  <text x="96" y="360" font-family="Arial,sans-serif" font-size="42" fill="#d5d9d9">Gift Card</text>
+  <text x="96" y="760" font-family="Arial,sans-serif" font-size="36" fill="#fff" opacity=".85">Redeem on amazon.com</text>
+  <text x="96" y="920" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#131921">Bitajo partner · USA</text>
+  <rect x="1180" y="120" width="320" height="200" rx="24" fill="#fff" opacity=".08"/>
+  <text x="1340" y="240" text-anchor="middle" font-family="Arial,sans-serif" font-size="64" font-weight="700" fill="#ff9900">$50</text>
 </svg>

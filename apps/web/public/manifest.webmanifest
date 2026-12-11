@@ -4,10 +4,16 @@
   "description": "Secure wallet for Ghana and Nigeria",
   "start_url": "/home",
   "display": "standalone",
-  "background_color": "#0B1C1F",
-  "theme_color": "#0B1C1F",
+  "background_color": "#2433ff",
+  "theme_color": "#2433ff",
   "lang": "en",
   "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/icon-192.png",
       "sizes": "192x192",

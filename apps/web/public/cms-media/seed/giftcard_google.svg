@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Google Play gift card">
+  <defs>
+    <linearGradient id="gp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34a853"/>
+      <stop offset="35%" stop-color="#4285f4"/>
+      <stop offset="70%" stop-color="#fbbc05"/>
+      <stop offset="100%" stop-color="#ea4335"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" rx="48" fill="#202124"/>
+  <rect x="72" y="72" width="1456" height="856" rx="36" fill="url(#gp)" opacity=".92"/>
+  <g transform="translate(180,300)">
+    <path fill="#fff" d="M20 20l220 120-220 120V20z"/>
+    <path fill="#34a853" d="M20 20l70 70 150 50z" opacity=".35"/>
+  </g>
+  <text x="520" y="420" font-family="Product Sans,Arial,sans-serif" font-size="78" font-weight="700" fill="#fff">Google Play</text>
+  <text x="520" y="510" font-family="Arial,sans-serif" font-size="42" fill="#fff" opacity=".92">Gift Card</text>
+  <text x="520" y="720" font-family="Arial,sans-serif" font-size="36" fill="#fff" opacity=".85">Apps · Games · Movies · Books</text>
+  <text x="120" y="880" font-family="Arial,sans-serif" font-size="34" fill="#fff" opacity=".75">Bitajo partner card · USA</text>
+</svg>

@@ -32,6 +32,12 @@ type Fees = {
   cardFundingPct: number;
 };
 
+type GiftCardMargins = {
+  sellMarkupPct: number;
+  sellFixedFeeMinor: number;
+  buyMarkupPct: number;
+};
+
 type Quote = {
   id: string;
   pair: string;
@@ -50,6 +56,11 @@ export default function AdminRatesPage() {
   const [crypto, setCrypto] = useState<CryptoRow[]>([]);
   const [fx, setFx] = useState<FxRow[]>([]);
   const [giftCards, setGiftCards] = useState<GcRow[]>([]);
+  const [giftCardMargins, setGiftCardMargins] = useState<GiftCardMargins>({
+    sellMarkupPct: 3,
+    sellFixedFeeMinor: 0,
+    buyMarkupPct: 2,
+  });
   const [fees, setFees] = useState<Fees | null>(null);
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [note, setNote] = useState("");
@@ -66,6 +77,13 @@ export default function AdminRatesPage() {
         setCrypto(r.config.crypto);
         setFx(r.config.fx);
         setGiftCards(r.config.giftCards);
+        setGiftCardMargins(
+          r.config.giftCardMargins ?? {
+            sellMarkupPct: 3,
+            sellFixedFeeMinor: 0,
+            buyMarkupPct: 2,
+          },
+        );
         setFees(r.config.fees);
         setQuotes(r.quotes);
         setNote(r.note);
@@ -87,6 +105,7 @@ export default function AdminRatesPage() {
         crypto,
         fx,
         giftCards,
+        giftCardMargins,
         fees,
       });
       setToast("Rates published");
@@ -289,51 +308,106 @@ export default function AdminRatesPage() {
             ) : null}
 
             {tab === "gc" ? (
-              <div className="tablewrap" style={{ paddingTop: 14 }}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Card</th>
-                      <th>Country</th>
-                      <th>Type</th>
-                      <th className="n">Rate (₦ per $)</th>
-                      <th>Active</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {giftCards.map((row, idx) => (
-                      <tr key={`${row.card}-${row.type}`}>
-                        <td>{row.card}</td>
-                        <td>{row.country}</td>
-                        <td>{row.type}</td>
-                        <td className="n">
-                          <input
-                            type="number"
-                            style={{ width: 110, textAlign: "right" }}
-                            value={row.rateNgnPerUsd}
-                            onChange={(e) => {
-                              const next = [...giftCards];
-                              next[idx] = { ...row, rateNgnPerUsd: Number(e.target.value) };
-                              setGiftCards(next);
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            type="checkbox"
-                            className="switch"
-                            checked={row.active}
-                            onChange={(e) => {
-                              const next = [...giftCards];
-                              next[idx] = { ...row, active: e.target.checked };
-                              setGiftCards(next);
-                            }}
-                          />
-                        </td>
+              <div style={{ paddingTop: 14 }}>
+                <div className="card soft stackv" style={{ marginBottom: 14 }}>
+                  <h3 style={{ margin: 0 }}>Bitajo profit / markup</h3>
+                  <p className="small muted" style={{ margin: 0 }}>
+                    Applied after Cardtonic/mock partner quote on sell, and on top of catalog face on
+                    buy. Invalid or missing values fail closed to 3% sell / 2% buy.
+                  </p>
+                  <div className="grid3">
+                    <label className="f">
+                      Sell markup %
+                      <input
+                        type="number"
+                        step="0.1"
+                        min={0}
+                        value={giftCardMargins.sellMarkupPct}
+                        onChange={(e) =>
+                          setGiftCardMargins({
+                            ...giftCardMargins,
+                            sellMarkupPct: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                    <label className="f">
+                      Sell fixed fee (minor)
+                      <input
+                        type="number"
+                        min={0}
+                        value={giftCardMargins.sellFixedFeeMinor}
+                        onChange={(e) =>
+                          setGiftCardMargins({
+                            ...giftCardMargins,
+                            sellFixedFeeMinor: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                    <label className="f">
+                      Buy margin %
+                      <input
+                        type="number"
+                        step="0.1"
+                        min={0}
+                        value={giftCardMargins.buyMarkupPct}
+                        onChange={(e) =>
+                          setGiftCardMargins({
+                            ...giftCardMargins,
+                            buyMarkupPct: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+                <div className="tablewrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Card</th>
+                        <th>Country</th>
+                        <th>Type</th>
+                        <th className="n">Rate (₦ per $)</th>
+                        <th>Active</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {giftCards.map((row, idx) => (
+                        <tr key={`${row.card}-${row.type}`}>
+                          <td>{row.card}</td>
+                          <td>{row.country}</td>
+                          <td>{row.type}</td>
+                          <td className="n">
+                            <input
+                              type="number"
+                              style={{ width: 110, textAlign: "right" }}
+                              value={row.rateNgnPerUsd}
+                              onChange={(e) => {
+                                const next = [...giftCards];
+                                next[idx] = { ...row, rateNgnPerUsd: Number(e.target.value) };
+                                setGiftCards(next);
+                              }}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="checkbox"
+                              className="switch"
+                              checked={row.active}
+                              onChange={(e) => {
+                                const next = [...giftCards];
+                                next[idx] = { ...row, active: e.target.checked };
+                                setGiftCards(next);
+                              }}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             ) : null}
 

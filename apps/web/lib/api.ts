@@ -1169,6 +1169,11 @@ export const api = {
           rateNgnPerUsd: number;
           active: boolean;
         }>;
+        giftCardMargins?: {
+          sellMarkupPct: number;
+          sellFixedFeeMinor: number;
+          buyMarkupPct: number;
+        };
         fees: {
           ngnWithdrawalMinor: number;
           freeWithdrawalsPerMonth: number;

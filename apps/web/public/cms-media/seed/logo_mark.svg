@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <rect width="1600" height="1000" fill="#2433ff"/>
-  <text x="800" y="520" text-anchor="middle" fill="#ffffff" font-family="Manrope,Arial,sans-serif" font-size="72" font-weight="800">BITAJO</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+  <rect width="40" height="40" rx="11" fill="#2433ff"/>
+  <g transform="scale(1)">
+    <path d="M12 9h9.5a6 6 0 0 1 3.7 10.7A6.6 6.6 0 0 1 22 31H12z" fill="#fff"/>
+    <circle cx="19.5" cy="15.3" r="2.6" fill="#2433ff"/>
+    <path d="M17 21h4.2a2.5 2.5 0 0 1 0 5H17z" fill="#d6ff3c"/>
+  </g>
 </svg>
