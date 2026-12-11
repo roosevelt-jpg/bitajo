@@ -40,6 +40,10 @@ jobs:
       - run: pnpm db:generate
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+      # Workspace packages export from dist/; match ci.yml verify before typecheck.
+      - run: pnpm --filter @bitajo/shared --filter @bitajo/partners --filter @bitajo/db run build
+        env:
+          DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
       - run: pnpm --filter @bitajo/api --filter @bitajo/web typecheck
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
