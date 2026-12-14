@@ -7,5 +7,17 @@ export type HttpResponse = {
 };
 
 export function asHttpResponse(res: unknown): HttpResponse {
-  return res as HttpResponse;
+  const raw = res as {
+    ok?: boolean;
+    status?: number;
+    text?: () => Promise<string>;
+    json?: () => Promise<unknown>;
+  };
+  const status = typeof raw.status === "number" ? raw.status : 0;
+  return {
+    ok: typeof raw.ok === "boolean" ? raw.ok : status >= 200 && status < 300,
+    status,
+    text: () => (raw.text ? raw.text() : Promise.resolve("")),
+    json: () => (raw.json ? raw.json() : Promise.resolve(null)),
+  };
 }
