@@ -168,7 +168,7 @@ export class AuthController {
   }
 
   /**
-   * Sync Supabase Auth → Bitajo User after web login/signup.
+   * Sync Supabase Auth → Sawa User after web login/signup.
    * Authorization: Bearer <supabase access token>
    * Admin CMS stays on OPS_API_KEY — do not use this for ops.
    */

@@ -22,7 +22,7 @@ export class HealthController {
     return {
       status: db === "up" ? "ok" : "degraded",
       service: "bitajo-api",
-      brand: "Bitajo",
+      brand: "Sawa",
       db,
       timestamp: new Date().toISOString(),
     };

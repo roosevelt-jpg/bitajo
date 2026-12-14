@@ -121,7 +121,7 @@ export class FireblocksStyleCustodianAdapter implements CustodianAdapter {
   ): Promise<DepositAddressResult> {
     const vaultId = this.vaultId();
     const assetId = mapAssetNetwork(input.assetCode, input.network);
-    const description = `bitajo:${input.userId}`;
+    const description = `sawa:${input.userId}`;
     const customerRefId = input.userId;
 
     // Account-based assets: create vault wallet (returns address).
@@ -210,7 +210,7 @@ export class FireblocksStyleCustodianAdapter implements CustodianAdapter {
             },
           },
           amount: minorToMajorString(input.amountMinor, input.assetCode),
-          note: `bitajo:${input.idempotencyKey}`,
+          note: `sawa:${input.idempotencyKey}`,
           externalTxId: input.idempotencyKey,
         },
         { "Idempotency-Key": input.idempotencyKey },
@@ -245,7 +245,7 @@ export class FireblocksStyleCustodianAdapter implements CustodianAdapter {
   }
 }
 
-/** Map Fireblocks / Bitajo webhook payloads into credit fields. */
+/** Map Fireblocks / Sawa webhook payloads into credit fields. */
 export function mapFireblocksWebhookPayload(payload: Record<string, unknown>): {
   providerEventId: string;
   userId?: string;

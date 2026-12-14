@@ -54,7 +54,7 @@ export const DEFAULT_GLOBALS: CmsGlobals = {
       },
     ],
     disclaimer:
-      "BITAJO is a technology company, not a bank. Banking and custody services are provided by licensed partners. Crypto assets are volatile and not legal tender. © 2026 BITAJO.",
+      "Sawa is a technology company, not a bank. Banking and custody services are provided by licensed partners. Crypto assets are volatile and not legal tender. © 2026 Sawa.",
   },
   announcement: {
     enabled: true,
@@ -68,7 +68,7 @@ export const DEFAULT_GLOBALS: CmsGlobals = {
     primaryCta: { label: "Sign up on web", href: "/signup" },
   },
   contact: {
-    email: "support@bitajo.app",
+    email: "support@sawamoney.com",
     office: "Lagos, Nigeria",
     appStoreUrl: "/signup",
     playStoreUrl: "/signup",

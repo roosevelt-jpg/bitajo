@@ -4,8 +4,8 @@
 
 | Surface | URL |
 |---|---|
-| Web | `https://staging.bitajo.app` (planned) / `http://<host>:3000` via compose |
-| API | `https://api.staging.bitajo.app` (planned) / `http://<host>:3001` via compose |
+| Web | `https://staging.sawamoney.com` (planned) / `http://<host>:3000` via compose |
+| API | `https://api.staging.sawamoney.com` (planned) / `http://<host>:3001` via compose |
 | Health | `GET /v1/health` on the API host |
 | Ops | `http://<web>/ops` |
 

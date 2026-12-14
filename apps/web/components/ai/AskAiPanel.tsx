@@ -44,7 +44,7 @@ export function AskAiPanel({ compact = false }: { compact?: boolean }) {
       const res = await fetch("/api/ai/statement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userLabel: "BITAJO customer" }),
+        body: JSON.stringify({ userLabel: "Sawa customer" }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -55,7 +55,7 @@ export function AskAiPanel({ compact = false }: { compact?: boolean }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `bitajo-statement-${new Date().toISOString().slice(0, 10)}.html`;
+      a.download = `sawa-statement-${new Date().toISOString().slice(0, 10)}.html`;
       a.click();
       const win = window.open(url, "_blank", "noopener,noreferrer");
       if (win) win.focus();
@@ -71,7 +71,7 @@ export function AskAiPanel({ compact = false }: { compact?: boolean }) {
     <div className={`card stackv${compact ? "" : ""}`} style={{ padding: compact ? 16 : 22 }}>
       <div className="row between" style={{ gap: 12 }}>
         <div>
-          <h3 style={{ margin: 0 }}>Ask BITAJO AI</h3>
+          <h3 style={{ margin: 0 }}>Ask Sawa AI</h3>
           <p className="muted small" style={{ margin: "6px 0 0" }}>
             Help answers, rates, gift cards, statements, and risk checks — mock by default until a
             live key is configured.

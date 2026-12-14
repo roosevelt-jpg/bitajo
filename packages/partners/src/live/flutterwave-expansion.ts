@@ -111,7 +111,7 @@ export class FlutterwaveExpansionCorridorAdapter implements ExpansionCorridorAda
           account_number: input.accountNumber,
           amount: amountMajor,
           currency: input.assetCode,
-          narration: input.narration ?? `Bitajo ${this.countryCode} payout`,
+          narration: input.narration ?? `Sawa ${this.countryCode} payout`,
           reference: input.idempotencyKey,
           beneficiary_name: input.accountName,
         }),

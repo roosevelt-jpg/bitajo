@@ -1,7 +1,7 @@
 import type { FxPair, FxRateAdapter, FxRateQuote } from "../fx/types.js";
 
 /**
- * Mock NGN↔GHS FX — derived from Bitajo mock USDT books (1650 NGN / 16 GHS per USDT)
+ * Mock NGN↔GHS FX — derived from Sawa mock USDT books (1650 NGN / 16 GHS per USDT)
  * ⇒ 1 GHS ≈ 103.125 NGN; 1 NGN ≈ 0.009697 GHS.
  */
 const MOCK_RATES: Record<FxPair, bigint> = {

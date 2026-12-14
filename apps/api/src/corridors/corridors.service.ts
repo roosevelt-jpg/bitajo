@@ -87,7 +87,7 @@ export class CorridorsService {
       userId: "smoke-user",
       countryCode,
       assetCode: EXPANSION_HOME_FIAT[countryCode],
-      accountName: "Bitajo Smoke",
+      accountName: "Sawa Smoke",
     });
     return {
       countryCode,
@@ -251,7 +251,7 @@ export class CorridorsService {
       bankCode: input.bankCode,
       accountNumber: input.accountNumber,
       accountName: input.accountName,
-      narration: `Bitajo ${assetCode} payout`,
+      narration: `Sawa ${assetCode} payout`,
     });
 
     await this.ledger.ensureSystemAccounts();

@@ -153,23 +153,23 @@ export class TransfersService {
       this.notify.sendActivity({
         to: fromUser.email,
         kind: "transfer",
-        subject: "BITAJO transfer sent",
+        subject: "Sawa transfer sent",
         html: this.notify.brandedShell({
           headline: "Transfer sent",
           bodyHtml: `<p>You sent <b>${amountLabel}</b>.</p><p><b>When:</b> ${when}</p>`,
           ctaLabel: "View activity",
-          ctaHref: "https://bitajo.com/home",
+          ctaHref: "https://sawamoney.com/home",
         }),
       }),
       this.notify.sendActivity({
         to: toUser.email,
         kind: "transfer",
-        subject: "BITAJO transfer received",
+        subject: "Sawa transfer received",
         html: this.notify.brandedShell({
           headline: "Transfer received",
           bodyHtml: `<p>You received <b>${amountLabel}</b>.</p><p><b>When:</b> ${when}</p>`,
           ctaLabel: "View wallet",
-          ctaHref: "https://bitajo.com/home",
+          ctaHref: "https://sawamoney.com/home",
         }),
       }),
     ]);

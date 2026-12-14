@@ -22,7 +22,7 @@ export function LegalShell({
     <main className="shell" style={{ padding: "1.5rem 0 3rem" }}>
       <header className="row" style={{ marginBottom: "1.75rem" }}>
         <Link className="brand" href="/" style={{ fontSize: "1.45rem" }}>
-          Bitajo
+          Sawa
         </Link>
         <Link className="btn btn-ghost" href="/login">
           Sign in
@@ -61,8 +61,8 @@ export function LegalShell({
         </h1>
         <p className="muted" style={{ margin: "0 0 1.5rem" }}>
           Last updated: {updated} · Contact:{" "}
-          <a href="mailto:support@bitajo.app" style={{ color: "var(--mint)" }}>
-            support@bitajo.app
+          <a href="mailto:support@sawamoney.com" style={{ color: "var(--mint)" }}>
+            support@sawamoney.com
           </a>
         </p>
         <div className="legal-body">{children}</div>

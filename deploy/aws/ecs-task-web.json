@@ -14,7 +14,7 @@
       "portMappings": [{ "containerPort": 3000, "protocol": "tcp" }],
       "environment": [
         { "name": "NODE_ENV", "value": "production" },
-        { "name": "NEXT_PUBLIC_APP_NAME", "value": "Bitajo" }
+        { "name": "NEXT_PUBLIC_APP_NAME", "value": "Sawa" }
       ],
       "secrets": [
         {

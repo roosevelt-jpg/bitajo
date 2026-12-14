@@ -312,12 +312,12 @@ export class ConvertService {
       await this.notify.sendActivity({
         to: user.email,
         kind: "convert",
-        subject: "BITAJO convert confirmation",
+        subject: "Sawa convert confirmation",
         html: this.notify.brandedShell({
           headline: "Convert completed",
           bodyHtml: `<p>${summary}</p><p><b>When:</b> ${new Date().toLocaleString()}</p>`,
           ctaLabel: "Open wallet",
-          ctaHref: "https://bitajo.com/home",
+          ctaHref: "https://sawamoney.com/home",
         }),
       });
     }

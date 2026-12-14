@@ -97,7 +97,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     throw new ApiError(
-      "Cannot reach Bitajo API. Is it running on port 3001?",
+      "Cannot reach Sawa API. Is it running on port 3001?",
       0,
     );
   }

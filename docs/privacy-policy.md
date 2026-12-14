@@ -1,20 +1,20 @@
-# Bitajo legal policies (store hosting)
+# Sawa legal policies (store hosting)
 
 Canonical **HTML** policies ship with the web app and should be served at:
 
 | Page | URL |
 | --- | --- |
-| Privacy Policy | https://bitajo.app/privacy |
-| Terms of Service | https://bitajo.app/terms |
-| Cookie Policy | https://bitajo.app/cookies |
-| Acceptable Use | https://bitajo.app/acceptable-use |
-| Legal hub | https://bitajo.app/legal |
+| Privacy Policy | https://sawamoney.com/privacy |
+| Terms of Service | https://sawamoney.com/terms |
+| Cookie Policy | https://sawamoney.com/cookies |
+| Acceptable Use | https://sawamoney.com/acceptable-use |
+| Legal hub | https://sawamoney.com/legal |
 
 Source routes: `apps/web/app/{privacy,terms,cookies,acceptable-use,legal}/page.tsx`.
 
-**Contact:** support@bitajo.app  
+**Contact:** support@sawamoney.com  
 **Last updated:** 5 December 2026  
-**Operator:** Bitajo (Nigeria + Ghana wallet)
+**Operator:** Sawa (Nigeria + Ghana wallet)
 
 Mobile Settings and `app.json` already link Privacy + Terms; Settings also links Cookies, Acceptable Use, and the legal hub.
 

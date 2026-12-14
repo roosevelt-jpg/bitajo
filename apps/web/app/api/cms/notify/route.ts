@@ -30,7 +30,7 @@ export async function PUT(req: Request) {
 
   if (body.preview) {
     const item = enqueueActivityEmail({
-      to: body.preview.to || "preview@bitajo.com",
+      to: body.preview.to || "preview@sawamoney.com",
       kind: body.preview.kind || "new_device",
       status: "preview",
       detail: {
@@ -38,7 +38,7 @@ export async function PUT(req: Request) {
         ip: "102.89.23.10",
         device: "Chrome on macOS",
         code: "482913",
-        summary: "Preview of a branded BITAJO activity email.",
+        summary: "Preview of a branded Sawa activity email.",
       },
       origin: new URL(req.url).origin,
     });

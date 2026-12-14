@@ -1,17 +1,17 @@
-# BITAJO: build brief for the Cursor agent (CMS-driven)
+# Sawa: build brief for the Cursor agent (CMS-driven)
 
-Paste this whole file into Cursor (or save it in the repo root as `CURSOR_CMS_BRIEF.md` and tell the agent: "Read CURSOR_CMS_BRIEF.md and follow it"). The design source is the `bitajo-ui/` prototype folder: `site.html`, `auth.html`, `app.html`, `admin.html`, `assets/bitajo.css`, `assets/bitajo.js`.
+Paste this whole file into Cursor (or save it in the repo root as `CURSOR_CMS_BRIEF.md` and tell the agent: "Read CURSOR_CMS_BRIEF.md and follow it"). The design source is the `sawa-ui/` prototype folder: `site.html`, `auth.html`, `app.html`, `admin.html`, `assets/sawa.css`, `assets/sawa.js`.
 
 ---
 
 ## 0. Your job, in one paragraph
 
-Build BITAJO from the prototype in `bitajo-ui/`, pixel-faithful to its layout, tokens and components, with one hard rule: **no customer-facing text, link, image, price label, FAQ or SEO tag is hardcoded in a component.** Every page and every section reads from the CMS database, and every one of them can be edited, reordered, hidden, replaced or reset from the admin panel at any time. All demo images and copy in the prototype become **seeded default content** that ships with the app, stays in the media library, and can be restored with one click after an admin replaces it.
+Build Sawa from the prototype in `sawa-ui/`, pixel-faithful to its layout, tokens and components, with one hard rule: **no customer-facing text, link, image, price label, FAQ or SEO tag is hardcoded in a component.** Every page and every section reads from the CMS database, and every one of them can be edited, reordered, hidden, replaced or reset from the admin panel at any time. All demo images and copy in the prototype become **seeded default content** that ships with the app, stays in the media library, and can be restored with one click after an admin replaces it.
 
 ## 1. Ground rules (read before writing code)
 
-1. **Keep the existing stack if the repo already has one.** If starting fresh, use: Next.js (App Router) + TypeScript, Tailwind (map tokens from `assets/bitajo.css`), Prisma + PostgreSQL, S3-compatible object storage (Cloudflare R2, AWS S3 or Cloudinary) for media, Zod for validation, NextAuth/Auth.js or the existing auth for staff.
-2. **Design tokens first.** Port every CSS variable in `bitajo.css` (`--brand`, `--lime`, `--ink`, `--surface`, `--up`, `--down`, `--warn`, radii, fonts Manrope + Inter) into the Tailwind theme, including the dark theme values. Do not invent new colours.
+1. **Keep the existing stack if the repo already has one.** If starting fresh, use: Next.js (App Router) + TypeScript, Tailwind (map tokens from `assets/sawa.css`), Prisma + PostgreSQL, S3-compatible object storage (Cloudflare R2, AWS S3 or Cloudinary) for media, Zod for validation, NextAuth/Auth.js or the existing auth for staff.
+2. **Design tokens first.** Port every CSS variable in `sawa.css` (`--brand`, `--lime`, `--ink`, `--surface`, `--up`, `--down`, `--warn`, radii, fonts Manrope + Inter) into the Tailwind theme, including the dark theme values. Do not invent new colours.
 3. **Components mirror the prototype classes**: `Button` (primary, lime, ghost, white, danger, success, sm, block), `Input`, `InputGroup`, `Select`, `Switch`, `Checkbox`, `Card` (default, soft, brand), `Pill` (up, down, warn, brand, lime), `Coin`, `Avatar`, `List/ListItem`, `Table` (with mobile stacked mode), `Tabs`, `Segmented`, `Modal`, `Toast`, `Kpi`, `ProgressBar`, `Timeline`, `ReceiptStub`, `VirtualCard`, `PhoneMockup`, `AppShell` (rail + topbar + mobile tab bar), `AdminShell` (dark rail).
 4. **Every screen in the prototype is one route.** Section id → path:
    - `site.html#home` → `/`, `#personal` → `/personal`, `#business` → `/business`, `#rates` → `/rates`, `#card` → `/card`, `#pricing` → `/pricing`, `#about` → `/about`, `#help` → `/help`, `#contact` → `/contact`, `#legal` → `/legal/[slug]`
@@ -147,7 +147,7 @@ Every section type gets: a Zod schema, a React renderer, an admin form (auto-gen
 | `richText` | body (rich text JSON) | anywhere |
 | `imageBlock` | imageId, caption, width | anywhere |
 
-Icons are referenced by `iconKey` from the fixed icon set in `bitajo.js` (`home, wallet, send, receive, swap, card, gift, bolt, piggy, link, shield, lock, key, ...`). The admin picks icons from a visual picker.
+Icons are referenced by `iconKey` from the fixed icon set in `sawa.js` (`home, wallet, send, receive, swap, card, gift, bolt, piggy, link, shield, lock, key, ...`). The admin picks icons from a visual picker.
 
 ## 4. Media library and demo images (must-follow)
 
@@ -166,6 +166,9 @@ Icons are referenced by `iconKey` from the fixed icon set in `bitajo.js` (`home,
 5. **Deleting a seeded asset is blocked**; admin can only replace or reset it. Deleting any asset that is in use shows where it's used and requires choosing a replacement.
 6. On upload: max 10 MB, accept JPG/PNG/WebP/SVG (sanitise SVG), generate WebP + responsive sizes, store width/height, require alt text.
 7. Components render media through one `<CmsImage assetKey|assetId>` component using `next/image` with the stored dimensions. Never import images from `/public` in components except the seed script.
+
+### Card designs (virtual card art)
+The realistic virtual card is one component (`VirtualCard`) driven by a `CardDesign` collection, so admin can change card art at any time: `CardDesign { key, name, finish: gradient | metal | image, backgroundImageId?, gradient?, textColor, chipStyle, showWatermark, default, active, order }`. Seed the five prototype finishes (Aurora, Cobalt, Metal, Lime, Pearl). Card number, expiry and CVV come from the card issuer API only, shown on the flipped side after biometric or PIN check, and are never stored in the CMS.
 
 ## 5. Seed script
 
@@ -222,7 +225,7 @@ These come from backend services and admin operations screens, never from CMS co
 
 ## 10. Order of work
 
-1. Tokens, fonts and base components from `bitajo.css`.
+1. Tokens, fonts and base components from `sawa.css`.
 2. Prisma schema from §2, migrations, storage adapter, `CmsImage`.
 3. Section registry + renderers for every type in §3.
 4. Seed script with all pages, globals, collections, UI strings and media.

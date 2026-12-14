@@ -1,5 +1,5 @@
-/* Bitajo offline shell — caches app shell for installable PWA */
-const CACHE = "bitajo-shell-v1";
+/* Sawa offline shell — caches app shell for installable PWA */
+const CACHE = "sawa-shell-v1";
 const SHELL = ["/", "/home", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {

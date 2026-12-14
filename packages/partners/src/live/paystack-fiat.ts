@@ -46,7 +46,7 @@ async function paystackCreateVa(
     },
     body: JSON.stringify({
       email: `${input.userId}@customers.bitajo.local`,
-      first_name: input.accountName.split(" ")[0] ?? "Bitajo",
+      first_name: input.accountName.split(" ")[0] ?? "Sawa",
       last_name: input.accountName.split(" ").slice(1).join(" ") || "User",
       phone: process.env.PAYSTACK_CUSTOMER_PHONE_PLACEHOLDER ?? "+2348000000000",
       preferred_bank: preferredBank,
@@ -214,7 +214,7 @@ export class PaystackGhanaFiatAdapter extends GhanaFiatAdapter {
   }
 }
 
-/** Paystack event → Bitajo fiat credit fields (NGN kobo / GHS pesewas). */
+/** Paystack event → Sawa fiat credit fields (NGN kobo / GHS pesewas). */
 export function mapPaystackWebhookPayload(payload: Record<string, unknown>): {
   providerEventId: string;
   userId?: string;

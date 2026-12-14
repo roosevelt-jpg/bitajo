@@ -380,7 +380,7 @@ export function EditorClient({
                                 {
                                   mockup: "wallet",
                                   src: "/cms-media/seed/home_hero_phone.svg",
-                                  alt: "BITAJO product",
+                                  alt: "Sawa product",
                                   caption: "Crypto + USD wallet",
                                 },
                               ];

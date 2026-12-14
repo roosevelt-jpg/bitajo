@@ -140,7 +140,7 @@ export class ReloadlyGiftCardAdapter extends GiftCardProcessorBase {
       quantity: qty,
       unitPrice: input.unitPrice,
       customIdentifier: input.idempotencyKey.slice(0, 100),
-      senderName: input.senderName ?? "Bitajo",
+      senderName: input.senderName ?? "Sawa",
     };
     if (input.recipientEmail) payload.recipientEmail = input.recipientEmail;
 

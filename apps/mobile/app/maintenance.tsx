@@ -12,7 +12,7 @@ export default function MaintenanceScreen() {
     ? t("mobile.maintenance.updateTitle")
     : t("mobile.maintenance.backTitle");
   const body = forceUpdate ? config.forceUpdateMessage : config.maintenanceMessage;
-  const storeUrl = config.iosStoreUrl || config.androidStoreUrl || "https://bitajo.app";
+  const storeUrl = config.iosStoreUrl || config.androidStoreUrl || "https://sawamoney.com";
 
   return (
     <View style={styles.root}>

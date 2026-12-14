@@ -37,7 +37,7 @@ async function bootstrap() {
   const host = process.env.API_HOST ?? "0.0.0.0";
   await app.listen(port, host);
   Logger.log(
-    `Bitajo API listening on http://${host}:${port}/v1` +
+    `Sawa API listening on http://${host}:${port}/v1` +
       (nodeSdkStarted()
         ? " (OTEL Node SDK on)"
         : otelEnabled()

@@ -6,11 +6,11 @@ import { Icon } from "@/lib/Icon";
 import { colors, fonts } from "@/lib/theme";
 
 const DOCS = [
-  { key: "mobile.legal.terms", url: "https://bitajo.app/terms" },
-  { key: "mobile.legal.privacy", url: "https://bitajo.app/privacy" },
-  { key: "mobile.legal.aml", url: "https://bitajo.app/legal" },
-  { key: "mobile.legal.risk", url: "https://bitajo.app/legal" },
-  { key: "mobile.legal.licences", url: "https://bitajo.app/legal" },
+  { key: "mobile.legal.terms", url: "https://sawamoney.com/terms" },
+  { key: "mobile.legal.privacy", url: "https://sawamoney.com/privacy" },
+  { key: "mobile.legal.aml", url: "https://sawamoney.com/legal" },
+  { key: "mobile.legal.risk", url: "https://sawamoney.com/legal" },
+  { key: "mobile.legal.licences", url: "https://sawamoney.com/legal" },
 ] as const;
 
 export default function LegalScreen() {

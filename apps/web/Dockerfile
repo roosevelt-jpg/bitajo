@@ -8,7 +8,7 @@ RUN pnpm install --frozen-lockfile || pnpm install
 
 FROM deps AS build
 ARG NEXT_PUBLIC_API_URL=http://localhost:3001
-ARG NEXT_PUBLIC_APP_NAME=Bitajo
+ARG NEXT_PUBLIC_APP_NAME=Sawa
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
 # Web resolves @bitajo/* from apps/web/vendor (npm-publishable file: deps).

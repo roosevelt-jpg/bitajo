@@ -1,4 +1,4 @@
-// Bitajo Phase 1+2 — double-entry ledger source of truth
+// Sawa Phase 1+2 — double-entry ledger source of truth
 // All money amounts are integer minor units (see @bitajo/shared ASSET_SCALE)
 
 generator client {

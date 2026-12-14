@@ -1,11 +1,11 @@
-# Bitajo staging-style stack (compose overlay)
+# Sawa staging-style stack (compose overlay)
 # Usage:
 #   cp .env.example .env.staging   # edit JWT + CORS; PARTNERS_MODE=live (fail-closed without keys)
 #   docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up --build -d
 #
 # Staging URL (local / VM):
-#   Web  http://staging.bitajo.local:3000   (or http://<host>:3000)
-#   API  http://staging.bitajo.local:3001   (or http://<host>:3001)
+#   Web  http://staging.sawa.local:3000   (or http://<host>:3000)
+#   API  http://staging.sawa.local:3001   (or http://<host>:3001)
 #
 # Fly.io: blocked on this agent host (Application Control). Use this compose
 # on a Linux VM / CI runner until flyctl is allowed. See docs/staging-deploy.md.
@@ -16,14 +16,14 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - bitajo_staging_pg_data:/var/lib/postgresql/data
+      - sawa_staging_pg_data:/var/lib/postgresql/data
 
   redis:
     container_name: bitajo-staging-redis
     ports:
       - "6380:6379"
     volumes:
-      - bitajo_staging_redis_data:/data
+      - sawa_staging_redis_data:/data
 
   api:
     container_name: bitajo-staging-api
@@ -49,10 +49,10 @@ services:
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_API_URL: ${STAGING_API_URL:-http://localhost:3001}
-      NEXT_PUBLIC_APP_NAME: Bitajo
+      NEXT_PUBLIC_APP_NAME: Sawa
     ports:
       - "3000:3000"
 
 volumes:
-  bitajo_staging_pg_data:
-  bitajo_staging_redis_data:
+  sawa_staging_pg_data:
+  sawa_staging_redis_data:

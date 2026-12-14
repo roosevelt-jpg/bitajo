@@ -21,7 +21,7 @@ export function QRCode({
       }}
     >
       <SvgQRCode
-        value={value || "bitajo"}
+        value={value || "sawa"}
         size={size}
         backgroundColor={colors.bg}
         color={colors.ink}

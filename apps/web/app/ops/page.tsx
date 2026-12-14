@@ -135,7 +135,7 @@ export default function OpsPage() {
         assetCode: "USDT",
         amountMinor: "1500000000",
         amountUsdMinor: "150000",
-        originatorName: "Bitajo User NG",
+        originatorName: "Sawa User NG",
         originatorAccountRef: "user-ng-1",
         beneficiaryName: "Counterparty",
         beneficiaryAccountRef: "ext-1",
@@ -152,7 +152,7 @@ export default function OpsPage() {
         <div className="pagettl">
           <div>
             <h1>Ops</h1>
-            <p>BITAJO console — flags, fraud queue, corridors, Travel Rule stub.</p>
+            <p>Sawa console — flags, fraud queue, corridors, Travel Rule stub.</p>
           </div>
         </div>
 

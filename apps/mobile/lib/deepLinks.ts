@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import * as Linking from "expo-linking";
 
-/** Map bitajo:// and https://bitajo.me URLs onto Expo Router paths. */
+/** Map sawa:// and https://sawamoney.com URLs onto Expo Router paths. */
 export function routeFromDeepLink(url: string): string | null {
   try {
     const parsed = Linking.parse(url);

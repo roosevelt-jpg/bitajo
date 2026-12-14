@@ -310,7 +310,7 @@ export default function AdminRatesPage() {
             {tab === "gc" ? (
               <div style={{ paddingTop: 14 }}>
                 <div className="card soft stackv" style={{ marginBottom: 14 }}>
-                  <h3 style={{ margin: 0 }}>Bitajo profit / markup</h3>
+                  <h3 style={{ margin: 0 }}>Sawa profit / markup</h3>
                   <p className="small muted" style={{ margin: 0 }}>
                     Applied after Cardtonic/mock partner quote on sell, and on top of catalog face on
                     buy. Invalid or missing values fail closed to 3% sell / 2% buy.

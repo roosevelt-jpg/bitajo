@@ -1,13 +1,13 @@
-/** Shared Bitajo branded HTML email shell (logo + cobalt header). */
+/** Shared Sawa branded HTML email shell (logo + cobalt header). */
 
 export const BITAJO_BRAND = {
-  name: "BITAJO",
+  name: "Sawa",
   primary: "#2433ff",
   ink: "#0b0d17",
   muted: "#5b6178",
   lime: "#d6ff3c",
   logoPath: "/cms-media/seed/logo_mark.svg",
-  supportEmail: "support@bitajo.com",
+  supportEmail: "support@sawamoney.com",
 };
 
 export type BrandedEmailInput = {
@@ -21,7 +21,7 @@ export type BrandedEmailInput = {
 };
 
 export function brandedEmailHtml(input: BrandedEmailInput): string {
-  const origin = (input.origin ?? "https://bitajo.com").replace(/\/$/, "");
+  const origin = (input.origin ?? "https://sawamoney.com").replace(/\/$/, "");
   const logo = `${origin}${BITAJO_BRAND.logoPath}`;
   const cta =
     input.ctaLabel && input.ctaHref
@@ -50,7 +50,7 @@ export function brandedEmailHtml(input: BrandedEmailInput): string {
       <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #dfe3ef">
         <tr>
           <td style="background:${BITAJO_BRAND.primary};padding:22px 28px">
-            <img src="${escapeAttr(logo)}" width="120" height="75" alt="BITAJO" style="display:block;border:0;height:auto;max-width:140px"/>
+            <img src="${escapeAttr(logo)}" width="120" height="75" alt="Sawa" style="display:block;border:0;height:auto;max-width:140px"/>
           </td>
         </tr>
         <tr>
@@ -59,7 +59,7 @@ export function brandedEmailHtml(input: BrandedEmailInput): string {
             <div style="font-size:15px;line-height:1.55;color:${BITAJO_BRAND.muted}">${input.bodyHtml}</div>
             ${cta}
             <p style="margin:28px 0 0;font-size:12px;color:#8a91a8">
-              You’re receiving this because of activity on your BITAJO account.
+              You’re receiving this because of activity on your Sawa account.
               Questions? <a href="mailto:${BITAJO_BRAND.supportEmail}" style="color:${BITAJO_BRAND.primary}">${BITAJO_BRAND.supportEmail}</a>
             </p>
           </td>
@@ -107,7 +107,7 @@ export function activityEmailCopy(
   switch (kind) {
     case "new_device":
       return {
-        subject: "New device signed in to BITAJO",
+        subject: "New device signed in to Sawa",
         headline: "New device detected",
         previewText: "A new device just accessed your account.",
         bodyHtml: `<p>We noticed a sign-in from a device we don’t recognise.</p>
@@ -118,11 +118,11 @@ export function activityEmailCopy(
           </ul>
           <p>If this was you, you’re all set. If not, secure your account now.</p>`,
         ctaLabel: "Review security",
-        ctaHref: `${String(detail.origin ?? "https://bitajo.com")}/security`,
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/security`,
       };
     case "ip_change":
       return {
-        subject: "Unusual IP on your BITAJO account",
+        subject: "Unusual IP on your Sawa account",
         headline: "Sign-in from a new location",
         previewText: "Your account was accessed from a new IP address.",
         bodyHtml: `<p>Your trusted device signed in from a new IP.</p>
@@ -133,11 +133,11 @@ export function activityEmailCopy(
           </ul>
           <p>Confirm it’s you, or lock the session from Security.</p>`,
         ctaLabel: "Confirm it’s me",
-        ctaHref: `${String(detail.origin ?? "https://bitajo.com")}/security`,
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/security`,
       };
     case "device_verify":
       return {
-        subject: "Verify this device for BITAJO",
+        subject: "Verify this device for Sawa",
         headline: "Device verification required",
         previewText: "Enter this code to trust the new device.",
         bodyHtml: `<p>Use this code to finish verifying your device:</p>
@@ -146,47 +146,47 @@ export function activityEmailCopy(
       };
     case "transfer":
       return {
-        subject: "BITAJO transfer update",
+        subject: "Sawa transfer update",
         headline: "Transfer activity",
         previewText: "There’s new transfer activity on your account.",
         bodyHtml: `<p>${escapeHtml(String(detail.summary ?? "A transfer was processed on your account."))}</p>
           <p><b>When:</b> ${escapeHtml(when)}</p>`,
         ctaLabel: "View activity",
-        ctaHref: `${String(detail.origin ?? "https://bitajo.com")}/home`,
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/home`,
       };
     case "convert":
       return {
-        subject: "BITAJO convert confirmation",
+        subject: "Sawa convert confirmation",
         headline: "Convert completed",
         previewText: String(detail.summary ?? "Your convert settled."),
         bodyHtml: `<p>${escapeHtml(String(detail.summary ?? "Your convert settled successfully."))}</p>
           <p><b>When:</b> ${escapeHtml(when)}</p>`,
         ctaLabel: "Open wallet",
-        ctaHref: `${String(detail.origin ?? "https://bitajo.com")}/home`,
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/home`,
       };
     case "deposit":
     case "withdrawal":
       return {
-        subject: kind === "deposit" ? "BITAJO deposit received" : "BITAJO withdrawal update",
+        subject: kind === "deposit" ? "Sawa deposit received" : "Sawa withdrawal update",
         headline: kind === "deposit" ? "Deposit received" : "Withdrawal update",
         previewText: String(detail.summary ?? "Wallet movement on your account."),
         bodyHtml: `<p>${escapeHtml(String(detail.summary ?? "There’s a wallet movement on your account."))}</p>
           <p><b>When:</b> ${escapeHtml(when)}</p>`,
         ctaLabel: "View wallet",
-        ctaHref: `${String(detail.origin ?? "https://bitajo.com")}/home`,
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/home`,
       };
     case "promo":
       return {
-        subject: "BITAJO promo applied",
+        subject: "Sawa promo applied",
         headline: "Promo applied",
         previewText: String(detail.summary ?? "A promo was applied to your account."),
         bodyHtml: `<p>${escapeHtml(String(detail.summary ?? "A promo code was applied."))}</p>`,
       };
     case "login":
       return {
-        subject: "BITAJO sign-in alert",
+        subject: "Sawa sign-in alert",
         headline: "Successful sign-in",
-        previewText: "Someone just signed in to your BITAJO account.",
+        previewText: "Someone just signed in to your Sawa account.",
         bodyHtml: `<p>We recorded a successful sign-in.</p>
           <ul>
             <li><b>When:</b> ${escapeHtml(when)}</li>
@@ -194,17 +194,17 @@ export function activityEmailCopy(
             ${device ? `<li><b>Device:</b> ${escapeHtml(device)}</li>` : ""}
           </ul>`,
         ctaLabel: "Security settings",
-        ctaHref: `${String(detail.origin ?? "https://bitajo.com")}/security`,
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/security`,
       };
     case "security":
     default:
       return {
-        subject: "BITAJO security notice",
+        subject: "Sawa security notice",
         headline: String(detail.headline ?? "Account notice"),
-        previewText: String(detail.summary ?? "Security notice from BITAJO."),
+        previewText: String(detail.summary ?? "Security notice from Sawa."),
         bodyHtml: `<p>${escapeHtml(String(detail.summary ?? "There’s a security update on your account."))}</p>`,
-        ctaLabel: "Open BITAJO",
-        ctaHref: `${String(detail.origin ?? "https://bitajo.com")}/security`,
+        ctaLabel: "Open Sawa",
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/security`,
       };
   }
 }

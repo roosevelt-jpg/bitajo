@@ -434,7 +434,7 @@ export class PaymentsService {
       bankCode: bank.bankCode,
       accountNumber: bank.accountNumber,
       accountName: bank.accountName,
-      narration: `Bitajo payout ${payout.id}`,
+      narration: `Sawa payout ${payout.id}`,
     });
 
     const updated = await this.prisma.payout.update({

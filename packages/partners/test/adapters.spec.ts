@@ -306,7 +306,7 @@ describe("mock card program issue/freeze/top-up/controls", () => {
       userId: "user-abc123",
       countryCode: "NG",
       currency: "USD",
-      displayName: "Bitajo USD",
+      displayName: "Sawa USD",
       dailyLimitMinor: 500_00n,
       monthlyLimitMinor: 5_000_00n,
     });

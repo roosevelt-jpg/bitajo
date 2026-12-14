@@ -15,7 +15,7 @@ export default function WelcomePage() {
   useEffect(() => {
     if (!loadUserId()) router.replace("/login");
     try {
-      const raw = localStorage.getItem("bitajo.profile");
+      const raw = localStorage.getItem("sawa.profile");
       if (raw) {
         const p = JSON.parse(raw) as { first?: string };
         if (p.first) setName(p.first);

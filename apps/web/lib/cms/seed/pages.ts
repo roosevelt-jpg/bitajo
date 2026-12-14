@@ -23,7 +23,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   personal: page(
     "personal",
     "Personal",
-    "BITAJO Personal — crypto, USD, bills and more",
+    "Sawa Personal — crypto, USD, bills and more",
     "Receive from abroad, trade crypto, pay bills and spend in dollars.",
     [
       {
@@ -88,7 +88,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
             { iconKey: "bolt", title: "Bills and airtime", body: "MTN, Airtel, Glo, 9mobile, DStv, GOtv, IKEDC, EKEDC and more." },
             { iconKey: "piggy", title: "Dollar vaults", body: "Set a goal, lock USDT for 30 to 365 days. Auto-save weekly or monthly." },
             { iconKey: "link", title: "Pay links", body: "One link for invoices and shop orders." },
-            { iconKey: "users", title: "Free @tag transfers", body: "Send crypto, Cedis or Naira to any BITAJO user instantly." },
+            { iconKey: "users", title: "Free @tag transfers", body: "Send crypto, Cedis or Naira to any Sawa user instantly." },
             { iconKey: "star", title: "Rewards", body: "Earn cash back when friends complete their first trade." },
           ],
         },
@@ -98,7 +98,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   business: page(
     "business",
     "Business",
-    "BITAJO for business — APIs for payouts and wallets",
+    "Sawa for business — APIs for payouts and wallets",
     "Accept crypto, pay out Cedis or Naira, through one API.",
     [
       {
@@ -108,7 +108,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "ink",
-          badge: "BITAJO for business",
+          badge: "Sawa for business",
           headline: "Crypto collections and Cedis / Naira payouts for your platform.",
           lead: "One API and dashboard to accept stablecoins, hold USD and pay suppliers, staff and users across Ghana and Nigeria.",
           primaryCta: { label: "Talk to sales", href: "/contact" },
@@ -149,7 +149,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           body: "REST API with idempotency keys, signed webhooks, sandbox wallets, and SDKs for Node, Python and PHP.",
           ctas: [{ label: "Talk to sales", href: "/contact" }],
           language: "bash",
-          code: `curl https://api.bitajo.app/v1/wallets \\
+          code: `curl https://api.sawamoney.com/v1/wallets \\
   -H "Authorization: Bearer sk_test_…" \\
   -d asset=USDT -d network=TRC20 \\
   -d customer_ref=cus_8821`,
@@ -160,7 +160,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   rates: page(
     "rates",
     "Rates",
-    "BITAJO rates — today's buy and sell prices",
+    "Sawa rates — today's buy and sell prices",
     "Buy and sell prices across your corridors, updated every 30 seconds.",
     [
       {
@@ -200,7 +200,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   card: page(
     "card",
     "Card",
-    "BITAJO USD card — virtual dollar payments",
+    "Sawa USD card — virtual dollar payments",
     "Create a premium virtual USD card in seconds and spend online.",
     [
       {
@@ -241,7 +241,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   pricing: page(
     "pricing",
     "Pricing",
-    "BITAJO pricing — fees and tier limits",
+    "Sawa pricing — fees and tier limits",
     "No account fees. You pay only when you move money.",
     [
       {
@@ -266,7 +266,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           rows: [
             { service: "Account, wallets, USD account details", fee: "Free", notes: "No monthly fee" },
             { service: "Buy, sell, swap crypto", fee: "0.8% spread", notes: "Included in the rate shown" },
-            { service: "@tag transfers", fee: "Free", notes: "Instant, to any BITAJO user" },
+            { service: "@tag transfers", fee: "Free", notes: "Instant, to any Sawa user" },
             { service: "Naira bank withdrawal", fee: "₦50", notes: "Free for the first 3 each month" },
             { service: "Cedis MoMo / bank withdrawal", fee: "GH₵1", notes: "Corridor fees shown at checkout" },
             { service: "Crypto withdrawal", fee: "Network fee", notes: "Shown live before you confirm" },
@@ -296,7 +296,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   about: page(
     "about",
     "About",
-    "About BITAJO",
+    "About Sawa",
     "Money should move as fast as the people who earn it.",
     [
       {
@@ -308,7 +308,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           background: "brand",
           badge: null,
           headline: "Money should move as fast as the people who earn it.",
-          lead: "BITAJO helps freelancers, traders and families across Africa get paid globally, hold value in dollars and spend locally.",
+          lead: "Sawa helps freelancers, traders and families across Africa get paid globally, hold value in dollars and spend locally.",
           primaryCta: { label: "Get started", href: "/signup" },
           secondaryCta: null,
           trustPoints: [],
@@ -336,7 +336,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   help: page(
     "help",
     "Help",
-    "BITAJO help centre",
+    "Sawa help centre",
     "How can we help?",
     [
       {
@@ -389,7 +389,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
   contact: page(
     "contact",
     "Contact",
-    "Contact BITAJO",
+    "Contact Sawa",
     "Support, partnerships or business accounts.",
     [
       {
@@ -414,7 +414,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           successMessage: "Message sent. We'll reply by email.",
           channels: [
             { iconKey: "chat", title: "Live chat", body: "In the app, 24/7" },
-            { iconKey: "mail", title: "Email", body: "support@bitajo.app" },
+            { iconKey: "mail", title: "Email", body: "support@sawamoney.com" },
             { iconKey: "building", title: "Office", body: "Lagos, Nigeria" },
           ],
         },

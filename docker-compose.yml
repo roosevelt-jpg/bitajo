@@ -62,7 +62,7 @@ services:
       - api
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:3001
-      NEXT_PUBLIC_APP_NAME: Bitajo
+      NEXT_PUBLIC_APP_NAME: Sawa
     ports:
       - "3000:3000"
 

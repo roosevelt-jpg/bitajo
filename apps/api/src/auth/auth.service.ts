@@ -215,7 +215,7 @@ export class AuthService {
       await this.notify.sendActivity({
         to: user.email,
         kind: "new_device",
-        subject: "New device signed in to BITAJO",
+        subject: "New device signed in to Sawa",
         html: this.notify.brandedShell({
           headline: "New device detected",
           bodyHtml: `<p>A new device just accessed your account.</p>
@@ -224,7 +224,7 @@ export class AuthService {
             ${input.userAgent ? `<li><b>Client:</b> ${input.userAgent.slice(0, 80)}</li>` : ""}</ul>
             <p>If this wasn’t you, secure your account now.</p>`,
           ctaLabel: "Review security",
-          ctaHref: "https://bitajo.com/security",
+          ctaHref: "https://sawamoney.com/security",
         }),
       });
     } else {
@@ -246,7 +246,7 @@ export class AuthService {
       await this.notify.sendActivity({
         to: user.email,
         kind: "ip_change",
-        subject: "Unusual IP on your BITAJO account",
+        subject: "Unusual IP on your Sawa account",
         html: this.notify.brandedShell({
           headline: "Sign-in from a new location",
           bodyHtml: `<p>Your device signed in from a new IP.</p>
@@ -254,7 +254,7 @@ export class AuthService {
             <li><b>New IP:</b> ${input.ip}</li>
             <li><b>Previous IP:</b> ${previousIp}</li></ul>`,
           ctaLabel: "Confirm it’s me",
-          ctaHref: "https://bitajo.com/security",
+          ctaHref: "https://sawamoney.com/security",
         }),
       });
     }
@@ -271,14 +271,14 @@ export class AuthService {
     await this.notify.sendActivity({
       to: user.email,
       kind: "login",
-      subject: "BITAJO sign-in alert",
+      subject: "Sawa sign-in alert",
       html: this.notify.brandedShell({
         headline: "Successful sign-in",
-        bodyHtml: `<p>We recorded a successful sign-in to your BITAJO account.</p>
+        bodyHtml: `<p>We recorded a successful sign-in to your Sawa account.</p>
           <ul><li><b>When:</b> ${new Date().toLocaleString()}</li>
           ${input.ip ? `<li><b>IP:</b> ${input.ip}</li>` : ""}</ul>`,
         ctaLabel: "Security settings",
-        ctaHref: "https://bitajo.com/security",
+        ctaHref: "https://sawamoney.com/security",
       }),
     });
 
@@ -301,7 +301,7 @@ export class AuthService {
       where: { id: userId },
       data: { totpSecret: secret, totpEnabled: false },
     });
-    const otpauth = authenticator.keyuri(userId, "Bitajo", secret);
+    const otpauth = authenticator.keyuri(userId, "Sawa", secret);
     return { secret, otpauth, note: "Confirm with /auth/totp/confirm before enabling" };
   }
 

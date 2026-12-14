@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 import { listLegal, listPublishedPages } from "@/lib/cms/load";
+import { PRODUCTION_SITE_URL, resolvePublicSiteUrl } from "@/lib/site-url";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bitajo.app";
+const SITE =
+  resolvePublicSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) || PRODUCTION_SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = listPublishedPages().map((p) => {

@@ -68,8 +68,8 @@ function defaultConfig(): NotifyConfig {
       alertOnLogin: true,
       retainAuditDays: 90,
     },
-    fromName: "BITAJO",
-    fromEmail: "noreply@bitajo.com",
+    fromName: "Sawa",
+    fromEmail: "noreply@sawamoney.com",
     logoPath: "/cms-media/seed/logo_mark.svg",
     updatedAt: new Date().toISOString(),
   };
@@ -146,7 +146,7 @@ export function enqueueActivityEmail(input: {
 
   const copy = activityEmailCopy(input.kind, {
     ...(input.detail ?? {}),
-    origin: input.origin ?? "https://bitajo.com",
+    origin: input.origin ?? "https://sawamoney.com",
   });
   const html = brandedEmailHtml({
     previewText: copy.previewText,

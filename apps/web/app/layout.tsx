@@ -4,6 +4,7 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { THEME_BOOT_SCRIPT } from "@/components/site/ThemeToggle";
 import { readStringOverrides } from "@/lib/cms/strings-store";
 import { setUiStringOverrides } from "@/lib/cms/ui-strings";
+import { PRODUCTION_SITE_URL, resolvePublicSiteUrl } from "@/lib/site-url";
 import "./bitajo.css";
 import "./globals.css";
 
@@ -21,16 +22,19 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    resolvePublicSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) || PRODUCTION_SITE_URL,
+  ),
   title: {
-    default: "BITAJO",
-    template: "%s · BITAJO",
+    default: "Sawa",
+    template: "%s · Sawa",
   },
   description: "Your dollar, crypto and cedis/naira in one app.",
-  applicationName: "BITAJO",
+  applicationName: "Sawa",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "BITAJO",
+    title: "Sawa",
     statusBarStyle: "default",
   },
   icons: {

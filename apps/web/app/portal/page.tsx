@@ -19,7 +19,7 @@ export default function BusinessPage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [orgs, setOrgs] = useState<Array<{ role: string; organization: Org }>>([]);
-  const [name, setName] = useState("Bitajo Demo Merchant");
+  const [name, setName] = useState("Sawa Demo Merchant");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [portal, setPortal] = useState<{
     apiKeyCount: number;
@@ -138,7 +138,7 @@ export default function BusinessPage() {
       const res = await api.registerWebhook({
         userId,
         organizationId: selectedId,
-        url: "https://merchant.example/bitajo/webhooks",
+        url: "https://merchant.example/sawa/webhooks",
         events: ["payout.settled", "checkout.paid"],
       });
       setWebhookSecret(res.secret);

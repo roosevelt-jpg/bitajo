@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DraftPreviewClient } from "./DraftPreviewClient";
 
 export const metadata: Metadata = {
-  title: { absolute: "Draft preview · BITAJO CMS" },
+  title: { absolute: "Draft preview · Sawa CMS" },
   robots: { index: false, follow: false },
 };
 

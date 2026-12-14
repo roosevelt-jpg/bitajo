@@ -96,7 +96,7 @@ export function VirtualCardFace({
       <div className="vcard-hologram" aria-hidden />
       <div className="row between">
         <span className="logo" style={{ fontSize: 18, color: metal ? undefined : "#fff" }}>
-          <LogoMark size={28} /> bitajo
+          <LogoMark size={28} /> sawa
         </span>
         {tier || status ? (
           <span className={`vcard-tier${metal ? " gold" : ""}`}>{tier ?? status}</span>

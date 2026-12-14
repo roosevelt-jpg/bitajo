@@ -53,7 +53,7 @@ export function HelpCategoryHub({
       {
         id: "welcome",
         from: "support",
-        text: `You're chatting with BITAJO support about ${item.title}. Ask a question and we'll reply here.`,
+        text: `You're chatting with Sawa support about ${item.title}. Ask a question and we'll reply here.`,
       },
     ]);
     requestAnimationFrame(() => {

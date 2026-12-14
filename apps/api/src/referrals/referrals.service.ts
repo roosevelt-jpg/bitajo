@@ -12,7 +12,7 @@ import { buildUsdDepositLegs } from "../domain/money-rails";
 
 function makeCode(userId: string): string {
   const suffix = userId.replace(/\W/g, "").slice(-6).toUpperCase();
-  return `BITAJO-${suffix}`;
+  return `Sawa-${suffix}`;
 }
 
 @Injectable()

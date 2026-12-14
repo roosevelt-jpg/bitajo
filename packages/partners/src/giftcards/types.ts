@@ -25,7 +25,7 @@ export interface GiftCardSellSubmissionResult {
 }
 
 export interface GiftCardCatalogQuery {
-  /** ISO country for product catalog (e.g. US) — not Bitajo launch country */
+  /** ISO country for product catalog (e.g. US) — not Sawa launch country */
   countryCode?: string;
   productName?: string;
   page?: number;

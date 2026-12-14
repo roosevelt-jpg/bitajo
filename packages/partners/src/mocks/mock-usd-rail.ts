@@ -18,7 +18,7 @@ export class MockUsdRailAdapter extends UsdRailBaseAdapter {
       providerRef: `usd-ra-${input.userId}`,
       accountNumber: `8${suffix}`.slice(0, 10),
       routingNumber: "021000021",
-      bankName: "Bitajo Mock USD Sponsor",
+      bankName: "Sawa Mock USD Sponsor",
       accountName: input.accountName,
       swiftCode: "BITAJOUS33",
       currency: "USD",

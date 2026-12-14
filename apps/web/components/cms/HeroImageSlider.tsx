@@ -69,7 +69,7 @@ export function HeroImageSlider({
             <HeroProductPhone kind={slide.mockup} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={slide.src} alt={slide.alt || "BITAJO"} />
+            <img src={slide.src} alt={slide.alt || "Sawa"} />
           )}
           {slide.caption ? <div className="hero-slide-caption">{slide.caption}</div> : null}
         </div>

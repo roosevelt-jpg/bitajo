@@ -261,7 +261,7 @@ export function MobileCmsClient() {
           >
             <div className="small muted">Phone preview</div>
             <div style={{ marginTop: 40, textAlign: "center" }}>
-              <div style={{ fontWeight: 800, fontSize: 22, letterSpacing: "-0.03em" }}>bitajo</div>
+              <div style={{ fontWeight: 800, fontSize: 22, letterSpacing: "-0.03em" }}>sawa</div>
               <p style={{ marginTop: 24, fontSize: 18, fontWeight: 700 }}>{previewValue}</p>
               <p className="small muted" style={{ marginTop: 8 }}>
                 {previewKey}

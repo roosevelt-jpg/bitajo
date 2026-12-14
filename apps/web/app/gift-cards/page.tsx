@@ -196,7 +196,7 @@ export default function GiftCardsPage() {
         <div className="card soft stackv">
           <h3>Buy</h3>
           <p className="muted" style={{ margin: 0 }}>
-            Catalog and purchase use the live Reloadly adapter. Bitajo buy margin is set in Admin →
+            Catalog and purchase use the live Reloadly adapter. Sawa buy margin is set in Admin →
             Rates → Gift cards. Missing keys show an unavailable state, not a mock catalog.
           </p>
           {selected ? (

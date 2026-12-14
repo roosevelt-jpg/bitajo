@@ -1,6 +1,6 @@
 import type { LaunchCountry } from "@bitajo/shared";
 
-/** Identity doc types Bitajo collects; mapped to Youverify endpoints. */
+/** Identity doc types Sawa collects; mapped to Youverify endpoints. */
 export type KycIdType =
   | "NIN"
   | "BVN"

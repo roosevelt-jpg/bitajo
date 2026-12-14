@@ -29,7 +29,7 @@ export default function GoalsOnboardingPage() {
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     try {
-      localStorage.setItem("bitajo.goals", JSON.stringify(picked));
+      localStorage.setItem("sawa.goals", JSON.stringify(picked));
     } catch {
       /* ignore */
     }

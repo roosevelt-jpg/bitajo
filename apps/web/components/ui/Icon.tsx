@@ -65,12 +65,8 @@ export function LogoMark({ size = 34 }: { size?: number }) {
   return (
     <svg className="mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden>
       <rect width="40" height="40" rx="11" fill="#2433ff" />
-      <path
-        d="M12 9h9.5a6 6 0 0 1 3.7 10.7A6.6 6.6 0 0 1 22 31H12z"
-        fill="#fff"
-      />
-      <circle cx="19.5" cy="15.3" r="2.6" fill="#2433ff" />
-      <path d="M17 21h4.2a2.5 2.5 0 0 1 0 5H17z" fill="#d6ff3c" />
+      <rect x="13" y="13" width="17" height="5.6" rx="2.8" fill="#fff" />
+      <rect x="10" y="21.4" width="17" height="5.6" rx="2.8" fill="#d6ff3c" />
     </svg>
   );
 }
@@ -79,7 +75,7 @@ export function Logo({ href = "/", light = false }: { href?: string; light?: boo
   return (
     <a href={href} className="logo" style={light ? { color: "#fff" } : undefined}>
       <LogoMark />
-      <span>bitajo</span>
+      <span>sawa</span>
     </a>
   );
 }

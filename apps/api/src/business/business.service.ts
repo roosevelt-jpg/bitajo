@@ -320,7 +320,7 @@ export class BusinessService {
         bankCode: input.bankCode,
         accountNumber: input.accountNumber,
         accountName: input.accountName,
-        narration: `Bitajo B2B live ${org.id}`,
+        narration: `Sawa B2B live ${org.id}`,
       });
       provider = result.provider;
       providerRef = result.providerRef;
@@ -347,7 +347,7 @@ export class BusinessService {
         bankCode: input.bankCode,
         accountNumber: input.accountNumber,
         accountName: input.accountName,
-        narration: `Bitajo B2B ${org.id}`,
+        narration: `Sawa B2B ${org.id}`,
       });
       provider = result.provider;
       providerRef = result.providerRef;
@@ -463,8 +463,8 @@ export class BusinessService {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "X-Bitajo-Signature": `sha256=${signature}`,
-              "X-Bitajo-Event": d.eventType,
+              "X-Sawa-Signature": `sha256=${signature}`,
+              "X-Sawa-Event": d.eventType,
             },
             body,
             signal: AbortSignal.timeout(10_000),

@@ -13,7 +13,7 @@ export default function ScanScreen() {
   function continueWith(value: string) {
     const trimmed = value.trim();
     if (!trimmed) return;
-    if (trimmed.startsWith("@") || trimmed.includes("bitajo.me/")) {
+    if (trimmed.startsWith("@") || trimmed.includes("sawamoney.com/")) {
       router.replace({
         pathname: "/send-tag",
         params: { tag: trimmed.replace(/^@/, "").replace(/.*\//, "") },

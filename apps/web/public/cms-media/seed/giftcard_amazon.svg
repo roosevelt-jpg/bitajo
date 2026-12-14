@@ -18,7 +18,7 @@
   <path d="M700 250l40-55 12 62z" fill="#ff9900"/>
   <text x="96" y="360" font-family="Arial,sans-serif" font-size="42" fill="#d5d9d9">Gift Card</text>
   <text x="96" y="760" font-family="Arial,sans-serif" font-size="36" fill="#fff" opacity=".85">Redeem on amazon.com</text>
-  <text x="96" y="920" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#131921">Bitajo partner · USA</text>
+  <text x="96" y="920" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#131921">Sawa partner · USA</text>
   <rect x="1180" y="120" width="320" height="200" rx="24" fill="#fff" opacity=".08"/>
   <text x="1340" y="240" text-anchor="middle" font-family="Arial,sans-serif" font-size="64" font-weight="700" fill="#ff9900">$50</text>
 </svg>

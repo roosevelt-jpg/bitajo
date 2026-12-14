@@ -7,7 +7,7 @@
 | `apps/web` (Next.js) | **Vercel** | Root Directory must be `apps/web` (self-contained via `vendor/`). |
 | `apps/api` (NestJS) | **Not Vercel** | Keep on AWS / Compose / Fly per [`staging-deploy.md`](./staging-deploy.md). |
 
-Canonical Vercel project name: **`bitajo`** (team `life-star`). If a duplicate like `bitajo-eudq` also tracks this repo, keep it only until `bitajo` is READY, then delete the duplicate to avoid double status checks.
+Canonical Vercel project name: **`bitajo`** (team `life-star`). The public product name is **Sawa** and the canonical host is **https://sawamoney.com**. If a duplicate like `bitajo-eudq` also tracks this repo, keep it only until the production project is READY, then delete the duplicate to avoid double status checks.
 
 ## Project settings (dashboard)
 
@@ -41,7 +41,21 @@ Agent cannot change project settings without a `VERCEL_TOKEN`. Do this in the da
 5. Copy Production env from working **bitajo-eudq** if this project lacks `CRON_SECRET` / `DATABASE_URL` / Firebase public / OPS keys (names only; paste values in UI).
 6. **Deployments** → open latest Production → **⋯ → Redeploy** (use current Production env; branch `main`). Or **Deploy** → Production.
 7. Wait for **Ready**, then `curl -sI https://bitajo.vercel.app` should be **200**.
-8. Optional: once canonical `bitajo` is Ready, delete duplicate project **bitajo-eudq** to stop double GitHub statuses.
+8. Optional: once the production project is Ready, delete duplicate project **bitajo-eudq** to stop double GitHub statuses.
+
+## `sawamoney.com`
+
+The public product host is `https://sawamoney.com`. The domain is already attached on Vercel. Code rewrites previous public hosts (`bitajo.myflynai.com`, `bitajo.app`, `bitajo.vercel.app`) to this origin for canonical URLs and auth redirects.
+
+Remaining dashboard steps if they are not already done:
+
+1. Confirm **Settings → Domains** lists `sawamoney.com` and `www.sawamoney.com` as Valid, with TLS issued.
+2. Cloudflare DNS for the zone: apex needs the A / ALIAS record Vercel shows. `www` is a CNAME to the Vercel DNS target. Apex has no address until that record exists.
+3. Set Production env **`NEXT_PUBLIC_SITE_URL=https://sawamoney.com`** (and `SITE_URL` if used). Redeploy after changing env.
+4. Firebase Console authorized domains include `sawamoney.com` and `www.sawamoney.com`. Email-action continue URLs use `https://sawamoney.com/auth/callback`.
+5. Firebase email templates sender name **Sawa**.
+
+Confirm-email links follow `NEXT_PUBLIC_SITE_URL`. Previous public hosts stay rewritten to `https://sawamoney.com` even if that env is still the old value.
 
 ## Redeploy after Root Directory fix
 

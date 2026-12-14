@@ -35,7 +35,7 @@ export class NotifyService {
   async sendActivity(input: NotifyInput) {
     const from =
       this.config.get<string>("NOTIFY_FROM") ??
-      "BITAJO <noreply@bitajo.com>";
+      "Sawa <noreply@sawamoney.com>";
     const key = this.config.get<string>("RESEND_API_KEY");
 
     if (!key) {
@@ -79,7 +79,7 @@ export class NotifyService {
     ctaHref?: string;
     origin?: string;
   }) {
-    const origin = (opts.origin ?? "https://bitajo.com").replace(/\/$/, "");
+    const origin = (opts.origin ?? "https://sawamoney.com").replace(/\/$/, "");
     const logo = `${origin}/cms-media/seed/logo_mark.svg`;
     const cta =
       opts.ctaLabel && opts.ctaHref
@@ -89,13 +89,13 @@ export class NotifyService {
       <table width="100%" style="padding:24px 12px"><tr><td align="center">
       <table width="100%" style="max-width:560px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #dfe3ef">
         <tr><td style="background:#2433ff;padding:22px 28px">
-          <img src="${logo}" width="120" alt="BITAJO" style="display:block;border:0;max-width:140px;height:auto"/>
+          <img src="${logo}" width="120" alt="Sawa" style="display:block;border:0;max-width:140px;height:auto"/>
         </td></tr>
         <tr><td style="padding:28px">
           <h1 style="margin:0 0 12px;font-size:24px">${opts.headline}</h1>
           <div style="font-size:15px;line-height:1.55;color:#5b6178">${opts.bodyHtml}</div>
           ${cta}
-          <p style="margin:28px 0 0;font-size:12px;color:#8a91a8">BITAJO account activity · support@bitajo.com</p>
+          <p style="margin:28px 0 0;font-size:12px;color:#8a91a8">Sawa account activity · support@sawamoney.com</p>
         </td></tr>
       </table></td></tr></table></body></html>`;
   }

@@ -34,7 +34,7 @@ export class UsdService {
     const adapter = createUsdRailAdapter(process.env.USD_ADAPTER_MODE);
     const issued = await adapter.createReceiveAccount({
       userId,
-      accountName: `Bitajo ${user.email.split("@")[0]}`,
+      accountName: `Sawa ${user.email.split("@")[0]}`,
       countryCode: country,
     });
 

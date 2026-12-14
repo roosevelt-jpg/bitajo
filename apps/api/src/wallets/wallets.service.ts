@@ -138,7 +138,7 @@ export class WalletsService {
       userId,
       countryCode: country,
       assetCode: homeFiat,
-      accountName: `Bitajo/${user.email}`,
+      accountName: `Sawa/${user.email}`,
     });
 
     return this.prisma.virtualAccount.create({

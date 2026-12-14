@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       : sampleRows(from, to);
 
   const html = buildStatementHtml({
-    userLabel: body.userLabel?.trim() || "BITAJO customer",
+    userLabel: body.userLabel?.trim() || "Sawa customer",
     from,
     to,
     rows,
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Disposition": `attachment; filename="bitajo-statement-${from}-${to}.html"`,
+      "Content-Disposition": `attachment; filename="sawa-statement-${from}-${to}.html"`,
     },
   });
 }

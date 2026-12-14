@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Demo seed — creates NG + GH users via API (API must be running).
+ * Sawa demo seed — creates NG + GH users via API (API must be running).
  * Password /auth/signup is fail-closed under Firebase Auth; this script
  * reports the API error instead of inventing users.
  * Usage: node scripts/seed-demo.mjs
@@ -31,7 +31,7 @@ async function seedUser({ email, phone, countryCode }) {
     const auth = await req("/auth/signup", {
       email,
       phone,
-      password: "BitajoDemo1!",
+      password: "SawaDemo1!",
       countryCode,
       deviceFingerprint: fp,
       platform: "seed",
@@ -53,14 +53,14 @@ async function seedUser({ email, phone, countryCode }) {
 const results = [];
 results.push(
   await seedUser({
-    email: `demo.ng.${Date.now()}@bitajo.local`,
+    email: `demo.ng.${Date.now()}@sawa.local`,
     phone: `+234801${String(Date.now()).slice(-7)}`,
     countryCode: "NG",
   }),
 );
 results.push(
   await seedUser({
-    email: `demo.gh.${Date.now()}@bitajo.local`,
+    email: `demo.gh.${Date.now()}@sawa.local`,
     phone: `+23324${String(Date.now()).slice(-7)}`,
     countryCode: "GH",
   }),

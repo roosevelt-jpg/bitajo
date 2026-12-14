@@ -16,7 +16,7 @@ export class MockGhanaFiatAdapter extends GhanaFiatAdapter {
     return {
       provider: this.provider,
       accountNumber: `10${suffix}`.slice(0, 13),
-      bankName: "Bitajo Mock Bank GH",
+      bankName: "Sawa Mock Bank GH",
       accountName: input.accountName,
       providerRef: `gh-va-${input.userId}`,
     };

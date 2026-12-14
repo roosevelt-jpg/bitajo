@@ -1,6 +1,6 @@
 {
-  "name": "Bitajo",
-  "short_name": "Bitajo",
+  "name": "Sawa",
+  "short_name": "Sawa",
   "description": "Secure wallet for Ghana and Nigeria",
   "start_url": "/home",
   "display": "standalone",

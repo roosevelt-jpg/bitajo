@@ -1,6 +1,6 @@
-# Bitajo mobile (Expo) — full feature parity
+# Sawa mobile (Expo) — full feature parity
 
-Production-oriented Expo Router app for Ghana + Nigeria, aligned with Bitajo web.
+Production-oriented Expo Router app for Ghana + Nigeria, aligned with Sawa web.
 
 ## Features
 

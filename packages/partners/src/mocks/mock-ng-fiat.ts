@@ -16,7 +16,7 @@ export class MockNigeriaFiatAdapter extends NigeriaFiatAdapter {
     return {
       provider: this.provider,
       accountNumber: `90${suffix}`.slice(0, 10),
-      bankName: "Bitajo Mock Bank NG",
+      bankName: "Sawa Mock Bank NG",
       accountName: input.accountName,
       providerRef: `ng-va-${input.userId}`,
     };

@@ -1,10 +1,10 @@
-# Bitajo — SOC 2–oriented control checklist
+# Sawa — SOC 2–oriented control checklist
 
-Internal readiness checklist (not an attestation). Maps common TSC themes to Bitajo controls.
+Internal readiness checklist (not an attestation). Maps common TSC themes to Sawa controls.
 
 ## Security
 
-| Control theme | Bitajo evidence |
+| Control theme | Sawa evidence |
 |---|---|
 | Access control | MFA for users; staff RBAC planned; API keys hashed (SHA-256) |
 | Encryption in transit | TLS on deployed edges; HSTS at CDN/load balancer |
@@ -15,7 +15,7 @@ Internal readiness checklist (not an attestation). Maps common TSC themes to Bit
 
 ## Availability
 
-| Control theme | Bitajo evidence |
+| Control theme | Sawa evidence |
 |---|---|
 | Backup / restore | See `docs/dr-backup.md`; PITR + quarterly drill |
 | Incident response | SEV1–3 sketched in DR notes; feature-flag kill switches |
@@ -23,7 +23,7 @@ Internal readiness checklist (not an attestation). Maps common TSC themes to Bit
 
 ## Processing integrity
 
-| Control theme | Bitajo evidence |
+| Control theme | Sawa evidence |
 |---|---|
 | Ledger integrity | Double-entry `LedgerService`; unit tests for balanced journals |
 | Idempotency | Unique keys on payouts, gift cards, bills, top-ups, checkout |
@@ -31,7 +31,7 @@ Internal readiness checklist (not an attestation). Maps common TSC themes to Bit
 
 ## Confidentiality / privacy
 
-| Control theme | Bitajo evidence |
+| Control theme | Sawa evidence |
 |---|---|
 | Data minimization | Card PAN tokenized; PIN never logged |
 | Geo allowlist | Launch NG+GH; expansion corridors flag-off |

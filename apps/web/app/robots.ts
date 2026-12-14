@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
+import { PRODUCTION_SITE_URL, resolvePublicSiteUrl } from "@/lib/site-url";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bitajo.app";
+const SITE =
+  resolvePublicSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) || PRODUCTION_SITE_URL;
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -40,7 +40,7 @@ export class OpsService {
       this.corridors.list(),
     ]);
     return {
-      brand: "Bitajo",
+      brand: "Sawa",
       counts: {
         users,
         creditedDeposits: deposits,

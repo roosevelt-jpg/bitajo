@@ -1,4 +1,4 @@
-/* BITAJO prototype runtime: icons, routing, tabs, modals, toasts, calculators, charts.
+/* Sawa prototype runtime: icons, routing, tabs, modals, toasts, calculators, charts.
    Plain JS, no build step. Each HTML file holds <section class="screen" id="..."> blocks;
    the hash picks the visible one. Port each screen to a route/component in your app. */
 {
@@ -71,7 +71,7 @@ const P = {
 const sprite = document.createElementNS('http://www.w3.org/2000/svg','svg');
 sprite.setAttribute('style','display:none');
 sprite.innerHTML = Object.entries(P).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')
- + `<symbol id="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2433ff"/><path d="M12 9h9.5a6 6 0 0 1 3.7 10.7A6.6 6.6 0 0 1 22 31H12z" fill="#fff"/><circle cx="19.5" cy="15.3" r="2.6" fill="#2433ff"/><path d="M17 21h4.2a2.5 2.5 0 0 1 0 5H17z" fill="#d6ff3c"/></symbol>`;
+ + `<symbol id="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2433ff"/><rect x="13" y="13" width="17" height="5.6" rx="2.8" fill="#fff"/><rect x="10" y="21.4" width="17" height="5.6" rx="2.8" fill="#d6ff3c"/></symbol>`;
 document.body.prepend(sprite);
 
 /* data-i="name" -> inline icon */
@@ -79,7 +79,7 @@ document.querySelectorAll('[data-i]').forEach(el=>{
   el.insertAdjacentHTML('afterbegin',`<svg class="i ${el.dataset.isz||''}" aria-hidden="true"><use href="#i-${el.dataset.i}"/></svg>`);
 });
 document.querySelectorAll('[data-logo]').forEach(el=>{
-  el.innerHTML = `<svg class="mark" aria-hidden="true"><use href="#logo"/></svg><span>bitajo</span>`;
+  el.innerHTML = `<svg class="mark" aria-hidden="true"><use href="#logo"/></svg><span>sawa</span>`;
 });
 
 /* ---------- hash router ---------- */

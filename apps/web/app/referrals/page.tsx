@@ -104,7 +104,7 @@ export default function ReferralsPage() {
               <input
                 value={applyCode}
                 onChange={(e) => setApplyCode(e.target.value)}
-                placeholder="BITAJO-XXXXXX"
+                placeholder="Sawa-XXXXXX"
               />
             </label>
             <button type="button" className="btn btn-primary" onClick={() => void apply()}>

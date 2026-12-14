@@ -51,7 +51,7 @@ export class CardsService {
       userId: input.userId,
       countryCode: country,
       currency: "USD",
-      displayName: input.displayName ?? "Bitajo USD",
+      displayName: input.displayName ?? "Sawa USD",
       dailyLimitMinor: DEFAULT_DAILY_LIMIT,
       monthlyLimitMinor: DEFAULT_MONTHLY_LIMIT,
     });
@@ -307,7 +307,7 @@ export class CardsService {
     }
     if (!result.pinSet) {
       throw new BadRequestException(
-        "Issuer did not confirm PIN enrollment. Lithic virtual cards may not support PIN; use the Bitajo transaction PIN.",
+        "Issuer did not confirm PIN enrollment. Lithic virtual cards may not support PIN; use the Sawa transaction PIN.",
       );
     }
     const updated = await this.prisma.virtualCard.update({

@@ -20,7 +20,7 @@ export async function enableBiometricUnlock(): Promise<boolean> {
   const { hardware, enrolled } = await biometricsAvailable();
   if (!hardware || !enrolled) return false;
   const result = await LocalAuthentication.authenticateAsync({
-    promptMessage: "Enable Bitajo biometric unlock",
+    promptMessage: "Enable Sawa biometric unlock",
     cancelLabel: "Cancel",
     disableDeviceFallback: false,
   });
@@ -38,7 +38,7 @@ export async function unlockWithBiometrics(): Promise<{
   if (!hardware || !enrolled) return null;
 
   const result = await LocalAuthentication.authenticateAsync({
-    promptMessage: "Unlock Bitajo",
+    promptMessage: "Unlock Sawa",
     cancelLabel: "Use password",
     disableDeviceFallback: false,
   });

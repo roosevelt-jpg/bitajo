@@ -21,9 +21,9 @@ export type OpsRatesConfig = {
     active: boolean;
   }>;
   /**
-   * Bitajo profit on gift-card trades (applied after partner quote).
+   * Sawa profit on gift-card trades (applied after partner quote).
    * Fail-closed defaults: non-zero sell + buy margins so missing config
-   * never pays users partner face without Bitajo take.
+   * never pays users partner face without Sawa take.
    */
   giftCardMargins: {
     /** % taken from sell settlement (user receives less). */
@@ -44,7 +44,7 @@ export type OpsRatesConfig = {
   updatedAt: string;
 };
 
-/** Fail-closed gift-card margin defaults (protect Bitajo take). */
+/** Fail-closed gift-card margin defaults (protect Sawa take). */
 export const DEFAULT_GIFT_CARD_MARGINS: OpsRatesConfig["giftCardMargins"] = {
   sellMarkupPct: 3,
   sellFixedFeeMinor: 0,
@@ -73,7 +73,7 @@ export function normalizeGiftCardMargins(
   };
 }
 
-/** Apply Bitajo sell profit to a partner settlement amount (minor units). */
+/** Apply Sawa sell profit to a partner settlement amount (minor units). */
 export function applyGiftCardSellMargin(
   settlementMinor: bigint,
   margins?: Partial<OpsRatesConfig["giftCardMargins"]> | null,
@@ -90,7 +90,7 @@ export function applyGiftCardSellMargin(
   return out < 0n ? 0n : out;
 }
 
-/** Inflate buy cost by Bitajo buy margin (minor units). */
+/** Inflate buy cost by Sawa buy margin (minor units). */
 export function applyGiftCardBuyMargin(
   costMinor: bigint,
   margins?: Partial<OpsRatesConfig["giftCardMargins"]> | null,

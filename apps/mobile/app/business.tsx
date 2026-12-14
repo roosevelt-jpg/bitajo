@@ -35,7 +35,7 @@ export default function BusinessScreen() {
   const [companyName, setCompanyName] = useState("");
   const [regNo, setRegNo] = useState("");
   const [keyName, setKeyName] = useState(t("mobile.business.defaultKeyName"));
-  const [webhookUrl, setWebhookUrl] = useState("https://example.com/hooks/bitajo");
+  const [webhookUrl, setWebhookUrl] = useState("https://example.com/hooks/sawa");
   const [portal, setPortal] = useState<string | null>(null);
   const [secretNote, setSecretNote] = useState<string | null>(null);
   const [country, setCountry] = useState<LaunchCountry>("GH");

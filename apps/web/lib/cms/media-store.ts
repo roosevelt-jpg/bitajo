@@ -88,7 +88,7 @@ const SEED_DEFS: Array<{
   {
     key: "home.hero.phone",
     folder: "marketing",
-    alt: "BITAJO app — wallets with USD, USDT, cedis and naira",
+    alt: "Sawa app — wallets with USD, USDT, cedis and naira",
     tags: ["hero", "marketing", "wallet"],
     usage: ["Home › Hero › Wallet"],
     color: "#2433ff",
@@ -106,7 +106,7 @@ const SEED_DEFS: Array<{
   {
     key: "home.hero.card",
     folder: "marketing",
-    alt: "BITAJO virtual USD Visa card",
+    alt: "Sawa virtual USD Visa card",
     tags: ["hero", "marketing", "card"],
     usage: ["Home › Hero › Card"],
     color: "#2433ff",
@@ -133,7 +133,7 @@ const SEED_DEFS: Array<{
   {
     key: "card.hero.visual",
     folder: "cards",
-    alt: "BITAJO virtual Visa card in cobalt",
+    alt: "Sawa virtual Visa card in cobalt",
     tags: ["card", "hero"],
     usage: ["Card › Hero", "Home › Card spotlight"],
     color: "#2433ff",
@@ -296,11 +296,11 @@ const SEED_DEFS: Array<{
   {
     key: "logo.mark",
     folder: "brand",
-    alt: "BITAJO mark",
+    alt: "Sawa mark",
     tags: ["brand", "mobile"],
     usage: ["Mobile › Brand", "Web › Logo"],
     color: "#2433ff",
-    label: "BITAJO",
+    label: "Sawa",
   },
 ];
 

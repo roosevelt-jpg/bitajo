@@ -56,9 +56,9 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     // Dual-path: wallet JWT (legacy sessions), then Firebase ID token, then Supabase.
-    const bitajo = await this.tryBitajoJwt(token);
-    if (bitajo) {
-      req.user = bitajo;
+    const sawa = await this.trySawaJwt(token);
+    if (sawa) {
+      req.user = sawa;
     } else {
       const firebase = await this.tryFirebaseIdToken(token);
       if (firebase) {
@@ -78,7 +78,7 @@ export class JwtAuthGuard implements CanActivate {
     return true;
   }
 
-  private async tryBitajoJwt(token: string): Promise<AuthUser | null> {
+  private async trySawaJwt(token: string): Promise<AuthUser | null> {
     try {
       const payload = await this.jwt.verifyAsync<{
         sub?: string;
@@ -114,7 +114,7 @@ export class JwtAuthGuard implements CanActivate {
     if (!supabaseJwtConfigured()) return null;
     try {
       const claims = await this.supabaseAuth.verifyAccessToken(token);
-      const userId = await this.supabaseAuth.resolveBitajoUserId(claims);
+      const userId = await this.supabaseAuth.resolveSawaUserId(claims);
       if (!userId) {
         throw new UnauthorizedException(
           "Supabase user not linked — POST /auth/supabase/ensure first",

@@ -63,7 +63,7 @@ export function SecurityNotifyEditor({
     try {
       const res = await cmsFetch("/api/cms/notify", {
         method: "PUT",
-        body: JSON.stringify({ preview: { kind, to: "preview@bitajo.com" } }),
+        body: JSON.stringify({ preview: { kind, to: "preview@sawamoney.com" } }),
       });
       const data = (await res.json()) as {
         preview?: NotifyOutboxItem;

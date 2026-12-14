@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, {
-  Circle,
   Defs,
   LinearGradient,
   Path,
@@ -15,12 +14,8 @@ function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">
       <Rect width="40" height="40" rx="11" fill="#2433ff" />
-      <Path
-        d="M12 9h9.5a6 6 0 0 1 3.7 10.7A6.6 6.6 0 0 1 22 31H12z"
-        fill="#fff"
-      />
-      <Circle cx="19.5" cy="15.3" r="2.6" fill="#2433ff" />
-      <Path d="M17 21h4.2a2.5 2.5 0 0 1 0 5H17z" fill="#d6ff3c" />
+      <Rect x="13" y="13" width="17" height="5.6" rx="2.8" fill="#fff" />
+      <Rect x="10" y="21.4" width="17" height="5.6" rx="2.8" fill="#d6ff3c" />
     </Svg>
   );
 }

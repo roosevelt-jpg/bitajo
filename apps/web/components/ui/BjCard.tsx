@@ -93,11 +93,12 @@ export function BjCard({
       <div className="flip">
         <div className="face front">
           <svg className="wm" viewBox="0 0 40 40" aria-hidden>
-            <path d="M12 9h9.5a6 6 0 0 1 3.7 10.7A6.6 6.6 0 0 1 22 31H12z" fill="currentColor" />
+            <rect x="13" y="13" width="17" height="5.6" rx="2.8" fill="currentColor" />
+            <rect x="10" y="21.4" width="17" height="5.6" rx="2.8" fill="currentColor" opacity=".7" />
           </svg>
           <div className="top">
             <span className="brandmk">
-              <LogoMark size={22} /> bitajo
+              <LogoMark size={22} /> sawa
             </span>
             <span className="lbl">{label}</span>
           </div>
@@ -119,7 +120,7 @@ export function BjCard({
         <div className="face back">
           <div className="row2">
             <span className="brandmk">
-              <LogoMark size={18} /> bitajo
+              <LogoMark size={18} /> sawa
             </span>
             <span className="tmr">Card details</span>
           </div>

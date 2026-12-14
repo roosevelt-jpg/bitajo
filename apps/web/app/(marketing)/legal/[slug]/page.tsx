@@ -18,7 +18,7 @@ export async function generateMetadata({
   if (!doc) return {};
   return {
     title: doc.title,
-    description: `${doc.title} — BITAJO (placeholder for counsel)`,
+    description: `${doc.title} — Sawa (placeholder for counsel)`,
   };
 }
 

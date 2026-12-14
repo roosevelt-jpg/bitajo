@@ -26,7 +26,7 @@ export class MockExpansionCorridorAdapter implements ExpansionCorridorAdapter {
     return {
       provider: this.provider,
       accountNumber: `${this.countryCode}${suffix}`.slice(0, 12),
-      bankName: `Bitajo Mock Bank ${this.countryCode}`,
+      bankName: `Sawa Mock Bank ${this.countryCode}`,
       accountName: input.accountName,
       providerRef: `${this.countryCode.toLowerCase()}-va-${input.userId}`,
       currency: this.assetCode,

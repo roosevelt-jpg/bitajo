@@ -7,7 +7,7 @@ import { Header, Muted, Screen, Title } from "@/lib/ui";
 import { PinPad } from "@/lib/pin";
 import { colors, fonts } from "@/lib/theme";
 
-const PIN_KEY = "bitajo.tx_pin_set";
+const PIN_KEY = "sawa.tx_pin_set";
 
 export default function CreatePinScreen() {
   const [first, setFirst] = useState<string | null>(null);

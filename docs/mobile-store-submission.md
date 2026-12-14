@@ -1,10 +1,10 @@
-# Bitajo mobile — App Store & Play Store submission checklist
+# Sawa mobile — App Store & Play Store submission checklist
 
 App code + EAS config live under `/workspace/apps/mobile`. This checklist is what remains **outside the repo** (credentials / console setup).
 
 ## Before first build
 
-1. Create an [Expo](https://expo.dev) account / org `bitajo`.
+1. Create an [Expo](https://expo.dev) account / org `sawa`.
 2. `cd apps/mobile && npx expo install && eas login && eas init`
 3. Replace placeholders:
    - `app.json` → `extra.eas.projectId`, `updates.url`
@@ -12,14 +12,14 @@ App code + EAS config live under `/workspace/apps/mobile`. This checklist is wha
    - `google-services.json` → real Firebase/FCM Android file
    - Play service account JSON at `apps/mobile/secrets/play-service-account.json` (gitignored)
 4. Confirm production API + CMS web origin in `eas.json` env:
-   - `EXPO_PUBLIC_API_URL=https://api.bitajo.app`
-   - `EXPO_PUBLIC_WEB_URL=https://bitajo.app` (feeds `GET /api/mobile/content` strings + remote media)
+   - `EXPO_PUBLIC_API_URL=https://api.sawamoney.com`
+   - `EXPO_PUBLIC_WEB_URL=https://sawamoney.com` (feeds `GET /api/mobile/content` strings + remote media)
 5. Public legal pages ship in the web app — confirm they resolve in production:
-   - Privacy: `https://bitajo.app/privacy`
-   - Terms: `https://bitajo.app/terms`
-   - Cookies: `https://bitajo.app/cookies`
-   - Acceptable use: `https://bitajo.app/acceptable-use`
-   - Hub: `https://bitajo.app/legal`  
+   - Privacy: `https://sawamoney.com/privacy`
+   - Terms: `https://sawamoney.com/terms`
+   - Cookies: `https://sawamoney.com/cookies`
+   - Acceptable use: `https://sawamoney.com/acceptable-use`
+   - Hub: `https://sawamoney.com/legal`  
    Index: [`privacy-policy.md`](./privacy-policy.md).
 
 ## Build
@@ -35,7 +35,7 @@ Android produces an **AAB**; iOS an **IPA** via EAS.
 ## Play Store
 
 - [ ] Create app `app.bitajo.mobile`
-- [ ] Store listing: title **Bitajo**, short + full description (NG+GH wallet)
+- [ ] Store listing: title **Sawa**, short + full description (NG+GH wallet)
 - [ ] Screenshots (phone): Home, Deposit, Cards, KYC, Security
 - [ ] Feature graphic + icon (use `assets/icon.png`)
 - [ ] Content rating questionnaire

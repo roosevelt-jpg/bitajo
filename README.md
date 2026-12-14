@@ -1,4 +1,4 @@
-# Bitajo
+# Sawa
 
 Secure crypto-fintech wallet for **Ghana** and **Nigeria** (GHS + NGN).
 
@@ -6,7 +6,7 @@ Secure crypto-fintech wallet for **Ghana** and **Nigeria** (GHS + NGN).
 
 ## Phase 1–5 + partner scaffolding
 
-Production-ready monorepo. **Partner HTTP is live by default** (`PARTNERS_MODE=live`). Missing keys or a down provider fail closed with an unavailable state — Bitajo never invents prices, catalogs, or partner results.
+Production-ready monorepo. **Partner HTTP is live by default** (`PARTNERS_MODE=live`). Missing keys or a down provider fail closed with an unavailable state — Sawa never invents prices, catalogs, or partner results.
 
 **Phase 1** — NG+GH foundation: KYC, VA deposits, payouts, crypto, convert, web  
 **Phase 2** — USD receive, gift cards, bills, virtual USD cards  
@@ -80,7 +80,7 @@ Default `PARTNERS_MODE=live`. Live adapters fail closed without required env key
 7. See `docs/dr-backup.md` and `docs/pen-test-checklist.md` before production.
 
 **Staging URL (compose / VM):** `http://<host>:3000` (web), `http://<host>:3001` (API).  
-**Planned public staging:** `https://staging.bitajo.app` / `https://api.staging.bitajo.app`.  
+**Planned public staging:** `https://staging.sawamoney.com` / `https://api.staging.sawamoney.com`.  
 **Fly.io:** blocked on agent host — use compose on a Linux VM; see staging runbook.
 
 ### Feature flags (Phase 5 additions)

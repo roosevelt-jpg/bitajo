@@ -66,7 +66,7 @@ export default function CheckoutPayPage() {
   return (
     <AppShell country={country}>
       <section className="rise stack">
-        <PageHeader title="Pay" subtitle="Bitajo checkout widget" country={country} />
+        <PageHeader title="Pay" subtitle="Sawa checkout widget" country={country} />
         {loading ? <LoadingBlock label="Loading checkout…" /> : null}
         {session && !loading ? (
           <div className="panel stack">

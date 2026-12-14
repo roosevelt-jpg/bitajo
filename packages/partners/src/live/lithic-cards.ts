@@ -246,7 +246,7 @@ export class LithicCardProgramAdapter implements CardProgramAdapter {
       }
     }
     throw new PartnerHttpError(
-      `Lithic PIN enroll is not available for this card program (last HTTP ${lastStatus || "n/a"}). Virtual-card PIN is issuer-limited; Bitajo transaction PIN is separate.`,
+      `Lithic PIN enroll is not available for this card program (last HTTP ${lastStatus || "n/a"}). Virtual-card PIN is issuer-limited; Sawa transaction PIN is separate.`,
       lastStatus || 501,
     );
   }
@@ -255,7 +255,7 @@ export class LithicCardProgramAdapter implements CardProgramAdapter {
     input: ThreeDsChallengeInput,
   ): Promise<ThreeDsChallengeResult> {
     // Sandbox: Lithic simulate endpoint. Production 3DS is network/ACS-driven —
-    // Bitajo does not host a fake ACS.
+    // Sawa does not host a fake ACS.
     const simulatePath = "/v1/three_ds_authentication/simulate";
     try {
       const body = await partnerFetchJson<{

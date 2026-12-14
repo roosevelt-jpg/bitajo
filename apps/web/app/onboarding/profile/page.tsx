@@ -24,7 +24,7 @@ export default function ProfileOnboardingPage() {
     e.preventDefault();
     try {
       localStorage.setItem(
-        "bitajo.profile",
+        "sawa.profile",
         JSON.stringify({ first, last, dob, tag, country }),
       );
     } catch {

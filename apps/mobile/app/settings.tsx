@@ -15,12 +15,12 @@ import {
 import { Muted, Panel, PrimaryButton, Screen, Switch, Title } from "@/lib/ui";
 import { colors } from "@/lib/theme";
 
-const PRIVACY_URL = "https://bitajo.app/privacy";
-const TERMS_URL = "https://bitajo.app/terms";
-const COOKIES_URL = "https://bitajo.app/cookies";
-const AUP_URL = "https://bitajo.app/acceptable-use";
-const LEGAL_URL = "https://bitajo.app/legal";
-const SUPPORT_EMAIL = "mailto:support@bitajo.app";
+const PRIVACY_URL = "https://sawamoney.com/privacy";
+const TERMS_URL = "https://sawamoney.com/terms";
+const COOKIES_URL = "https://sawamoney.com/cookies";
+const AUP_URL = "https://sawamoney.com/acceptable-use";
+const LEGAL_URL = "https://sawamoney.com/legal";
+const SUPPORT_EMAIL = "mailto:support@sawamoney.com";
 
 export default function SettingsScreen() {
   const apiUrl =

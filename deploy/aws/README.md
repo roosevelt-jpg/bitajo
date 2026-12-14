@@ -1,4 +1,4 @@
-# Bitajo AWS staging (hardening notes)
+# Sawa AWS staging (hardening notes)
 
 Target: **ECS Fargate** behind an **ALB** (HTTPS), Postgres on **RDS**, secrets in **Secrets Manager**, logs in **CloudWatch**, optional OTLP to ADOT/collector.
 

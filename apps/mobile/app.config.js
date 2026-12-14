@@ -1,11 +1,11 @@
 /** Dynamic Expo config — EAS projectId from env after `eas init`. */
 const appJson = {
   "expo": {
-    "name": "Bitajo",
-    "slug": "bitajo",
+    "name": "Sawa",
+    "slug": "sawa",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "bitajo",
+    "scheme": "sawa",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "splash": {
@@ -19,13 +19,13 @@ const appJson = {
       "bundleIdentifier": "app.bitajo.mobile",
       "buildNumber": "1",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Bitajo uses Face ID to unlock your wallet session.",
+        "NSFaceIDUsageDescription": "Sawa uses Face ID to unlock your wallet session.",
         "UIBackgroundModes": [
           "remote-notification"
         ],
         "CFBundleAllowMixedLocalizations": true,
-        "NSCameraUsageDescription": "Bitajo uses the camera to capture your ID and selfie for verification.",
-        "NSPhotoLibraryUsageDescription": "Bitajo needs photo access so you can upload identity documents."
+        "NSCameraUsageDescription": "Sawa uses the camera to capture your ID and selfie for verification.",
+        "NSPhotoLibraryUsageDescription": "Sawa needs photo access so you can upload identity documents."
       },
       "privacyManifests": {
         "NSPrivacyAccessedAPITypes": [
@@ -67,7 +67,7 @@ const appJson = {
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Allow Bitajo to use Face ID to unlock your wallet."
+          "faceIDPermission": "Allow Sawa to use Face ID to unlock your wallet."
         }
       ],
       [
@@ -81,7 +81,7 @@ const appJson = {
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Bitajo to use the camera for identity verification.",
+          "cameraPermission": "Allow Sawa to use the camera for identity verification.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -89,7 +89,7 @@ const appJson = {
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Bitajo to access photos for identity documents."
+          "photosPermission": "Allow Sawa to access photos for identity documents."
         }
       ],
       "expo-screen-capture"
@@ -101,14 +101,14 @@ const appJson = {
       "router": {
         "origin": false
       },
-      "privacyPolicyUrl": "https://bitajo.app/privacy",
-      "termsOfServiceUrl": "https://bitajo.app/terms",
-      "cookiePolicyUrl": "https://bitajo.app/cookies",
-      "acceptableUseUrl": "https://bitajo.app/acceptable-use",
-      "legalHubUrl": "https://bitajo.app/legal",
-      "supportEmail": "support@bitajo.app"
+      "privacyPolicyUrl": "https://sawamoney.com/privacy",
+      "termsOfServiceUrl": "https://sawamoney.com/terms",
+      "cookiePolicyUrl": "https://sawamoney.com/cookies",
+      "acceptableUseUrl": "https://sawamoney.com/acceptable-use",
+      "legalHubUrl": "https://sawamoney.com/legal",
+      "supportEmail": "support@sawamoney.com"
     },
-    "owner": "bitajo",
+    "owner": "sawa",
     "runtimeVersion": {
       "policy": "appVersion"
     },

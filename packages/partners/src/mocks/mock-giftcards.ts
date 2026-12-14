@@ -88,7 +88,7 @@ export class MockGiftCardProcessor extends GiftCardProcessorBase {
     const fraudDecision = mockGiftCardFraudDecision(riskScore);
     const settlementAsset = HOME_FIAT[input.countryCode];
     const rate = USD_TO_LOCAL[settlementAsset];
-    // Partner-style gross only — Bitajo sell margin is applied in GiftCardsService.
+    // Partner-style gross only — Sawa sell margin is applied in GiftCardsService.
     const grossLocal = Math.round((Number(input.faceValueMinor) / 100) * rate * 100);
     const settlementMinor = BigInt(Math.max(0, grossLocal));
 

@@ -34,7 +34,7 @@ export function CmsAdminChrome({
     <div className="cms-admin">
       <aside className="side">
         <Link href="/" className="logo" style={{ color: "#fff", padding: "6px 10px 18px" }}>
-          bitajo
+          sawa
         </Link>
         <p className="grp" style={{ fontSize: 12, color: "#6c7390", padding: "8px 12px" }}>
           Website content

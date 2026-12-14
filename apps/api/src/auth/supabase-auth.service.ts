@@ -46,10 +46,10 @@ export class SupabaseAuthService {
   }
 
   /**
-   * Resolve an existing Bitajo user from verified Supabase claims.
+   * Resolve an existing Sawa user from verified Supabase claims.
    * Does not create users — use ensureFromAccessToken for first login/signup.
    */
-  async resolveBitajoUserId(claims: SupabaseJwtClaims): Promise<string | null> {
+  async resolveSawaUserId(claims: SupabaseJwtClaims): Promise<string | null> {
     const bySupabase = await this.prisma.user.findUnique({
       where: { supabaseUserId: claims.sub },
       select: { id: true },
@@ -75,7 +75,7 @@ export class SupabaseAuthService {
   }
 
   /**
-   * Sync Supabase Auth identity → Bitajo User (create or link).
+   * Sync Supabase Auth identity → Sawa User (create or link).
    * New users require phone + countryCode (not present on the JWT).
    */
   async ensureFromAccessToken(input: {

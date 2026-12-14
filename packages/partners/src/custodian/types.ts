@@ -38,7 +38,7 @@ export interface VerifyCustodianWebhookInput {
 
 /**
  * Omnibus custodian adapter (Fireblocks/BitGo-class).
- * Bitajo does not home-roll private keys — custody stays with qualified partner.
+ * Sawa does not home-roll private keys — custody stays with qualified partner.
  */
 export interface CustodianAdapter {
   readonly provider: string;

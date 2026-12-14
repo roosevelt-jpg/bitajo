@@ -128,7 +128,7 @@ export class GiftCardsService {
         riskScore: result.riskScore,
         status,
         partnerSettlementMinor: result.settlementMinor.toString(),
-        bitajoSettlementMinor: settlementMinor.toString(),
+        sawaSettlementMinor: settlementMinor.toString(),
         sellMarkupPct: margins.sellMarkupPct,
         sellFixedFeeMinor: margins.sellFixedFeeMinor,
       },
@@ -261,7 +261,7 @@ export class GiftCardsService {
       if (!(unitPrice > 0)) {
         throw new BadRequestException("unitPrice required for catalog purchase");
       }
-      // unitPrice is major units (USD); ledger uses minor + Bitajo buy margin
+      // unitPrice is major units (USD); ledger uses minor + Sawa buy margin
       const faceCost = BigInt(Math.round(unitPrice * 100)) * BigInt(qty);
       faceValueMinor = faceCost;
       costMinor = applyGiftCardBuyMargin(

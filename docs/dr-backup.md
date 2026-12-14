@@ -1,4 +1,4 @@
-# Bitajo — Disaster recovery & backup
+# Sawa — Disaster recovery & backup
 
 > Ops notes for Phase 4 hardening. Not a substitute for a tested runbook sign-off.
 

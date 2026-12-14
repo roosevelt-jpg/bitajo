@@ -88,7 +88,7 @@ jobs:
         run: |
           docker build -f apps/web/Dockerfile \
             --build-arg "NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}" \
-            --build-arg "NEXT_PUBLIC_APP_NAME=Bitajo" \
+            --build-arg "NEXT_PUBLIC_APP_NAME=Sawa" \
             -t "$REGISTRY/$ECR_WEB_REPO:$IMAGE_TAG" -t "$REGISTRY/$ECR_WEB_REPO:staging" .
           docker push "$REGISTRY/$ECR_WEB_REPO:$IMAGE_TAG"
           docker push "$REGISTRY/$ECR_WEB_REPO:staging"

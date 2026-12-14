@@ -169,7 +169,7 @@ export const DEFAULT_MOBILE_STATE: MobileCmsState = {
   config: {
     minSupportedVersion: "1.0.0",
     latestVersion: "1.0.0",
-    forceUpdateMessage: "Please update BITAJO to continue.",
+    forceUpdateMessage: "Please update Sawa to continue.",
     maintenanceMode: false,
     maintenanceMessage: "We're doing a quick upgrade. Try again shortly.",
     featureFlags: {
@@ -183,7 +183,7 @@ export const DEFAULT_MOBILE_STATE: MobileCmsState = {
       paylinks: true,
     },
     supportHours: "Mon–Sun 8:00–22:00 WAT",
-    iosStoreUrl: "https://apps.apple.com/app/bitajo",
+    iosStoreUrl: "https://apps.apple.com/app/sawa",
     androidStoreUrl: "https://play.google.com/store/apps/details?id=app.bitajo.mobile",
   },
 };

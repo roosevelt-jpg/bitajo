@@ -1,12 +1,37 @@
 /**
  * Canonical public site origin for auth email redirects and absolute links.
- * Production host: bitajo.myflynai.com (also allow Vercel domains via env / dashboard).
+ * Production host: sawamoney.com (also allow Vercel domains via env / dashboard).
  */
 
-export const PRODUCTION_SITE_URL = "https://bitajo.myflynai.com";
+export const PRODUCTION_SITE_URL = "https://sawamoney.com";
+
+/** Previous public hosts. Production canonical URLs rewrite these to sawamoney.com. */
+const LEGACY_PUBLIC_HOSTS = new Set([
+  "bitajo.myflynai.com",
+  "www.bitajo.myflynai.com",
+  "bitajo.app",
+  "www.bitajo.app",
+  "bitajo.vercel.app",
+  "www.bitajo.vercel.app",
+]);
 
 function stripTrailingSlash(url: string): string {
   return url.replace(/\/+$/, "");
+}
+
+/** Rewrite a configured origin when it still names a previous public host. */
+export function resolvePublicSiteUrl(raw?: string | null): string {
+  const value = raw?.trim() ?? "";
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    if (LEGACY_PUBLIC_HOSTS.has(url.hostname.toLowerCase())) {
+      return PRODUCTION_SITE_URL;
+    }
+    return stripTrailingSlash(value);
+  } catch {
+    return stripTrailingSlash(value);
+  }
 }
 
 function isLocalhostOrigin(origin: string): boolean {
@@ -23,12 +48,12 @@ function isLocalhostOrigin(origin: string): boolean {
  * never bake localhost when the app was built/signed up from a local tab.
  */
 export function getSiteUrl(): string {
-  const fromEnv = (
+  const fromEnv = resolvePublicSiteUrl(
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    process.env.SITE_URL?.trim() ||
-    ""
+      process.env.SITE_URL?.trim() ||
+      "",
   );
-  if (fromEnv) return stripTrailingSlash(fromEnv);
+  if (fromEnv) return fromEnv;
 
   if (typeof window !== "undefined") {
     const origin = window.location.origin;

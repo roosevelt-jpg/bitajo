@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Bitajo API smoke — health, corridors default-off, ops flags.
+ * Sawa API smoke — health, corridors default-off, ops flags.
  * Usage: node scripts/smoke-api.mjs
  */
 const API = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? "http://localhost:3001";

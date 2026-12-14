@@ -7,7 +7,7 @@ export const HOME_PAGE: CmsPage = {
   template: "MARKETING",
   status: "PUBLISHED",
   seo: {
-    title: "BITAJO — Your dollar, crypto and cedis/naira in one app",
+    title: "Sawa — Your dollar, crypto and cedis/naira in one app",
     description:
       "Get paid in USD, hold stablecoins, convert at clear rates and cash out to Ghana or Nigeria in minutes.",
   },
@@ -34,7 +34,7 @@ export const HOME_PAGE: CmsPage = {
           {
             mockup: "wallet",
             src: "/cms-media/seed/home_hero_phone.svg",
-            alt: "BITAJO app — wallets with USD, USDT, cedis and naira",
+            alt: "Sawa app — wallets with USD, USDT, cedis and naira",
             caption: "Crypto + USD wallet",
           },
           {
@@ -46,7 +46,7 @@ export const HOME_PAGE: CmsPage = {
           {
             mockup: "card",
             src: "/cms-media/seed/home_hero_card.svg",
-            alt: "BITAJO virtual USD Visa card",
+            alt: "Sawa virtual USD Visa card",
             caption: "Virtual USD cards",
           },
           {
@@ -138,7 +138,7 @@ export const HOME_PAGE: CmsPage = {
           { iconKey: "bolt", title: "Bills and airtime", body: "Airtime, data, electricity, cable TV and betting top-ups in Ghana and Nigeria.", style: "plain" },
           { iconKey: "piggy", title: "Dollar savings", body: "Lock USDT in a vault, or auto-save a little every week.", style: "plain" },
           { iconKey: "link", title: "Pay links", body: "Share a link, get paid in crypto, Cedis or Naira. Ideal for freelancers and shops.", style: "plain" },
-          { iconKey: "users", title: "Send by @tag", body: "Free, instant transfers to any BITAJO user with just their tag.", style: "plain" },
+          { iconKey: "users", title: "Send by @tag", body: "Free, instant transfers to any Sawa user with just their tag.", style: "plain" },
         ],
       },
     },

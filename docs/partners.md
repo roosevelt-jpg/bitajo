@@ -1,6 +1,6 @@
 # Partner adapters
 
-Bitajo talks to banks, custodians, KYC vendors, and card programs through `@bitajo/partners`.  
+Sawa talks to banks, custodians, KYC vendors, and card programs through `@bitajo/partners`.  
 **Default is live.** Customer-facing rates, quotes, catalogs, KYC, bills, USD, gift cards, convert, and rails use live adapters only. Missing keys or a down provider fail closed (HTTP 503 / unavailable UI). Mock adapters stay in-tree for tests when `PARTNERS_MODE=mock` is set explicitly.
 
 ## Mode selection
@@ -75,8 +75,8 @@ Runtime never falls back to mock when a key is missing. Live constructors throw 
 - Class: `LithicCardProgramAdapter` (live default for `createCardProgramAdapter`)
 - Env (required for live): `LITHIC_API_KEY`
 - Optional: `LITHIC_BASE_URL` (default `https://sandbox.lithic.com`; production `https://api.lithic.com`)
-- **PIN:** tries Lithic card `pin` update (`PATCH /v1/cards/{token}` then `POST …/pin`). If the program has no PIN enroll API, the call **fails closed** — Bitajo does not fake a successful issuer PIN. App transaction PIN is separate.
-- **3DS:** sandbox uses Lithic `POST /v1/three_ds_authentication/simulate` and decision PATCH. Production 3DS is network/ACS-driven; Bitajo does **not** host a fake ACS URL. Challenge responses omit `acsUrl` unless Lithic returns one.
+- **PIN:** tries Lithic card `pin` update (`PATCH /v1/cards/{token}` then `POST …/pin`). If the program has no PIN enroll API, the call **fails closed** — Sawa does not fake a successful issuer PIN. App transaction PIN is separate.
+- **3DS:** sandbox uses Lithic `POST /v1/three_ds_authentication/simulate` and decision PATCH. Production 3DS is network/ACS-driven; Sawa does **not** host a fake ACS URL. Challenge responses omit `acsUrl` unless Lithic returns one.
 
 ### USD receive — Increase (named) or HTTP sponsor bank
 

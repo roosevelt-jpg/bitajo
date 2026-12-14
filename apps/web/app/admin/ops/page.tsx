@@ -31,7 +31,7 @@ export default function AdminOpsHub() {
   return (
     <AdminChrome
       title="Admin operations"
-      subtitle="Staff tools from the BITAJO admin prototype — wired to live ops APIs where available."
+      subtitle="Staff tools from the Sawa admin prototype — wired to live ops APIs where available."
       active="/admin/ops"
     >
       <div className="grid3">

@@ -1,4 +1,4 @@
-# Bitajo — Penetration test checklist
+# Sawa — Penetration test checklist
 
 Pre-engagement and remediation checklist for external pen-test (Phase 4).
 
