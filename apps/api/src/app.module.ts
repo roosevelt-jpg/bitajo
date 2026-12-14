@@ -31,6 +31,7 @@ import { SupportModule } from "./support/support.module";
 import { TransfersModule } from "./transfers/transfers.module";
 import { MarketsModule } from "./markets/markets.module";
 import { AccountModule } from "./account/account.module";
+import { AssistantModule } from "./assistant/assistant.module";
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { AccountModule } from "./account/account.module";
     TransfersModule,
     MarketsModule,
     AccountModule,
+    AssistantModule,
     HealthModule,
   ],
   providers: [

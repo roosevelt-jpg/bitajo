@@ -56,6 +56,7 @@ export default function HomeTab() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [hidden, setHidden] = useState(areBalancesHidden());
+  const [flipped, setFlipped] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [recent, setRecent] = useState<Recent[]>([]);
   const actions = useQuickActions("home");
@@ -163,9 +164,9 @@ export default function HomeTab() {
           </View>
         </View>
 
-        <View style={styles.balanceCard}>
+        <Pressable style={styles.balanceCard} onPress={() => setFlipped((value) => !value)}>
           <View style={styles.balanceHead}>
-            <Text style={styles.balanceLabel}>{t("mobile.home.total")}</Text>
+            <Text style={styles.balanceLabel}>{flipped ? "Each currency" : t("mobile.home.total")}</Text>
             <Pressable
               onPress={() => {
                 const next = !hidden;
@@ -175,14 +176,26 @@ export default function HomeTab() {
               hitSlop={8}
               accessibilityLabel={hidden ? "Show balances" : "Hide balances"}
             >
-              <Icon name="eye" size={18} color={colors.muted} />
+              <Icon name="eye" size={18} color="#fff" />
             </Pressable>
           </View>
-          <Text style={styles.balance}>{amountLabel}</Text>
-          <Text style={styles.balanceMeta}>
-            {country} · {homeFiat}
-            {crossHold ? ` · hold ${foreignFiat}` : ""}
-          </Text>
+          {flipped ? (
+            <View style={{ gap: 4 }}>
+              {balances.map((row) => (
+                <Text key={row.assetCode} style={styles.balanceMeta}>
+                  {row.assetCode} · {hidden ? "••••" : row.available.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </Text>
+              ))}
+            </View>
+          ) : (
+            <>
+              <Text style={styles.balance}>{amountLabel}</Text>
+              <Text style={styles.balanceMeta}>
+                {country} · {homeFiat}
+                {crossHold ? ` · hold ${foreignFiat}` : ""} · tap to flip
+              </Text>
+            </>
+          )}
           <View style={styles.ctaRow}>
             <Pressable style={styles.ctaPrimary} onPress={() => router.push("/add-money")}>
               <Icon name="plus" size={16} color={colors.onBrand} />
@@ -193,7 +206,7 @@ export default function HomeTab() {
               <Text style={styles.ctaGhostText}>{t("mobile.home.cashout")}</Text>
             </Pressable>
           </View>
-        </View>
+        </Pressable>
 
         <View style={styles.tiles}>
           {actions.map((a) => (
@@ -256,21 +269,22 @@ const styles = StyleSheet.create({
   greetName: { color: colors.ink, fontWeight: "700", fontFamily: fonts.displaySemi },
   topActions: { flexDirection: "row", gap: 8 },
   balanceCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    backgroundColor: "#1a24d6",
+    borderRadius: 18,
     padding: spacing.md,
     gap: 8,
+    minHeight: 168,
   },
   balanceHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  balanceLabel: { color: colors.muted, fontFamily: fonts.text },
+  balanceLabel: { color: "rgba(255,255,255,.78)", fontFamily: fonts.text },
   balance: {
-    color: colors.ink,
+    color: "#fff",
     fontSize: 28,
     fontWeight: "800",
     fontFamily: fonts.displayExtra,
     letterSpacing: -1,
   },
-  balanceMeta: { color: colors.muted, fontFamily: fonts.text },
+  balanceMeta: { color: "rgba(255,255,255,.82)", fontFamily: fonts.text },
   ctaRow: { flexDirection: "row", gap: 10, marginTop: 8 },
   ctaPrimary: {
     flex: 1,
@@ -288,13 +302,13 @@ const styles = StyleSheet.create({
     minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: "rgba(255,255,255,.45)",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  ctaGhostText: { color: colors.ink, fontWeight: "600", fontFamily: fonts.textSemi },
+  ctaGhostText: { color: "#fff", fontWeight: "600", fontFamily: fonts.textSemi },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   sectionHead: {
     flexDirection: "row",

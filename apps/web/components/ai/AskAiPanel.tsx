@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { api, loadUserId } from "@/lib/api";
 
 type AskResult = {
   mode: string;
@@ -41,10 +42,21 @@ export function AskAiPanel({ compact = false }: { compact?: boolean }) {
     setBusy(true);
     setError(null);
     try {
+      const userId = loadUserId();
+      const history = userId ? await api.history(userId) : { items: [] };
       const res = await fetch("/api/ai/statement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userLabel: "Sawa customer" }),
+        body: JSON.stringify({
+          userLabel: "Sawa customer",
+          rows: history.items.map((item) => ({
+            at: item.createdAt,
+            type: item.type,
+            asset: item.assetCode,
+            amount: item.amountMinor,
+            memo: item.status,
+          })),
+        }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -73,8 +85,7 @@ export function AskAiPanel({ compact = false }: { compact?: boolean }) {
         <div>
           <h3 style={{ margin: 0 }}>Ask Sawa AI</h3>
           <p className="muted small" style={{ margin: "6px 0 0" }}>
-            Help answers, rates, gift cards, statements, and risk checks — mock by default until a
-            live key is configured.
+            Answers from the Sawa FAQ, rates, gift cards, and your account activity.
           </p>
         </div>
         <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => void downloadStatement()}>

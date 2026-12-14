@@ -798,6 +798,23 @@ export const mobileApi = {
       { method: "POST" },
     ),
 
+  assistantAsk: (userId: string, question: string) =>
+    request<{
+      answer: string;
+      citations: string[];
+      actions: Array<{ label: string; href: string }>;
+      escalateSuggested: boolean;
+    }>("/assistant/ask", {
+      method: "POST",
+      body: JSON.stringify({ userId, question }),
+    }),
+
+  assistantEscalate: (userId: string, question: string, transcript: string) =>
+    request<{ ticket: { id: string; status: string } }>("/assistant/escalate", {
+      method: "POST",
+      body: JSON.stringify({ userId, question, transcript }),
+    }),
+
   opsMe: () =>
     request<{ role: string | null; via: string | null; userId: string | null }>("/ops/me"),
 

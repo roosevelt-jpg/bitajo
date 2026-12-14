@@ -8,6 +8,7 @@ import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
 import { EmptyState, LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
+import { WalletBalanceCard } from "@/components/WalletBalanceCard";
 import { t } from "@/lib/cms/ui-strings";
 
 type Balance = {
@@ -124,37 +125,16 @@ export default function HomePage() {
         {!loading ? (
           <div className="panel2">
             <div className="stackv" style={{ gap: 12 }}>
-              <div className="balance">
-                <div className="row between">
-                  <span style={{ opacity: 0.85 }}>{t("app.home.total")}</span>
-                  <button
-                    type="button"
-                    className="iconbtn"
-                    style={{
-                      background: "rgb(255 255 255/.14)",
-                      border: 0,
-                      color: "#fff",
-                      width: 36,
-                      height: 36,
-                    }}
-                    aria-label={hideBal ? "Show balance" : "Hide balance"}
-                    onClick={() => setHideBal((v) => !v)}
-                  >
-                    <Icon name="eye" />
-                  </button>
-                </div>
-                <div className="amt" style={{ marginTop: 8 }} aria-live="polite">
-                  {fmt(primary.available)}{" "}
-                  <span style={{ fontSize: "0.42em", fontWeight: 700 }}>{primary.assetCode}</span>
-                </div>
-                {secondary ? (
-                  <div className="row" style={{ marginTop: 6, gap: 10 }}>
-                    <span style={{ opacity: 0.85 }}>
-                      Also {fmt(secondary.available, 2)} {secondary.assetCode}
-                    </span>
-                  </div>
-                ) : null}
-                <div className="row" style={{ marginTop: 12, gap: 8 }}>
+              <div className="stackv" style={{ gap: 8 }}>
+                <WalletBalanceCard
+                  wallets={[primary, ...balances.filter((row) => row.assetCode !== primary.assetCode)]}
+                  hidden={hideBal}
+                  format={fmt}
+                />
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setHideBal((v) => !v)}>
+                  {hideBal ? "Show balances" : "Hide balances"}
+                </button>
+                <div className="row" style={{ gap: 8 }}>
                   <Link href="/deposit" className="btn btn-lime">
                     <Icon name="plus" /> {t("app.home.add")}
                   </Link>

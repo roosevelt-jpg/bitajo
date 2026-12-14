@@ -479,6 +479,12 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 
 /* realistic virtual card faces from the Dec 14 zip */
 .bjcard{container-type:inline-size;width:100%;max-width:400px;aspect-ratio:1.586;perspective:1400px;position:relative;flex:none}
+.walletcard{max-width:420px}
+.walletcard .walletrows{position:relative;z-index:1;display:grid;gap:1.4cqw;margin-top:1cqw}
+.walletcard .walletrows div{display:flex;justify-content:space-between;gap:3cqw;font:600 3.6cqw/1.2 var(--text)}
+.walletcard .walletrows b{font-variant-numeric:tabular-nums}
+.assistfab{position:fixed;right:16px;bottom:78px;z-index:45}
+.assistpanel{position:fixed;right:16px;bottom:124px;width:min(360px,calc(100vw - 24px));z-index:46}
 .bjcard .flip{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
 .bjcard.flipped .flip{transform:rotateY(180deg)}
 .bjcard .face{position:absolute;inset:0;border-radius:5.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#fff;padding:6cqw 6.5cqw;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 1px rgb(0 0 0/.12),0 6px 12px -2px rgb(10 14 40/.25),0 22px 40px -12px rgb(10 14 40/.45),inset 0 0 0 1px rgb(255 255 255/.14),inset 0 1px 0 rgb(255 255 255/.28)}

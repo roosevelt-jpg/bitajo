@@ -20,10 +20,10 @@ export async function POST(req: Request) {
 
   const from = body.from ?? new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   const to = body.to ?? new Date().toISOString().slice(0, 10);
-  const rows =
-    Array.isArray(body.rows) && body.rows.length
-      ? body.rows.slice(0, 500)
-      : sampleRows(from, to);
+  const rows = Array.isArray(body.rows) ? body.rows.slice(0, 500) : [];
+  if (!rows.length) {
+    return NextResponse.json({ error: "No account activity to put on a statement" }, { status: 400 });
+  }
 
   const html = buildStatementHtml({
     userLabel: body.userLabel?.trim() || "Sawa customer",
@@ -41,28 +41,3 @@ export async function POST(req: Request) {
   });
 }
 
-function sampleRows(from: string, to: string): StatementRow[] {
-  return [
-    {
-      at: `${from}T10:00:00Z`,
-      type: "deposit",
-      asset: "USDT",
-      amount: "+250.00",
-      memo: "Sample deposit",
-    },
-    {
-      at: `${from}T14:22:00Z`,
-      type: "convert",
-      asset: "GHS",
-      amount: "+3,720.00",
-      memo: "USDT → GHS",
-    },
-    {
-      at: `${to}T09:15:00Z`,
-      type: "card_topup",
-      asset: "USD",
-      amount: "-25.00",
-      memo: "Virtual card fund",
-    },
-  ];
-}

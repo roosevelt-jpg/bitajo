@@ -272,9 +272,29 @@ export const api = {
     }>("/markets/rates"),
 
   profile: (userId: string) =>
-    request<{ userId: string; email: string; avatarData: string | null }>(
-      `/account/profile/${userId}`,
-    ),
+    request<{
+      userId: string;
+      email: string;
+      avatarData: string | null;
+      staffRole: string | null;
+    }>(`/account/profile/${userId}`),
+
+  assistantAsk: (input: { userId: string; question: string }) =>
+    request<{
+      answer: string;
+      citations: string[];
+      actions: Array<{ label: string; href: string }>;
+      escalateSuggested: boolean;
+    }>("/assistant/ask", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  assistantEscalate: (input: { userId: string; question: string; transcript: string }) =>
+    request<{ ticket: { id: string; status: string } }>("/assistant/escalate", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
 
   saveAvatar: (userId: string, avatarData: string) =>
     request<{ avatarData: string | null }>(`/account/profile/${userId}/avatar`, {

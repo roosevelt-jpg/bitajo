@@ -16,10 +16,15 @@ export class AccountService {
   async profile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, avatarData: true },
+      select: { id: true, email: true, avatarData: true, staffRole: true },
     });
     if (!user) throw new NotFoundException("Account not found");
-    return { userId: user.id, email: user.email, avatarData: user.avatarData };
+    return {
+      userId: user.id,
+      email: user.email,
+      avatarData: user.avatarData,
+      staffRole: user.staffRole,
+    };
   }
 
   async saveAvatar(userId: string, avatarData: string) {

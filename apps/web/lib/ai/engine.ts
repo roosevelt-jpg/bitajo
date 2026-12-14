@@ -2,6 +2,7 @@ import { readAiConfig } from "@/lib/cms/ai-store";
 import { readCollections } from "@/lib/cms/collections-store";
 import { readPricingConfig } from "@/lib/cms/pricing-store";
 import { applyBuySpread, applySellSpread } from "@/lib/cms/pricing-types";
+import { PRODUCT_FAQS } from "@/lib/ai/catalog";
 
 export type FraudSignal = {
   kind: "velocity" | "device" | "geo" | "amount" | string;
@@ -25,7 +26,15 @@ function tokenize(q: string) {
 
 function faqAnswer(question: string): { answer: string; citations: string[] } | null {
   const collections = readCollections();
-  const faqs = collections.faqs ?? [];
+  const faqs = [
+    ...(collections.faqs ?? []),
+    ...PRODUCT_FAQS.map(([questionText, answer], index) => ({
+      question: questionText,
+      answer,
+      visible: true,
+      id: `product-${index}`,
+    })),
+  ];
   const tokens = tokenize(question);
   if (!tokens.length || !faqs.length) return null;
 

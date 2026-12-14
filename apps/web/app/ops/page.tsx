@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
-import { api, formatMinor } from "@/lib/api";
+import { api, formatMinor, loadUserId } from "@/lib/api";
 import { readOpsStaffKey, writeOpsStaffKey } from "@/lib/cms/ops-key";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
@@ -18,6 +19,8 @@ type QueueItem = {
 };
 
 export default function OpsPage() {
+  const router = useRouter();
+  const [allowed, setAllowed] = useState(false);
   const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [counts, setCounts] = useState<{
     users: number;
@@ -72,8 +75,33 @@ export default function OpsPage() {
     if (typeof window !== "undefined") {
       setOpsKey(readOpsStaffKey());
     }
-    void refresh();
-  }, [refresh]);
+    const userId = loadUserId();
+    if (!userId) {
+      router.replace("/login");
+      return;
+    }
+    void (async () => {
+      try {
+        const profile = await api.profile(userId);
+        if (profile.staffRole) {
+          setAllowed(true);
+          void refresh();
+          return;
+        }
+        if (readOpsStaffKey()) {
+          const me = await api.opsMe();
+          if (me.role) {
+            setAllowed(true);
+            void refresh();
+            return;
+          }
+        }
+        router.replace("/home");
+      } catch {
+        router.replace("/home");
+      }
+    })();
+  }, [refresh, router]);
 
   async function toggle(flag: Flag) {
     setError(null);
@@ -144,6 +172,14 @@ export default function OpsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Travel Rule failed");
     }
+  }
+
+  if (!allowed) {
+    return (
+      <AppShell country={country} title="Ops">
+        <LoadingBlock label="Checking staff access…" />
+      </AppShell>
+    );
   }
 
   return (
