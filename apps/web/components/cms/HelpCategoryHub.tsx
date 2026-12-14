@@ -19,7 +19,7 @@ export function HelpCategoryHub({
   items: HelpItem[];
   background?: string;
 }) {
-  const [selected, setSelected] = useState<HelpItem | null>(null);
+  const [selected, setSelected] = useState<HelpItem | null>(items[0] ?? null);
   const [mode, setMode] = useState<"ticket" | "chat">("ticket");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

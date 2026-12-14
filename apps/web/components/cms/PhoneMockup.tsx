@@ -1,7 +1,5 @@
-import { VirtualCardFace } from "@/components/ui/VirtualCardFace";
 import { HeroProductPhone } from "./HeroProductScreens";
-
-const CARDHOLDER = "JULIAN HARTWELL";
+import { BjCard } from "@/components/ui/BjCard";
 
 export function PhoneMockup() {
   return <HeroProductPhone kind="wallet" />;
@@ -9,27 +7,32 @@ export function PhoneMockup() {
 
 export function VirtualCardsVisual() {
   return (
-    <div className="vcards-stage">
-      <VirtualCardFace
-        variant="premium"
-        network="visa"
-        pan="4111 •••• •••• 2041"
-        holder={CARDHOLDER}
-        expiry="08/28"
-        tier="Premium"
-        chipId="stageChipPremium"
-        style={{ transform: "rotate(-6deg)" }}
+    <div style={{ display: "grid", gap: 18, justifyItems: "center" }}>
+      <BjCard
+        theme="cobalt"
+        label="Virtual"
+        pan="5399 8812 4410 2041"
+        bal="$248.10"
+        name="AMA MENSAH"
+        style={{ maxWidth: 380 }}
       />
-      <VirtualCardFace
-        variant="metal"
-        network="mastercard"
-        pan="5399 •••• •••• 7720"
-        holder={CARDHOLDER}
-        expiry="11/29"
-        tier="Silver"
-        chipId="stageChipMetal"
-        className="vcards-offset"
-      />
+      <div className="ractions">
+        <span>
+          <span className="rb" style={{ background: "rgb(255 255 255/.6)" }}>
+            Details
+          </span>
+        </span>
+        <span>
+          <span className="rb" style={{ background: "rgb(255 255 255/.6)" }}>
+            Freeze
+          </span>
+        </span>
+        <span>
+          <span className="rb" style={{ background: "rgb(255 255 255/.6)" }}>
+            Top up
+          </span>
+        </span>
+      </div>
     </div>
   );
 }

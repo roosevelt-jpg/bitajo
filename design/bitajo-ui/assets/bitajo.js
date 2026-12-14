@@ -230,3 +230,119 @@ document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelector
 
 show();
 }
+
+/* ===== Realistic visuals: virtual cards, ID document, selfie. Exposed as window.BJ ===== */
+{
+let n = 0;
+const uid = p => p + (++n);
+const copyI = '<svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>';
+const chip = () => { const g = uid('cg'); return `<svg class="chip" viewBox="0 0 54 40" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeec0"/><stop offset=".45" stop-color="#d8b45c"/><stop offset=".7" stop-color="#b48a2e"/><stop offset="1" stop-color="#f1d98c"/></linearGradient></defs><rect x=".5" y=".5" width="53" height="39" rx="7" fill="url(#${g})" stroke="#7a5a14" stroke-opacity=".45"/><g fill="none" stroke="#6b4e10" stroke-opacity=".5" stroke-width="1.2"><path d="M0 13.5h16M0 26.5h16M38 13.5h16M38 26.5h16M16 0v40M38 0v40"/><rect x="16" y="9" width="22" height="22" rx="5"/></g></svg>`; };
+const nfc = '<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5a5 5 0 0 1 0 7M10.5 6a9 9 0 0 1 0 12M14 3.5a13 13 0 0 1 0 17"/></svg>';
+const net = t => t === 'mc' ? '<span class="mc" aria-label="Mastercard"><i></i><i></i></span>' : '<span class="visa" aria-label="Visa">VISA</span>';
+const wm = '<svg class="wm" viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9h9.5a6 6 0 0 1 3.7 10.7A6.6 6.6 0 0 1 22 31H12z" fill="currentColor"/></svg>';
+const brand = '<span class="brandmk"><svg aria-hidden="true"><use href="#logo"/></svg>bitajo</span>';
+
+function card(el){
+  if (el.dataset.done) return; el.dataset.done = 1;
+  const d = el.dataset, id = el.id || (el.id = uid('card'));
+  const pan = d.pan || ('5399 8812 4410 ' + (d.last4 || '2041'));
+  const last4 = pan.slice(-4);
+  el.setAttribute('role','img');
+  el.setAttribute('aria-label', `${d.label||'Virtual'} card ending ${last4}`);
+  el.innerHTML = `<div class="flip">
+    <div class="face front">${wm}
+      <div class="top">${brand}<span class="lbl">${d.label||'Virtual'}</span></div>
+      <div class="mid">${chip()}${nfc}</div>
+      <div class="bot"><div class="meta">${d.bal?`<span class="bal">${d.bal}</span>`:''}<small>${d.name||'Ada Okafor'}</small><b>•• ${last4}</b></div>${net(d.net)}</div>
+    </div>
+    <div class="face back">
+      <div class="row2">${brand}<span class="tmr">Hides in 30s</span></div>
+      <div class="row2"><div class="fld"><small>Card number</small><b>${pan}</b></div><button type="button" data-copy="${pan.replace(/ /g,'')}" aria-label="Copy card number">${copyI}</button></div>
+      <div class="row2"><div class="fld"><small>Expiry</small><b>${d.exp||'09/29'}</b></div><div class="fld"><small>CVV</small><b>${d.cvv||'418'}</b></div><button type="button" data-copy="${d.cvv||'418'}" aria-label="Copy CVV">${copyI}</button></div>
+      <div class="row2"><div class="fld"><small>Billing address</small><b style="font-size:3.4cqw;letter-spacing:0">14 Admiralty Way, Lekki, Lagos</b></div>${net(d.net)}</div>
+    </div>
+  </div>
+  <div class="frost"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.9 6l14.2 12M4.9 18L19.1 6M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg><div>Frozen</div></div></div>`;
+}
+
+const guilloche = () => { let p=''; for(let i=0;i<14;i++){ p+=`<path d="M0 ${60+i*34} C 140 ${20+i*34}, 280 ${100+i*34}, 430 ${60+i*34} S 720 ${20+i*34}, 860 ${60+i*34}" />`; } return `<g fill="none" stroke="#2e7d4f" stroke-opacity=".09" stroke-width="1.2">${p}</g>`; };
+function face(x,y,s,skin='#8d5a3b'){
+  const g1=uid('sk'), g2=uid('sh');
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <defs><radialGradient id="${g1}" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#b47a53"/><stop offset=".6" stop-color="${skin}"/><stop offset="1" stop-color="#5e3823"/></radialGradient>
+    <linearGradient id="${g2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3442ff"/><stop offset="1" stop-color="#151c9e"/></linearGradient></defs>
+    <path d="M-95 200 C -90 130, -40 112, 0 112 C 40 112, 90 130, 95 200 Z" fill="url(#${g2})"/>
+    <path d="M-22 70 h44 v52 c0 14 -44 14 -44 0z" fill="#6b4029"/>
+    <ellipse cx="0" cy="28" rx="52" ry="62" fill="url(#${g1})"/>
+    <ellipse cx="-52" cy="34" rx="9" ry="14" fill="${skin}"/><ellipse cx="52" cy="34" rx="9" ry="14" fill="${skin}"/>
+    <path d="M-60 6 C -70 -60, 70 -66, 60 6 C 58 -14, 40 -26, 0 -24 C -40 -26, -58 -14, -60 6Z" fill="#1d1410"/>
+    <circle cx="0" cy="-58" r="34" fill="#1d1410"/>
+    <path d="M-30 10 q12 -7 22 0 M8 10 q12 -7 22 0" stroke="#24160f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-19" cy="24" rx="6" ry="4.4" fill="#fff"/><ellipse cx="19" cy="24" rx="6" ry="4.4" fill="#fff"/>
+    <circle cx="-18" cy="24" r="3.4" fill="#2a1a12"/><circle cx="20" cy="24" r="3.4" fill="#2a1a12"/>
+    <path d="M-2 30 q-3 12 -8 18 q10 4 20 0 q-5 -6 -8 -18" fill="#6e4127" opacity=".28"/><ellipse cx="-6" cy="49" rx="3.4" ry="2.2" fill="#3d2416" opacity=".7"/><ellipse cx="6" cy="49" rx="3.4" ry="2.2" fill="#3d2416" opacity=".7"/><path d="M-27 19 q8 -5 16 0 M11 19 q8 -5 16 0" stroke="#2a1a12" stroke-width="2" fill="none" opacity=".6"/>
+    <path d="M-17 62 q17 10 34 0 q-17 4 -34 0z" fill="#8e3b3b"/>
+    <ellipse cx="-30" cy="44" rx="9" ry="5" fill="#c46a5a" opacity=".18"/><ellipse cx="30" cy="44" rx="9" ry="5" fill="#c46a5a" opacity=".18"/>
+  </g>`;
+}
+function iddoc(el){
+  if (el.dataset.done) return; el.dataset.done = 1;
+  const bg=uid('idb'), holo=uid('ho'), ph=uid('ph');
+  el.classList.add('iddoc');
+  el.innerHTML = `<svg viewBox="0 0 856 540" role="img" aria-label="Sample national ID card, marked specimen">
+    <defs><linearGradient id="${bg}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7ee"/><stop offset=".55" stop-color="#e6efe0"/><stop offset="1" stop-color="#d7e6d3"/></linearGradient>
+    <radialGradient id="${holo}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#9be7ff" stop-opacity=".55"/><stop offset=".55" stop-color="#ffd36e" stop-opacity=".5"/><stop offset=".8" stop-color="#d6ff3c" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="${ph}"><rect x="40" y="128" width="230" height="290" rx="14"/></clipPath></defs>
+    <rect width="856" height="540" fill="url(#${bg})"/>${guilloche()}
+    <rect width="856" height="96" fill="#0b6b3a"/><rect y="96" width="856" height="8" fill="#e9c46a"/>
+    <circle cx="70" cy="48" r="30" fill="none" stroke="#e9c46a" stroke-width="4"/><path d="M58 60 l12 -26 12 26z" fill="#e9c46a"/>
+    <text x="120" y="44" font-family="Arial,Helvetica" font-weight="800" font-size="26" fill="#fff" letter-spacing="2">NATIONAL IDENTITY CARD</text>
+    <text x="120" y="74" font-family="Arial,Helvetica" font-size="17" fill="#cfe9d8" letter-spacing="1.5">SAMPLE DOCUMENT · FOR DESIGN ONLY</text>
+    <rect x="40" y="128" width="230" height="290" rx="14" fill="#cdd6e4"/>
+    <g clip-path="url(#${ph})"><rect x="40" y="128" width="230" height="290" fill="#dfe6f0"/>${face(155,300,1.05)}</g>
+    <rect x="40" y="128" width="230" height="290" rx="14" fill="none" stroke="#0b6b3a" stroke-opacity=".35" stroke-width="2"/>
+    <g font-family="Arial,Helvetica" fill="#24352a">
+      <text x="300" y="150" font-size="15" opacity=".65" letter-spacing="1">SURNAME</text><text x="300" y="180" font-size="28" font-weight="700">OKAFOR</text>
+      <text x="300" y="218" font-size="15" opacity=".65" letter-spacing="1">GIVEN NAMES</text><text x="300" y="248" font-size="28" font-weight="700">ADA CHIDINMA</text>
+      <text x="300" y="286" font-size="15" opacity=".65" letter-spacing="1">DATE OF BIRTH</text><text x="300" y="314" font-size="24" font-weight="700">18 APR 1996</text>
+      <text x="520" y="286" font-size="15" opacity=".65" letter-spacing="1">SEX</text><text x="520" y="314" font-size="24" font-weight="700">F</text>
+      <text x="300" y="352" font-size="15" opacity=".65" letter-spacing="1">ID NUMBER</text><text x="300" y="380" font-size="24" font-weight="700" letter-spacing="2">0000 0000 000</text>
+      <text x="300" y="418" font-size="15" opacity=".65" letter-spacing="1">EXPIRY</text><text x="300" y="444" font-size="22" font-weight="700">18 APR 2031</text>
+    </g>
+    <path d="M520 430 c20 -30 30 10 50 -12 s20 20 44 -6 s22 18 50 -4" stroke="#1b2a6b" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g opacity=".35">${face(760,370,.42)}</g>
+    <circle cx="760" cy="200" r="64" fill="url(#${holo})"/>
+    <text x="428" y="300" transform="rotate(-18 428 300)" font-family="Arial,Helvetica" font-weight="900" font-size="88" fill="#d92d46" opacity=".16" text-anchor="middle" letter-spacing="10">SPECIMEN</text>
+    <rect x="0" y="476" width="856" height="64" fill="#0b6b3a" opacity=".08"/>
+    <text x="40" y="516" font-family="'Courier New',monospace" font-size="22" fill="#24352a" opacity=".75" letter-spacing="3">IDNGA0000000000&lt;&lt;&lt;&lt;&lt;OKAFOR&lt;&lt;ADA&lt;&lt;&lt;&lt;</text>
+  </svg>`;
+}
+function selfie(el){
+  if (el.dataset.done) return; el.dataset.done = 1;
+  const bg=uid('sb'), cl=uid('sc');
+  el.classList.add('selfiefig');
+  const dots=[[-34,-6],[-18,-10],[18,-10],[34,-6],[0,14],[-14,34],[14,34],[0,44],[-40,20],[40,20],[0,-40]].map(([x,y])=>`<circle cx="${130+x*1.4}" cy="${150+y*1.4}" r="3" fill="#d6ff3c"/>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 260 306" role="img" aria-label="Selfie capture with face guide">
+    <defs><linearGradient id="${bg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecf6"/><stop offset="1" stop-color="#c8cee2"/></linearGradient>
+    <clipPath id="${cl}"><ellipse cx="130" cy="150" rx="104" ry="130"/></clipPath></defs>
+    <rect width="260" height="306" rx="24" fill="#0b0d17"/>
+    <g clip-path="url(#${cl})"><rect width="260" height="306" fill="url(#${bg})"/><rect x="170" y="20" width="70" height="120" rx="6" fill="#fff" opacity=".5"/>${face(130,150,1.45)}${dots}</g>
+    <ellipse cx="130" cy="150" rx="104" ry="130" fill="none" stroke="#d6ff3c" stroke-width="5" stroke-dasharray="560 260" stroke-linecap="round"/>
+  </svg>`;
+}
+function all(root=document){
+  root.querySelectorAll('.bjcard').forEach(card);
+  root.querySelectorAll('[data-iddoc]').forEach(iddoc);
+  root.querySelectorAll('[data-selfie]').forEach(selfie);
+}
+document.addEventListener('click', e=>{
+  const f = e.target.closest('[data-flip-card]');
+  if (f){ const c=document.getElementById(f.dataset.flipCard); if(!c) return; c.classList.toggle('flipped'); f.classList.toggle('on', c.classList.contains('flipped')); clearTimeout(c._t); if(c.classList.contains('flipped')) c._t=setTimeout(()=>{c.classList.remove('flipped');f.classList.remove('on')},30000); }
+  const z = e.target.closest('[data-freeze-card]');
+  if (z){ const c=document.getElementById(z.dataset.freezeCard); if(!c) return; c.classList.toggle('frozen'); const on=c.classList.contains('frozen'); z.classList.toggle('on',on); const l=z.querySelector('.lab'); if(l) l.textContent=on?'Unfreeze':'Freeze'; window.bitajoToast?.(on?'Card frozen. Payments will be declined.':'Card unfrozen'); }
+  const pick = e.target.closest('[data-pick-card]');
+  if (pick){ const rail=pick.closest('[data-cardset]'); rail?.querySelectorAll('[data-pick-card]').forEach(p=>p.classList.toggle('sel',p===pick)); document.querySelectorAll(`[data-cardinfo="${rail?.dataset.cardset}"]`).forEach(x=>x.textContent=pick.dataset.info||''); }
+});
+window.BJ = {all, card, iddoc, selfie};
+all();
+}

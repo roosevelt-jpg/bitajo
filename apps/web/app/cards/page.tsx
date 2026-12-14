@@ -6,7 +6,8 @@ import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { networkFromBinHint } from "@/components/ui/CardNetworkLogo";
-import { VirtualCardFace } from "@/components/ui/VirtualCardFace";
+import { BjCard } from "@/components/ui/BjCard";
+import { Icon } from "@/components/ui/Icon";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 type Card = {
@@ -36,8 +37,10 @@ export default function CardsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [flipped, setFlipped] = useState(false);
 
-  const card = cards[0] ?? null;
+  const card = cards.find((c) => c.id === selectedId) ?? cards[0] ?? null;
 
   const refresh = useCallback(async () => {
     const userId = loadUserId();
@@ -224,31 +227,54 @@ export default function CardsPage() {
       {card ? (
         <div className="panel2">
           <div className="stackv">
-            <VirtualCardFace
-              variant="premium"
-              frozen={card.status !== "ACTIVE"}
-              pan={`•••• •••• •••• ${card.last4}`}
-              holder="CARDHOLDER"
-              expiry={`${String(card.expMonth).padStart(2, "0")}/${String(card.expYear).slice(-2)}`}
-              status={card.status}
-              chipId={`issued-${card.id}`}
-              network={(() => {
-                const fromBin = networkFromBinHint(card.last4);
-                return fromBin === "unknown" ? "visa" : fromBin;
-              })()}
-            />
+            <div className="cardrail">
+              {cards.map((c, i) => {
+                const fromBin = networkFromBinHint(c.last4);
+                const themes = ["cobalt", "metal", "lime", "aurora", "pearl"] as const;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="bjcard-pick"
+                    style={{ border: 0, background: "none", padding: 0, cursor: "pointer" }}
+                    onClick={() => {
+                      setSelectedId(c.id);
+                      setFlipped(false);
+                    }}
+                  >
+                    <BjCard
+                      theme={themes[i % themes.length]}
+                      label="Virtual"
+                      last4={c.last4}
+                      frozen={c.status !== "ACTIVE"}
+                      flipped={c.id === card.id ? flipped : false}
+                      exp={`${String(c.expMonth).padStart(2, "0")}/${String(c.expYear).slice(-2)}`}
+                      net={fromBin === "mastercard" ? "mc" : "visa"}
+                      style={{ maxWidth: "none", outline: c.id === card.id ? "2px solid var(--brand)" : undefined, borderRadius: 18 }}
+                    />
+                  </button>
+                );
+              })}
+              <button type="button" className="addcard" disabled={busy} onClick={() => void issue()}>
+                <Icon name="plus" />
+                New card
+              </button>
+            </div>
+            <div className="ractions">
+              <button type="button" className={flipped ? "on" : undefined} onClick={() => setFlipped((v) => !v)}>
+                <span className="rb"><Icon name="eye" /></span>
+                Details
+              </button>
+              <button type="button" className={card.status !== "ACTIVE" ? "on" : undefined} disabled={busy} onClick={() => void toggleFreeze()}>
+                <span className="rb"><Icon name="lock" /></span>
+                <span className="lab">{card.status === "ACTIVE" ? "Freeze" : "Unfreeze"}</span>
+              </button>
+              <button type="button" disabled={busy} onClick={() => void topUp()}>
+                <span className="rb"><Icon name="plus" /></span>
+                Top up
+              </button>
+            </div>
             <div className="row">
-              <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void topUp()}>
-                Fund
-              </button>
-              <button
-                className="btn btn-ghost"
-                type="button"
-                disabled={busy}
-                onClick={() => void toggleFreeze()}
-              >
-                {card.status === "ACTIVE" ? "Freeze" : "Unfreeze"}
-              </button>
               <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => void start3ds()}>
                 Mock 3DS
               </button>

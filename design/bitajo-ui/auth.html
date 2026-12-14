@@ -147,6 +147,7 @@
           <div class="choice" data-choice><span class="avatar" data-i="card"></span><b>Driver's licence</b></div>
           <div class="choice" data-choice><span class="avatar" data-i="file"></span><b>Voter's card</b></div>
         </div>
+        <div class="card soft" style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;padding:14px"><div data-iddoc></div><div class="small"><b>A good photo looks like this</b><div class="muted">Flat, in focus, all corners showing, no glare.</div></div></div>
         <div class="grid2" style="gap:12px">
           <label class="drop"><span data-i="upload" data-isz="lg"></span><b>Front</b><span class="small muted">JPG, PNG or PDF</span><input type="file" id="kyc-front" accept="image/*,.pdf" style="display:none"></label>
           <label class="drop"><span data-i="upload" data-isz="lg"></span><b>Back</b><span class="small muted">JPG, PNG or PDF</span><input type="file" id="kyc-back" accept="image/*,.pdf" style="display:none"></label>
@@ -161,7 +162,7 @@
       <form class="formbox" data-next="kyc-review">
         <a href="#kyc-id" class="backlink" data-i="left">Back</a>
         <div><span class="small muted">Step 3 of 3</span><h2 style="margin-top:4px">Take a quick selfie</h2><p class="muted" style="margin-top:6px">Look straight at the camera, then slowly turn your head left and right.</p></div>
-        <div class="selfie"><span data-i="user" data-isz="lg" style="color:var(--brand);transform:scale(3)"></span></div>
+        <div data-selfie></div>
         <div class="row" style="justify-content:center;gap:16px;font-size:14px"><span class="pill up" data-i="check">Good light</span><span class="pill up" data-i="check">Face centred</span><span class="pill">No glasses</span></div>
         <button class="btn btn-primary btn-block" style="min-height:52px" data-i="camera">Capture</button>
       </form>
@@ -248,7 +249,7 @@
   <aside class="authside">
     <a href="site.html#home" class="logo" style="color:#fff" data-logo></a>
     <div style="display:grid;gap:24px">
-      <div class="vcard ink" style="transform:rotate(-5deg);max-width:340px"><div class="row between"><span style="font-weight:700">USD balance</span><span data-i="globe"></span></div><div style="font:800 34px/1 var(--display)">$4,286.40</div><div class="row between small"><span>@adaokafor</span><span>≈ ₦6.85m</span></div></div>
+      <div class="bjcard" data-theme="metal" data-label="USD" data-pan="5399 8812 4410 2041" data-bal="$4,286.40" style="transform:rotate(-5deg);max-width:340px"></div>
       <div class="floatcard" style="position:static;width:max-content;max-width:100%"><span class="stamp" style="width:36px;height:36px" data-i="check"></span><div><b>₦798,400 paid to Access Bank</b><div class="muted small">3 minutes after selling 500 USDT</div></div></div>
       <h2 style="color:#fff;max-width:14ch">Get paid in dollars. Spend in naira.</h2>
       <p style="opacity:.85;max-width:40ch">Verification takes about 5 minutes. Your data is encrypted and only used to keep your account safe.</p>

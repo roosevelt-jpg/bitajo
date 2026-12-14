@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { loadCountry } from "@/lib/country";
+import { DEFAULT_COUNTRY, saveCountry, type CountryChoice } from "@/lib/country";
 import {
   api,
   deviceFingerprint,
@@ -20,28 +20,50 @@ import { PhoneCountrySelect } from "@/components/auth/PhoneCountrySelect";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
 
+function strength(password: string) {
+  let score = 0;
+  if (password.length >= 10) score += 1;
+  if (/[0-9]/.test(password)) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
+  if (password.length >= 14) score += 1;
+  if (score <= 1) return { label: "Weak", width: "25%", color: "var(--down)" };
+  if (score === 2) return { label: "Fair", width: "50%", color: "var(--warn, #c47b00)" };
+  if (score === 3) return { label: "Good", width: "75%", color: "var(--up)" };
+  return { label: "Strong", width: "100%", color: "var(--up)" };
+}
+
 export default function SignupPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<string | null>(null);
+  const [country, setCountry] = useState<CountryChoice>(DEFAULT_COUNTRY);
+  const [mode, setMode] = useState<"email" | "phone">("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [referral, setReferral] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const supabaseOn = isSupabaseAuthEnabled();
+  const meter = strength(password);
 
-  useEffect(() => {
-    const c = loadCountry();
-    if (!c) {
-      router.replace("/country");
-      return;
+  async function finishSession(accessToken: string, refreshToken: string | undefined, userId: string | null) {
+    if (userId) saveUserId(userId);
+    saveTokens(accessToken, refreshToken);
+    if (referral.trim() && userId) {
+      try {
+        await api.applyReferral({ refereeUserId: userId, code: referral.trim() });
+      } catch {
+        /* signup still succeeds if a code is unknown */
+      }
     }
-    setCountry(c);
-  }, [router]);
+    router.push("/signup/verify");
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!country) return;
+    if (!email.trim()) {
+      setError("Enter your email address");
+      return;
+    }
     if (!phone || phone.length < 8) {
       setError("Enter a valid phone number");
       return;
@@ -49,6 +71,7 @@ export default function SignupPage() {
     setPending(true);
     setError(null);
     try {
+      saveCountry(country);
       if (supabaseOn) {
         const data = await signUpWithPassword({ email, password });
         const accessToken = data.session?.access_token;
@@ -65,9 +88,7 @@ export default function SignupPage() {
           countryCode: country,
           platform: "web",
         });
-        saveUserId(linked.userId);
-        saveTokens(accessToken, refreshToken);
-        router.push("/signup/verify");
+        await finishSession(accessToken, refreshToken, linked.userId);
         return;
       }
 
@@ -79,25 +100,16 @@ export default function SignupPage() {
         deviceFingerprint: deviceFingerprint(),
         platform: "web",
       });
-      const userId = userIdFromAccessToken(session.accessToken);
-      if (userId) saveUserId(userId);
-      saveTokens(session.accessToken, session.refreshToken);
-      router.push("/signup/verify");
+      await finishSession(
+        session.accessToken,
+        session.refreshToken,
+        userIdFromAccessToken(session.accessToken),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
       setPending(false);
     }
-  }
-
-  if (!country) {
-    return (
-      <AuthShell>
-        <div className="formbox">
-          <p className="muted">Preparing signup…</p>
-        </div>
-      </AuthShell>
-    );
   }
 
   return (
@@ -109,11 +121,30 @@ export default function SignupPage() {
         <div>
           <h2 id="signup-title">{t("auth.signup.title")}</h2>
           <p className="muted" style={{ marginTop: 6 }}>
-            {t("auth.signup.lead")} Home market {country} (KYC / currency). Phone
-            accepts any country.
+            {t("auth.signup.lead")}
           </p>
         </div>
-        <label className="f">
+        <div className="row" style={{ gap: 8 }}>
+          {(["GH", "NG"] as CountryChoice[]).map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={country === c ? "btn btn-primary" : "btn btn-ghost"}
+              onClick={() => setCountry(c)}
+            >
+              {c === "GH" ? "Ghana" : "Nigeria"}
+            </button>
+          ))}
+        </div>
+        <div className="seg" style={{ justifySelf: "start" }}>
+          <button type="button" className={mode === "email" ? "on" : undefined} onClick={() => setMode("email")}>
+            Email
+          </button>
+          <button type="button" className={mode === "phone" ? "on" : undefined} onClick={() => setMode("phone")}>
+            Phone
+          </button>
+        </div>
+        <label className="f" style={{ order: mode === "email" ? 0 : 1 }}>
           Email address
           <input
             id="email"
@@ -121,6 +152,7 @@ export default function SignupPage() {
             type="email"
             autoComplete="email"
             required
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -148,7 +180,23 @@ export default function SignupPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <span className="hint">At least 10 characters.</span>
+          <span className="hint">At least 10 characters, one number and one symbol.</span>
+        </label>
+        {password ? (
+          <div className="row" style={{ gap: 6 }}>
+            <div className="bar" style={{ flex: 1 }}>
+              <i style={{ width: meter.width, background: meter.color }} />
+            </div>
+            <span className="small">{meter.label}</span>
+          </div>
+        ) : null}
+        <label className="f">
+          Referral code <span className="hint">(optional)</span>
+          <input
+            placeholder="e.g. AMA25"
+            value={referral}
+            onChange={(e) => setReferral(e.target.value)}
+          />
         </label>
         <label className="check">
           <input type="checkbox" required /> I agree to the{" "}

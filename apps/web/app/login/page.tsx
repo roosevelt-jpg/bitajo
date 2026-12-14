@@ -25,6 +25,8 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totp, setTotp] = useState("");
+  const [remember, setRemember] = useState(true);
+  const [socialNote, setSocialNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const supabaseOn = isSupabaseAuthEnabled();
@@ -46,7 +48,7 @@ function LoginForm() {
           deviceFingerprint: deviceFingerprint(),
         });
         saveUserId(linked.userId);
-        saveTokens(accessToken, refreshToken);
+        saveTokens(accessToken, refreshToken, remember);
         router.push("/home");
         return;
       }
@@ -59,7 +61,7 @@ function LoginForm() {
       });
       const userId = userIdFromAccessToken(session.accessToken);
       if (userId) saveUserId(userId);
-      saveTokens(session.accessToken, session.refreshToken);
+      saveTokens(session.accessToken, session.refreshToken, remember);
       router.push("/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
@@ -119,6 +121,9 @@ function LoginForm() {
             />
           </label>
         ) : null}
+        <label className="check">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Keep me logged in on this device
+        </label>
         {confirmed && !error ? (
           <StatusMessage kind="ok">
             Email confirmed. Sign in to continue.
@@ -128,9 +133,21 @@ function LoginForm() {
         <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending}>
           {pending ? "Signing in…" : t("auth.login.submit")}
         </button>
+        <div className="row" style={{ gap: 10 }}>
+          <div className="divider" style={{ flex: 1, margin: 0 }} />
+          <span className="small muted">or</span>
+          <div className="divider" style={{ flex: 1, margin: 0 }} />
+        </div>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => setSocialNote("Google sign-in is not connected yet. Use email and password.")}>
+          Continue with Google
+        </button>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => setSocialNote("Apple sign-in is not connected yet. Use email and password.")}>
+          Continue with Apple
+        </button>
+        {socialNote ? <StatusMessage kind="info">{socialNote}</StatusMessage> : null}
         <p className="small muted" style={{ textAlign: "center" }}>
           {t("auth.login.new")}{" "}
-          <Link href="/country">{t("auth.login.create")}</Link>
+          <Link href="/signup">{t("auth.login.create")}</Link>
         </p>
       </form>
     </AuthShell>

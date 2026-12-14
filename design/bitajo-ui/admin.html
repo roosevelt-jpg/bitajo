@@ -135,8 +135,8 @@
   <div class="panel2">
     <div class="stackv">
       <div class="grid2">
-        <div><div class="small muted" style="margin-bottom:6px">ID front</div><div class="docview"><div class="ph"></div><div><div style="font-weight:800;margin-bottom:10px">FEDERAL REPUBLIC</div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:40%"></div></div></div></div>
-        <div><div class="small muted" style="margin-bottom:6px">Selfie</div><div class="docview" style="grid-template-columns:1fr;place-items:center;background:linear-gradient(135deg,#d9dcef,#aeb4d6)"><div class="ph" style="width:46%;height:86%;border-radius:50%/45%"></div></div></div>
+        <div><div class="small muted" style="margin-bottom:6px">ID front</div><div data-iddoc></div></div>
+        <div><div class="small muted" style="margin-bottom:6px">Selfie · liveness passed</div><div style="background:#0b0d17;border-radius:16px;padding:10px;aspect-ratio:1.586;display:grid;place-items:center"><div data-selfie style="height:100%;width:auto;max-width:none"></div></div></div>
       </div>
       <div class="card"><h3>Extracted vs. provided</h3><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Field</th><th>User entered</th><th>BVN record</th><th>ID document</th></tr></thead><tbody>
         <tr><td>Name</td><td>Ada Okafor</td><td>OKAFOR ADA CHIDINMA</td><td>OKAFOR ADA C.</td></tr>
@@ -189,7 +189,7 @@
     </tbody></table></div>
     <div class="card stackv">
       <div class="row between"><h3>GC-4471</h3><span class="pill warn">Pending</span></div>
-      <div class="docview" style="background:linear-gradient(135deg,#ffb347,#ff9900);grid-template-columns:1fr;align-content:space-between;color:#111"><b style="font:800 22px var(--display)">amazon</b><div style="background:#fff;padding:8px;border-radius:8px;font:700 14px monospace;text-align:center">AQ7K-X93PLM-8R2T</div></div>
+      <div class="gc" style="background:radial-gradient(120% 140% at 0% 0%,#ffc56b,#ff9900 55%,#c76f00);color:#111;cursor:default;display:grid;align-content:space-between"><b style="font:800 24px var(--display);position:relative">amazon</b><div style="background:#fff;padding:8px;border-radius:8px;font:700 14px monospace;text-align:center;position:relative">AQ7K-X93PLM-8R2T</div><span class="den" style="bottom:auto;top:10px">$100</span></div>
       <div class="kv small"><div><span>Country / type</span><b>USA · e-code</b></div><div><span>Rate at submit</span><b>₦1,180 / $</b></div><div><span>User trades</span><b>14 · 0 rejected</b></div></div>
       <label class="f">If rejecting, reason<select id="gc-rr"><option>Code already redeemed</option><option>Invalid code</option><option>Wrong country</option><option>Image unclear</option></select></label>
       <div class="row"><button class="btn btn-success" data-toast="Approved, ₦118,000 paid to user" data-i="check">Approve and pay</button><button class="btn btn-ghost" data-toast="Approved at adjusted value">Partial</button><button class="btn btn-ghost" data-toast="Rejected, user notified" data-i="x">Reject</button></div>
@@ -397,7 +397,7 @@ Payouts in about 5 minutes
   <div class="panel2">
     <div class="mgrid" id="mediaGrid"></div>
     <div class="card stackv" style="position:sticky;top:88px">
-      <div class="mthumb" style="aspect-ratio:16/10;height:auto"><div class="vcard" style="max-width:240px;transform:rotate(-4deg)"><div class="row between small"><b>bitajo</b><b>Virtual</b></div><div class="pan" style="font-size:14px">5399 •••• 2041</div><div class="small">VISA</div></div></div>
+      <div class="mthumb" style="aspect-ratio:16/10;height:auto;padding:14px"><div class="bjcard" data-theme="cobalt" data-label="Virtual" data-pan="5399 8812 4410 2041" style="max-width:260px;transform:rotate(-4deg)"></div></div>
       <div><b>card.visual.cobalt.webp</b><div class="small muted">key: card.visual.cobalt · 1600×1010 · 84 KB · seeded</div></div>
       <label class="f">Alt text<input id="md-alt" value="BITAJO virtual Visa card in cobalt"></label>
       <label class="f">Tags<input value="card, hero, marketing"></label>

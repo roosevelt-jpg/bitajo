@@ -25,6 +25,7 @@ export default function SignupScreen() {
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState("");
   const [country, setCountry] = useState<LaunchCountry>("GH");
+  const [mode, setMode] = useState<"email" | "phone">("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,6 +86,32 @@ export default function SignupScreen() {
           </Pressable>
         ))}
       </View>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {(["email", "phone"] as const).map((m) => (
+          <Pressable
+            key={m}
+            onPress={() => setMode(m)}
+            style={{
+              paddingVertical: 8,
+              paddingHorizontal: 14,
+              borderRadius: radius.pill,
+              backgroundColor: mode === m ? colors.brandSoft : colors.surface,
+            }}
+          >
+            <Text style={{ color: mode === m ? colors.brand : colors.ink, fontFamily: fonts.textSemi, fontWeight: "600" }}>
+              {m === "email" ? "Email" : "Phone"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {mode === "phone" ? (
+        <Field
+          keyboardType="phone-pad"
+          placeholder={country === "NG" ? "+234…" : "+233…"}
+          value={phone}
+          onChangeText={setPhone}
+        />
+      ) : null}
       <Field
         autoCapitalize="none"
         keyboardType="email-address"
@@ -92,18 +119,31 @@ export default function SignupScreen() {
         value={email}
         onChangeText={setEmail}
       />
-      <Field
-        keyboardType="phone-pad"
-        placeholder={country === "NG" ? "+234…" : "+233…"}
-        value={phone}
-        onChangeText={setPhone}
-      />
+      {mode === "email" ? (
+        <Field
+          keyboardType="phone-pad"
+          placeholder={country === "NG" ? "+234…" : "+233…"}
+          value={phone}
+          onChangeText={setPhone}
+        />
+      ) : null}
       <Field
         secureTextEntry
         placeholder={t("mobile.signup.password")}
         value={password}
         onChangeText={setPassword}
       />
+      {password ? (
+        <View style={{ height: 8, borderRadius: 99, backgroundColor: colors.surface, overflow: "hidden" }}>
+          <View
+            style={{
+              height: 8,
+              width: `${Math.min(100, password.length * 8)}%`,
+              backgroundColor: password.length >= 10 ? colors.lime : colors.warn,
+            }}
+          />
+        </View>
+      ) : null}
       <Field
         placeholder={t("mobile.signup.referral")}
         value={referral}

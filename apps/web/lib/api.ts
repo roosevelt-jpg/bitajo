@@ -23,15 +23,28 @@ function messageFromBody(body: unknown, fallback: string): string {
 const ACCESS_TOKEN_KEY = "bitajo_access_token";
 const REFRESH_TOKEN_KEY = "bitajo_refresh_token";
 
-export function saveTokens(accessToken: string, refreshToken?: string) {
+const REMEMBER_KEY = "bitajo_remember";
+
+function tokenStore(): Storage {
+  if (window.localStorage.getItem(REMEMBER_KEY) === "0") return window.sessionStorage;
+  return window.localStorage;
+}
+
+export function saveTokens(accessToken: string, refreshToken?: string, remember = true) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  if (refreshToken) window.localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  window.localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
+  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+  window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+  const store = remember ? window.localStorage : window.sessionStorage;
+  store.setItem(ACCESS_TOKEN_KEY, accessToken);
+  if (refreshToken) store.setItem(REFRESH_TOKEN_KEY, refreshToken);
 }
 
 export function loadAccessToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  return tokenStore().getItem(ACCESS_TOKEN_KEY) ?? window.localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 export function clearSession() {
@@ -39,6 +52,8 @@ export function clearSession() {
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   window.localStorage.removeItem(REFRESH_TOKEN_KEY);
   window.localStorage.removeItem("bitajo_user_id");
+  window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.sessionStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

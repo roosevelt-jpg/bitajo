@@ -167,6 +167,9 @@ Icons are referenced by `iconKey` from the fixed icon set in `bitajo.js` (`home,
 6. On upload: max 10 MB, accept JPG/PNG/WebP/SVG (sanitise SVG), generate WebP + responsive sizes, store width/height, require alt text.
 7. Components render media through one `<CmsImage assetKey|assetId>` component using `next/image` with the stored dimensions. Never import images from `/public` in components except the seed script.
 
+### Card designs (virtual card art)
+The realistic virtual card is one component (`VirtualCard`) driven by a `CardDesign` collection, so admin can change card art at any time: `CardDesign { key, name, finish: gradient | metal | image, backgroundImageId?, gradient?, textColor, chipStyle, showWatermark, default, active, order }`. Seed the five prototype finishes (Aurora, Cobalt, Metal, Lime, Pearl). Card number, expiry and CVV come from the card issuer API only, shown on the flipped side after biometric or PIN check, and are never stored in the CMS.
+
 ## 5. Seed script
 
 `prisma/seed.ts` must be **idempotent** (safe to re-run):

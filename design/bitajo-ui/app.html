@@ -264,34 +264,44 @@
 
 <!-- ============ CARDS ============ -->
 <section class="screen" id="cards" data-title="Cards">
-  <div class="pagettl"><div><h1>Cards</h1><p>Virtual USD cards for online payments.</p></div><button class="btn btn-primary" data-open="m-newcard" data-i="plus">New card</button></div>
+  <div class="pagettl"><div><h1>Cards</h1><p>Virtual USD cards for online payments. Swipe to switch cards.</p></div><button class="btn btn-primary" data-open="m-newcard" data-i="plus">New card</button></div>
   <div class="panel2">
-    <div class="stackv">
-      <div class="vcard" id="card1"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">$248.10</span></div><div class="pan">5399 8812 4410 2041</div><div class="row between small"><span>ADA OKAFOR · 09/29 · CVV •••</span><span>VISA</span></div></div>
-      <div class="row">
-        <button class="btn btn-primary" data-open="m-fundcard" data-i="plus">Fund</button>
-        <button class="btn btn-ghost" data-toast="Withdrew $50 to USD wallet" data-i="minus">Withdraw</button>
-        <button class="btn btn-ghost" data-freeze="card1" data-i="lock"><span>Freeze card</span></button>
-        <button class="btn btn-ghost" data-toast="Card details shown for 30 seconds" data-i="eye">Show details</button>
+    <div class="stackv" style="gap:18px">
+      <div class="card soft" style="padding:20px 8px 18px;border-radius:28px">
+        <div class="cardrail" data-cardset="web">
+          <div data-pick-card class="sel" data-info="Subscriptions · $248.10"><div class="bjcard" id="card1" data-theme="cobalt" data-label="Subscriptions" data-pan="5399 8812 4410 2041" data-net="visa" data-bal="$248.10"></div></div>
+          <div data-pick-card data-info="Ads · $1,020.00"><div class="bjcard" id="card2" data-theme="metal" data-label="Ads" data-pan="5412 7723 0091 5512" data-net="mc" data-bal="$1,020.00" data-exp="03/30" data-cvv="207"></div></div>
+          <div data-pick-card data-info="Travel · $64.75"><div class="bjcard" id="card3" data-theme="lime" data-label="Travel" data-pan="4890 1123 7781 8830" data-net="visa" data-bal="$64.75" data-exp="11/28" data-cvv="552"></div></div>
+          <button class="addcard" data-open="m-newcard"><svg class="i lg"><use href="#i-plus"/></svg>New virtual card<span class="small">$2 to create</span></button>
+        </div>
+        <div class="cdots"><i class="on"></i><i></i><i></i></div>
+        <div style="text-align:center;margin-top:12px"><b data-cardinfo="web">Subscriptions · $248.10</b><div class="small muted">Visa virtual · USD · expires 09/29</div></div>
+        <div class="ractions" style="margin-top:18px">
+          <button data-flip-card="card1"><span class="rb"><svg class="i"><use href="#i-eye"/></svg></span>Show details</button>
+          <button data-freeze-card="card1"><span class="rb"><svg class="i"><use href="#i-lock"/></svg></span><span class="lab">Freeze</span></button>
+          <button data-open="m-fundcard"><span class="rb"><svg class="i"><use href="#i-plus"/></svg></span>Top up</button>
+          <button data-toast="Moved $50 back to your USD wallet"><span class="rb"><svg class="i"><use href="#i-minus"/></svg></span>Withdraw</button>
+          <button data-open="m-cardsettings"><span class="rb"><svg class="i"><use href="#i-gear"/></svg></span>Settings</button>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:18px"><button class="walletbtn" data-toast="Opens Apple Wallet on iPhone"><svg class="i"><use href="#i-wallet"/></svg>Add to Apple Wallet</button><button class="walletbtn" data-toast="Opens Google Wallet on Android"><svg class="i"><use href="#i-wallet"/></svg>Add to Google Wallet</button></div>
       </div>
-      <div class="card"><h3>Card transactions</h3><div class="list" style="margin-top:6px">
-        <div class="li"><span class="avatar">N</span><div class="grow"><div class="t">Netflix.com</div><div class="s">Dec 9 · Subscription</div></div><b class="num">−$15.49</b></div>
-        <div class="li"><span class="avatar">M</span><div class="grow"><div class="t">Meta Ads</div><div class="s">Dec 7</div></div><b class="num">−$60.00</b></div>
-        <div class="li"><span class="avatar">A</span><div class="grow"><div class="t">Apple.com/bill</div><div class="s">Dec 3 · Declined: insufficient funds</div></div><span class="pill down">Declined</span></div>
-        <div class="li"><span class="avatar" data-i="plus"></span><div class="grow"><div class="t">Card funding</div><div class="s">Dec 1 · from USDT</div></div><b class="num up">+$200.00</b></div>
+      <div class="card"><div class="row between"><h3>Transactions</h3><span class="small muted">This card</span></div><div class="list" style="margin-top:6px">
+        <div class="li"><span class="merch" style="background:#e50914">N</span><div class="grow"><div class="t">Netflix</div><div class="s">Today, 07:00 · Subscription</div></div><b class="num">−$15.49</b></div>
+        <div class="li"><span class="merch" style="background:#0866ff">M</span><div class="grow"><div class="t">Meta Ads</div><div class="s">Dec 7 · Online</div></div><b class="num">−$60.00</b></div>
+        <div class="li"><span class="merch" style="background:#1db954">S</span><div class="grow"><div class="t">Spotify</div><div class="s">Dec 5 · Subscription</div></div><b class="num">−$10.99</b></div>
+        <div class="li"><span class="merch" style="background:#111">A</span><div class="grow"><div class="t">Apple</div><div class="s">Dec 3 · Insufficient funds</div></div><span class="pill down">Declined</span></div>
+        <div class="li"><span class="merch" style="background:var(--brand)"><svg class="i"><use href="#i-plus"/></svg></span><div class="grow"><div class="t">Top up from USDT</div><div class="s">Dec 1</div></div><b class="num up">+$200.00</b></div>
       </div></div>
     </div>
     <div class="stackv">
-      <div class="card"><h3>Spending controls</h3>
-        <div class="stackv" style="margin-top:12px;gap:14px">
-          <label class="row between"><span>Online payments</span><input type="checkbox" class="switch" checked></label>
-          <label class="row between"><span>Subscriptions</span><input type="checkbox" class="switch" checked></label>
-          <label class="row between"><span>Notify on every charge</span><input type="checkbox" class="switch" checked></label>
-          <label class="f">Monthly limit<div class="inputgrp"><span class="addon">$</span><input id="card-lim" value="1,000"></div></label>
-          <div><div class="row between small"><span class="muted">Spent this month</span><b>$75.49 of $1,000</b></div><div class="bar" style="margin-top:6px"><i style="width:7.5%"></i></div></div>
-        </div>
-      </div>
-      <div class="vcard ink" style="opacity:.65"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span>Terminated</span></div><div class="pan">4111 •••• •••• 7720</div><div class="small">MASTERCARD</div></div>
+      <div class="card"><h3>This month</h3><div class="kpi" style="margin-top:10px"><span class="v">$86.48</span><span class="l">spent of $1,000 limit</span></div><div class="bar" style="margin-top:10px"><i style="width:8.6%"></i></div>
+        <div style="margin-top:14px"><div class="hbar" style="grid-template-columns:96px minmax(0,1fr) auto"><span>Entertainment</span><div class="bar"><i style="width:100%"></i></div><b class="num">$26.48</b></div><div class="hbar" style="grid-template-columns:96px minmax(0,1fr) auto"><span>Advertising</span><div class="bar"><i style="width:100%;background:var(--ink)"></i></div><b class="num">$60.00</b></div></div></div>
+      <div class="card stackv" style="gap:14px"><h3>Security</h3>
+        <label class="row between"><span>Online payments</span><input type="checkbox" class="switch" checked></label>
+        <label class="row between"><span>Recurring payments</span><input type="checkbox" class="switch" checked></label>
+        <label class="row between"><span>Alert on every charge</span><input type="checkbox" class="switch" checked></label>
+        <label class="row between"><span>Block gambling merchants</span><input type="checkbox" class="switch"></label></div>
+      <div class="card"><h3>Past cards</h3><div style="max-width:220px;margin-top:12px"><div class="bjcard" data-theme="terminated" data-label="Terminated" data-pan="4111 0000 0000 7720" data-net="mc"></div></div></div>
     </div>
   </div>
 </section>
@@ -530,11 +540,20 @@
 </div></div>
 <div class="modal" id="m-newcard"><form class="box stackv" data-toast="Card created">
   <h3>Create a virtual card</h3>
+  <div class="bjcard" id="ncPreview" data-theme="aurora" data-label="New card" data-pan="5399 0000 0000 0000" style="margin:auto;max-width:320px"></div>
+  <div class="f" style="font-size:14px;font-weight:600">Design<div class="row" style="gap:8px;margin-top:6px" id="ncThemes"><button type="button" class="pill brand" data-t="aurora">Aurora</button><button type="button" class="pill" data-t="cobalt">Cobalt</button><button type="button" class="pill" data-t="metal">Metal</button><button type="button" class="pill" data-t="lime">Lime</button><button type="button" class="pill" data-t="pearl">Pearl</button></div></div>
   <div class="grid2" data-choices style="gap:10px"><div class="choice on" data-choice><b>Visa</b></div><div class="choice" data-choice><b>Mastercard</b></div></div>
-  <label class="f">Card label<input id="nc-l" value="Subscriptions"></label>
+  <label class="f">Card name<input id="nc-l" value="Subscriptions"></label>
   <label class="f">Initial funding<div class="inputgrp"><span class="addon">$</span><input id="nc-a" value="20"></div><span class="hint">Minimum $5. Creation fee $2.</span></label>
   <label class="f">Fund from<select id="nc-s"><option>USDT · 2,140.00</option><option>USD account · $391.56</option><option>Naira · ₦184,250</option></select></label>
   <button class="btn btn-primary" data-close>Create card for $22.00</button><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+</form></div>
+<div class="modal" id="m-cardsettings"><form class="box stackv" data-toast="Card settings saved">
+  <h3>Card settings</h3>
+  <label class="f">Card name<input id="cs-n" value="Subscriptions"></label>
+  <label class="f">Monthly limit<div class="inputgrp"><span class="addon">$</span><input id="cs-l" value="1,000"></div></label>
+  <label class="f">Per-transaction limit<div class="inputgrp"><span class="addon">$</span><input id="cs-t" value="250"></div></label>
+  <button class="btn btn-primary" data-close>Save</button><button type="button" class="btn btn-ghost" style="color:var(--down)" data-close data-toast="Card terminated, balance moved to USD wallet">Terminate card</button>
 </form></div>
 <div class="modal" id="m-fundcard"><form class="box stackv" data-toast="Card funded">
   <h3>Fund card</h3>
@@ -605,7 +624,9 @@
   document.getElementById('homeTx').innerHTML = T.slice(0,5).map(t=>`<a class="li" href="#receipt" style="text-decoration:none;color:inherit"><span class="avatar" style="width:36px;height:36px"><svg class="i"><use href="#i-${t[0]}"/></svg></span><div class="grow"><div class="t">${t[1]}</div><div class="s">${t[3]} · ${t[4]}</div></div><b class="num ${t[6]}">${t[5]}</b></a>`).join('');
   document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
   const G = [['Amazon','#ff9900','₦1,180/$'],['Apple','#111111','₦1,240/$'],['Steam','#1b2838','₦1,150/$'],['Google Play','#01875f','₦980/$'],['Razer Gold','#00a339','₦1,120/$'],['Sephora','#000000','₦1,050/$'],['eBay','#e53238','₦1,010/$'],['Vanilla Visa','#2a3a8c','₦1,090/$']];
-  document.getElementById('gcGrid').innerHTML = G.map(([n,c,r],i)=>`<button class="gc" style="background:${c};${i===0?'outline:3px solid var(--brand);outline-offset:2px':''}"><b style="font:800 20px var(--display)">${n}</b><span style="opacity:.85;font-size:14px">From ${r}</span></button>`).join('');
+  document.getElementById('gcGrid').innerHTML = G.map(([n,c,r],i)=>`<button class="gc" style="background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,${c} 70%,#fff),${c} 55%,color-mix(in srgb,${c} 75%,#000));${i===0?'outline:3px solid var(--brand);outline-offset:3px':''}"><b style="font:800 20px var(--display);letter-spacing:-.02em;position:relative">${n}</b><span style="opacity:.9;font-size:13px;position:relative">From ${r}</span><span class="den">$100</span></button>`).join('');
+  document.getElementById('ncThemes').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('#ncThemes [data-t]').forEach(x=>x.classList.toggle('brand',x===b));document.getElementById('ncPreview').dataset.theme=b.dataset.t;});
+  const rail=document.querySelector('[data-cardset="web"]');rail.addEventListener('scroll',()=>{const kids=[...rail.children];const mid=rail.scrollLeft+rail.clientWidth/2;let best=0,bd=1e9;kids.forEach((k,i)=>{const d=Math.abs(k.offsetLeft+k.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});document.querySelectorAll('#cards .cdots i').forEach((d,i)=>d.classList.toggle('on',i===best));const p=kids[best];if(p?.dataset.info){document.querySelector('[data-cardinfo="web"]').textContent=p.dataset.info;const c=p.querySelector('.bjcard');document.querySelectorAll('#cards [data-flip-card],#cards [data-freeze-card]').forEach(b=>{if(b.dataset.flipCard!==undefined)b.dataset.flipCard=c.id;else b.dataset.freezeCard=c.id;});}});
   // pseudo QR (illustrative)
   let s=7, q='', n=25, cell=8; const rnd=()=> (s=s*16807%2147483647)/2147483647;
   const finder=(x,y)=>`<rect x="${x}" y="${y}" width="56" height="56" fill="currentColor"/><rect x="${x+8}" y="${y+8}" width="40" height="40" fill="var(--bg)"/><rect x="${x+16}" y="${y+16}" width="24" height="24" fill="currentColor"/>`;

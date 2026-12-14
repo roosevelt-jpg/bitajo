@@ -10,6 +10,7 @@ import { api, loadUserId } from "@/lib/api";
 import { EmptyState, LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { t } from "@/lib/cms/ui-strings";
+import { IdDocSample, SelfieSample } from "@/components/kyc/KycSampleVisuals";
 
 function KycInner() {
   const router = useRouter();
@@ -174,6 +175,14 @@ function KycInner() {
           ) : (
             <EmptyState title="No KYC case yet" detail="Start L1 to unlock cards and higher limits." />
           )}
+
+          <div className="grid2" style={{ gap: 14, alignItems: "center" }}>
+            <IdDocSample />
+            <SelfieSample />
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>
+            A good photo is flat, in focus, with all corners showing and no glare. Selfie: look straight, then turn as prompted.
+          </p>
 
           {docs.length > 0 ? (
             <div className="card soft">

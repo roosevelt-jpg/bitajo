@@ -20,7 +20,7 @@ import { colors, radius } from "@/lib/theme";
 
 export default function CardCreateScreen() {
   const [brand, setBrand] = useState<"Visa" | "Mastercard">("Visa");
-  const [skin, setSkin] = useState<"Cobalt" | "Ink" | "Lime">("Cobalt");
+  const [skin, setSkin] = useState<"Aurora" | "Cobalt" | "Metal" | "Lime" | "Pearl">("Aurora");
   const [name, setName] = useState("Subscriptions");
   const [fund, setFund] = useState("20");
   const [busy, setBusy] = useState(false);
@@ -69,6 +69,7 @@ export default function CardCreateScreen() {
         holder={name.toUpperCase()}
         balanceLabel={t("mobile.cards.virtual")}
         network={brand}
+        theme={skin === "Metal" ? "metal" : skin === "Lime" ? "lime" : skin === "Pearl" ? "pearl" : skin === "Aurora" ? "aurora" : "cobalt"}
       />
       <View style={styles.row}>
         {(["Visa", "Mastercard"] as const).map((b) => (
@@ -89,7 +90,7 @@ export default function CardCreateScreen() {
         ))}
       </View>
       <View style={styles.chips}>
-        {(["Cobalt", "Ink", "Lime"] as const).map((s) => (
+        {(["Aurora", "Cobalt", "Metal", "Lime", "Pearl"] as const).map((s) => (
           <Pill key={s} label={s} active={skin === s} onPress={() => setSkin(s)} />
         ))}
       </View>

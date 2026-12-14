@@ -64,6 +64,7 @@ export default function GiftCardsScreen() {
           >
             <Text style={styles.name}>{b.name}</Text>
             <Text style={styles.sub}>{t("mobile.giftcards.from")}</Text>
+            <Text style={styles.den}>$100</Text>
           </Pressable>
         ))}
       </View>
@@ -79,10 +80,25 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   card: {
     width: "47%",
-    minHeight: 110,
-    borderRadius: radius.lg,
+    aspectRatio: 1.586,
+    borderRadius: 14,
     padding: spacing.md,
     justifyContent: "space-between",
+    overflow: "hidden",
+  },
+  den: {
+    position: "absolute",
+    right: 10,
+    bottom: 10,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    color: "#0b0d17",
+    fontWeight: "800",
+    fontFamily: fonts.displayExtra,
+    fontSize: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 99,
+    overflow: "hidden",
   },
   name: { color: "#fff", fontWeight: "800", fontFamily: fonts.displaySemi, fontSize: 16 },
   sub: { color: "rgba(255,255,255,0.75)", fontFamily: fonts.text, fontSize: 12 },

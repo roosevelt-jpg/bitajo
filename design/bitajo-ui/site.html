@@ -145,8 +145,10 @@
   <div class="band" style="background:var(--lime);color:#0b0d17">
     <div class="wrap grid2" style="align-items:center;gap:48px">
       <div style="display:grid;gap:16px;justify-items:center">
-        <div class="vcard" style="transform:rotate(-6deg)"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">Virtual</span></div><div class="pan">5399 •••• •••• 2041</div><div class="row between small"><span>ADA OKAFOR</span><span>VISA</span></div></div>
-        <div class="vcard ink" style="transform:rotate(4deg);margin-top:-150px;margin-left:120px"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">USD</span></div><div class="pan">4111 •••• •••• 7720</div><div class="row between small"><span>ADA OKAFOR</span><span>MASTERCARD</span></div></div>
+        <div style="position:relative;width:min(420px,100%);height:330px">
+          <div class="bjcard" data-theme="metal" data-label="Ads" data-pan="5412 7723 0091 5512" data-net="mc" style="position:absolute;right:0;top:0;width:80%;transform:rotate(7deg)"></div>
+          <div class="bjcard" data-theme="cobalt" data-label="Virtual" data-pan="5399 8812 4410 2041" data-net="visa" style="position:absolute;left:0;bottom:0;width:84%;transform:rotate(-5deg)"></div>
+        </div>
       </div>
       <div>
         <h2>A dollar card that works where naira cards don't.</h2>
@@ -281,7 +283,7 @@ POST /v1/payouts
 <section class="screen" id="card" data-title="Card">
   <div class="band" style="background:var(--lime);color:#0b0d17"><div class="wrap grid2" style="align-items:center;gap:48px">
     <div><h1>The USD card for online payments.</h1><p style="font-size:18px;margin-top:14px">Create it in seconds. Fund it from crypto, USD or naira. Spend anywhere Visa and Mastercard are accepted online.</p><a href="auth.html#signup" class="btn btn-primary" style="margin-top:24px">Get your card</a></div>
-    <div class="vcard" style="margin:auto"><div class="row between"><span class="logo" style="color:#fff;font-size:18px" data-logo></span><span style="font-weight:700">Virtual</span></div><div class="pan">5399 •••• •••• 2041</div><div class="row between small"><span>ADA OKAFOR</span><span>VISA</span></div></div>
+    <div style="display:grid;gap:18px;justify-items:center"><div class="bjcard" id="sitecard" data-theme="cobalt" data-label="Virtual" data-pan="5399 8812 4410 2041" data-net="visa" data-bal="$248.10" style="max-width:380px"></div><div class="ractions"><button data-flip-card="sitecard"><span class="rb" style="background:rgb(255 255 255/.6)"><svg class="i"><use href="#i-eye"/></svg></span>Details</button><button data-freeze-card="sitecard"><span class="rb" style="background:rgb(255 255 255/.6)"><svg class="i"><use href="#i-lock"/></svg></span><span class="lab">Freeze</span></button><a href="auth.html#signup"><span class="rb" style="background:rgb(255 255 255/.6)"><svg class="i"><use href="#i-plus"/></svg></span>Top up</a></div></div>
   </div></div>
   <div class="band"><div class="wrap grid2" style="gap:48px">
     <div><h2>Card fees</h2><p class="muted" style="margin-top:10px">Simple and shown before you pay.</p></div>

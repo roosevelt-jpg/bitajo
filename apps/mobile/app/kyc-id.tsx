@@ -36,6 +36,10 @@ export default function KycIdScreen() {
         ) : (
           <>
             <Text style={styles.hint}>{t("mobile.kyc.id.fit")}</Text>
+            <View style={styles.sample}>
+              <Text style={styles.sampleTitle}>A good photo looks like this</Text>
+              <Text style={styles.sampleBody}>Flat, in focus, all corners showing, no glare. Specimen only.</Text>
+            </View>
             <CameraCapture
               key={uri ?? "id-cam"}
               facing="back"
@@ -105,6 +109,16 @@ const styles = StyleSheet.create({
     fontFamily: fonts.text,
     textAlign: "center",
   },
+  sample: {
+    width: "100%",
+    maxWidth: 360,
+    borderRadius: radius.lg,
+    backgroundColor: "rgba(255,255,255,0.1)",
+    padding: spacing.md,
+    gap: 4,
+  },
+  sampleTitle: { color: "#fff", fontFamily: fonts.textSemi, fontWeight: "700" },
+  sampleBody: { color: "rgba(255,255,255,0.78)", fontFamily: fonts.text, fontSize: 13 },
   cam: { maxWidth: 360 },
   preview: { alignItems: "center", gap: 12, width: "100%" },
   previewImg: {

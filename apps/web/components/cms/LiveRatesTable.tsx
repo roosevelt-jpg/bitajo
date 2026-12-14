@@ -71,9 +71,10 @@ export function LiveRatesTable({
 
   return (
     <>
+      <div>
       <div className="row between" style={{ marginBottom: 12 }}>
         <p className="muted small" style={{ margin: 0 }}>
-          Switch corridors anytime from Admin → Pricing &amp; corridors
+          Prices include our fee. Quotes refresh from live markets.
         </p>
         {corridors.length > 1 ? (
           <div className="seg" role="group" aria-label="Quote corridor">
@@ -143,7 +144,7 @@ export function LiveRatesTable({
                     {fmtPct(ch)}
                   </td>
                   <td className="n">
-                    <Link className="btn btn-sm btn-gradient" href={safeCmsHref(ctaHref)}>
+                    <Link className="btn btn-sm btn-ghost" href={safeCmsHref(ctaHref)}>
                       {ctaLabel}
                     </Link>
                   </td>
@@ -158,18 +159,17 @@ export function LiveRatesTable({
           {new Date(rates.updatedAt).toLocaleTimeString()}
         </p>
       </div>
+      </div>
       {calculator ? (
-        <div style={{ marginTop: 16, maxWidth: 420 }}>
-          <RateCalculator
-            compact
-            fromAssets={calculator.fromAssets ?? display.calculatorFromAssets}
-            toCurrencies={calcTo}
-            defaultAmount={calculator.defaultAmount ?? display.calculatorDefaultAmount}
-            ctaLabel={calculator.ctaLabel}
-            ctaHref={calculator.ctaHref}
-            note={calculator.note}
-          />
-        </div>
+        <RateCalculator
+          compact
+          fromAssets={calculator.fromAssets ?? display.calculatorFromAssets}
+          toCurrencies={calcTo}
+          defaultAmount={calculator.defaultAmount ?? display.calculatorDefaultAmount}
+          ctaLabel={calculator.ctaLabel}
+          ctaHref={calculator.ctaHref}
+          note={calculator.note}
+        />
       ) : null}
     </>
   );

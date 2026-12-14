@@ -139,12 +139,18 @@ export default function GiftCardsPage() {
         <div className="card stackv">
           <h3>Sell a gift card</h3>
           <div
-            className="gc-face"
+            className="gc gc-face"
             style={{
-              backgroundImage: `url(${sellArt.src})`,
+              background: `radial-gradient(120% 100% at 100% 0%, ${sellArt.accent}, transparent 55%), ${sellArt.accent}`,
             }}
             aria-hidden
-          />
+          >
+            <b style={{ position: "relative", zIndex: 1 }}>{sellArt.label}</b>
+            <span className="small" style={{ position: "relative", zIndex: 1, opacity: 0.9 }}>
+              Sell rate shown before you confirm · {settle}
+            </span>
+            <span className="den">${faceUsd || "0"}</span>
+          </div>
           <div className="grid2" style={{ gap: 10 }}>
             {BRANDS.map((b) => {
               const art = giftCardArtForBrand(b);
@@ -156,17 +162,16 @@ export default function GiftCardsPage() {
                   className="gc"
                   onClick={() => setBrand(b)}
                   style={{
-                    backgroundImage: `linear-gradient(180deg, transparent 35%, rgb(0 0 0 / .55)), url(${art.src})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
+                    background: `radial-gradient(140% 120% at 0% 0%, ${art.accent}, #0b0d17)`,
                     outline: on ? `2px solid ${art.accent}` : undefined,
                     boxShadow: on ? `0 0 0 2px ${art.accent}` : undefined,
                   }}
                 >
-                  <b>{b}</b>
-                  <span className="small" style={{ opacity: 0.9 }}>
-                    Partner card
+                  <b style={{ position: "relative", zIndex: 1 }}>{b}</b>
+                  <span className="small" style={{ position: "relative", zIndex: 1, opacity: 0.9 }}>
+                    Sell to {settle}
                   </span>
+                  <span className="den">$100</span>
                 </button>
               );
             })}
@@ -196,12 +201,15 @@ export default function GiftCardsPage() {
           </p>
           {selected ? (
             <div
-              className="gc-face"
+              className="gc gc-face"
               style={{
-                backgroundImage: `url(${giftCardArtForBrand(selected.brand).src})`,
+                background: `radial-gradient(120% 100% at 100% 0%, ${giftCardArtForBrand(selected.brand).accent}, transparent 55%), ${giftCardArtForBrand(selected.brand).accent}`,
               }}
               aria-hidden
-            />
+            >
+              <b style={{ position: "relative", zIndex: 1 }}>{selected.brand}</b>
+              <span className="den">${buyUnitPrice}</span>
+            </div>
           ) : null}
           <label className="f">
             Product

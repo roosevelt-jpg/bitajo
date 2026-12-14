@@ -5,7 +5,6 @@ import { CoinBadge } from "@/components/ui/CoinBadge";
 import { Icon } from "@/components/ui/Icon";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
-import { HeroImageSlider, type HeroSlide } from "./HeroImageSlider";
 import { LiveRateHighlights } from "./LiveRateHighlights";
 import { LiveRateTicker } from "./LiveRateTicker";
 import { LiveRatesTable } from "./LiveRatesTable";
@@ -83,10 +82,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
             </div>
             {d.media === "imageSlider" ? (
               <div className="stage">
-                <HeroImageSlider
-                  slides={(Array.isArray(d.slides) ? d.slides : []) as HeroSlide[]}
-                  intervalMs={Number(d.slideIntervalMs ?? 4500)}
-                />
+                <PhoneMockup />
                 {Array.isArray(d.floatingCards) ? (
                   <>
                     <div className="floatcard" style={{ left: "-2%", top: "12%" }}>
@@ -165,7 +161,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap grid2" style={{ alignItems: "center", gap: 28 }}>
             <div>
-              <h2 className="gradient-text">{String(d.heading)}</h2>
+              <h2>{String(d.heading)}</h2>
               <p className="muted" style={{ marginTop: 10, fontSize: 15, lineHeight: 1.5, maxWidth: "42ch" }}>
                 {String(d.body)}
               </p>
@@ -273,7 +269,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               ))}
             </ol>
             {d.ctaLabel && d.ctaHref ? (
-              <Link className="btn btn-gradient" href={safeCmsHref(d.ctaHref)} style={{ marginTop: 32 }}>
+              <Link className="btn btn-primary" href={safeCmsHref(d.ctaHref)} style={{ marginTop: 32 }}>
                 {String(d.ctaLabel)}
               </Link>
             ) : null}
@@ -333,7 +329,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               {(d.ctas as Array<{ label: string; href: string }>).map((c, i) => (
                 <Link
                   key={c.href + c.label}
-                  className={i === 0 ? "btn btn-gradient" : "btn"}
+                  className={i === 0 ? "btn btn-primary" : "btn btn-ghost"}
                   href={safeCmsHref(c.href)}
                   style={
                     i > 0 && bg === "lime"
@@ -428,7 +424,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                   {(d.ctas as Array<{ label: string; href: string }>).map((c, i) => (
                     <Link
                       key={c.href + c.label}
-                      className={i === 0 ? (bg === "ink" ? "btn btn-lime" : "btn btn-gradient") : "btn"}
+                      className={i === 0 ? (bg === "ink" ? "btn btn-lime" : "btn btn-primary") : "btn btn-ghost"}
                       href={safeCmsHref(c.href)}
                       style={
                         i > 0 && bg === "ink"
@@ -467,7 +463,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap grid2" style={{ gap: 48 }}>
             <div>
-              {d.heading ? <h2>{String(d.heading)}</h2> : null}
+              <h2>{d.heading ? String(d.heading) : "Frequently asked questions"}</h2>
               {d.body ? (
                 <p className="muted" style={{ marginTop: 12 }}>
                   {String(d.body)}{" "}
@@ -528,35 +524,41 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         <div className="band" style={bandStyle(bg)}>
           <div className="wrap">
             {Boolean(d.heading || d.body) ? (
-              <div className="grid2" style={{ gap: 48, marginBottom: 24 }}>
-                <div>
-                  {d.heading ? <h2>{String(d.heading)}</h2> : null}
-                  {d.body ? (
-                    <p className="muted" style={{ marginTop: 10 }}>
-                      {String(d.body)}
-                    </p>
-                  ) : null}
-                </div>
+              <div style={{ marginBottom: 24, maxWidth: 520 }}>
+                {d.heading ? <h2>{String(d.heading)}</h2> : null}
+                {d.body ? (
+                  <p className="muted" style={{ marginTop: 10 }}>
+                    {String(d.body)}
+                  </p>
+                ) : null}
               </div>
             ) : null}
             <div className="tablewrap">
               <table className="stack">
-                <thead>
-                  <tr>
-                    <th>Service</th>
-                    <th>Fee</th>
-                    <th>Notes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(d.rows as Array<{ service: string; fee: string; notes: string }>).map((r) => (
-                    <tr key={r.service}>
-                      <td data-l="Service">{r.service}</td>
-                      <td data-l="Fee">{r.fee}</td>
-                      <td data-l="Notes">{r.notes}</td>
-                    </tr>
-                  ))}
-                </tbody>
+                {(() => {
+                  const rows = d.rows as Array<{ service: string; fee: string; notes: string }>;
+                  const showNotes = rows.some((r) => r.notes?.trim());
+                  return (
+                    <>
+                      <thead>
+                        <tr>
+                          <th>Service</th>
+                          <th className="n">Fee</th>
+                          {showNotes ? <th>Notes</th> : null}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r) => (
+                          <tr key={r.service}>
+                            <td data-l="Service">{r.service}</td>
+                            <td className="n" data-l="Fee">{r.fee}</td>
+                            {showNotes ? <td data-l="Notes">{r.notes}</td> : null}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </>
+                  );
+                })()}
               </table>
             </div>
             {d.note ? (

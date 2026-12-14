@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { authenticateSensitive } from "@/lib/biometrics";
@@ -282,23 +282,56 @@ export default function CardsScreen() {
         </View>
         <Muted>{t("mobile.cards.lead")}</Muted>
 
-        {active ? (
-          <VirtualCard
-            last4={active.last4}
-            status={
-              revealed && revealLeft > 0
-                ? `Visible ${revealLeft}s`
-                : active.status
-            }
-            frozen={active.status === "FROZEN"}
-            pan={
-              revealed
-                ? `4111 4812 9033 ${active.last4}`
-                : undefined
-            }
-            cvv={revealed ? "318" : undefined}
-            network="visa"
-          />
+        {cards.length ? (
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12, paddingVertical: 8 }}
+          >
+            {cards.map((c, i) => {
+              const themes = ["cobalt", "metal", "lime", "aurora", "pearl"] as const;
+              const on = active?.id === c.id;
+              return (
+                <Pressable key={c.id} onPress={() => setSelected(c.id)} style={{ width: 300 }}>
+                  <VirtualCard
+                    last4={c.last4}
+                    theme={themes[i % themes.length]}
+                    status={
+                      on && revealed && revealLeft > 0
+                        ? `Visible ${revealLeft}s`
+                        : c.status
+                    }
+                    frozen={c.status === "FROZEN"}
+                    pan={
+                      on && revealed
+                        ? `4111 4812 9033 ${c.last4}`
+                        : undefined
+                    }
+                    cvv={on && revealed ? "318" : undefined}
+                    network={i % 2 === 0 ? "visa" : "mastercard"}
+                  />
+                </Pressable>
+              );
+            })}
+            <Pressable
+              onPress={() => router.push("/card-create")}
+              style={{
+                width: 220,
+                minHeight: 188,
+                borderRadius: 16,
+                borderWidth: 2,
+                borderStyle: "dashed",
+                borderColor: colors.line,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: colors.surface,
+              }}
+            >
+              <Icon name="plus" color={colors.muted} />
+              <Text style={{ color: colors.muted, fontFamily: fonts.textSemi, fontWeight: "600" }}>New card</Text>
+            </Pressable>
+          </ScrollView>
         ) : (
           <Muted>{t("mobile.cards.empty")}</Muted>
         )}

@@ -62,6 +62,9 @@ Add a **"Mobile app" group** under *Website content* in the admin panel, using t
 
 Admin screens: *Mobile strings* (searchable by screen, with a phone-frame preview of the screen being edited), *Onboarding slides*, *Quick actions*, *App config*, plus the shared Media library and Banners.
 
+### Card designs (virtual card art)
+The realistic virtual card is one component (`VirtualCard`) driven by a `CardDesign` collection, so admin can change card art at any time: `CardDesign { key, name, finish: gradient | metal | image, backgroundImageId?, gradient?, textColor, chipStyle, showWatermark, default, active, order }`. Seed the five prototype finishes (Aurora, Cobalt, Metal, Lime, Pearl). Card number, expiry and CVV come from the card issuer API only, shown on the flipped side after biometric or PIN check, and are never stored in the CMS.
+
 ### 4.2 Content API (add to the web backend)
 - `GET /api/mobile/content?locale=en&since=<hash>` → `{ hash, strings, media: { key: {url, width, height, alt, blurhash} }, onboarding, quickActions, banners, giftCards, billers, assets, legal, faq, config }`
 - Returns `304` when `since` matches the current hash. The hash changes on any publish that affects mobile content.

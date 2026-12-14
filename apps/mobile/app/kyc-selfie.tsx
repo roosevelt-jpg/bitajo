@@ -81,6 +81,7 @@ export default function KycSelfieScreen() {
         <View style={styles.chips}>
           <Pill label={t("mobile.kyc.selfie.light")} active />
           <Pill label={t("mobile.kyc.selfie.centred")} active />
+          <Pill label="Turn left" />
         </View>
         {phase === "uploading" ? <Muted>{t("mobile.kyc.selfie.uploading")}</Muted> : null}
       </View>

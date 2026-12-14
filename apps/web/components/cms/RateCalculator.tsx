@@ -110,7 +110,7 @@ export function RateCalculator({
   return (
     <form className="calc rise-in" onSubmit={(e) => e.preventDefault()}>
       <div className="row between">
-        <h3 className="gradient-text">{compact ? "Convert" : "Rate calculator"}</h3>
+        <h3>{compact ? "Convert" : "Rate calculator"}</h3>
         <span className={`pill ${live ? "up live-pill" : ""}`}>{live ? "Live" : "Unavailable"}</span>
       </div>
       <div className="stackv" style={{ marginTop: 12 }}>
@@ -171,7 +171,7 @@ export function RateCalculator({
             {live ? rateLine : (rates.message ?? "Live rates unavailable")}
           </div>
         </div>
-        <Link className="btn btn-gradient btn-block" href={safeCmsHref(ctaHref)}>
+        <Link className="btn btn-primary btn-block" href={safeCmsHref(ctaHref)}>
           {ctaLabel}
         </Link>
         {note ? <p className="note">{note}</p> : null}

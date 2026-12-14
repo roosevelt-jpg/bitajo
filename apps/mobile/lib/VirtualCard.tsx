@@ -66,6 +66,7 @@ export function VirtualCard({
   cvv,
   network = "visa",
   metal = false,
+  theme,
 }: {
   last4: string;
   status?: string;
@@ -80,14 +81,27 @@ export function VirtualCard({
   network?: string;
   /** Brushed metal face when true. */
   metal?: boolean;
+  theme?: "cobalt" | "metal" | "lime" | "aurora" | "pearl";
 }) {
   const holderLabel = holder ?? t("mobile.cards.holder");
   const scheme = normalizeCardNetwork(network);
-  const ink = metal ? "#12141c" : colors.onBrand;
+  const finish = theme ?? (metal ? "metal" : "cobalt");
+  const light = finish === "metal" || finish === "lime" || finish === "pearl";
+  const ink = light ? "#12141c" : colors.onBrand;
   const logoColor = scheme === "mastercard" ? undefined : ink;
+  const face =
+    finish === "metal"
+      ? styles.metal
+      : finish === "lime"
+        ? styles.lime
+        : finish === "pearl"
+          ? styles.pearl
+          : finish === "aurora"
+            ? styles.aurora
+            : null;
 
   return (
-    <View style={[styles.card, metal && styles.metal, frozen && styles.frozen]}>
+    <View style={[styles.card, face, frozen && styles.frozen]}>
       <View pointerEvents="none" style={styles.watermarkWrap}>
         {Array.from({ length: 16 }).map((_, i) => (
           <View key={i} style={styles.watermarkMark}>
@@ -101,13 +115,13 @@ export function VirtualCard({
           <LogoMark size={26} />
           <Text style={[styles.brand, { color: ink }]}>{t("mobile.brand")}</Text>
         </View>
-        <Text style={[styles.bal, metal && { color: "#6b7280" }]}>
+        <Text style={[styles.bal, light && { color: "#3d4a12" }]}>
           {balanceLabel ?? status ?? t("mobile.cards.virtual")}
         </Text>
       </View>
       <View style={styles.chipRow}>
         <Chip />
-        <Contactless color={metal ? "rgba(18,20,28,0.7)" : "rgba(255,255,255,0.75)"} />
+        <Contactless color={light ? "rgba(18,20,28,0.7)" : "rgba(255,255,255,0.75)"} />
         <View style={{ flex: 1 }} />
         {!cvv ? (
           <CardNetworkLogo
@@ -121,7 +135,7 @@ export function VirtualCard({
         {pan ?? t("mobile.cards.panMask", { last4 })}
       </Text>
       <View style={styles.row}>
-        <Text style={[styles.meta, { color: metal ? "rgba(18,20,28,0.72)" : "rgba(255,255,255,0.78)" }]}>
+        <Text style={[styles.meta, { color: light ? "rgba(18,20,28,0.72)" : "rgba(255,255,255,0.78)" }]}>
           {t("mobile.cards.holderExpiry", { holder: holderLabel, expiry })}
         </Text>
         {cvv ? (
@@ -149,6 +163,9 @@ const styles = StyleSheet.create({
     backgroundColor: "#dfe3ea",
     borderColor: "rgba(255,255,255,0.55)",
   },
+  lime: { backgroundColor: "#d6ff3c", borderColor: "rgba(11,13,23,0.08)" },
+  pearl: { backgroundColor: "#eef0f8", borderColor: "rgba(11,13,23,0.08)" },
+  aurora: { backgroundColor: "#1a24d6", borderColor: "rgba(214,255,60,0.35)" },
   frozen: { opacity: 0.72 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 8 },
