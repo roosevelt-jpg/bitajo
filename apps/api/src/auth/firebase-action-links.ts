@@ -63,29 +63,37 @@ export async function generateFirebaseActionLink(input: {
   const projectId = firebaseProjectId();
   if (!projectId) throw new Error("Firebase Auth is not configured");
   const token = await googleAccessToken();
-  const res = asHttpResponse(
-    await fetch(
-      `https://identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:sendOobCode`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-          "x-goog-user-project": projectId,
-        },
-        body: JSON.stringify({
-          requestType: input.requestType,
-          email: input.email,
-          returnOobLink: true,
-          continueUrl: input.continueUrl,
-        }),
-      },
-    ),
+  const payload = JSON.stringify({
+    requestType: input.requestType,
+    email: input.email,
+    returnOobLink: true,
+    continueUrl: input.continueUrl,
+  });
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+    "x-goog-user-project": projectId,
+  };
+  let res = asHttpResponse(
+    await fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode", {
+      method: "POST",
+      headers,
+      body: payload,
+    }),
   );
-  const body = (await res.json()) as {
+  let body = (await res.json()) as {
     oobLink?: string;
     error?: { message?: string } | string;
   } | null;
+  if (!body?.oobLink) {
+    res = asHttpResponse(
+      await fetch(
+        `https://identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:sendOobCode`,
+        { method: "POST", headers, body: payload },
+      ),
+    );
+    body = (await res.json()) as typeof body;
+  }
   if (!res.ok || !body?.oobLink) {
     const lookup = asHttpResponse(
       await fetch(
