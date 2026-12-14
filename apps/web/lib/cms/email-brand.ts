@@ -6,7 +6,7 @@ export const BITAJO_BRAND = {
   ink: "#0b0d17",
   muted: "#5b6178",
   lime: "#d6ff3c",
-  logoPath: "/cms-media/seed/logo_mark.svg",
+  logoPath: "/icon-192.png",
   supportEmail: "support@sawamoney.com",
 };
 
@@ -27,7 +27,7 @@ export function brandedEmailHtml(input: BrandedEmailInput): string {
     input.ctaLabel && input.ctaHref
       ? `<p style="margin:28px 0 8px">
           <a href="${escapeAttr(input.ctaHref)}"
-             style="display:inline-block;background:linear-gradient(120deg,#2433ff,#5b6cff 50%,#9bff4a);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px">
+             style="display:inline-block;background:#d6ff3c;color:#0b0d17;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px">
             ${escapeHtml(input.ctaLabel)}
           </a>
         </p>`
@@ -50,7 +50,10 @@ export function brandedEmailHtml(input: BrandedEmailInput): string {
       <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #dfe3ef">
         <tr>
           <td style="background:${BITAJO_BRAND.primary};padding:22px 28px">
-            <img src="${escapeAttr(logo)}" width="120" height="75" alt="Sawa" style="display:block;border:0;height:auto;max-width:140px"/>
+            <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+              <td style="padding-right:12px"><img src="${escapeAttr(logo)}" width="40" height="40" alt="Sawa" style="display:block;border:0"/></td>
+              <td style="color:#fff;font-size:28px;font-weight:800;letter-spacing:-0.04em">sawa</td>
+            </tr></table>
           </td>
         </tr>
         <tr>
@@ -85,6 +88,9 @@ function escapeAttr(s: string) {
 
 export type ActivityEmailKind =
   | "login"
+  | "account_created"
+  | "email_verify"
+  | "password_reset"
   | "new_device"
   | "ip_change"
   | "device_verify"
@@ -181,6 +187,33 @@ export function activityEmailCopy(
         headline: "Promo applied",
         previewText: String(detail.summary ?? "A promo was applied to your account."),
         bodyHtml: `<p>${escapeHtml(String(detail.summary ?? "A promo code was applied."))}</p>`,
+      };
+    case "account_created":
+      return {
+        subject: "Your Sawa account is ready",
+        headline: "Welcome to Sawa",
+        previewText: "Your Sawa account is open.",
+        bodyHtml: `<p>Your account is open. Confirm your email, then you can hold dollars, crypto, and local cash in one wallet.</p>`,
+        ctaLabel: "Open Sawa",
+        ctaHref: `${String(detail.origin ?? "https://sawamoney.com")}/home`,
+      };
+    case "email_verify":
+      return {
+        subject: "Confirm your Sawa email",
+        headline: "Confirm your email",
+        previewText: "Confirm this email to finish setting up Sawa.",
+        bodyHtml: `<p>Tap the button to confirm this email address and finish setting up your Sawa account.</p>`,
+        ctaLabel: "Confirm email",
+        ctaHref: String(detail.link ?? `${String(detail.origin ?? "https://sawamoney.com")}/auth/callback`),
+      };
+    case "password_reset":
+      return {
+        subject: "Reset your Sawa password",
+        headline: "Reset your password",
+        previewText: "Use this link to choose a new Sawa password.",
+        bodyHtml: `<p>We received a request to reset the password for this Sawa account. If this was you, choose a new password. If you did not ask for this, you can ignore this email.</p>`,
+        ctaLabel: "Reset password",
+        ctaHref: String(detail.link ?? `${String(detail.origin ?? "https://sawamoney.com")}/forgot`),
       };
     case "login":
       return {

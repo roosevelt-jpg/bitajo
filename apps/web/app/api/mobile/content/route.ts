@@ -7,7 +7,16 @@ import { readMediaStore } from "@/lib/cms/media-store";
 import {
   prismaExtrasAvailable,
   prismaGetUiStringOverrides,
+  prismaReplaceStaleUiStrings,
 } from "@/lib/cms/prisma-extras";
+
+/** Older published start-screen copy. A stored override that still matches is replaced by the current default. */
+const STALE_START_SCREENS: Record<string, string> = {
+  "mobile.splash.cta": "Get started",
+  "mobile.welcome.headline": "Dollars, crypto, and cedis — one Sawa wallet.",
+  "mobile.welcome.lead": "Open a free account in minutes. Clear rates. Local cash-out.",
+  "mobile.onboarding.continue": "Continue",
+};
 
 export const runtime = "nodejs";
 
@@ -24,9 +33,19 @@ function mobileStrings(overrides: Record<string, string>) {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(defaults)) {
     if (!key.startsWith("mobile.")) continue;
-    out[key] = overrides[key] ?? value;
+    const override = overrides[key];
+    out[key] = override && override !== STALE_START_SCREENS[key] ? override : value;
   }
   return out;
+}
+
+async function refreshStaleStartScreens(overrides: Record<string, string>) {
+  const defaults = getUiStringDefaults();
+  const replacements = Object.entries(STALE_START_SCREENS)
+    .filter(([key, stale]) => overrides[key] === stale && defaults[key] && defaults[key] !== stale)
+    .map(([key, stale]) => ({ key, stale, next: defaults[key] }));
+  if (replacements.length === 0) return;
+  await prismaReplaceStaleUiStrings(replacements);
 }
 
 function contentHash(payload: unknown) {
@@ -98,6 +117,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const since = url.searchParams.get("since");
   const overrides = await loadOverrides();
+  await refreshStaleStartScreens(overrides);
   const strings = mobileStrings(overrides);
   const mobile = readMobileCms();
   const media = mobileMedia(req);

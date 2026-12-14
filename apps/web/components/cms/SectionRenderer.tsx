@@ -220,34 +220,52 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                   title: string;
                   body: string;
                   style: string;
+                  href?: string;
                 }>
-              ).map((item) => (
-                <div
-                  key={item.title}
-                  className={item.style === "plain" ? "feature card" : "feature"}
-                  style={featureStyle(item.style)}
-                >
-                  <div
-                    className="ico"
-                    style={
-                      item.style === "plain"
-                        ? { background: "var(--brand-soft)", color: "var(--brand)" }
-                        : item.style === "lime"
-                          ? { background: "rgb(0 0 0 / .08)" }
-                          : undefined
-                    }
-                  >
-                    <Icon name={item.iconKey} />
+              ).map((item) => {
+                const body = (
+                  <>
+                    <div
+                      className="ico"
+                      style={
+                        item.style === "plain"
+                          ? { background: "var(--brand-soft)", color: "var(--brand)" }
+                          : item.style === "lime"
+                            ? { background: "rgb(0 0 0 / .08)" }
+                            : undefined
+                      }
+                    >
+                      <Icon name={item.iconKey} />
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p
+                      className={item.style === "plain" ? "muted" : undefined}
+                      style={item.style !== "plain" && item.style !== "lime" ? { opacity: 0.85 } : undefined}
+                    >
+                      {item.body}
+                    </p>
+                    {item.href ? <span className="feature-link">View endpoints</span> : null}
+                  </>
+                );
+                const className = item.style === "plain" ? "feature card" : "feature";
+                if (item.href) {
+                  return (
+                    <Link
+                      key={item.title}
+                      className={className}
+                      href={safeCmsHref(item.href)}
+                      style={{ ...featureStyle(item.style), textDecoration: "none", color: "inherit" }}
+                    >
+                      {body}
+                    </Link>
+                  );
+                }
+                return (
+                  <div key={item.title} className={className} style={featureStyle(item.style)}>
+                    {body}
                   </div>
-                  <h3>{item.title}</h3>
-                  <p
-                    className={item.style === "plain" ? "muted" : undefined}
-                    style={item.style !== "plain" && item.style !== "lime" ? { opacity: 0.85 } : undefined}
-                  >
-                    {item.body}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

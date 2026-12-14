@@ -55,8 +55,8 @@ export class ReferralsService {
       return { attribution: already, duplicate: true };
     }
 
-    const referralCode = await this.prisma.referralCode.findUnique({
-      where: { code: input.code.toUpperCase() },
+    const referralCode = await this.prisma.referralCode.findFirst({
+      where: { code: { equals: input.code.trim(), mode: "insensitive" } },
     });
     if (!referralCode || !referralCode.active) {
       throw new BadRequestException("Invalid referral code");

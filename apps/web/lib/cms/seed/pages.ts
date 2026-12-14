@@ -128,12 +128,12 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           linkLabel: null,
           linkHref: null,
           items: [
-            { iconKey: "send", title: "Payouts API", body: "Bulk naira, cedi and shilling payouts funded from stablecoins.", style: "plain" },
-            { iconKey: "wallet", title: "Wallets API", body: "Unique deposit addresses per customer with webhooks on confirmation.", style: "plain" },
-            { iconKey: "card", title: "Cards API", body: "Issue USD virtual cards to your users or team, with spend controls.", style: "plain" },
-            { iconKey: "swap", title: "On and off ramp", body: "Crypto to fiat and fiat to crypto with quoted, locked rates.", style: "plain" },
-            { iconKey: "bolt", title: "Bills API", body: "Airtime, data, power and TV for your users, settled in one balance.", style: "plain" },
-            { iconKey: "link", title: "Checkout widget", body: "Drop-in crypto checkout for websites and invoices.", style: "plain" },
+            { iconKey: "send", title: "Payouts API", body: "Bulk naira, cedi and shilling payouts funded from stablecoins.", style: "plain", href: "/business/payouts" },
+            { iconKey: "wallet", title: "Wallets API", body: "Unique deposit addresses per customer with webhooks on confirmation.", style: "plain", href: "/business/wallets" },
+            { iconKey: "card", title: "Cards API", body: "Issue USD virtual cards to your users or team, with spend controls.", style: "plain", href: "/business/cards" },
+            { iconKey: "swap", title: "On and off ramp", body: "Crypto to fiat and fiat to crypto with quoted, locked rates.", style: "plain", href: "/business/ramp" },
+            { iconKey: "bolt", title: "Bills API", body: "Airtime, data, power and TV for your users, settled in one balance.", style: "plain", href: "/business/bills" },
+            { iconKey: "link", title: "Checkout widget", body: "Drop-in crypto checkout for websites and invoices.", style: "plain", href: "/business/checkout" },
           ],
         },
       },
@@ -149,10 +149,10 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           body: "REST API with idempotency keys, signed webhooks, sandbox wallets, and SDKs for Node, Python and PHP.",
           ctas: [{ label: "Talk to sales", href: "/contact" }],
           language: "bash",
-          code: `curl https://api.sawamoney.com/v1/wallets \\
-  -H "Authorization: Bearer sk_test_…" \\
-  -d asset=USDT -d network=TRC20 \\
-  -d customer_ref=cus_8821`,
+          code: `curl https://api.sawamoney.com/v1/business/sandbox/payouts \\
+  -H "Authorization: Bearer bj_test_…" \\
+  -H "Content-Type: application/json" \\
+  -d '{"amountMinor":"100000","bankCode":"058","accountNumber":"0123456789","accountName":"Ada Okafor","idempotencyKey":"payout-1001"}'`,
         },
       },
     ],

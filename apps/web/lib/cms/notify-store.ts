@@ -70,7 +70,7 @@ function defaultConfig(): NotifyConfig {
     },
     fromName: "Sawa",
     fromEmail: "noreply@sawamoney.com",
-    logoPath: "/cms-media/seed/logo_mark.svg",
+    logoPath: "/icon-192.png",
     updatedAt: new Date().toISOString(),
   };
 }
@@ -83,6 +83,10 @@ export function readNotifyConfig(): NotifyConfig {
     return {
       ...base,
       ...parsed,
+      logoPath:
+        !parsed.logoPath || parsed.logoPath.endsWith(".svg")
+          ? base.logoPath
+          : parsed.logoPath,
       prefs: { ...base.prefs, ...(parsed.prefs ?? {}) },
       security: { ...base.security, ...(parsed.security ?? {}) },
     };
@@ -132,7 +136,11 @@ export function enqueueActivityEmail(input: {
 }): NotifyOutboxItem {
   const cfg = readNotifyConfig();
   const enabled =
-    (input.kind === "login" && cfg.prefs.emailLogin) ||
+    ((input.kind === "login" ||
+      input.kind === "account_created" ||
+      input.kind === "email_verify" ||
+      input.kind === "password_reset") &&
+      cfg.prefs.emailLogin) ||
     (input.kind === "new_device" && cfg.prefs.emailNewDevice) ||
     (input.kind === "ip_change" && cfg.prefs.emailIpChange) ||
     (input.kind === "device_verify" && cfg.prefs.emailNewDevice) ||

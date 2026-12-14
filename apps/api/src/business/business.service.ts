@@ -20,6 +20,7 @@ import {
 } from "@bitajo/partners";
 import type { Prisma } from "@bitajo/db";
 import { PrismaService } from "../prisma/prisma.service";
+import { asHttpResponse } from "../common/http-response";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { AuditService } from "../common/audit/audit.service";
 import { resourceDedupeStatus, signOutboundWebhook } from "../domain/money-rails";
@@ -459,16 +460,18 @@ export class BusinessService {
         let status: "DELIVERED" | "FAILED" = "DELIVERED";
         let lastError: string | null = null;
         try {
-          const res = await fetch(ep.url, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Sawa-Signature": `sha256=${signature}`,
-              "X-Sawa-Event": d.eventType,
-            },
-            body,
-            signal: AbortSignal.timeout(10_000),
-          });
+          const res = asHttpResponse(
+            await fetch(ep.url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Sawa-Signature": `sha256=${signature}`,
+                "X-Sawa-Event": d.eventType,
+              },
+              body,
+              signal: AbortSignal.timeout(10_000),
+            }),
+          );
           if (!res.ok) {
             status = "FAILED";
             lastError = `HTTP ${res.status}`;

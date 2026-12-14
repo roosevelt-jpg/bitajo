@@ -82,6 +82,7 @@ export default function SignupPage() {
           "Check your email to confirm the account, then sign in",
         );
       }
+      await api.requestEmailVerification(idToken).catch(() => undefined);
       const linked = await api.ensureFirebaseUser({
         idToken,
         deviceFingerprint: deviceFingerprint(),

@@ -44,9 +44,13 @@ function LoginForm() {
       if (!idToken) {
         throw new Error("No Firebase ID token returned — confirm your email if required");
       }
+      if (!cred.user.emailVerified) {
+        await api.requestEmailVerification(idToken).catch(() => undefined);
+      }
       const linked = await api.ensureFirebaseUser({
         idToken,
         deviceFingerprint: deviceFingerprint(),
+        platform: "web",
       });
       saveUserId(linked.userId);
       saveTokens(idToken, cred.user.refreshToken, remember);

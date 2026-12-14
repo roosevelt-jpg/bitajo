@@ -75,7 +75,12 @@ export function looksLikeFirebaseIdToken(token: string): boolean {
   return iss.startsWith("https://securetoken.google.com/");
 }
 
-async function verifyWithAdmin(token: string): Promise<FirebaseIdClaims> {
+export async function getFirebaseAdminAuth() {
+  if (!firebaseAdminCredentialsConfigured()) {
+    throw new Error(
+      "Firebase Admin credentials are required to send branded auth email. Set FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.",
+    );
+  }
   const { cert, getApps, initializeApp } = await import("firebase-admin/app");
   const { getAuth } = await import("firebase-admin/auth");
   const projectId = firebaseProjectId();
@@ -92,7 +97,12 @@ async function verifyWithAdmin(token: string): Promise<FirebaseIdClaims> {
       projectId,
     });
   }
-  const decoded = await getAuth().verifyIdToken(token, true);
+  return getAuth();
+}
+
+async function verifyWithAdmin(token: string): Promise<FirebaseIdClaims> {
+  const auth = await getFirebaseAdminAuth();
+  const decoded = await auth.verifyIdToken(token, true);
   return asClaims(decoded as unknown as Record<string, unknown>);
 }
 
@@ -123,7 +133,14 @@ export async function verifyFirebaseIdToken(
     throw new Error("Firebase Auth is not configured");
   }
   if (firebaseAdminCredentialsConfigured()) {
-    return verifyWithAdmin(token);
+    try {
+      return await verifyWithAdmin(token);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (!/ES Module|firebase-admin|Cannot find module/i.test(msg)) {
+        throw err;
+      }
+    }
   }
   return verifyWithJwks(token);
 }

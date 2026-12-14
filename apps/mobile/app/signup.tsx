@@ -47,6 +47,7 @@ export default function SignupScreen() {
         email: email.trim(),
         password,
       });
+      await mobileApi.requestEmailVerification(firebase.idToken).catch(() => undefined);
       const linked = await mobileApi.ensureFirebaseUser({
         idToken: firebase.idToken,
         deviceFingerprint,
