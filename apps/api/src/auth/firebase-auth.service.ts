@@ -19,7 +19,7 @@ import {
   verifyFirebaseIdToken,
   type FirebaseIdClaims,
 } from "./firebase-id-token";
-import { generateFirebaseActionLink } from "./firebase-action-links";
+import { firebaseUserExists, generateFirebaseActionLink } from "./firebase-action-links";
 import { NotifyService } from "../common/notify/notify.service";
 
 const AUTH_ACTION = {
@@ -288,6 +288,10 @@ export class FirebaseAuthService {
     const email = emailRaw.trim().toLowerCase();
     try {
       this.requireAdmin();
+      // Enumeration protection returns a send receipt and no link for unknown emails.
+      if (!(await firebaseUserExists(email))) {
+        return { queued: true };
+      }
       const link = await generateFirebaseActionLink({
         requestType: "PASSWORD_RESET",
         email,
