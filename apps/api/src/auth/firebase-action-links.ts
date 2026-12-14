@@ -208,6 +208,18 @@ export async function generateFirebaseActionLink(input: {
       } catch (iamErr) {
         iam = `iam=${errorMessage(iamErr)}`;
       }
+      const project = firebaseProjectId() === "sawa-dbc07" ? "project=sawa" : "project=other";
+      let scopes = "scopes=unchecked";
+      try {
+        const token = await googleAccessToken();
+        const info = asHttpResponse(
+          await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`),
+        );
+        const infoBody = (await info.json()) as { scope?: string; error?: string };
+        scopes = info.ok ? `scopes=${infoBody.scope ?? "none"}` : `scopes=${infoBody.error ?? info.status}`;
+      } catch (scopeErr) {
+        scopes = `scopes=${errorMessage(scopeErr)}`;
+      }
       let bare = "bare=unchecked";
       try {
         const auth = await getFirebaseAdminAuth();
@@ -217,7 +229,7 @@ export async function generateFirebaseActionLink(input: {
         bare = `bare=${errorCode(bareErr) || errorMessage(bareErr)} ${adminResponseDetail(bareErr)}`;
       }
       const err = new Error(
-        `Firebase action link failed. Admin: ${errorMessage(adminErr)} ${adminResponseDetail(adminErr)}. REST: ${errorMessage(restErr)}. ${iam}. ${bare}`,
+        `Firebase action link failed. Admin: ${errorMessage(adminErr)} ${adminResponseDetail(adminErr)}. REST: ${errorMessage(restErr)}. ${iam}. ${project}. ${scopes}. ${bare}`,
       ) as Error & { code?: string };
       throw err;
     }
