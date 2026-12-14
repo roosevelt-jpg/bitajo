@@ -73,16 +73,6 @@ export default function DepositNgnScreen() {
         busy={busy}
         onPress={() => void refresh()}
       />
-      <PrimaryButton
-        label={t("mobile.deposit.ngn.simulate")}
-        busy={busy}
-        onPress={() =>
-          router.push({
-            pathname: "/deposit",
-            params: {},
-          })
-        }
-      />
       <OkText>{message}</OkText>
       <ErrorText>{error}</ErrorText>
     </Screen>

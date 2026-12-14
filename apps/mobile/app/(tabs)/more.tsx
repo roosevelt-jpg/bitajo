@@ -34,11 +34,6 @@ const LINKS = [
     subKey: "mobile.more.link.business.sub",
   },
   {
-    href: "/ops",
-    titleKey: "mobile.more.link.ops",
-    subKey: "mobile.more.link.ops.sub",
-  },
-  {
     href: "/support",
     titleKey: "mobile.more.link.support",
     subKey: "mobile.more.link.support.sub",

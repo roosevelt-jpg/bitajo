@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
-import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { api, loadUserId } from "@/lib/api";
+import { LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 
 export default function UsdPage() {
@@ -20,7 +20,6 @@ export default function UsdPage() {
     swiftCode: string | null;
   } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [receipt, setReceipt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -36,28 +35,9 @@ export default function UsdPage() {
     try {
       setAccount(await api.ensureUsdAccount(userId));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to issue USD account");
+      setError(err instanceof Error ? err.message : "Could not load your USD account");
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function simulate() {
-    const userId = loadUserId();
-    if (!userId) return;
-    setError(null);
-    setReceipt(null);
-    try {
-      const res = await api.simulateUsdInbound({
-        userId,
-        amountMinor: "10000",
-        providerRef: `usd-sim-${Date.now()}`,
-      });
-      setReceipt(
-        `USD inbound ${res.deposit.id} · ${formatMinor(res.deposit.amountMinor, "USD")} USD · ${res.deposit.status}`,
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Simulate failed");
     }
   }
 
@@ -143,7 +123,7 @@ export default function UsdPage() {
             <div className="kv" style={{ marginTop: 10 }}>
               <div>
                 <span>Deposit fee</span>
-                <b>Partner schedule</b>
+                <b>Shown before you confirm</b>
               </div>
               <div>
                 <span>Arrival</span>
@@ -151,23 +131,9 @@ export default function UsdPage() {
               </div>
             </div>
           </div>
-          {account &&
-          process.env.NEXT_PUBLIC_PARTNERS_MODE === "mock" &&
-          process.env.NODE_ENV !== "production" ? (
-            <div className="card soft">
-              <h3>Simulate inbound</h3>
-              <p className="muted" style={{ marginTop: 6 }}>
-                Dev mock $100.00 ACH credit. Live inbound credits arrive on POST /v1/webhooks/usd.
-              </p>
-              <button type="button" className="btn btn-ghost" style={{ marginTop: 12 }} onClick={() => void simulate()}>
-                Simulate $100 credit
-              </button>
-            </div>
-          ) : null}
         </div>
       </div>
 
-      {receipt ? <SuccessMark label={receipt} /> : null}
       {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );

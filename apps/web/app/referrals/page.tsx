@@ -59,20 +59,6 @@ export default function ReferralsPage() {
     }
   }
 
-  async function simulateQualify() {
-    const userId = loadUserId();
-    if (!userId) return;
-    try {
-      const res = await api.qualifyReferral(userId);
-      setMessage(
-        `Reward ${res.reward.status} · ${formatMinor(res.reward.amountMinor, "USD")} USD`,
-      );
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Qualify failed");
-    }
-  }
-
   return (
     <AppShell country={country} title="Rewards">
       <div className="pagettl">
@@ -109,9 +95,6 @@ export default function ReferralsPage() {
             </label>
             <button type="button" className="btn btn-primary" onClick={() => void apply()}>
               Apply
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => void simulateQualify()}>
-              Simulate qualify (demo)
             </button>
             {rewards.length > 0 ? (
               <div className="list" style={{ marginTop: 8 }}>

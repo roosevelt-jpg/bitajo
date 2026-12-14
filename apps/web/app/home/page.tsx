@@ -197,7 +197,7 @@ export default function HomePage() {
                   </Link>
                 </div>
                 {balances.length === 0 ? (
-                  <EmptyState title="No wallets yet" detail="Sign up again if this persists." />
+                  <EmptyState title="No wallets yet" detail="Refresh the page, or contact support if this continues." />
                 ) : (
                   <div className="list" style={{ marginTop: 6 }}>
                     {balances.map((b) => (
@@ -271,7 +271,6 @@ export default function HomePage() {
         ) : null}
 
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-        <p className="note">Balances load from your account. Marketing copy is CMS-editable.</p>
       </div>
     </AppShell>
   );

@@ -20,6 +20,15 @@ const STALE_START_SCREENS: Record<string, string> = {
   "mobile.otp.sent": "Sent by SMS to {phone}",
   "mobile.otp.resendIn": "Resend code in 0:{secs}",
   "mobile.otp.resend": "Resend code",
+  "mobile.usd.sandbox": "Sandbox: simulate inbound USD",
+  "mobile.legal.note": "Policies open in your browser and can be updated by admin.",
+  "mobile.deposit.lead": "Get a local virtual account number, or simulate a credit in sandbox.",
+  "mobile.move.deposit.sub": "Local VA or simulate credit",
+  "mobile.spend.usd.sub": "Receive account + simulate inbound",
+  "mobile.business.createOrg": "Create sandbox org",
+  "mobile.business.sandbox": "sandbox",
+  "mobile.more.link.business.sub": "Orgs, KYB, API keys, webhooks",
+  "mobile.business.lead": "Organizations, KYB, API keys, and webhooks for merchants.",
 };
 
 export const runtime = "nodejs";

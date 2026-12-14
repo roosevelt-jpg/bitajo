@@ -7,7 +7,6 @@ import { getUserId } from "@/lib/session";
 import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
-  Field,
   Header,
   Muted,
   OkText,
@@ -26,7 +25,6 @@ export default function UsdScreen() {
     swiftCode?: string | null;
   } | null>(null);
   const [available, setAvailable] = useState(0);
-  const [simAmount, setSimAmount] = useState("100");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -55,25 +53,6 @@ export default function UsdScreen() {
   useEffect(() => {
     void ensure();
   }, [ensure]);
-
-  async function simulate() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await mobileApi.simulateUsdInbound({
-        userId,
-        amountMinor: String(Math.round(Number(simAmount) * 100)),
-        providerRef: `m-usd-${Date.now()}`,
-      });
-      setMessage(`Inbound ${res.deposit.id} · ${res.deposit.status}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("mobile.usd.simFailed"));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <Screen>
@@ -123,19 +102,6 @@ export default function UsdScreen() {
         label={t("mobile.usd.refresh")}
         busy={busy}
         onPress={() => void ensure()}
-      />
-
-      <Muted>{t("mobile.usd.sandbox")}</Muted>
-      <Field
-        keyboardType="decimal-pad"
-        value={simAmount}
-        onChangeText={setSimAmount}
-        placeholder={t("mobile.usd.amountPh")}
-      />
-      <PrimaryButton
-        label={t("mobile.usd.simulate")}
-        busy={busy}
-        onPress={() => void simulate()}
       />
 
       <OkText>{message}</OkText>

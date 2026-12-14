@@ -81,7 +81,7 @@ export default function SendPage() {
     <AppShell country={country} title="Send">
       <div className="flow">
         <h1 style={{ fontSize: 32 }}>{t("app.home.send")} money</h1>
-        <p className="muted">Internal Sawa transfer by email, phone, or user id.</p>
+        <p className="muted">Send to another Sawa account with an email, phone number, or user id.</p>
 
         {receipt ? (
           <div className="stub">

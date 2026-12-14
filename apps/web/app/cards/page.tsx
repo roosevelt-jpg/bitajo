@@ -216,7 +216,7 @@ export default function CardsPage() {
       {!loading && !card ? (
         <div className="card soft stackv">
           <p className="muted" style={{ margin: 0 }}>
-            Requires KYC L1+. PAN is tokenized — never stored in full.
+            Verify your identity before you issue a card. The full card number is never shown.
           </p>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void issue()}>
             Issue USD card

@@ -81,7 +81,7 @@ export default function BusinessPage() {
         sandbox: true,
       });
       setSelectedId(res.organization.id);
-      setMessage(`Org ${res.organization.name} created (sandbox)`);
+      setMessage(`${res.organization.name} is ready`);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Create org failed");
@@ -167,7 +167,7 @@ export default function BusinessPage() {
         <div className="pagettl">
           <div>
             <h1>Business</h1>
-            <p>Partner portal — KYB, API keys, webhooks, NGN/GHS sandbox.</p>
+            <p>Create API keys, confirm your business, and receive payment updates.</p>
           </div>
         </div>
 
@@ -177,7 +177,7 @@ export default function BusinessPage() {
             <input value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <button type="button" className="btn" disabled={busy} onClick={() => void createOrg()}>
-            Create sandbox org
+            Create organization
           </button>
         </div>
 
@@ -206,13 +206,13 @@ export default function BusinessPage() {
             </label>
             {portal ? (
               <p className="muted" style={{ margin: 0 }}>
-                KYB {portal.kybStatus} · keys {portal.apiKeyCount} · webhooks {portal.webhookCount} ·
-                corridors {portal.corridors.join(", ")}
+                Business review {portal.kybStatus} · keys {portal.apiKeyCount} · payment updates {portal.webhookCount} ·
+                countries {portal.corridors.join(", ")}
               </p>
             ) : null}
             <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void kyb()}>
-                Submit KYB
+                Submit business details
               </button>
               <button
                 type="button"
@@ -228,10 +228,10 @@ export default function BusinessPage() {
                 disabled={busy}
                 onClick={() => void webhook()}
               >
-                Register webhook
+                Add payment updates
               </button>
               <button type="button" className="btn btn-ghost" onClick={() => void deliver()}>
-                Deliver pending
+                Send pending updates
               </button>
             </div>
           </div>

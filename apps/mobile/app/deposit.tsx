@@ -5,7 +5,6 @@ import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import {
   ErrorText,
-  Field,
   Muted,
   OkText,
   Panel,
@@ -16,7 +15,6 @@ import {
 import { colors } from "@/lib/theme";
 
 export default function DepositScreen() {
-  const [amount, setAmount] = useState("1000");
   const [va, setVa] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,26 +41,6 @@ export default function DepositScreen() {
     }
   }
 
-  async function simulate() {
-    const userId = getUserId();
-    if (!userId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const minor = String(Math.round(Number(amount) * 100));
-      const res = await mobileApi.simulateDeposit(
-        userId,
-        minor,
-        `mobile-${Date.now()}`,
-      );
-      setMessage(t("mobile.deposit.credited", { status: res.deposit.status }));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("mobile.deposit.failed"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <Screen>
       <Title>{t("mobile.deposit.title")}</Title>
@@ -78,17 +56,6 @@ export default function DepositScreen() {
           <Muted>{va}</Muted>
         </Panel>
       ) : null}
-      <Field
-        keyboardType="decimal-pad"
-        value={amount}
-        onChangeText={setAmount}
-        placeholder={t("mobile.deposit.amountPh")}
-      />
-      <PrimaryButton
-        label={t("mobile.deposit.simulate")}
-        busy={busy}
-        onPress={() => void simulate()}
-      />
       <OkText>{message}</OkText>
       <ErrorText>{error}</ErrorText>
     </Screen>
