@@ -317,6 +317,21 @@ export const api = {
       }),
     }),
 
+  requestEmailVerification: (idToken: string) =>
+    request<{ queued: boolean; alreadyVerified?: boolean }>(
+      "/auth/email/verification",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${idToken}` },
+      },
+    ),
+
+  requestPasswordReset: (email: string) =>
+    request<{ queued: boolean }>("/auth/email/password-reset", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
   firebaseStatus: () =>
     request<{ configured: boolean }>("/auth/firebase/status"),
 

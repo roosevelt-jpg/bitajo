@@ -191,11 +191,19 @@ export function SecurityNotifyEditor({
           <div className="row">
             {(
               [
+                ["account_created", "Account created"],
+                ["email_verify", "Verify email"],
+                ["login", "Login"],
+                ["password_reset", "Reset password"],
                 ["new_device", "New device"],
                 ["ip_change", "IP change"],
                 ["device_verify", "Verify code"],
                 ["convert", "Convert"],
                 ["transfer", "Transfer"],
+                ["deposit", "Deposit"],
+                ["withdrawal", "Withdrawal"],
+                ["promo", "Promo"],
+                ["security", "Security"],
               ] as const
             ).map(([kind, label]) => (
               <button

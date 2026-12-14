@@ -14,10 +14,18 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit/audit.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import {
+  firebaseAdminCredentialsConfigured,
   firebaseAuthConfigured,
+  getFirebaseAdminAuth,
   verifyFirebaseIdToken,
   type FirebaseIdClaims,
 } from "./firebase-id-token";
+import { NotifyService } from "../common/notify/notify.service";
+
+const AUTH_ACTION = {
+  url: "https://sawamoney.com/auth/callback",
+  handleCodeInApp: false,
+};
 
 @Injectable()
 export class FirebaseAuthService {
@@ -25,6 +33,7 @@ export class FirebaseAuthService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly flags: FeatureFlagsService,
+    private readonly notify: NotifyService,
   ) {}
 
   isConfigured(): boolean {
@@ -88,6 +97,7 @@ export class FirebaseAuthService {
     countryCode?: string;
     deviceFingerprint: string;
     platform?: string;
+    ip?: string;
   }) {
     const claims = await this.verifyIdToken(input.idToken);
     const email = claims.email?.toLowerCase();
@@ -243,12 +253,104 @@ export class FirebaseAuthService {
       });
     }
 
+    const created = user.createdAt.getTime() > Date.now() - 5_000;
+    void this.notifyAccountSession({
+      email: user.email,
+      created,
+      emailVerified: claims.emailVerified === true,
+      ip: input.ip,
+      device: input.platform,
+    });
+
     return {
       userId: user.id,
       email: user.email,
       countryCode: user.countryCode,
       firebaseUid: claims.sub,
-      created: user.createdAt.getTime() > Date.now() - 5_000,
+      created,
     };
+  }
+
+  async sendVerificationEmail(idToken: string) {
+    const claims = await this.verifyIdToken(idToken);
+    const email = claims.email?.toLowerCase();
+    if (!email) {
+      throw new BadRequestException("Firebase ID token missing email claim");
+    }
+    if (claims.emailVerified) {
+      return { queued: true, alreadyVerified: true };
+    }
+    await this.deliverVerification(email);
+    return { queued: true, alreadyVerified: false };
+  }
+
+  async sendPasswordResetEmail(emailRaw: string) {
+    const email = emailRaw.trim().toLowerCase();
+    try {
+      const auth = await this.requireAdmin();
+      const link = await auth.generatePasswordResetLink(email, {
+        url: "https://sawamoney.com/login",
+        handleCodeInApp: false,
+      });
+      const sent = await this.notify.sendPasswordReset(email, link);
+      if (!sent.queued) {
+        throw new ServiceUnavailableException("Could not send the password reset email");
+      }
+    } catch (err) {
+      const code =
+        err && typeof err === "object" && "code" in err
+          ? String((err as { code?: string }).code)
+          : "";
+      if (code === "auth/user-not-found" || code === "auth/invalid-email") {
+        return { queued: true };
+      }
+      if (!firebaseAdminCredentialsConfigured()) {
+        throw new ServiceUnavailableException(
+          "Branded password reset needs Firebase Admin credentials on this API.",
+        );
+      }
+      throw err;
+    }
+    return { queued: true };
+  }
+
+  private async notifyAccountSession(input: {
+    email: string;
+    created: boolean;
+    emailVerified: boolean;
+    ip?: string;
+    device?: string;
+  }) {
+    try {
+      if (input.created) {
+        await this.notify.sendAccountCreated(input.email);
+        return;
+      }
+      await this.notify.sendLoginAlert(input.email, {
+        when: new Date().toLocaleString("en-GB", { timeZone: "UTC" }) + " UTC",
+        ip: input.ip,
+        device: input.device,
+      });
+    } catch {
+      /* sign-in still succeeds if mail is delayed */
+    }
+  }
+
+  private async deliverVerification(email: string) {
+    const auth = await this.requireAdmin();
+    const link = await auth.generateEmailVerificationLink(email, AUTH_ACTION);
+    const sent = await this.notify.sendVerification(email, link);
+    if (!sent.queued) {
+      throw new ServiceUnavailableException("Could not send the verification email");
+    }
+  }
+
+  private async requireAdmin() {
+    if (!firebaseAdminCredentialsConfigured()) {
+      throw new ServiceUnavailableException(
+        "Branded auth email needs Firebase Admin credentials on this API.",
+      );
+    }
+    return getFirebaseAdminAuth();
   }
 }

@@ -84,6 +84,11 @@ class RefreshDto {
   refreshToken!: string;
 }
 
+class PasswordResetDto {
+  @IsEmail()
+  email!: string;
+}
+
 class SetPinDto {
   @IsString()
   userId!: string;
@@ -208,6 +213,7 @@ export class AuthController {
   ensureFirebase(
     @Headers("authorization") authorization: string | undefined,
     @Body() body: FirebaseEnsureDto,
+    @Req() req: Request,
   ) {
     const token =
       typeof authorization === "string" && authorization.startsWith("Bearer ")
@@ -219,7 +225,26 @@ export class AuthController {
       countryCode: body.countryCode,
       deviceFingerprint: body.deviceFingerprint,
       platform: body.platform,
+      ip: clientIp(req),
     });
+  }
+
+  @Public()
+  @Post("email/verification")
+  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  requestVerification(@Headers("authorization") authorization: string | undefined) {
+    const token =
+      typeof authorization === "string" && authorization.startsWith("Bearer ")
+        ? authorization.slice("Bearer ".length).trim()
+        : "";
+    return this.firebaseAuth.sendVerificationEmail(token);
+  }
+
+  @Public()
+  @Post("email/password-reset")
+  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  requestPasswordReset(@Body() body: PasswordResetDto) {
+    return this.firebaseAuth.sendPasswordResetEmail(body.email);
   }
 
   @Public()

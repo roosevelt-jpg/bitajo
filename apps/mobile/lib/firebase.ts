@@ -113,23 +113,12 @@ export async function signUpWithPassword(input: {
     password: input.password,
     returnSecureToken: true,
   });
-  const session = asSession(data);
-  try {
-    await identityPost("accounts:sendOobCode", {
-      requestType: "VERIFY_EMAIL",
-      idToken: session.idToken,
-    });
-  } catch {
-    /* account still created */
-  }
-  return session;
+  return asSession(data);
 }
 
 export async function sendFirebasePasswordReset(email: string): Promise<void> {
-  await identityPost("accounts:sendOobCode", {
-    requestType: "PASSWORD_RESET",
-    email,
-  });
+  const { mobileApi } = await import("./api");
+  await mobileApi.requestPasswordReset(email.trim());
 }
 
 export async function refreshFirebaseIdToken(

@@ -9,14 +9,11 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  sendEmailVerification,
   signOut,
   applyActionCode,
   type Auth,
   type UserCredential,
 } from "firebase/auth";
-import { getAuthEmailRedirectTo } from "@/lib/site-url";
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
@@ -81,20 +78,11 @@ export async function signUpWithPassword(input: {
   password: string;
 }): Promise<UserCredential> {
   const firebaseAuth = getFirebaseAuth();
-  const cred = await createUserWithEmailAndPassword(
+  return createUserWithEmailAndPassword(
     firebaseAuth,
     input.email,
     input.password,
   );
-  try {
-    await sendEmailVerification(cred.user, {
-      url: getAuthEmailRedirectTo("/auth/callback"),
-      handleCodeInApp: false,
-    });
-  } catch {
-    /* signup still succeeds; user can resend from login */
-  }
-  return cred;
 }
 
 export async function signInWithPassword(input: {
@@ -109,10 +97,8 @@ export async function signInWithPassword(input: {
 }
 
 export async function sendFirebasePasswordReset(email: string): Promise<void> {
-  await sendPasswordResetEmail(getFirebaseAuth(), email, {
-    url: getAuthEmailRedirectTo("/login"),
-    handleCodeInApp: false,
-  });
+  const { api } = await import("@/lib/api");
+  await api.requestPasswordReset(email.trim());
 }
 
 export async function applyFirebaseEmailAction(oobCode: string): Promise<void> {
