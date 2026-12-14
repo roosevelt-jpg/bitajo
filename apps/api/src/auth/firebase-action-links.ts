@@ -82,10 +82,18 @@ export async function generateFirebaseActionLink(input: {
   );
   const body = (await res.json()) as {
     oobLink?: string;
-    error?: { message?: string };
-  };
-  if (!res.ok || !body.oobLink) {
-    const message = body.error?.message || `Firebase action link HTTP ${res.status}`;
+    error?: { message?: string } | string;
+  } | null;
+  if (!res.ok || !body?.oobLink) {
+    const errorMessage =
+      body && typeof body.error === "string"
+        ? body.error
+        : body && typeof body.error === "object"
+          ? body.error?.message
+          : undefined;
+    const message =
+      errorMessage ||
+      `Firebase action link HTTP ${res.status} keys=${body ? Object.keys(body).join(",") : "none"}`;
     const err = new Error(message) as Error & { code?: string };
     if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/i.test(message)) err.code = "auth/user-not-found";
     if (/INVALID_EMAIL/i.test(message)) err.code = "auth/invalid-email";
