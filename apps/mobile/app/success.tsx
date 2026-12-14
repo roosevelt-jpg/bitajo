@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.onBrand,
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: "800",
     fontFamily: fonts.displayExtra,
   },
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   foot: { padding: spacing.lg, paddingBottom: 30, gap: 10 },
   lime: {
-    minHeight: 54,
+    minHeight: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.lime,
     alignItems: "center",
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.textBold,
   },
   ghost: {
-    minHeight: 54,
+    minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.35)",

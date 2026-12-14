@@ -66,7 +66,7 @@ export default function ForgotPage() {
             If an account exists for {email}, a reset email is on the way.
           </StatusMessage>
         ) : null}
-        <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending || !firebaseOn}>
+        <button className="btn btn-primary btn-block" type="submit" disabled={pending || !firebaseOn}>
           {pending ? "Sending…" : t("auth.forgot.submit")}
         </button>
       </form>

@@ -67,7 +67,6 @@ export default function GoalsOnboardingPage() {
         </div>
         <button
           className="btn btn-primary btn-block"
-          style={{ minHeight: 52 }}
           type="submit"
           disabled={picked.length === 0}
         >

@@ -73,7 +73,7 @@ export default function ProfileOnboardingPage() {
             <input value={tag} onChange={(e) => setTag(e.target.value.replace(/[^a-z0-9_]/gi, "").toLowerCase())} required />
           </div>
         </label>
-        <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit">
+        <button className="btn btn-primary btn-block" type="submit">
           {t("auth.profile.submit")}
         </button>
       </form>

@@ -178,7 +178,7 @@ export default function BillsPage() {
                 required
               />
             </label>
-            <button className="btn btn-primary btn-block" style={{ minHeight: 54 }} type="submit" disabled={busy}>
+            <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
               {busy ? "Paying…" : "Pay bill"}
             </button>
             {receipt ? <SuccessMark label={receipt} /> : null}

@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   visual: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 280 },
   copy: { gap: 12, alignItems: "center" },
   title: {
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: "800",
     color: colors.ink,
     fontFamily: fonts.displayExtra,
@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
   },
   bodyText: {
     color: colors.muted,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 22,
     fontFamily: fonts.text,
     textAlign: "center",
   },
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   dotOn: { width: 24, backgroundColor: colors.brand },
   foot: { paddingBottom: 20 },
   primary: {
-    minHeight: 54,
+    minHeight: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.brand,
     alignItems: "center",

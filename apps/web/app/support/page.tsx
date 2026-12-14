@@ -90,7 +90,7 @@ export default function SupportPage() {
                 minLength={10}
               />
             </label>
-            <button className="btn btn-primary btn-block" style={{ minHeight: 54 }} type="submit">
+            <button className="btn btn-primary btn-block" type="submit">
               Submit ticket
             </button>
           </form>
