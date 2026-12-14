@@ -50,7 +50,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                   <Link
                     className="btn btn-lime"
                     href={safeCmsHref((d.primaryCta as { href: string }).href)}
-                    style={{ minHeight: 54, paddingInline: 28, fontSize: 16 }}
+                    style={{ paddingInline: 18 }}
                   >
                     {(d.primaryCta as { label: string }).label}
                   </Link>
@@ -62,7 +62,6 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                     style={{
                       color: "#fff",
                       borderColor: "rgb(255 255 255 / .35)",
-                      minHeight: 54,
                     }}
                   >
                     {(d.secondaryCta as { label: string }).label}

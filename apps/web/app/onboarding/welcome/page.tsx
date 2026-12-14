@@ -54,7 +54,7 @@ export default function WelcomePage() {
             <b style={{ display: "block", marginTop: 8 }}>Get USD details</b>
           </Link>
         </div>
-        <Link href="/home" className="btn btn-primary btn-block" style={{ minHeight: 52 }}>
+        <Link href="/home" className="btn btn-primary btn-block">
           {t("auth.welcome.cta")}
         </Link>
       </div>

@@ -90,7 +90,6 @@ export function SiteCtaBand({ globals }: { globals: CmsGlobals }) {
           <Link
             className="btn btn-lime"
             href={safeCmsHref(ctaBand.primaryCta.href)}
-            style={{ minHeight: 52 }}
           >
             {ctaBand.primaryCta.label}
           </Link>

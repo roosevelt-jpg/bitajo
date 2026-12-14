@@ -60,7 +60,7 @@ export default async function BusinessProductPage({
             <h2>Endpoints</h2>
             <div style={{ display: "grid", gap: 14, marginTop: 20 }}>
               {doc.endpoints.map((endpoint) => (
-                <article key={`${endpoint.method} ${endpoint.path}`} className="card" style={{ padding: 20 }}>
+                <article key={`${endpoint.method} ${endpoint.path}`} className="card">
                   <p style={{ fontWeight: 700 }}>
                     {endpoint.method} <code>{endpoint.path}</code>
                   </p>
@@ -73,7 +73,7 @@ export default async function BusinessProductPage({
             </div>
             <pre
               className="card"
-              style={{ marginTop: 24, padding: 20, overflowX: "auto", fontSize: 14 }}
+              style={{ marginTop: 16, padding: 14, overflowX: "auto", fontSize: 13 }}
             >{`curl https://api.sawamoney.com${doc.endpoints[0]?.path} \\
   -H "Authorization: Bearer bj_test_…"`}</pre>
           </div>

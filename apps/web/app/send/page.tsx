@@ -167,7 +167,6 @@ export default function SendPage() {
             </div>
             <button
               className="btn btn-primary btn-block"
-              style={{ minHeight: 54 }}
               type="submit"
               disabled={pending || pin.length !== 6}
             >

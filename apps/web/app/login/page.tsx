@@ -125,7 +125,7 @@ function LoginForm() {
           </StatusMessage>
         ) : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-        <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending}>
+        <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
           {pending ? "Signing in…" : t("auth.login.submit")}
         </button>
         <div className="row" style={{ gap: 10 }}>

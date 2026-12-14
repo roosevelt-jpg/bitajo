@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     alignSelf: "stretch",
-    minHeight: 54,
+    minHeight: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.lime,
     alignItems: "center",

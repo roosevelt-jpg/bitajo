@@ -75,18 +75,18 @@ const styles = StyleSheet.create({
   },
   headline: {
     color: colors.onBrand,
-    fontSize: 40,
+    fontSize: 32,
     fontWeight: "800",
     fontFamily: fonts.displayExtra,
     letterSpacing: -1,
-    lineHeight: 44,
+    lineHeight: 36,
     textShadowColor: "rgba(0,0,0,0.45)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 8,
   },
   lead: {
     color: "rgba(255,255,255,0.92)",
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: fonts.text,
     textShadowColor: "rgba(0,0,0,0.4)",
     textShadowOffset: { width: 0, height: 1 },
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   },
   foot: { padding: spacing.lg, paddingBottom: 30, gap: 10 },
   lime: {
-    minHeight: 54,
+    minHeight: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.lime,
     alignItems: "center",
@@ -103,11 +103,11 @@ const styles = StyleSheet.create({
   limeText: {
     color: colors.limeInk,
     fontWeight: "700",
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: fonts.textBold,
   },
   ghost: {
-    minHeight: 54,
+    minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.55)",
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   ghostText: {
     color: colors.onBrand,
     fontWeight: "600",
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: fonts.textSemi,
   },
 });

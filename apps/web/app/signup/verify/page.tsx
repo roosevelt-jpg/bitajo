@@ -55,7 +55,7 @@ export default function VerifyPage() {
             />
           ))}
         </div>
-        <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit">
+        <button className="btn btn-primary btn-block" type="submit">
           {t("auth.verify.submit")}
         </button>
         <p className="small muted" style={{ textAlign: "center" }}>

@@ -185,15 +185,17 @@ export default function SignupPage() {
           />
         </label>
         <label className="check">
-          <input type="checkbox" required /> I agree to the{" "}
-          <Link href="/legal/terms">Terms</Link> and{" "}
-          <Link href="/legal/privacy">Privacy policy</Link>.
+          <input type="checkbox" required />
+          <span>
+            I agree to the <Link href="/legal/terms">Terms</Link> and{" "}
+            <Link href="/legal/privacy">Privacy policy</Link>.
+          </span>
         </label>
         {!firebaseOn ? (
           <StatusMessage kind="error">{firebaseAuthConfigError()}</StatusMessage>
         ) : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-        <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending}>
+        <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
           {pending ? "Creating…" : t("auth.signup.submit")}
         </button>
         <p className="small muted" style={{ textAlign: "center" }}>
