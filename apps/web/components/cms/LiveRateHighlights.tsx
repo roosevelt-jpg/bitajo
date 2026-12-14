@@ -1,7 +1,7 @@
 "use client";
 
 import { CoinBadge } from "@/components/ui/CoinBadge";
-import { fmtFiat } from "@/lib/marketing-rates";
+import { fmtFiat, ratesAreLive } from "@/lib/marketing-rates";
 import {
   assetBuyFiat,
   assetSellFiat,
@@ -41,6 +41,7 @@ export function LiveRateHighlights({
 }) {
   const rates = useMarketingRates();
   const display = displayConfig(rates);
+  const live = ratesAreLive(rates);
   const quoteCurrencies =
     display.quoteCurrencies?.length ? display.quoteCurrencies : enabledCorridorCodes(rates);
   return (
@@ -62,7 +63,7 @@ export function LiveRateHighlights({
               <div className="s">{row.sublabel}</div>
             </div>
             <b className="num rate-flash">
-              {fmtFiat(fiat, px || 0, display, rates.corridors)}
+              {live ? fmtFiat(fiat, px, display, rates.corridors) : "—"}
             </b>
           </div>
         );

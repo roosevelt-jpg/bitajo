@@ -188,9 +188,12 @@ export default function DepositPage() {
                 Get virtual account
               </button>
             )}
-            <button className="btn btn-ghost" type="button" onClick={() => void simulate()}>
-              Simulate deposit (mock)
-            </button>
+            {process.env.NEXT_PUBLIC_PARTNERS_MODE === "mock" &&
+            process.env.NODE_ENV !== "production" ? (
+              <button className="btn btn-ghost" type="button" onClick={() => void simulate()}>
+                Simulate deposit (dev mock only)
+              </button>
+            ) : null}
             {receipt ? (
               <div className="card soft">
                 <SuccessMark label="Deposit credited" />

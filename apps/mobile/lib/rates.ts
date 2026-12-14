@@ -50,7 +50,7 @@ export async function getRatesBoard(force = false): Promise<RatesBoard | null> {
   } catch {
     if (memory) return memory;
     const cached = await kvGetJson<RatesBoard>(CACHE_KEY);
-    if (cached) {
+    if (cached && cached.assets.some((a) => a.live && a.priceUsd > 0)) {
       memory = cached;
       return cached;
     }

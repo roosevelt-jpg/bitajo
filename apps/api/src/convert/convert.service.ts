@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { createHmac } from "node:crypto";
 import {
@@ -58,16 +59,22 @@ export class ConvertService {
     provider: string;
   }> {
     if (isFiatFxPair(pair)) {
-      const fx = createFxRateAdapter(process.env.FX_ADAPTER_MODE);
-      const quote = await fx.getRate(pair as FiatFxPair);
-      return { rateScaled: quote.rateScaled, provider: quote.provider };
+      try {
+        const fx = createFxRateAdapter(process.env.FX_ADAPTER_MODE);
+        const quote = await fx.getRate(pair as FiatFxPair);
+        return { rateScaled: quote.rateScaled, provider: quote.provider };
+      } catch (err) {
+        throw new ServiceUnavailableException(
+          err instanceof Error ? err.message : "FX quote unavailable",
+        );
+      }
     }
-    const quotes = createCryptoQuoteAdapter(process.env.CRYPTO_QUOTE_ADAPTER_MODE);
     try {
+      const quotes = createCryptoQuoteAdapter(process.env.CRYPTO_QUOTE_ADAPTER_MODE);
       const quote = await quotes.getRate(pair as CryptoQuotePair);
       return { rateScaled: quote.rateScaled, provider: quote.provider };
     } catch (err) {
-      throw new BadRequestException(
+      throw new ServiceUnavailableException(
         err instanceof Error ? err.message : "Crypto quote unavailable",
       );
     }

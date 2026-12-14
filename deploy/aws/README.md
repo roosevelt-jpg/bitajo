@@ -17,7 +17,7 @@ Target: **ECS Fargate** behind an **ALB** (HTTPS), Postgres on **RDS**, secrets 
 2. **Secrets** — rotate `JWT_*`, `OPS_STAFF_KEYS`, webhook secrets via Secrets Manager; task role `GetSecretValue` scoped to `bitajo/staging/*`.
 3. **Network** — private subnets for tasks + RDS; public subnets only for ALB/NAT.
 4. **IAM** — execution role for ECR pull + secrets; task role least-privilege (no `*` on S3/KMS until needed).
-5. **PARTNERS_MODE=mock** until Paystack/custodian/Reloadly/Lithic keys are in Secrets Manager.
+5. **PARTNERS_MODE=live**. Inject Paystack/custodian/Reloadly/Lithic/Youverify/FX/Flutterwave/USD keys in Secrets Manager; missing keys fail closed.
 6. **OTEL** — set `OTEL_EXPORTER_OTLP_ENDPOINT` to ADOT sidecar or Amazon Managed Prometheus / X-Ray collector (`:4318` HTTP).
 7. **Health** — ALB target group uses `GET /v1/health` (API) and `/` (web).
 8. **Migrations** — run `prisma migrate deploy` as a one-off ECS task before rolling API.

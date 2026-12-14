@@ -39,6 +39,11 @@ jobs:
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
 
+      - name: Partner adapter tests
+        run: pnpm --filter @bitajo/partners test
+        env:
+          DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+
       - name: Typecheck
         run: pnpm typecheck
         env:
@@ -53,6 +58,7 @@ jobs:
         run: pnpm --filter @bitajo/api test
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+          PARTNERS_MODE: mock
 
       - name: Build packages + API
         run: pnpm --filter @bitajo/shared --filter @bitajo/partners --filter @bitajo/db --filter @bitajo/api run build

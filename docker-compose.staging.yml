@@ -1,6 +1,6 @@
 # Bitajo staging-style stack (compose overlay)
 # Usage:
-#   cp .env.example .env.staging   # edit JWT + CORS; keep PARTNERS_MODE=mock
+#   cp .env.example .env.staging   # edit JWT + CORS; PARTNERS_MODE=live (fail-closed without keys)
 #   docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up --build -d
 #
 # Staging URL (local / VM):
@@ -34,8 +34,8 @@ services:
       DATABASE_URL: postgresql://bitajo:bitajo@postgres:5432/bitajo?schema=public
       REDIS_URL: redis://redis:6379
       API_PORT: 3001
-      # Keep mock until live keys are injected via secrets
-      PARTNERS_MODE: ${PARTNERS_MODE:-mock}
+      # Live by default. Missing partner keys fail closed (503), never mock catalogs.
+      PARTNERS_MODE: ${PARTNERS_MODE:-live}
       CORS_ORIGIN: ${STAGING_WEB_URL:-http://localhost:3000}
       OTEL_SERVICE_NAME: bitajo-api
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}

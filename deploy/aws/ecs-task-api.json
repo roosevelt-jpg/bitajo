@@ -15,7 +15,7 @@
       "environment": [
         { "name": "NODE_ENV", "value": "staging" },
         { "name": "API_PORT", "value": "3001" },
-        { "name": "PARTNERS_MODE", "value": "mock" },
+        { "name": "PARTNERS_MODE", "value": "live" },
         { "name": "OTEL_SERVICE_NAME", "value": "bitajo-api" }
       ],
       "secrets": [

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CountryFlag, flagEmoji, resolveCountryIso } from "@/components/ui/CountryFlag";
 import { safeCmsHref } from "@/lib/cms/safe-href";
-import { fmtFiat } from "@/lib/marketing-rates";
+import { fmtFiat, ratesAreLive } from "@/lib/marketing-rates";
 import {
   assetSellFiat,
   displayConfig,
@@ -86,7 +86,7 @@ export function RateCalculator({
     return {
       out: fmtFiat(to, outVal, display, rates.corridors),
       rateLine: `1 ${from} ≈ ${fmtFiat(to, unit || 0, display, rates.corridors)}`,
-      live: rates.source === "coingecko",
+      live: ratesAreLive(rates),
       outRaw: outVal,
     };
   }, [amount, from, to, rates, display]);
@@ -103,7 +103,7 @@ export function RateCalculator({
     <form className="calc rise-in" onSubmit={(e) => e.preventDefault()}>
       <div className="row between">
         <h3 className="gradient-text">{compact ? "Convert" : "Rate calculator"}</h3>
-        <span className={`pill ${live ? "up live-pill" : ""}`}>{live ? "Live" : "Cached"}</span>
+        <span className={`pill ${live ? "up live-pill" : ""}`}>{live ? "Live" : "Unavailable"}</span>
       </div>
       <div className="stackv" style={{ marginTop: 12 }}>
         <label className="f">
@@ -158,8 +158,10 @@ export function RateCalculator({
         </label>
         <div className={`card soft convert-result ${pulse ? "pulse" : ""}`}>
           <div className="small muted">They get</div>
-          <div className="big num rate-flash">{out}</div>
-          <div className="small muted">{rateLine}</div>
+          <div className="big num rate-flash">{live ? out : "—"}</div>
+          <div className="small muted">
+            {live ? rateLine : (rates.message ?? "Live rates unavailable")}
+          </div>
         </div>
         <Link className="btn btn-gradient btn-block" href={safeCmsHref(ctaHref)}>
           {ctaLabel}

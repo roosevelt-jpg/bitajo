@@ -1,4 +1,4 @@
-/** Fallback FX when /api/marketing/rates cannot reach CoinGecko.
+/** Legacy CMS sample table. Customer rates must not use this — live CoinGecko only.
  * Client-safe — do not import node/fs modules from here.
  */
 export const SAMPLE_PX: Record<string, number> = {

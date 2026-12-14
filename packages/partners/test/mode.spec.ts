@@ -15,8 +15,8 @@ describe("resolvePartnerMode", () => {
     else process.env.PARTNERS_MODE = saved;
   });
 
-  it("defaults to mock", () => {
-    assert.equal(resolvePartnerMode(), "mock");
+  it("defaults to live", () => {
+    assert.equal(resolvePartnerMode(), "live");
   });
 
   it("honors PARTNERS_MODE=live", () => {
@@ -24,13 +24,22 @@ describe("resolvePartnerMode", () => {
     assert.equal(resolvePartnerMode(), "live");
   });
 
+  it("honors explicit PARTNERS_MODE=mock", () => {
+    process.env.PARTNERS_MODE = "mock";
+    assert.equal(resolvePartnerMode(), "mock");
+  });
+
   it("per-rail override wins over global mock", () => {
     process.env.PARTNERS_MODE = "mock";
     assert.equal(resolvePartnerMode("live"), "live");
   });
 
-  it("treats unknown as mock", () => {
+  it("per-rail mock wins over default live", () => {
+    assert.equal(resolvePartnerMode("mock"), "mock");
+  });
+
+  it("treats unknown as live (fail-closed, no mock fallback)", () => {
     process.env.PARTNERS_MODE = "staging";
-    assert.equal(resolvePartnerMode(), "mock");
+    assert.equal(resolvePartnerMode(), "live");
   });
 });

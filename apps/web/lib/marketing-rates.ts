@@ -1,4 +1,3 @@
-import { SAMPLE_NGN, SAMPLE_PX } from "@/lib/cms/samples";
 import {
   defaultRatesDisplay,
   type RatesDisplayConfig,
@@ -39,7 +38,7 @@ export type CorridorQuote = {
 };
 
 export type MarketingRatesPayload = {
-  source: "coingecko" | "fallback";
+  source: "coingecko" | "unavailable";
   updatedAt: string;
   usdNgn: number;
   usdGhs: number;
@@ -51,71 +50,30 @@ export type MarketingRatesPayload = {
   display: RatesDisplayConfig;
   corridors: CorridorQuote[];
   assets: MarketingAssetRate[];
+  message?: string;
 };
 
-export function fallbackMarketingRates(): MarketingRatesPayload {
-  const usdNgn = SAMPLE_NGN;
-  const usdGhs = 15.2;
-  const assets = Object.entries(SAMPLE_PX).map(([symbol, priceUsd]) => ({
-    symbol,
-    priceUsd,
-    priceNgn: priceUsd * usdNgn,
-    changePct: 0,
-  }));
+export function ratesAreLive(rates: MarketingRatesPayload): boolean {
+  return rates.source === "coingecko" && rates.assets.length > 0;
+}
+
+/** Empty payload — never invent sample prices. */
+export function unavailableMarketingRates(
+  message = "Live rates unavailable",
+): MarketingRatesPayload {
   const display = defaultRatesDisplay();
   return {
-    source: "fallback",
+    source: "unavailable",
     updatedAt: new Date().toISOString(),
-    usdNgn,
-    usdGhs,
-    display,
-    corridors: [
-      {
-        code: "GHS",
-        country: "Ghana",
-        countryCode: "GH",
-        label: "Cedis (GHS)",
-        symbol: "GH₵",
-        enabled: true,
-        usdMid: usdGhs,
-        usdBuy: usdGhs * 1.006,
-        usdSell: usdGhs * 0.994,
-      },
-      {
-        code: "NGN",
-        country: "Nigeria",
-        countryCode: "NG",
-        label: "Naira (NGN)",
-        symbol: "₦",
-        enabled: true,
-        usdMid: usdNgn,
-        usdBuy: usdNgn * 1.006,
-        usdSell: usdNgn * 0.994,
-      },
-      {
-        code: "CAD",
-        country: "Canada",
-        countryCode: "CA",
-        label: "Dollar (CAD)",
-        symbol: "C$",
-        enabled: true,
-        usdMid: 1.36,
-        usdBuy: 1.36 * 1.006,
-        usdSell: 1.36 * 0.994,
-      },
-      {
-        code: "AED",
-        country: "United Arab Emirates",
-        countryCode: "AE",
-        label: "Dirham (AED)",
-        symbol: "د.إ",
-        enabled: true,
-        usdMid: 3.6725,
-        usdBuy: 3.6725 * 1.006,
-        usdSell: 3.6725 * 0.994,
-      },
-    ],
-    assets,
+    usdNgn: 0,
+    usdGhs: 0,
+    display: {
+      ...display,
+      extraFxPerUsd: {},
+    },
+    corridors: [],
+    assets: [],
+    message,
   };
 }
 
@@ -125,6 +83,7 @@ export function fmtFiat(
   display?: RatesDisplayConfig | null,
   corridors?: CorridorQuote[] | null,
 ) {
+  if (!Number.isFinite(n) || n <= 0) return "—";
   const fromCorridor = corridors?.find((c) => c.code === currency)?.symbol;
   const symbols = display?.currencySymbols ?? defaultRatesDisplay().currencySymbols;
   const prefix = fromCorridor ?? symbols[currency] ?? `${currency} `;

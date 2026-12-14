@@ -9,7 +9,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit/audit.service";
 import { runMockScreening, screeningCleared } from "../domain/screening";
 
-/** Country-aware KYC — mock default; Youverify when KYC_ADAPTER_MODE/PARTNERS_MODE=live. */
+/** Country-aware KYC — Youverify by default; mock only when mode is explicitly mock. */
 @Injectable()
 export class KycService {
   constructor(

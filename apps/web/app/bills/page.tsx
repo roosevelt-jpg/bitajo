@@ -99,7 +99,13 @@ export default function BillsPage() {
 
       {loading ? <LoadingBlock label="Loading billers…" /> : null}
 
-      {!loading ? (
+      {!loading && billers.length === 0 ? (
+        <StatusMessage kind="error">
+          {error ?? "Billers unavailable. Live Flutterwave catalog did not load."}
+        </StatusMessage>
+      ) : null}
+
+      {!loading && billers.length > 0 ? (
         <div className="panel2">
           <div className="stackv">
             {Object.entries(byCategory).map(([cat, items]) => (
@@ -180,7 +186,7 @@ export default function BillsPage() {
         </div>
       ) : null}
 
-      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
+      {error && billers.length > 0 ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </AppShell>
   );
 }

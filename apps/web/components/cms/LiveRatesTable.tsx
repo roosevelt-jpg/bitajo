@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { RateCalculator } from "@/components/cms/RateCalculator";
 import { CoinBadge } from "@/components/ui/CoinBadge";
 import { CountryFlag } from "@/components/ui/CountryFlag";
-import { fmtFiat } from "@/lib/marketing-rates";
+import { fmtFiat, ratesAreLive } from "@/lib/marketing-rates";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import {
   assetBuyFiat,
@@ -43,6 +43,7 @@ export function LiveRatesTable({
 }) {
   const rates = useMarketingRates();
   const display = displayConfig(rates);
+  const live = ratesAreLive(rates);
   const corridors = (
     quoteCurrencies?.length ? quoteCurrencies : enabledCorridorCodes(rates)
   ).filter((c) => /^[A-Za-z]{2,8}$/.test(c));
@@ -97,6 +98,11 @@ export function LiveRatesTable({
           </div>
         ) : null}
       </div>
+      {!live ? (
+        <p className="muted" role="status">
+          {rates.message ?? "Live rates unavailable. CoinGecko did not return quotes."}
+        </p>
+      ) : null}
       <div className="tablewrap rise-in">
         <table>
           <thead>
@@ -128,10 +134,10 @@ export function LiveRatesTable({
                     </div>
                   </td>
                   <td className="n rate-flash" data-l={`We buy (${activeFiat})`}>
-                    {fmtFiat(activeFiat, buy || 1, display, rates.corridors)}
+                    {fmtFiat(activeFiat, buy, display, rates.corridors)}
                   </td>
                   <td className="n rate-flash" data-l={`We sell (${activeFiat})`}>
-                    {fmtFiat(activeFiat, sell || 1, display, rates.corridors)}
+                    {fmtFiat(activeFiat, sell, display, rates.corridors)}
                   </td>
                   <td className={`n ${chClass}`} data-l="24h">
                     {fmtPct(ch)}
@@ -148,7 +154,7 @@ export function LiveRatesTable({
         </table>
         <p className="small muted" style={{ margin: "10px 16px 14px" }}>
           {corridorMeta?.country ? `${corridorMeta.country} · ` : ""}
-          {corridorMeta?.label ?? activeFiat} · {rates.source} ·{" "}
+          {corridorMeta?.label ?? activeFiat} · {live ? rates.source : "unavailable"} ·{" "}
           {new Date(rates.updatedAt).toLocaleTimeString()}
         </p>
       </div>

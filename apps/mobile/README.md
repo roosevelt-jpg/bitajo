@@ -37,9 +37,9 @@ Set `EXPO_PUBLIC_API_URL` (default `http://localhost:3001`) and `EXPO_PUBLIC_WEB
 
 ## Partners
 
-- `PARTNERS_MODE=mock` until live keys
-- Gift-card buy → Reloadly when live; sell/fraud queue available in mock
-- Cards → Lithic when live (controls/PIN/3DS UI ready)
+- `PARTNERS_MODE=live` by default; missing keys fail closed
+- Gift-card buy/sell → Reloadly + Cardtonic (unavailable if keys missing)
+- Cards → Lithic (controls/PIN/3DS UI ready; unavailable without `LITHIC_API_KEY`)
 
 ## Store builds
 

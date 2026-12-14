@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   COINGECKO_IDS,
-  fallbackMarketingRates,
+  unavailableMarketingRates,
   type CorridorQuote,
   type MarketingAssetRate,
   type MarketingRatesPayload,
@@ -18,6 +18,10 @@ export const dynamic = "force-dynamic";
 
 const CACHE_MS = 45_000;
 let cache: { at: number; body: MarketingRatesPayload; pricingAt: string } | null = null;
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+};
 
 async function fetchCoinGecko(vsList: string[]): Promise<{
   assets: MarketingAssetRate[];
@@ -40,12 +44,11 @@ async function fetchCoinGecko(vsList: string[]): Promise<{
   const assets: MarketingAssetRate[] = [];
   for (const [symbol, id] of Object.entries(COINGECKO_IDS)) {
     const row = raw[id];
-    if (!row?.usd) continue;
-    const ngn = row.ngn ?? row.usd * 1598;
+    if (!row?.usd || typeof row.ngn !== "number" || row.ngn <= 0) continue;
     assets.push({
       symbol,
       priceUsd: row.usd,
-      priceNgn: ngn,
+      priceNgn: row.ngn,
       changePct: row.ngn_24h_change ?? row.usd_24h_change ?? 0,
     });
   }
@@ -60,7 +63,10 @@ async function fetchCoinGecko(vsList: string[]): Promise<{
     if (typeof n === "number" && n > 0) vsMids[key.toLowerCase()] = n;
   }
 
-  const usdNgn = vsMids.ngn ?? assets.find((a) => a.symbol === "USDT")?.priceNgn ?? 1598;
+  const usdNgn = vsMids.ngn ?? assets.find((a) => a.symbol === "USDT")?.priceNgn;
+  if (!(typeof usdNgn === "number" && usdNgn > 0)) {
+    throw new Error("CoinGecko missing NGN mid");
+  }
   assets.push({
     symbol: "USD",
     priceUsd: 1,
@@ -71,39 +77,45 @@ async function fetchCoinGecko(vsList: string[]): Promise<{
   return { assets, vsMids };
 }
 
-function withMarkups(
-  mid: { assets: MarketingAssetRate[]; vsMids: Record<string, number> },
-  source: MarketingRatesPayload["source"],
-): MarketingRatesPayload {
+function withMarkups(mid: {
+  assets: MarketingAssetRate[];
+  vsMids: Record<string, number>;
+}): MarketingRatesPayload {
   const pricing = readPricingConfig();
-  const corridorsCfg = pricing.corridors?.length
-    ? pricing.corridors
-    : [];
+  const corridorsCfg = pricing.corridors?.length ? pricing.corridors : [];
 
-  const corridorQuotes: CorridorQuote[] = corridorsCfg.map((c) => {
+  const corridorQuotes: CorridorQuote[] = [];
+  for (const c of corridorsCfg) {
+    if (c.enabled === false) continue;
     const vs = (c.coingeckoVs || c.code).toLowerCase();
     const liveMid = mid.vsMids[vs];
-    const usdMid =
-      c.rateMode === "manual" || !(typeof liveMid === "number" && liveMid > 0)
-        ? c.usdMid
-        : liveMid;
-    return {
+    let usdMid: number | null = null;
+    if (c.rateMode === "manual" && typeof c.usdMid === "number" && c.usdMid > 0) {
+      usdMid = c.usdMid;
+    } else if (typeof liveMid === "number" && liveMid > 0) {
+      usdMid = liveMid;
+    }
+    if (usdMid == null) continue;
+    corridorQuotes.push({
       code: c.code,
       country: c.country,
       countryCode: c.countryCode,
       label: c.label,
       symbol: c.symbol,
-      enabled: c.enabled !== false,
+      enabled: true,
       usdMid,
       usdBuy: applyBuySpread(usdMid, c.buyMarkupPct),
       usdSell: applySellSpread(usdMid, c.sellMarkupPct),
-    };
-  });
+    });
+  }
 
   const ngnQ = corridorQuotes.find((c) => c.code === "NGN");
   const ghsQ = corridorQuotes.find((c) => c.code === "GHS");
-  const usdNgnMid = ngnQ?.usdMid ?? pricing.fx.usdNgnMid;
-  const usdGhsMid = ghsQ?.usdMid ?? pricing.fx.usdGhsMid;
+  if (!ngnQ || !ghsQ) {
+    throw new Error("Live NGN/GHS corridor mids unavailable");
+  }
+  const usdNgnMid = ngnQ.usdMid;
+  const usdGhsMid = ghsQ.usdMid;
 
   const assets = mid.assets
     .map((a) => {
@@ -121,15 +133,19 @@ function withMarkups(
     })
     .filter(Boolean) as MarketingRatesPayload["assets"];
 
+  if (assets.filter((a) => a.symbol !== "USD").length === 0) {
+    throw new Error("No live asset quotes after markup");
+  }
+
   return {
-    source,
+    source: "coingecko",
     updatedAt: new Date().toISOString(),
     usdNgn: usdNgnMid,
     usdGhs: usdGhsMid,
-    usdNgnBuy: ngnQ?.usdBuy ?? applyBuySpread(usdNgnMid, pricing.fx.usdNgnBuyMarkupPct),
-    usdNgnSell: ngnQ?.usdSell ?? applySellSpread(usdNgnMid, pricing.fx.usdNgnSellMarkupPct),
-    usdGhsBuy: ghsQ?.usdBuy ?? applyBuySpread(usdGhsMid, pricing.fx.usdGhsBuyMarkupPct),
-    usdGhsSell: ghsQ?.usdSell ?? applySellSpread(usdGhsMid, pricing.fx.usdGhsSellMarkupPct),
+    usdNgnBuy: ngnQ.usdBuy,
+    usdNgnSell: ngnQ.usdSell,
+    usdGhsBuy: ghsQ.usdBuy,
+    usdGhsSell: ghsQ.usdSell,
     pricingUpdatedAt: pricing.updatedAt,
     display: pricing.display,
     corridors: corridorQuotes,
@@ -143,12 +159,13 @@ export async function GET() {
   if (
     cache &&
     now - cache.at < CACHE_MS &&
-    cache.pricingAt === pricing.updatedAt
+    cache.pricingAt === pricing.updatedAt &&
+    cache.body.source === "coingecko"
   ) {
     return NextResponse.json(cache.body, {
       headers: {
         "Cache-Control": "public, max-age=30, stale-while-revalidate=60",
-        "Access-Control-Allow-Origin": "*",
+        ...CORS,
       },
     });
   }
@@ -159,36 +176,27 @@ export async function GET() {
 
   try {
     const mid = await fetchCoinGecko(vsList.length ? vsList : ["ngn", "ghs"]);
-    const body = withMarkups(mid, "coingecko");
+    const body = withMarkups(mid);
     cache = { at: now, body, pricingAt: pricing.updatedAt };
     return NextResponse.json(body, {
       headers: {
         "Cache-Control": "public, max-age=30, stale-while-revalidate=60",
-        "Access-Control-Allow-Origin": "*",
+        ...CORS,
       },
     });
-  } catch {
-    const fb = fallbackMarketingRates();
-    const body = withMarkups(
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Live rates unavailable";
+    return NextResponse.json(
+      unavailableMarketingRates(`Live rates unavailable: ${message}`),
       {
-        assets: fb.assets,
-        vsMids: {
-          ngn: fb.usdNgn,
-          ghs: fb.usdGhs,
-          cad: 1.36,
-          aed: 3.6725,
+        status: 503,
+        headers: {
+          "Cache-Control": "no-store",
+          ...CORS,
         },
       },
-      cache?.body.source === "coingecko" ? "coingecko" : "fallback",
     );
-    return NextResponse.json(body, {
-      status: 200,
-      headers: {
-        "Cache-Control": "public, max-age=15",
-        "Access-Control-Allow-Origin": "*",
-        "X-Rates-Fallback": "1",
-      },
-    });
   }
 }
 

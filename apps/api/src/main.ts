@@ -1,6 +1,7 @@
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import { AppModule } from "./app.module";
+import { PartnerUnavailableFilter } from "./common/partner-unavailable.filter";
 import {
   initOtelExporter,
   otelEnabled,
@@ -30,6 +31,7 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
+  app.useGlobalFilters(new PartnerUnavailableFilter());
 
   const port = Number(process.env.API_PORT ?? 3001);
   const host = process.env.API_HOST ?? "0.0.0.0";

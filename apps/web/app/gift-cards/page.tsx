@@ -129,8 +129,8 @@ export default function GiftCardsPage() {
         <div>
           <h1>Gift cards</h1>
           <p>
-            Sell-first settle to {settle}. Buy catalog via {catalogProvider || "mock"} (Reloadly when
-            live).
+            Sell-first settle to {settle}. Buy catalog via {catalogProvider || "live partner"}
+            (Reloadly). If the live catalog is unavailable, products are not invented.
           </p>
         </div>
       </div>
@@ -191,8 +191,8 @@ export default function GiftCardsPage() {
         <div className="card soft stackv">
           <h3>Buy</h3>
           <p className="muted" style={{ margin: 0 }}>
-            Catalog + purchase behind PARTNERS_MODE (mock default; Reloadly when live). Bitajo buy
-            margin is set in Admin → Rates → Gift cards.
+            Catalog and purchase use the live Reloadly adapter. Bitajo buy margin is set in Admin →
+            Rates → Gift cards. Missing keys show an unavailable state, not a mock catalog.
           </p>
           {selected ? (
             <div

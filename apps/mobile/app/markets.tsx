@@ -47,7 +47,7 @@ export default function MarketsScreen() {
 
   const rows = useMemo(() => {
     let list = ASSET_CATALOG.filter((a) =>
-      ["BTC", "ETH", "USDT", "SOL", "USDC"].includes(a.symbol),
+      ["BTC", "ETH", "USDT", "SOL", "BNB", "TRX", "USDC"].includes(a.symbol),
     );
     if (filter === "Stablecoins") {
       list = list.filter((a) => a.symbol === "USDT" || a.symbol === "USDC");
@@ -72,7 +72,11 @@ export default function MarketsScreen() {
   return (
     <Screen>
       <Header title={t("mobile.markets.title")} onBack={() => router.back()} />
-      <Muted>{t("mobile.markets.note")}</Muted>
+      <Muted>
+        {board
+          ? t("mobile.markets.note")
+          : "Live market prices unavailable. CoinGecko did not return quotes."}
+      </Muted>
       <Field
         value={q}
         onChangeText={setQ}

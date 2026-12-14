@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import {
-  fallbackMarketingRates,
+  ratesAreLive,
+  unavailableMarketingRates,
   type CorridorQuote,
   type MarketingRatesPayload,
 } from "@/lib/marketing-rates";
@@ -11,7 +12,9 @@ import { defaultRatesDisplay } from "@/lib/cms/pricing-types";
 const POLL_MS = 30_000;
 
 export function useMarketingRates(): MarketingRatesPayload {
-  const [data, setData] = useState<MarketingRatesPayload>(() => fallbackMarketingRates());
+  const [data, setData] = useState<MarketingRatesPayload>(() =>
+    unavailableMarketingRates(),
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -19,17 +22,28 @@ export function useMarketingRates(): MarketingRatesPayload {
     async function load() {
       try {
         const res = await fetch("/api/marketing/rates", { cache: "no-store" });
-        if (!res.ok) return;
         const body = (await res.json()) as MarketingRatesPayload;
-        if (!cancelled && Array.isArray(body.assets) && body.assets.length > 0) {
+        if (cancelled) return;
+        if (
+          res.ok &&
+          body.source === "coingecko" &&
+          Array.isArray(body.assets) &&
+          body.assets.length > 0
+        ) {
           setData({
             ...body,
             display: body.display ?? defaultRatesDisplay(),
             corridors: body.corridors ?? [],
           });
+          return;
         }
+        setData(
+          unavailableMarketingRates(
+            body.message ?? "Live rates unavailable",
+          ),
+        );
       } catch {
-        /* keep last good / fallback */
+        if (!cancelled) setData(unavailableMarketingRates());
       }
     }
 
@@ -49,6 +63,7 @@ export function assetRow(rates: MarketingRatesPayload, symbol: string) {
 }
 
 export function assetUsd(rates: MarketingRatesPayload, symbol: string): number {
+  if (!ratesAreLive(rates)) return 0;
   const row = assetRow(rates, symbol);
   if (row) return row.priceUsd;
   if (symbol === "USD") return 1;
@@ -56,6 +71,7 @@ export function assetUsd(rates: MarketingRatesPayload, symbol: string): number {
 }
 
 export function assetChange(rates: MarketingRatesPayload, symbol: string): number {
+  if (!ratesAreLive(rates)) return 0;
   return assetRow(rates, symbol)?.changePct ?? 0;
 }
 
@@ -63,6 +79,7 @@ export function corridorQuote(
   rates: MarketingRatesPayload,
   code: string,
 ): CorridorQuote | undefined {
+  if (!ratesAreLive(rates)) return undefined;
   return rates.corridors?.find((c) => c.code === code && c.enabled !== false);
 }
 
@@ -78,10 +95,11 @@ function usdMidForFiat(rates: MarketingRatesPayload, fiat: string): number {
   if (fiat === "USD") return 1;
   const q = corridorQuote(rates, fiat);
   if (q) return q.usdMid;
-  if (fiat === "NGN") return rates.usdNgn;
-  if (fiat === "GHS") return rates.usdGhs;
-  const extra = rates.display?.extraFxPerUsd?.[fiat];
-  return typeof extra === "number" ? extra : 0;
+  if (fiat === "NGN" && rates.usdNgn > 0) return rates.usdNgn;
+  if (fiat === "GHS" && rates.usdGhs > 0) return rates.usdGhs;
+  // Live corridor mid only. CMS extraFxPerUsd is legacy display metadata,
+  // never a customer-facing price source.
+  return 0;
 }
 
 export function assetBuyFiat(
@@ -89,18 +107,20 @@ export function assetBuyFiat(
   symbol: string,
   fiat: string,
 ): number {
+  if (!ratesAreLive(rates)) return 0;
   const usd = assetUsd(rates, symbol);
+  if (!(usd > 0) && symbol !== "USD") return 0;
   const row = assetRow(rates, symbol);
   const assetSpread = (row?.buySpreadPct ?? 0.8) / 100;
   if (fiat === "USD") return usd * (1 + assetSpread);
 
   const q = corridorQuote(rates, fiat);
   if (q) {
-    // Customer buys crypto paying local fiat → our sell (higher local per unit).
     return usd * q.usdBuy * (1 + assetSpread);
   }
   if (fiat === "NGN" && row?.buyNgn != null) return row.buyNgn;
   const mid = usdMidForFiat(rates, fiat);
+  if (!(mid > 0)) return 0;
   return usd * mid * (1 + assetSpread);
 }
 
@@ -109,18 +129,20 @@ export function assetSellFiat(
   symbol: string,
   fiat: string,
 ): number {
+  if (!ratesAreLive(rates)) return 0;
   const usd = assetUsd(rates, symbol);
+  if (!(usd > 0) && symbol !== "USD") return 0;
   const row = assetRow(rates, symbol);
   const assetSpread = (row?.sellSpreadPct ?? 0.8) / 100;
   if (fiat === "USD") return usd * (1 - assetSpread);
 
   const q = corridorQuote(rates, fiat);
   if (q) {
-    // Customer sells crypto for local fiat → our buy (lower local per unit).
     return usd * q.usdSell * (1 - assetSpread);
   }
   if (fiat === "NGN" && row?.sellNgn != null) return row.sellNgn;
   const mid = usdMidForFiat(rates, fiat);
+  if (!(mid > 0)) return 0;
   return usd * mid * (1 - assetSpread);
 }
 

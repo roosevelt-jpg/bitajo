@@ -81,8 +81,14 @@ export class UsdService {
   }) {
     const source = input.source ?? "simulate";
     if (source === "simulate") {
-      const mode = process.env.USD_ADAPTER_MODE ?? process.env.PARTNERS_MODE ?? "mock";
-      if (mode === "live" || process.env.NODE_ENV === "production") {
+      const mode = (
+        process.env.USD_ADAPTER_MODE ??
+        process.env.PARTNERS_MODE ??
+        "live"
+      )
+        .trim()
+        .toLowerCase();
+      if (mode !== "mock" || process.env.NODE_ENV === "production") {
         throw new BadRequestException(
           "USD simulate-inbound is disabled when a live rail or production is configured — use POST /webhooks/usd",
         );

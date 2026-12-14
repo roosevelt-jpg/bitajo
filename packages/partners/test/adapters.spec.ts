@@ -77,8 +77,15 @@ describe("partner adapter selection", () => {
     resetCardProgramAdapterForTests();
   });
 
-  it("defaults gift-card + card factories to mock", () => {
-    assert.equal(resolvePartnerMode(), "mock");
+  it("defaults gift-card + card factories to live and fail-closes without keys", () => {
+    assert.equal(resolvePartnerMode(), "live");
+    assert.throws(() => createGiftCardProcessor(), /RELOADLY_CLIENT_ID/);
+    assert.throws(() => createCardProgramAdapter(), /LITHIC_API_KEY/);
+  });
+
+  it("explicit PARTNERS_MODE=mock still selects mock gift-card + card factories", () => {
+    process.env.PARTNERS_MODE = "mock";
+    resetCardProgramAdapterForTests();
     const gc = createGiftCardProcessor();
     const cards = createCardProgramAdapter();
     assert.ok(gc instanceof MockGiftCardProcessor);
@@ -103,9 +110,23 @@ describe("partner adapter selection", () => {
     assert.throws(() => createKycVendorAdapter("live"), /YOUVERIFY_API_KEY/);
   });
 
-  it("defaults KYC factory to mock", () => {
-    const kyc = createKycVendorAdapter();
+  it("defaults KYC factory to live and fail-closes without Youverify key", () => {
+    assert.throws(() => createKycVendorAdapter(), /YOUVERIFY_API_KEY/);
+  });
+
+  it("explicit mock KYC factory stays available for tests", () => {
+    const kyc = createKycVendorAdapter("mock");
     assert.ok(kyc instanceof MockKycVendorAdapter);
+  });
+
+  it("default fiat/custodian/USD/biller factories fail-close without keys", () => {
+    assert.throws(() => createFiatAdapter("NG"), /PAYSTACK_SECRET_KEY/);
+    assert.throws(
+      () => createCustodianAdapter(),
+      /FIREBLOCKS_API_KEY|CUSTODIAN_BASE_URL/,
+    );
+    assert.throws(() => createUsdRailAdapter(), /USD_RAIL_BASE_URL|INCREASE_API_KEY/);
+    assert.throws(() => createBillerAdapter(), /FLUTTERWAVE_SECRET_KEY/);
   });
 
   it("live fiat without Paystack key fail-closes at construct", () => {
@@ -162,8 +183,12 @@ describe("partner adapter selection", () => {
     assert.throws(() => createBillerAdapter("live"), /BILLER_BASE_URL/);
   });
 
-  it("defaults FX factory to mock", async () => {
-    const fx = createFxRateAdapter();
+  it("defaults FX factory to live and fail-closes without FX_API_KEY", () => {
+    assert.throws(() => createFxRateAdapter(), /FX_API_KEY/);
+  });
+
+  it("explicit mock FX factory still returns positive rates", async () => {
+    const fx = createFxRateAdapter("mock");
     assert.ok(fx instanceof MockFxRateAdapter);
     const q = await fx.getRate("GHS/NGN");
     assert.ok(q.rateScaled > 0n);
@@ -189,8 +214,13 @@ describe("partner adapter selection", () => {
     assert.throws(() => createUsdRailAdapter("live"), /INCREASE_API_KEY/);
   });
 
-  it("defaults crypto quote factory to mock ETH rates", async () => {
+  it("defaults crypto quote factory to live CoinGecko (no mock table)", () => {
     const quotes = createCryptoQuoteAdapter();
+    assert.equal(quotes.provider, "coingecko");
+  });
+
+  it("explicit mock crypto quote factory still prices ETH", async () => {
+    const quotes = createCryptoQuoteAdapter("mock");
     assert.ok(quotes instanceof MockCryptoQuoteAdapter);
     const q = await quotes.getRate("ETH/NGN");
     assert.ok(q.rateScaled > 0n);

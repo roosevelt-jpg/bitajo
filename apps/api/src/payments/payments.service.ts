@@ -508,6 +508,18 @@ export class PaymentsService {
     amountMinor: string;
     providerRef: string;
   }) {
+    const mode = (
+      process.env.FIAT_ADAPTER_MODE ??
+      process.env.PARTNERS_MODE ??
+      "live"
+    )
+      .trim()
+      .toLowerCase();
+    if (mode !== "mock" || process.env.NODE_ENV === "production") {
+      throw new BadRequestException(
+        "Fiat simulate-deposit is disabled when live rails or production are configured — use partner webhooks",
+      );
+    }
     const user = await this.requireUser(input.userId);
     return this.creditFiatDeposit({
       userId: input.userId,

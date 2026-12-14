@@ -131,6 +131,10 @@ export { CoinGeckoCryptoQuoteAdapter } from "./live/coingecko-crypto-quotes.js";
 export { YouverifyKycAdapter } from "./live/youverify-kyc.js";
 export { resolvePartnerMode, type PartnerMode } from "./mode.js";
 export { PartnerHttpError } from "./live/http.js";
+export {
+  isPartnerUnavailableError,
+  partnerUnavailableMessage,
+} from "./unavailable.js";
 
 export type { FxPair, FxRateAdapter, FxRateQuote } from "./fx/types.js";
 export { MockFxRateAdapter } from "./mocks/mock-fx.js";

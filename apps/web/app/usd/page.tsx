@@ -151,11 +151,13 @@ export default function UsdPage() {
               </div>
             </div>
           </div>
-          {account ? (
+          {account &&
+          process.env.NEXT_PUBLIC_PARTNERS_MODE === "mock" &&
+          process.env.NODE_ENV !== "production" ? (
             <div className="card soft">
               <h3>Simulate inbound</h3>
               <p className="muted" style={{ marginTop: 6 }}>
-                Mock $100.00 ACH credit into your BITAJO USD ledger. Live inbound credits arrive on POST /v1/webhooks/usd.
+                Dev mock $100.00 ACH credit. Live inbound credits arrive on POST /v1/webhooks/usd.
               </p>
               <button type="button" className="btn btn-ghost" style={{ marginTop: 12 }} onClick={() => void simulate()}>
                 Simulate $100 credit

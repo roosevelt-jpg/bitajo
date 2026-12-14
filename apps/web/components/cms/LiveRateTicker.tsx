@@ -2,6 +2,7 @@
 
 import { CoinBadge } from "@/components/ui/CoinBadge";
 import { fmtFiat } from "@/lib/marketing-rates";
+import { ratesAreLive } from "@/lib/marketing-rates";
 import {
   assetBuyFiat,
   displayConfig,
@@ -18,6 +19,23 @@ export function LiveRateTicker({
 }) {
   const rates = useMarketingRates();
   const display = displayConfig(rates);
+  if (!ratesAreLive(rates)) {
+    return (
+      <div
+        className="ticker"
+        aria-label="Live corridor rates"
+        data-rates-source="unavailable"
+        title={rates.message ?? "Live rates unavailable"}
+      >
+        <div className="track">
+          <span className="tick-item">
+            <b>Live rates unavailable</b>
+            <span className="num">{rates.message ?? "Waiting for CoinGecko"}</span>
+          </span>
+        </div>
+      </div>
+    );
+  }
   const fiats = (
     quoteCurrencies?.length ? quoteCurrencies : enabledCorridorCodes(rates)
   ).filter((c) => /^[A-Za-z]{2,8}$/.test(c));
@@ -33,7 +51,7 @@ export function LiveRateTicker({
           {asset}/{fiat}
         </b>
         <span className="num rate-flash">
-          {fmtFiat(fiat, assetBuyFiat(rates, asset, fiat) || 1, display, rates.corridors)}
+          {fmtFiat(fiat, assetBuyFiat(rates, asset, fiat), display, rates.corridors)}
         </span>
       </span>
     )),

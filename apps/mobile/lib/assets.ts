@@ -11,6 +11,8 @@ export const ASSET_CATALOG: AssetMeta[] = [
   { symbol: "ETH", name: "Ethereum", mark: "Ξ", color: "#627eea" },
   { symbol: "USDT", name: "Tether", mark: "T", color: "#26a17b" },
   { symbol: "SOL", name: "Solana", mark: "S", color: "#9945ff" },
+  { symbol: "BNB", name: "BNB", mark: "B", color: "#f3ba2f" },
+  { symbol: "TRX", name: "TRON", mark: "T", color: "#ef0027" },
   { symbol: "USDC", name: "USD Coin", mark: "$", color: "#2775ca" },
   { symbol: "USD", name: "US Dollar", mark: "$", color: "#2433ff" },
   { symbol: "NGN", name: "Naira", mark: "₦", color: "#008751" },

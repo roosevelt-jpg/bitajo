@@ -51,7 +51,7 @@ Android produces an **AAB**; iOS an **IPA** via EAS.
 - [ ] Export compliance: **uses non-exempt encryption = No** (set in app.json)
 - [ ] Screenshots for 6.7" and 6.1" iPhones
 - [ ] Age rating 17+ / financial
-- [ ] Review notes: demo account + `PARTNERS_MODE=mock` staging API if reviewers need it
+- [ ] Review notes: demo account + live API (rails unavailable until host keys exist)
 - [ ] `eas submit --platform ios --profile production`
 
 ## In-app surface (shipped — web feature parity)
@@ -66,5 +66,5 @@ Tabs: Home · Move · Spend · More
 ## Honest limits
 
 - Store **submission** requires Apple/Google developer accounts and real EAS/Firebase credentials.
-- Live partner keys remain optional (`PARTNERS_MODE=mock` until secrets exist).
+- Live partner keys are required on the API host. Missing keys show unavailable states, never mock catalogs.
 - Lithic ACS is mock-capable until live keys; NGN↔GHS cross-hold remains out of MVP.

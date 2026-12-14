@@ -6,7 +6,7 @@ Secure crypto-fintech wallet for **Ghana** and **Nigeria** (GHS + NGN).
 
 ## Phase 1–5 + partner scaffolding
 
-Production-ready monorepo. **Partner HTTP stays mock by default** (`PARTNERS_MODE=mock`). Live Paystack / custodian / card adapters are in-tree behind env flags — no live keys required to run.
+Production-ready monorepo. **Partner HTTP is live by default** (`PARTNERS_MODE=live`). Missing keys or a down provider fail closed with an unavailable state — Bitajo never invents prices, catalogs, or partner results.
 
 **Phase 1** — NG+GH foundation: KYC, VA deposits, payouts, crypto, convert, web  
 **Phase 2** — USD receive, gift cards, bills, virtual USD cards  
@@ -67,12 +67,12 @@ Health metrics: http://localhost:3001/v1/health/metrics
 
 ### Partners
 
-Default `PARTNERS_MODE=mock`. Live adapters (Paystack NG/GH, Fireblocks-style custody, HTTP card program) activate only when mode is `live` and required env keys are set. See [`docs/partners.md`](docs/partners.md).
+Default `PARTNERS_MODE=live`. Live adapters fail closed without required env keys. CoinGecko quotes public market prices with no key. See [`docs/partners.md`](docs/partners.md) for the host key list.
 
 ### Deploy / staging
 
 1. Secrets manager for JWT / webhook / partner secrets — never commit live values.  
-2. Keep `PARTNERS_MODE=mock` until keys are injected.  
+2. Keep `PARTNERS_MODE=live`. Add the partner keys in `docs/partners.md` before customer rails succeed.  
 3. `pnpm db:push` (or migrate) before API roll.  
 4. Keep `corridor.*` and `travel.rule` off until counsel/partners ready.  
 5. `pnpm smoke:api` in staging after deploy.  

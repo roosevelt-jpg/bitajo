@@ -10,6 +10,7 @@ import { LiveRateHighlights } from "./LiveRateHighlights";
 import { LiveRateTicker } from "./LiveRateTicker";
 import { LiveRatesTable } from "./LiveRatesTable";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
+import { LiveAssetListVisual } from "./LiveAssetListVisual";
 import { RateCalculator } from "./RateCalculator";
 
 function bandStyle(bg?: string): CSSProperties | undefined {
@@ -309,28 +310,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
             </div>
           </div>
         ) : d.visual === "assetList" ? (
-          <div className="card soft" style={{ padding: 28 }}>
-            <div className="list">
-              {[
-                ["BTC", "Bitcoin", "$96,420.00", "+2.4%", "up"],
-                ["ETH", "Ethereum", "$3,418.00", "−0.8%", "down"],
-                ["USDT", "Tether", "$1.00", "0.0%", "muted"],
-                ["SOL", "Solana", "$212.40", "+5.1%", "up"],
-              ].map(([sym, name, price, ch, cls]) => (
-                <div className="li" key={sym}>
-                  <CoinBadge symbol={sym} />
-                  <div className="grow">
-                    <div className="t">{name}</div>
-                    <div className="s">{sym}</div>
-                  </div>
-                  <div className="r">
-                    <b className="num">{price}</b>
-                    <div className={`${cls} small`}>{ch}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <LiveAssetListVisual />
         ) : null;
 
       const copy = (
