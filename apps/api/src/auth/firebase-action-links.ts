@@ -87,6 +87,20 @@ export async function generateFirebaseActionLink(input: {
     error?: { message?: string } | string;
   } | null;
   if (!res.ok || !body?.oobLink) {
+    const lookup = asHttpResponse(
+      await fetch(
+        `https://identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:lookup`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            "x-goog-user-project": projectId,
+          },
+          body: JSON.stringify({ email: [input.email] }),
+        },
+      ),
+    );
     const errorMessage =
       body && typeof body.error === "string"
         ? body.error
@@ -95,7 +109,7 @@ export async function generateFirebaseActionLink(input: {
           : undefined;
     const message =
       errorMessage ||
-      `Firebase action link HTTP ${res.status} keys=${body ? Object.keys(body).join(",") : "none"}`;
+      `Firebase action link HTTP ${res.status} keys=${body ? Object.keys(body).join(",") : "none"} lookup=${lookup.status}`;
     const err = new Error(message) as Error & { code?: string };
     if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/i.test(message)) err.code = "auth/user-not-found";
     if (/INVALID_EMAIL/i.test(message)) err.code = "auth/invalid-email";
