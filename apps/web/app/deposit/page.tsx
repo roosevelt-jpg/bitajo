@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
-import { api, formatMinor, loadUserId } from "@/lib/api";
-import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { api, loadUserId } from "@/lib/api";
+import { LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { t } from "@/lib/cms/ui-strings";
 
@@ -25,7 +25,6 @@ export default function DepositPage() {
   const [cryptoAddr, setCryptoAddr] = useState<string | null>(null);
   const [loadingVa, setLoadingVa] = useState(false);
   const [loadingCrypto, setLoadingCrypto] = useState(false);
-  const [receipt, setReceipt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fiat = country === "NG" ? "NGN" : "GHS";
 
@@ -64,26 +63,6 @@ export default function DepositPage() {
       setError(err instanceof Error ? err.message : "Address failed");
     } finally {
       setLoadingCrypto(false);
-    }
-  }
-
-  async function simulate() {
-    const userId = loadUserId();
-    if (!userId) return;
-    setError(null);
-    setReceipt(null);
-    try {
-      const amountMinor = country === "NG" ? "1000000" : "10000";
-      const res = await api.simulateDeposit({
-        userId,
-        amountMinor,
-        providerRef: `sim-${Date.now()}`,
-      });
-      setReceipt(
-        `Deposit ${res.deposit.id} · ${formatMinor(String(res.deposit.amountMinor), fiat)} ${fiat} · ${res.deposit.status}`,
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Simulate failed");
     }
   }
 
@@ -162,7 +141,7 @@ export default function DepositPage() {
 
         {tab === "fiat" ? (
           <div className="stackv">
-            {loadingVa ? <LoadingBlock label="Issuing VA…" /> : null}
+            {loadingVa ? <LoadingBlock label="Getting account number…" /> : null}
             {va && !loadingVa ? (
               <div className="card brand">
                 <div className="small" style={{ opacity: 0.8 }}>
@@ -188,20 +167,6 @@ export default function DepositPage() {
                 Get virtual account
               </button>
             )}
-            {process.env.NEXT_PUBLIC_PARTNERS_MODE === "mock" &&
-            process.env.NODE_ENV !== "production" ? (
-              <button className="btn btn-ghost" type="button" onClick={() => void simulate()}>
-                Simulate deposit (dev mock only)
-              </button>
-            ) : null}
-            {receipt ? (
-              <div className="card soft">
-                <SuccessMark label="Deposit credited" />
-                <p className="muted" style={{ textAlign: "center", margin: 0 }}>
-                  {receipt}
-                </p>
-              </div>
-            ) : null}
           </div>
         ) : null}
 

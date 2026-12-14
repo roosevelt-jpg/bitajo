@@ -1,6 +1,6 @@
 export function IdDocSample() {
   return (
-    <div className="iddoc" role="img" aria-label="Sample identity card, marked specimen">
+    <div className="iddoc" role="img" aria-label="Example identity card">
       <svg viewBox="0 0 856 540">
         <rect width="856" height="540" fill="#e6efe0" />
         <rect width="856" height="96" fill="#0b6b3a" />
@@ -11,7 +11,7 @@ export function IdDocSample() {
           NATIONAL IDENTITY CARD
         </text>
         <text x="120" y="74" fontFamily="Arial,Helvetica" fontSize="17" fill="#cfe9d8" letterSpacing="1.5">
-          SAMPLE DOCUMENT · FOR DESIGN ONLY
+          EXAMPLE ONLY
         </text>
         <rect x="40" y="128" width="230" height="290" rx="14" fill="#cdd6e4" />
         <ellipse cx="155" cy="250" rx="48" ry="58" fill="#8d5a3b" />
@@ -55,7 +55,7 @@ export function IdDocSample() {
           </text>
         </g>
         <text x="428" y="300" transform="rotate(-18 428 300)" fontFamily="Arial,Helvetica" fontWeight="900" fontSize="88" fill="#d92d46" opacity=".16" textAnchor="middle" letterSpacing="10">
-          SPECIMEN
+          EXAMPLE
         </text>
         <rect x="0" y="476" width="856" height="64" fill="#0b6b3a" opacity=".08" />
         <text x="40" y="516" fontFamily="Courier New,monospace" fontSize="22" fill="#24352a" opacity=".75" letterSpacing="3">

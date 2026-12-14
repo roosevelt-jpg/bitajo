@@ -70,7 +70,7 @@ export default function BusinessScreen() {
         userId,
         name: name.trim(),
         countryCode: country,
-        sandbox: true,
+        sandbox: false,
       });
       setSelectedId(res.organization.id);
       setMessage(t("mobile.business.orgCreated", { name: res.organization.name }));

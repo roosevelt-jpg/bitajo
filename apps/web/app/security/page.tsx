@@ -135,7 +135,7 @@ function SecurityInner() {
       ) : (
         <div className="card soft stackv" style={{ gap: 12 }}>
           <p className="muted" style={{ margin: 0 }}>
-            Primary MFA is TOTP. SMS is fallback-only.
+            Use an authenticator app for withdrawals and new devices.
           </p>
           {!secret ? (
             <button className="btn btn-primary" type="button" disabled={pending} onClick={() => void enroll()}>
@@ -144,9 +144,12 @@ function SecurityInner() {
           ) : (
             <>
               <label className="f">
-                Secret (dev display)
+                Setup key
                 <input id="secret" readOnly value={secret} />
               </label>
+              <p className="small muted" style={{ margin: 0, wordBreak: "break-all" }}>
+                Scan this setup link in your authenticator app if you cannot enter the key.
+              </p>
               <p className="small muted" style={{ margin: 0, wordBreak: "break-all" }}>
                 {otpauth}
               </p>

@@ -34,7 +34,6 @@ export default function GiftCardsPage() {
   const [buyMsg, setBuyMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
-  const [catalogProvider, setCatalogProvider] = useState<string>("");
   const [selectedProductId, setSelectedProductId] = useState<string>("");
   const [buyUnitPrice, setBuyUnitPrice] = useState("25");
   const settle = country === "NG" ? "NGN" : "GHS";
@@ -47,7 +46,6 @@ export default function GiftCardsPage() {
     try {
       const res = await api.giftCardCatalog(userId, { countryCode: "US" });
       setCatalog(res.items);
-      setCatalogProvider(res.provider);
       const first = res.items[0];
       if (first) {
         setSelectedProductId(first.productId);
@@ -129,8 +127,7 @@ export default function GiftCardsPage() {
         <div>
           <h1>Gift cards</h1>
           <p>
-            Sell-first settle to {settle}. Buy catalog via {catalogProvider || "live partner"}
-            (Reloadly). If the live catalog is unavailable, products are not invented.
+            Sell a gift card and receive {settle}. Buy a card when the catalog is available.
           </p>
         </div>
       </div>
@@ -185,7 +182,7 @@ export default function GiftCardsPage() {
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="AMZN-XXXX or review-me"
+              placeholder="Card code"
             />
           </label>
           <button type="button" className="btn btn-primary btn-block" disabled={busy} onClick={() => void sell()}>
@@ -196,8 +193,7 @@ export default function GiftCardsPage() {
         <div className="card soft stackv">
           <h3>Buy</h3>
           <p className="muted" style={{ margin: 0 }}>
-            Catalog and purchase use the live Reloadly adapter. Sawa buy margin is set in Admin →
-            Rates → Gift cards. Missing keys show an unavailable state, not a mock catalog.
+            Choose a brand, then buy. If a brand is unavailable, try again later.
           </p>
           {selected ? (
             <div

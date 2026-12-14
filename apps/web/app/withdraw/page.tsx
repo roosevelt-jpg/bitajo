@@ -152,7 +152,7 @@ export default function WithdrawPage() {
             <div className="card soft kv">
               <div>
                 <span>Fee</span>
-                <b className="num">Partner schedule</b>
+                <b className="num">Shown before you confirm</b>
               </div>
               <div>
                 <span>Arrives</span>

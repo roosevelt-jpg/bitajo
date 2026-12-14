@@ -28,6 +28,10 @@ class DocDto {
   @IsOptional()
   @IsString()
   contentHash?: string;
+
+  @IsOptional()
+  @IsString()
+  idNumber?: string;
 }
 
 class LivenessDto {

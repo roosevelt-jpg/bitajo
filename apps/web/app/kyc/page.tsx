@@ -12,6 +12,19 @@ import { Icon } from "@/components/ui/Icon";
 import { t } from "@/lib/cms/ui-strings";
 import { IdDocSample, SelfieSample } from "@/components/kyc/KycSampleVisuals";
 
+async function readDocumentPhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const max = 1280;
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
 function KycInner() {
   const router = useRouter();
   const params = useSearchParams();
@@ -26,6 +39,8 @@ function KycInner() {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [idNumber, setIdNumber] = useState("");
+  const [photos, setPhotos] = useState<Record<string, string>>({});
 
   const refresh = useCallback(async () => {
     const userId = loadUserId();
@@ -44,7 +59,7 @@ function KycInner() {
       setCaseId(res.latestCase?.id ?? null);
       setSubmitted((res.latestCase?.documents ?? []).map((d) => d.docType));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load KYC");
+      setError(err instanceof Error ? err.message : "Could not load verification");
     } finally {
       setLoading(false);
     }
@@ -67,7 +82,7 @@ function KycInner() {
       setNote(res.note);
       setSubmitted([]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start KYC");
+      setError(err instanceof Error ? err.message : "Could not start verification");
     } finally {
       setPending(false);
     }
@@ -76,6 +91,15 @@ function KycInner() {
   async function uploadAll() {
     const userId = loadUserId();
     if (!userId || !caseId) return;
+    if (!idNumber.trim()) {
+      setError("Enter the ID number printed on your document");
+      return;
+    }
+    const missing = docs.filter((docType) => !photos[docType]);
+    if (missing.length > 0) {
+      setError("Add a photo for each required document");
+      return;
+    }
     setPending(true);
     setError(null);
     try {
@@ -84,14 +108,15 @@ function KycInner() {
           await api.submitKycLiveness({
             userId,
             caseId,
-            selfieStorageKey: `mock://liveness/${userId}/${Date.now()}`,
+            selfieStorageKey: photos[docType],
           });
         } else {
           await api.submitKycDoc({
             userId,
             caseId,
             docType,
-            storageKey: `mock://docs/${docType}/${userId}/${Date.now()}`,
+            storageKey: photos[docType],
+            idNumber: idNumber.trim(),
           });
         }
       }
@@ -100,13 +125,13 @@ function KycInner() {
       setCaseStatus(submittedCase.case.status);
       setNote(
         submittedCase.case.status === "NEEDS_REVIEW"
-          ? "Submitted — screening flagged for staff review."
-          : "Submitted — waiting for staff approval in the ops KYC queue.",
+          ? "Submitted. We need a closer look and will update you here."
+          : "Submitted. We will review your documents and update you here.",
       );
       await refresh();
       if (onboard) router.push("/onboarding/welcome");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "KYC submit failed");
+      setError(err instanceof Error ? err.message : "Could not submit verification");
     } finally {
       setPending(false);
     }
@@ -120,12 +145,12 @@ function KycInner() {
         <p className="muted" style={{ marginTop: 6 }}>
           {t("kyc.overview.lead")}{" "}
           {country === "NG"
-            ? "Nigeria L1 uses NIN/BVN + government ID + liveness."
-            : "Ghana L1 prefers Ghana Card + liveness."}
+            ? "In Nigeria, use your NIN or BVN, a government ID, and a selfie."
+            : "In Ghana, use your Ghana Card, a government ID, and a selfie."}
         </p>
       </div>
 
-      {loading ? <LoadingBlock label="Loading KYC status…" /> : null}
+      {loading ? <LoadingBlock label="Loading verification status…" /> : null}
 
       {!loading ? (
         <>
@@ -145,13 +170,13 @@ function KycInner() {
                 <Icon name="id" />
               </span>
               <div className="grow">
-                <div className="t">Tier 2: Verified · {tier}</div>
+                <div className="t">Tier 2: Verified</div>
                 <div className="s">
                   {country === "NG" ? "BVN or NIN, ID, selfie" : "Ghana Card, ID, selfie"}
                 </div>
               </div>
               <span className={`pill${tier === "L0" ? " brand" : " up"}`}>
-                {tier === "L0" ? "Next" : tier}
+                {tier === "L0" ? "Next" : "Done"}
               </span>
             </div>
             <div className="li">
@@ -166,14 +191,14 @@ function KycInner() {
             </div>
           </div>
 
-          {tier !== "L0" ? <SuccessMark label={`Verified ${tier}`} /> : null}
+          {tier !== "L0" ? <SuccessMark label="Identity verified" /> : null}
           {caseStatus ? (
             <div className="row between">
               <span className="muted">Latest case</span>
               <span>{caseStatus}</span>
             </div>
           ) : (
-            <EmptyState title="No KYC case yet" detail="Start L1 to unlock cards and higher limits." />
+            <EmptyState title="Verification not started" detail="Verify your identity to unlock cards and higher limits." />
           )}
 
           <div className="grid2" style={{ gap: 14, alignItems: "center" }}>
@@ -185,18 +210,33 @@ function KycInner() {
           </p>
 
           {docs.length > 0 ? (
-            <div className="card soft">
-              <p className="muted" style={{ margin: "0 0 0.5rem" }}>
+            <div className="card soft stack">
+              <p className="muted" style={{ margin: 0 }}>
                 Required documents
               </p>
-              <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-                {docs.map((d) => (
-                  <li key={d}>
+              <label className="stack" style={{ gap: "0.35rem" }}>
+                <span className="muted">ID number</span>
+                <input value={idNumber} onChange={(e) => setIdNumber(e.target.value)} />
+              </label>
+              {docs.map((d) => (
+                <label key={d} className="stack" style={{ gap: "0.35rem" }}>
+                  <span className="muted">
                     {d.replaceAll("_", " ")}
-                    {submitted.includes(d) ? " ✓" : ""}
-                  </li>
-                ))}
-              </ul>
+                    {submitted.includes(d) || photos[d] ? " · photo added" : ""}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      void readDocumentPhoto(file)
+                        .then((photo) => setPhotos((prev) => ({ ...prev, [d]: photo })))
+                        .catch(() => setError("Could not read that photo"));
+                    }}
+                  />
+                </label>
+              ))}
             </div>
           ) : null}
 
@@ -204,10 +244,10 @@ function KycInner() {
 
           <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
             <button className="btn btn-primary" type="button" disabled={pending} onClick={() => void start("L1")}>
-              {t("kyc.overview.start")} (L1)
+              {t("kyc.overview.start")}
             </button>
             <button className="btn btn-ghost" type="button" disabled={pending} onClick={() => void start("L2")}>
-              Start L2
+              Verify with ID and selfie
             </button>
             {caseId && (caseStatus === "PENDING" || caseStatus === "NEEDS_REVIEW") ? (
               <button className="btn btn-lime" type="button" disabled={pending} onClick={() => void uploadAll()}>
@@ -223,8 +263,7 @@ function KycInner() {
           ) : null}
 
           <p className="note">
-            Approval is staff-only (ops KYC queue). Document keys are mock storage references —
-            never send IDs over social DMs.
+            We review your documents before raising your limits. Do not send ID photos over social messages.
           </p>
         </>
       ) : null}
@@ -239,7 +278,7 @@ function KycInner() {
 
 export default function KycPage() {
   return (
-    <Suspense fallback={<LoadingBlock label="Loading KYC…" />}>
+    <Suspense fallback={<LoadingBlock label="Loading verification…" />}>
       <KycInner />
     </Suspense>
   );

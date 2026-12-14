@@ -28,7 +28,6 @@ const RAIL: Array<
   { type: "link", href: "/security", label: "Settings", icon: "gear" },
   { type: "link", href: "/support", label: "Support", icon: "help" },
   { type: "link", href: "/kyc", label: "Verification", icon: "shield" },
-  { type: "link", href: "/ops", label: "Ops", icon: "key" },
 ];
 
 const TABS = [
@@ -115,7 +114,7 @@ export function AppShell({
             className="row"
             style={{ gap: 10, textDecoration: "none", color: "inherit" }}
           >
-            <span className="avatar">{country ?? "BJ"}</span>
+            <span className="avatar">{country ?? "S"}</span>
             <span className="hide-m" style={{ fontWeight: 600, fontSize: 14 }}>
               Account
             </span>

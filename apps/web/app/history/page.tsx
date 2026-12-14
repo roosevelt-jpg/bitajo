@@ -44,7 +44,7 @@ export default function HistoryPage() {
       <div className="pagettl">
         <div>
           <h1>Transactions</h1>
-          <p>Ledger-backed receipts for deposits, payouts, and converts.</p>
+          <p>Receipts for deposits, cash outs, and conversions.</p>
         </div>
       </div>
 
@@ -53,7 +53,7 @@ export default function HistoryPage() {
       {!loading && items.length === 0 ? (
         <EmptyState
           title="No activity yet"
-          detail="Fund your wallet or convert to see immutable receipt IDs here."
+          detail="Add money or convert to see your receipts here."
         />
       ) : null}
 

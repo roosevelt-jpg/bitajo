@@ -64,14 +64,8 @@ export default function ScanScreen() {
         ) : (
           <>
             <Button
-              label={t("mobile.scan.simulate")}
-              variant="lime"
-              block
-              onPress={() => continueWith("@ada")}
-            />
-            <Button
               label={t("mobile.scan.manual")}
-              variant="ghost"
+              variant="lime"
               block
               onPress={() => setManual(true)}
             />

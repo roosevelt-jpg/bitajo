@@ -142,10 +142,10 @@ function LoginForm() {
           <span className="small muted">or</span>
           <div className="divider" style={{ flex: 1, margin: 0 }} />
         </div>
-        <button type="button" className="btn btn-ghost btn-block" onClick={() => setSocialNote("Google sign-in is not connected yet. Use email and password.")}>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => setSocialNote("Google sign-in is unavailable. Use email and password.")}>
           Continue with Google
         </button>
-        <button type="button" className="btn btn-ghost btn-block" onClick={() => setSocialNote("Apple sign-in is not connected yet. Use email and password.")}>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => setSocialNote("Apple sign-in is unavailable. Use email and password.")}>
           Continue with Apple
         </button>
         {socialNote ? <StatusMessage kind="info">{socialNote}</StatusMessage> : null}

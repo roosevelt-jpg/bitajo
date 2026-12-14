@@ -12,11 +12,18 @@ export class ApiError extends Error {
   }
 }
 
+function publicMessage(message: string, fallback: string): string {
+  if (/prisma\.|Invalid `prisma|does not exist in the current database|P20\d\d/i.test(message)) {
+    return "This page could not load your account data. Try again shortly.";
+  }
+  return message || fallback;
+}
+
 function messageFromBody(body: unknown, fallback: string): string {
   if (!body || typeof body !== "object") return fallback;
   const b = body as { message?: string | string[] };
-  if (Array.isArray(b.message)) return b.message.join(", ");
-  if (typeof b.message === "string") return b.message;
+  if (Array.isArray(b.message)) return publicMessage(b.message.join(", "), fallback);
+  if (typeof b.message === "string") return publicMessage(b.message, fallback);
   return fallback;
 }
 
@@ -399,6 +406,7 @@ export const api = {
     caseId: string;
     docType: string;
     storageKey: string;
+    idNumber?: string;
   }) =>
     request<{ document: { id: string; docType: string } }>("/kyc/documents", {
       method: "POST",

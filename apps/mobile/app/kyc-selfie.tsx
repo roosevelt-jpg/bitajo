@@ -5,6 +5,8 @@ import { mobileApi } from "@/lib/api";
 import { CameraCapture } from "@/lib/CameraCapture";
 import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
+import { kvGet } from "@/lib/kv";
+import { loadCountry } from "@/lib/country";
 import {
   Button,
   ErrorText,
@@ -18,6 +20,17 @@ import {
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
 type Phase = "ready" | "captured" | "uploading";
+
+async function imageDataUrl(uri: string): Promise<string> {
+  const response = await fetch(uri);
+  const blob = await response.blob();
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Could not read the photo"));
+    reader.readAsDataURL(blob);
+  });
+}
 
 export default function KycSelfieScreen() {
   const [phase, setPhase] = useState<Phase>("ready");
@@ -38,18 +51,27 @@ export default function KycSelfieScreen() {
           caseId = started.case.id;
         }
         if (caseId) {
-          await mobileApi.submitKycDoc({
-            userId,
-            caseId,
-            docType: "NATIONAL_ID",
-            storageKey: `mobile-id-${Date.now()}`,
-          });
+          const idUri = await kvGet("kyc.idUri");
+          const idNumber = await kvGet("kyc.idNumber");
+          if (!idUri || !idNumber) {
+            throw new Error("Take a photo of your ID and enter the ID number first");
+          }
+          const country = await loadCountry();
+          const photo = await imageDataUrl(idUri);
+          const docTypes = country === "NG" ? ["NIN", "GOV_ID"] : ["GHANA_CARD"];
+          for (const docType of docTypes) {
+            await mobileApi.submitKycDoc({
+              userId,
+              caseId,
+              docType,
+              storageKey: photo,
+              idNumber,
+            });
+          }
           await mobileApi.submitKycLiveness({
             userId,
             caseId,
-            selfieStorageKey: uri.startsWith("file:")
-              ? `mobile-liveness-${Date.now()}`
-              : uri,
+            selfieStorageKey: await imageDataUrl(uri),
           });
           await mobileApi.submitKycForReview(userId, caseId);
         }
