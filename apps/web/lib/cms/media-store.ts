@@ -242,7 +242,7 @@ const SEED_DEFS: Array<{
   {
     key: "mobile.intro.1.visual",
     folder: "mobile",
-    alt: "Hold dollars and crypto",
+    alt: "Sell crypto, get naira in minutes",
     tags: ["mobile", "onboarding"],
     usage: ["Mobile › Onboarding 1"],
     color: "#2433ff",
@@ -251,7 +251,7 @@ const SEED_DEFS: Array<{
   {
     key: "mobile.intro.2.visual",
     folder: "mobile",
-    alt: "Cash out in minutes",
+    alt: "A US account in your pocket",
     tags: ["mobile", "onboarding"],
     usage: ["Mobile › Onboarding 2"],
     color: "#0b0d17",
@@ -260,7 +260,7 @@ const SEED_DEFS: Array<{
   {
     key: "mobile.intro.3.visual",
     folder: "mobile",
-    alt: "Cards, bills and gift cards",
+    alt: "A dollar card that just works",
     tags: ["mobile", "onboarding"],
     usage: ["Mobile › Onboarding 3"],
     color: "#d6ff3c",
