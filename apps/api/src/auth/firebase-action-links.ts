@@ -208,8 +208,16 @@ export async function generateFirebaseActionLink(input: {
       } catch (iamErr) {
         iam = `iam=${errorMessage(iamErr)}`;
       }
+      let bare = "bare=unchecked";
+      try {
+        const auth = await getFirebaseAdminAuth();
+        const link = await auth.generatePasswordResetLink(input.email);
+        bare = link ? "bare=link" : "bare=empty";
+      } catch (bareErr) {
+        bare = `bare=${errorCode(bareErr) || errorMessage(bareErr)} ${adminResponseDetail(bareErr)}`;
+      }
       const err = new Error(
-        `Firebase action link failed. Admin: ${errorMessage(adminErr)} ${adminResponseDetail(adminErr)}. REST: ${errorMessage(restErr)}. ${iam}`,
+        `Firebase action link failed. Admin: ${errorMessage(adminErr)} ${adminResponseDetail(adminErr)}. REST: ${errorMessage(restErr)}. ${iam}. ${bare}`,
       ) as Error & { code?: string };
       throw err;
     }
