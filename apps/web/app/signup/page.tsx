@@ -45,7 +45,12 @@ export default function SignupPage() {
   const firebaseOn = isFirebaseAuthEnabled();
   const meter = strength(password);
 
-  async function finishSession(accessToken: string, refreshToken: string | undefined, userId: string | null) {
+  async function finishSession(
+    accessToken: string,
+    refreshToken: string | undefined,
+    userId: string | null,
+    mailFailed = false,
+  ) {
     if (userId) saveUserId(userId);
     saveTokens(accessToken, refreshToken);
     if (referral.trim() && userId) {
@@ -55,7 +60,7 @@ export default function SignupPage() {
         /* signup still succeeds if a code is unknown */
       }
     }
-    router.push("/signup/verify");
+    router.push(mailFailed ? "/signup/verify?mail=failed" : "/signup/verify");
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -82,7 +87,12 @@ export default function SignupPage() {
           "Check your email to confirm the account, then sign in",
         );
       }
-      await api.requestEmailVerification(idToken).catch(() => undefined);
+      let mailFailed = false;
+      try {
+        await api.requestEmailVerification(idToken);
+      } catch {
+        mailFailed = true;
+      }
       const linked = await api.ensureFirebaseUser({
         idToken,
         deviceFingerprint: deviceFingerprint(),
@@ -90,7 +100,7 @@ export default function SignupPage() {
         countryCode: country,
         platform: "web",
       });
-      await finishSession(idToken, cred.user.refreshToken, linked.userId);
+      await finishSession(idToken, cred.user.refreshToken, linked.userId, mailFailed);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {

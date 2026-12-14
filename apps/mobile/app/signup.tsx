@@ -47,7 +47,12 @@ export default function SignupScreen() {
         email: email.trim(),
         password,
       });
-      await mobileApi.requestEmailVerification(firebase.idToken).catch(() => undefined);
+      let mailFailed = false;
+      try {
+        await mobileApi.requestEmailVerification(firebase.idToken);
+      } catch {
+        mailFailed = true;
+      }
       const linked = await mobileApi.ensureFirebaseUser({
         idToken: firebase.idToken,
         deviceFingerprint,
@@ -62,7 +67,7 @@ export default function SignupScreen() {
       });
       router.replace({
         pathname: "/otp",
-        params: { phone: phone.trim() || undefined },
+        params: { email: email.trim(), mail: mailFailed ? "failed" : undefined },
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");

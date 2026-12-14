@@ -45,7 +45,16 @@ function LoginForm() {
         throw new Error("No Firebase ID token returned — confirm your email if required");
       }
       if (!cred.user.emailVerified) {
-        await api.requestEmailVerification(idToken).catch(() => undefined);
+        try {
+          await api.requestEmailVerification(idToken);
+        } catch (sendErr) {
+          setError(
+            sendErr instanceof Error
+              ? sendErr.message
+              : "Could not send the confirmation email",
+          );
+          return;
+        }
       }
       const linked = await api.ensureFirebaseUser({
         idToken,
