@@ -230,6 +230,8 @@ tbody tr:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .feature .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgb(255 255 255/.16)}
 .feature h3{font-size:20px}
 .feature p{font-size:16px;line-height:1.45}
+.feature-link{margin-top:auto;font-weight:600;font-size:15px;color:var(--brand)}
+a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .steps li{list-style:none;counter-increment:s;padding-top:56px;position:relative}
 .steps li::before{content:counter(s);position:absolute;top:0;left:0;width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font:800 18px var(--display)}

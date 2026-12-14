@@ -15,6 +15,7 @@ type PrismaExtras = {
   cmsUiString: {
     findMany: (args?: unknown) => Promise<Array<{ key: string; value: string; defaultValue: string; description: string | null }>>;
     upsert: (args: unknown) => Promise<unknown>;
+    update: (args: unknown) => Promise<unknown>;
     deleteMany: (args: unknown) => Promise<unknown>;
   };
   cmsMediaAsset: {
@@ -135,6 +136,26 @@ export async function prismaGetUiStringOverrides(): Promise<Record<string, strin
     if (r.value !== r.defaultValue) out[r.key] = r.value;
   }
   return out;
+}
+
+/** Replace a stored start-screen string only when it still holds the previous published copy. */
+export async function prismaReplaceStaleUiStrings(
+  replacements: Array<{ key: string; stale: string; next: string }>,
+): Promise<void> {
+  const prisma = await getClient();
+  if (!prisma) return;
+  const rows = await prisma.cmsUiString.findMany({
+    where: { key: { in: replacements.map((item) => item.key) } },
+  });
+  const byKey = new Map(rows.map((row) => [row.key, row]));
+  for (const item of replacements) {
+    const row = byKey.get(item.key);
+    if (!row || row.value !== item.stale) continue;
+    await prisma.cmsUiString.update({
+      where: { key: item.key },
+      data: { value: item.next, defaultValue: item.next },
+    });
+  }
 }
 
 export async function prismaSaveUiStringOverrides(
