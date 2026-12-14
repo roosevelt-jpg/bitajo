@@ -140,7 +140,7 @@ export class PaymentsService {
         },
       },
     });
-    if (existing) return { deposit: existing, duplicate: true };
+    if (existing) return { deposit: this.serializeDeposit(existing), duplicate: true };
 
     await this.ledger.ensureSystemAccounts();
     if (expansion) {
@@ -233,7 +233,11 @@ export class PaymentsService {
       // No attribution or already paid — ignore
     }
 
-    return { deposit: credited, duplicate: false, journalEntryId: journal.id };
+    return {
+      deposit: this.serializeDeposit(credited),
+      duplicate: false,
+      journalEntryId: journal.id,
+    };
   }
 
   /** Credit crypto deposit after custodian webhook. */
@@ -256,7 +260,7 @@ export class PaymentsService {
         },
       },
     });
-    if (existing) return { deposit: existing, duplicate: true };
+    if (existing) return { deposit: this.serializeDeposit(existing), duplicate: true };
 
     await this.ledger.ensureSystemAccounts();
     const userAccount = await this.ledger.requireUserLiability(
@@ -314,7 +318,11 @@ export class PaymentsService {
       data: { status: "CREDITED", journalEntryId: journal.id },
     });
 
-    return { deposit: credited, duplicate: false, journalEntryId: journal.id };
+    return {
+      deposit: this.serializeDeposit(credited),
+      duplicate: false,
+      journalEntryId: journal.id,
+    };
   }
 
   async initiatePayout(input: {
@@ -737,6 +745,34 @@ export class PaymentsService {
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     return { items };
+  }
+
+  private serializeDeposit(d: {
+    id: string;
+    userId: string;
+    assetCode: string;
+    amountMinor: bigint;
+    status: string;
+    provider: string;
+    providerRef: string;
+    countryCode: string | null;
+    journalEntryId: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }) {
+    return {
+      id: d.id,
+      userId: d.userId,
+      assetCode: d.assetCode,
+      amountMinor: d.amountMinor.toString(),
+      status: d.status,
+      provider: d.provider,
+      providerRef: d.providerRef,
+      countryCode: d.countryCode,
+      journalEntryId: d.journalEntryId,
+      createdAt: d.createdAt,
+      updatedAt: d.updatedAt,
+    };
   }
 
   private serializeCryptoWithdraw(w: {

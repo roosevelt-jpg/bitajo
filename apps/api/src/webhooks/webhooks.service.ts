@@ -94,6 +94,10 @@ export class WebhooksService {
     const providerEventId =
       mapped?.providerEventId || input.providerEventId;
 
+    if (!valid && process.env.NODE_ENV === "production") {
+      throw new UnauthorizedException("Invalid webhook signature");
+    }
+
     const existing = await this.prisma.webhookEvent.findUnique({
       where: {
         provider_providerEventId: {
@@ -105,10 +109,6 @@ export class WebhooksService {
     const dedupe = webhookDedupeStatus(existing);
     if (dedupe.duplicate) {
       return { status: "DUPLICATE" as const, id: dedupe.existingId! };
-    }
-
-    if (!valid && process.env.NODE_ENV === "production") {
-      throw new UnauthorizedException("Invalid webhook signature");
     }
 
     const event = await this.prisma.webhookEvent.create({
@@ -214,6 +214,10 @@ export class WebhooksService {
       : null;
     const providerEventId = mapped?.providerEventId || input.providerEventId;
 
+    if (!valid && process.env.NODE_ENV === "production") {
+      throw new UnauthorizedException("Invalid webhook signature");
+    }
+
     const existing = await this.prisma.webhookEvent.findUnique({
       where: {
         provider_providerEventId: {
@@ -225,10 +229,6 @@ export class WebhooksService {
     const dedupe = webhookDedupeStatus(existing);
     if (dedupe.duplicate) {
       return { status: "DUPLICATE" as const, id: dedupe.existingId! };
-    }
-
-    if (!valid && process.env.NODE_ENV === "production") {
-      throw new UnauthorizedException("Invalid webhook signature");
     }
 
     const event = await this.prisma.webhookEvent.create({
@@ -325,6 +325,10 @@ export class WebhooksService {
     const mapped = mapUsdWebhookPayload(input.payload);
     const providerEventId = mapped.providerEventId || input.providerEventId;
 
+    if (!valid && process.env.NODE_ENV === "production") {
+      throw new UnauthorizedException("Invalid USD webhook signature");
+    }
+
     const existing = await this.prisma.webhookEvent.findUnique({
       where: {
         provider_providerEventId: {
@@ -336,10 +340,6 @@ export class WebhooksService {
     const dedupe = webhookDedupeStatus(existing);
     if (dedupe.duplicate) {
       return { status: "DUPLICATE" as const, id: dedupe.existingId! };
-    }
-
-    if (!valid && process.env.NODE_ENV === "production") {
-      throw new UnauthorizedException("Invalid USD webhook signature");
     }
 
     const event = await this.prisma.webhookEvent.create({
