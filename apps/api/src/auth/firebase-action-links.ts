@@ -1,9 +1,13 @@
-import { createSign } from "node:crypto";
+import { Logger } from "@nestjs/common";
 import { asHttpResponse } from "../common/http-response";
 import {
   firebaseAdminCredentialsConfigured,
   firebaseProjectId,
+  getFirebaseAdminAuth,
 } from "./firebase-id-token";
+import { createSign } from "node:crypto";
+
+const log = new Logger("FirebaseActionLinks");
 
 function normalizePrivateKey(raw: string): string {
   return raw.replace(/\\n/g, "\n").trim();
@@ -12,6 +16,17 @@ function normalizePrivateKey(raw: string): string {
 function base64url(input: Buffer | string): string {
   const buf = typeof input === "string" ? Buffer.from(input) : input;
   return buf.toString("base64url");
+}
+
+function errorCode(err: unknown): string {
+  if (err && typeof err === "object" && "code" in err) {
+    return String((err as { code?: string }).code ?? "");
+  }
+  return "";
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : "Firebase action link failed";
 }
 
 async function googleAccessToken(): Promise<string> {
@@ -52,76 +67,98 @@ async function googleAccessToken(): Promise<string> {
   return body.access_token;
 }
 
-export async function generateFirebaseActionLink(input: {
+async function generateWithAdmin(input: {
   requestType: "VERIFY_EMAIL" | "PASSWORD_RESET";
   email: string;
   continueUrl: string;
 }): Promise<string> {
-  if (!firebaseAdminCredentialsConfigured()) {
-    throw new Error("Firebase Admin credentials are not configured");
+  const auth = await getFirebaseAdminAuth();
+  const settings = { url: input.continueUrl, handleCodeInApp: false };
+  if (input.requestType === "PASSWORD_RESET") {
+    return auth.generatePasswordResetLink(input.email, settings);
   }
+  return auth.generateEmailVerificationLink(input.email, settings);
+}
+
+async function generateWithRest(input: {
+  requestType: "VERIFY_EMAIL" | "PASSWORD_RESET";
+  email: string;
+  continueUrl: string;
+  userIp?: string;
+}): Promise<string> {
   const projectId = firebaseProjectId();
   if (!projectId) throw new Error("Firebase Auth is not configured");
   const token = await googleAccessToken();
-  const payload = JSON.stringify({
+  const payload = {
     requestType: input.requestType,
     email: input.email,
     returnOobLink: true,
     continueUrl: input.continueUrl,
-  });
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    "Content-Type": "application/json",
-    "x-goog-user-project": projectId,
+    userIp: input.userIp || "127.0.0.1",
   };
-  let res = asHttpResponse(
-    await fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode", {
-      method: "POST",
-      headers,
-      body: payload,
-    }),
+  const res = asHttpResponse(
+    await fetch(
+      `https://identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:sendOobCode`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "X-Client-Version": "Node/Admin/sawa",
+          "x-goog-user-project": projectId,
+        },
+        body: JSON.stringify(payload),
+      },
+    ),
   );
-  let body = (await res.json()) as {
+  const body = (await res.json()) as {
     oobLink?: string;
     error?: { message?: string } | string;
   } | null;
-  if (!body?.oobLink) {
-    res = asHttpResponse(
-      await fetch(
-        `https://identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:sendOobCode`,
-        { method: "POST", headers, body: payload },
-      ),
-    );
-    body = (await res.json()) as typeof body;
+  if (res.ok && body?.oobLink) return body.oobLink;
+  const googleMessage =
+    body && typeof body.error === "string"
+      ? body.error
+      : body && typeof body.error === "object"
+        ? body.error?.message
+        : undefined;
+  const message =
+    googleMessage ||
+    `Firebase action link HTTP ${res.status} keys=${body ? Object.keys(body).join(",") : "none"}`;
+  const err = new Error(message) as Error & { code?: string };
+  if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/i.test(message)) err.code = "auth/user-not-found";
+  if (/INVALID_EMAIL/i.test(message)) err.code = "auth/invalid-email";
+  throw err;
+}
+
+export async function generateFirebaseActionLink(input: {
+  requestType: "VERIFY_EMAIL" | "PASSWORD_RESET";
+  email: string;
+  continueUrl: string;
+  userIp?: string;
+}): Promise<string> {
+  if (!firebaseAdminCredentialsConfigured()) {
+    throw new Error("Firebase Admin credentials are not configured");
   }
-  if (!res.ok || !body?.oobLink) {
-    const lookup = asHttpResponse(
-      await fetch(
-        `https://identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:lookup`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-            "x-goog-user-project": projectId,
-          },
-          body: JSON.stringify({ email: [input.email] }),
-        },
-      ),
-    );
-    const errorMessage =
-      body && typeof body.error === "string"
-        ? body.error
-        : body && typeof body.error === "object"
-          ? body.error?.message
-          : undefined;
-    const message =
-      errorMessage ||
-      `Firebase action link HTTP ${res.status} keys=${body ? Object.keys(body).join(",") : "none"} lookup=${lookup.status}`;
-    const err = new Error(message) as Error & { code?: string };
-    if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/i.test(message)) err.code = "auth/user-not-found";
-    if (/INVALID_EMAIL/i.test(message)) err.code = "auth/invalid-email";
-    throw err;
+  try {
+    return await generateWithAdmin(input);
+  } catch (adminErr) {
+    const code = errorCode(adminErr);
+    if (code === "auth/user-not-found" || code === "auth/invalid-email") {
+      throw adminErr;
+    }
+    log.warn(`Admin action link failed: ${errorMessage(adminErr)}`);
+    try {
+      return await generateWithRest(input);
+    } catch (restErr) {
+      const restCode = errorCode(restErr);
+      if (restCode === "auth/user-not-found" || restCode === "auth/invalid-email") {
+        throw restErr;
+      }
+      const err = new Error(
+        `Firebase action link failed. Admin: ${errorMessage(adminErr)}. REST: ${errorMessage(restErr)}`,
+      ) as Error & { code?: string };
+      throw err;
+    }
   }
-  return body.oobLink;
 }

@@ -243,8 +243,8 @@ export class AuthController {
   @Public()
   @Post("email/password-reset")
   @Throttle({ auth: { limit: 5, ttl: 60_000 } })
-  requestPasswordReset(@Body() body: PasswordResetDto) {
-    return this.firebaseAuth.sendPasswordResetEmail(body.email);
+  requestPasswordReset(@Body() body: PasswordResetDto, @Req() req: Request) {
+    return this.firebaseAuth.sendPasswordResetEmail(body.email, clientIp(req));
   }
 
   @Public()

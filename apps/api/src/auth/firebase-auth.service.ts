@@ -284,7 +284,7 @@ export class FirebaseAuthService {
     return { queued: true, alreadyVerified: false };
   }
 
-  async sendPasswordResetEmail(emailRaw: string) {
+  async sendPasswordResetEmail(emailRaw: string, userIp?: string) {
     const email = emailRaw.trim().toLowerCase();
     try {
       this.requireAdmin();
@@ -292,6 +292,7 @@ export class FirebaseAuthService {
         requestType: "PASSWORD_RESET",
         email,
         continueUrl: "https://sawamoney.com/login",
+        userIp,
       });
       const sent = await this.notify.sendPasswordReset(email, link);
       if (!sent.queued) {
