@@ -121,6 +121,14 @@ export async function sendFirebasePasswordReset(email: string): Promise<void> {
   await mobileApi.requestPasswordReset(email.trim());
 }
 
+export async function firebaseEmailVerified(idToken: string): Promise<boolean> {
+  const data = await identityPost<{ users?: Array<{ emailVerified?: boolean }> }>(
+    "accounts:lookup",
+    { idToken },
+  );
+  return data.users?.[0]?.emailVerified === true;
+}
+
 export async function refreshFirebaseIdToken(
   refreshToken: string,
 ): Promise<FirebaseSession> {

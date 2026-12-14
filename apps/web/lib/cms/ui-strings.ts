@@ -21,9 +21,12 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
       "Launch markets only. Your country locks KYC and home currency. Phone numbers accept any country dial code.",
   },
   "auth.verify.title": { value: "Check your email" },
-  "auth.verify.lead": { value: "Enter the 6-digit code we sent you." },
-  "auth.verify.submit": { value: "Verify" },
-  "auth.verify.resend": { value: "Didn't get it? Resend" },
+  "auth.verify.lead": {
+    value:
+      "We sent a confirmation email. Open it and tap Confirm email. The message has a link, not a code. Check spam if it is not in your inbox.",
+  },
+  "auth.verify.submit": { value: "I confirmed my email" },
+  "auth.verify.resend": { value: "Resend confirmation email" },
   "auth.pin.title": { value: "Create a transaction PIN" },
   "auth.pin.lead": {
     value: "You'll use it to confirm every withdrawal, trade and transfer.",

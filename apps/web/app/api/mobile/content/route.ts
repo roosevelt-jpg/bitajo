@@ -16,6 +16,10 @@ const STALE_START_SCREENS: Record<string, string> = {
   "mobile.welcome.headline": "Dollars, crypto, and cedis — one Sawa wallet.",
   "mobile.welcome.lead": "Open a free account in minutes. Clear rates. Local cash-out.",
   "mobile.onboarding.continue": "Continue",
+  "mobile.otp.title": "Enter the code",
+  "mobile.otp.sent": "Sent by SMS to {phone}",
+  "mobile.otp.resendIn": "Resend code in 0:{secs}",
+  "mobile.otp.resend": "Resend code",
 };
 
 export const runtime = "nodejs";

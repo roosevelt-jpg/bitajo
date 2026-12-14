@@ -68,6 +68,10 @@ export class NotifyService {
         this.logger.error(`Resend failed ${res.status}: ${body}`);
         return { queued: false, provider: "resend" as const, error: body };
       }
+      const accepted = (await res.json().catch(() => ({}))) as { id?: string };
+      this.logger.log(
+        `Resend accepted ${input.kind}${accepted.id ? ` id=${accepted.id}` : ""}`,
+      );
       return { queued: true, provider: "resend" as const };
     } catch (err) {
       this.logger.error(`Notify send failed: ${(err as Error).message}`);
@@ -131,11 +135,11 @@ export class NotifyService {
       html: this.brandedShell({
         headline: "Confirm your email",
         bodyHtml:
-          "<p>Tap the button to confirm this email address and finish setting up your Sawa account. The link expires in 24 hours.</p>",
+          "<p>Tap the button to confirm this email address and finish setting up your Sawa account. This email has a link, not a code. The link expires in 24 hours. If you do not see this message, check your spam folder.</p>",
         ctaLabel: "Confirm email",
         ctaHref: link,
       }),
-      text: `Confirm your Sawa email: ${link}`,
+      text: `Confirm your Sawa email with this link. This message does not include a code: ${link}`,
     });
   }
 
