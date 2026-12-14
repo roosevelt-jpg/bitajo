@@ -50,6 +50,7 @@ jobs:
       - run: pnpm --filter @bitajo/api test
         env:
           DATABASE_URL: postgresql://bitajo:bitajo@localhost:5432/bitajo?schema=public
+          PARTNERS_MODE: mock
 
   build-and-deploy:
     needs: ci-gate

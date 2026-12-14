@@ -14,7 +14,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test test/**/*.spec.ts"
+    "test": "tsx --test test/*.spec.ts"
   },
   "dependencies": {
     "@bitajo/shared": "workspace:*"
