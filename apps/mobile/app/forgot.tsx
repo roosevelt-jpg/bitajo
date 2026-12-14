@@ -3,20 +3,34 @@ import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
-import { Field, Header, Muted, OkText, PrimaryButton, Screen, Title } from "@/lib/ui";
+import {
+  firebaseAuthConfigError,
+  isFirebaseAuthEnabled,
+  sendFirebasePasswordReset,
+} from "@/lib/firebase";
+import { ErrorText, Field, Header, Muted, OkText, PrimaryButton, Screen, Title } from "@/lib/ui";
 import { colors, radius, spacing } from "@/lib/theme";
 
 export default function ForgotScreen() {
-  const [email, setEmail] = useState("ada@example.com");
+  const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function send() {
+  async function send() {
     setBusy(true);
-    setTimeout(() => {
-      setBusy(false);
+    setError(null);
+    try {
+      if (!isFirebaseAuthEnabled()) {
+        throw new Error(firebaseAuthConfigError());
+      }
+      await sendFirebasePasswordReset(email.trim());
       setSent(true);
-    }, 400);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Reset failed");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -35,7 +49,8 @@ export default function ForgotScreen() {
         <Icon name="alert" color={colors.warn} size={16} />
         <Muted>{t("mobile.forgot.warn")}</Muted>
       </View>
-      <PrimaryButton label={t("mobile.forgot.send")} busy={busy} onPress={send} />
+      <ErrorText>{error}</ErrorText>
+      <PrimaryButton label={t("mobile.forgot.send")} busy={busy} onPress={() => void send()} />
       <OkText>{sent ? t("mobile.forgot.sent") : null}</OkText>
       {sent ? (
         <PrimaryButton

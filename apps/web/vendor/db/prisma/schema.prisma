@@ -183,10 +183,12 @@ model User {
   id           String      @id @default(cuid())
   email        String      @unique
   phone        String      @unique
-  /// Null when the account is provisioned via Supabase Auth (no local password).
+  /// Null when the account is provisioned via Firebase Auth (no local password).
   passwordHash String?
-  /// Supabase Auth user id (`auth.users.id`). Unique when set.
+  /// Supabase Auth user id (`auth.users.id`). Unique when set. Legacy dual-path.
   supabaseUserId String?   @unique
+  /// Firebase Auth uid. Unique when set.
+  firebaseUid    String?   @unique
   countryCode  CountryCode
   kycTier      KycTier     @default(L0)
   staffRole    StaffRole?

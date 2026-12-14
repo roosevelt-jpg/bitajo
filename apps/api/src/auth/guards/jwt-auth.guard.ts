@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
@@ -11,6 +12,11 @@ import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
 import type { AuthUser } from "../decorators/current-user.decorator";
 import { SupabaseAuthService } from "../supabase-auth.service";
 import { supabaseJwtConfigured } from "../supabase-jwt";
+import { FirebaseAuthService } from "../firebase-auth.service";
+import {
+  firebaseAuthConfigured,
+  looksLikeFirebaseIdToken,
+} from "../firebase-id-token";
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -18,6 +24,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
     private readonly supabaseAuth: SupabaseAuthService,
+    private readonly firebaseAuth: FirebaseAuthService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -42,16 +49,27 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException("Bearer access token required");
     }
 
-    // Dual-path: Bitajo JWT first (legacy), then Supabase access token.
+    if (looksLikeFirebaseIdToken(token) && !firebaseAuthConfigured()) {
+      throw new ServiceUnavailableException(
+        "Firebase Auth is not configured on this API",
+      );
+    }
+
+    // Dual-path: wallet JWT (legacy sessions), then Firebase ID token, then Supabase.
     const bitajo = await this.tryBitajoJwt(token);
     if (bitajo) {
       req.user = bitajo;
     } else {
-      const supabase = await this.trySupabaseJwt(token);
-      if (!supabase) {
-        throw new UnauthorizedException("Invalid or expired access token");
+      const firebase = await this.tryFirebaseIdToken(token);
+      if (firebase) {
+        req.user = firebase;
+      } else {
+        const supabase = await this.trySupabaseJwt(token);
+        if (!supabase) {
+          throw new UnauthorizedException("Invalid or expired access token");
+        }
+        req.user = supabase;
       }
-      req.user = supabase;
     }
 
     this.assertUserIdMatch(req.user.userId, req.body?.userId, "body.userId");
@@ -70,6 +88,25 @@ export class JwtAuthGuard implements CanActivate {
       return { userId: payload.sub, deviceId: payload.deviceId };
     } catch {
       return null;
+    }
+  }
+
+  private async tryFirebaseIdToken(token: string): Promise<AuthUser | null> {
+    if (!firebaseAuthConfigured()) return null;
+    if (!looksLikeFirebaseIdToken(token)) return null;
+    try {
+      const claims = await this.firebaseAuth.verifyIdToken(token);
+      const userId = await this.firebaseAuth.resolveUserId(claims);
+      if (!userId) {
+        throw new UnauthorizedException(
+          "Firebase user not linked — POST /auth/firebase/ensure first",
+        );
+      }
+      return { userId };
+    } catch (err) {
+      if (err instanceof UnauthorizedException) throw err;
+      if (err instanceof ServiceUnavailableException) throw err;
+      throw new UnauthorizedException("Invalid or expired Firebase ID token");
     }
   }
 

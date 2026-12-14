@@ -143,7 +143,7 @@ export class AuthService {
 
     if (!user.passwordHash) {
       throw new UnauthorizedException(
-        "This account uses Supabase Auth — sign in via the web client",
+        "This account uses Firebase Auth — sign in via the client",
       );
     }
 

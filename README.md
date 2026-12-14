@@ -102,6 +102,7 @@ Default `PARTNERS_MODE=live`. Live adapters fail closed without required env key
 ### Docs
 
 - [`docs/partners.md`](docs/partners.md)  
+- [`docs/firebase-auth.md`](docs/firebase-auth.md)  
 - [`docs/staging-deploy.md`](docs/staging-deploy.md)  
 - [`docs/dr-backup.md`](docs/dr-backup.md)  
 - [`docs/pen-test-checklist.md`](docs/pen-test-checklist.md)  

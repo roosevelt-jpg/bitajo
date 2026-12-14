@@ -17,6 +17,9 @@ packages/db/prisma/*.db-journal
 !.vscode/extensions.json
 .idea
 apps/mobile/secrets/
+*firebase*adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
 apps/mobile/.expo/
 apps/web/.data/
 apps/api/.data/

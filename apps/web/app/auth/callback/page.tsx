@@ -6,31 +6,30 @@ import { useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
 import {
-  getSupabaseBrowserClient,
-  isSupabaseAuthEnabled,
-} from "@/lib/supabase";
+  applyFirebaseEmailAction,
+  firebaseAuthConfigError,
+  isFirebaseAuthEnabled,
+} from "@/lib/firebase";
 
 function readAuthParams() {
   if (typeof window === "undefined") {
-    return { error: null as string | null, code: null as string | null };
+    return {
+      error: null as string | null,
+      oobCode: null as string | null,
+      mode: null as string | null,
+    };
   }
-  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
-  const error =
-    hash.get("error_description") ||
-    hash.get("error") ||
-    query.get("error_description") ||
-    query.get("error");
-  const code = query.get("code");
+  const error = query.get("error_description") || query.get("error");
   return {
     error: error ? decodeURIComponent(error.replace(/\+/g, " ")) : null,
-    code,
+    oobCode: query.get("oobCode"),
+    mode: query.get("mode"),
   };
 }
 
 /**
- * Handles Supabase confirm / magic-link returns on the production host.
- * Accepts PKCE `?code=` and legacy hash tokens; surfaces otp_expired etc.
+ * Handles Firebase email-action returns (verifyEmail / recover).
  */
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -41,15 +40,15 @@ export default function AuthCallbackPage() {
     let cancelled = false;
 
     async function run() {
-      if (!isSupabaseAuthEnabled()) {
+      if (!isFirebaseAuthEnabled()) {
         if (!cancelled) {
-          setError("Auth is not configured on this host.");
+          setError(firebaseAuthConfigError());
           setMessage("Unable to confirm");
         }
         return;
       }
 
-      const { error: urlError, code } = readAuthParams();
+      const { error: urlError, oobCode, mode } = readAuthParams();
       if (urlError) {
         if (!cancelled) {
           setError(urlError);
@@ -59,28 +58,11 @@ export default function AuthCallbackPage() {
       }
 
       try {
-        const supabase = getSupabaseBrowserClient();
-        if (code) {
-          const { error: exchangeError } =
-            await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) throw exchangeError;
-        } else {
-          // Hash tokens: client detectSessionInUrl + getSession
-          await supabase.auth.getSession();
+        if (oobCode && (mode === "verifyEmail" || mode === "recoverEmail" || !mode)) {
+          await applyFirebaseEmailAction(oobCode);
         }
-
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
 
         if (cancelled) return;
-
-        if (session) {
-          setMessage("Email confirmed. Redirecting…");
-          router.replace("/login?confirmed=1");
-          return;
-        }
-
         setMessage("Email confirmed. You can sign in.");
         router.replace("/login?confirmed=1");
       } catch (err) {

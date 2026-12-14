@@ -1,3 +1,10 @@
+import {
+  idTokenExpired,
+  isFirebaseAuthEnabled,
+  refreshFirebaseIdToken,
+} from "./firebase";
+import { saveSecureSession } from "./secure-session";
+
 const API_URL =
   (typeof process !== "undefined" && process.env?.EXPO_PUBLIC_API_URL) ||
   "http://localhost:3001";
@@ -32,12 +39,30 @@ export function setOpsKey(key: string) {
   opsKey = key;
 }
 
+async function ensureFreshAccessToken(): Promise<string | null> {
+  if (!accessToken) return null;
+  if (!isFirebaseAuthEnabled() || !refreshToken) return accessToken;
+  if (!idTokenExpired(accessToken)) return accessToken;
+  const next = await refreshFirebaseIdToken(refreshToken);
+  accessToken = next.idToken;
+  refreshToken = next.refreshToken;
+  if (userId) {
+    await saveSecureSession({
+      accessToken,
+      refreshToken,
+      userId,
+    });
+  }
+  return accessToken;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init?.headers as Record<string, string> | undefined),
   };
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const token = await ensureFreshAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
   if (path.startsWith("/ops") && opsKey) headers["x-ops-key"] = opsKey;
   const res = await fetch(`${API_URL}/v1${path}`, { ...init, headers });
   const body = await res.json().catch(() => null);
@@ -87,6 +112,30 @@ export const mobileApi = {
         password,
         deviceFingerprint,
         totpCode,
+      }),
+    }),
+
+  ensureFirebaseUser: (input: {
+    idToken: string;
+    deviceFingerprint: string;
+    phone?: string;
+    countryCode?: string;
+    platform?: string;
+  }) =>
+    request<{
+      userId: string;
+      email: string;
+      countryCode: string;
+      firebaseUid: string;
+      created: boolean;
+    }>("/auth/firebase/ensure", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${input.idToken}` },
+      body: JSON.stringify({
+        deviceFingerprint: input.deviceFingerprint,
+        phone: input.phone,
+        countryCode: input.countryCode,
+        platform: input.platform ?? "expo",
       }),
     }),
 

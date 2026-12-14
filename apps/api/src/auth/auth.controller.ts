@@ -1,12 +1,27 @@
-import { Body, Controller, Get, Headers, Post, Req } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Post,
+  Req,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
 import type { Request } from "express";
 import { AuthService } from "./auth.service";
 import { PinService } from "./pin.service";
 import { SupabaseAuthService } from "./supabase-auth.service";
+import { FirebaseAuthService } from "./firebase-auth.service";
 import { Public } from "./decorators/public.decorator";
 import { CurrentUser } from "./decorators/current-user.decorator";
+
+const FIREBASE_UNCONFIGURED =
+  "Firebase Auth is not configured on this API. Set FIREBASE_PROJECT_ID. Password sessions are disabled.";
+const FIREBASE_CLIENT_PATH =
+  "Customer sign-in uses Firebase Authentication. Sign in on the client, then POST /v1/auth/firebase/ensure with the ID token.";
 
 function clientIp(req: Request): string | undefined {
   const xf = req.headers["x-forwarded-for"];
@@ -95,36 +110,60 @@ class SupabaseEnsureDto {
   platform?: string;
 }
 
+class FirebaseEnsureDto {
+  @IsString()
+  deviceFingerprint!: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsString()
+  countryCode?: string;
+
+  @IsOptional()
+  @IsString()
+  platform?: string;
+}
+
 @Controller("auth")
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly pin: PinService,
     private readonly supabaseAuth: SupabaseAuthService,
+    private readonly firebaseAuth: FirebaseAuthService,
   ) {}
+
+  private rejectPasswordSession(): never {
+    if (!this.firebaseAuth.isConfigured()) {
+      throw new ServiceUnavailableException(FIREBASE_UNCONFIGURED);
+    }
+    throw new BadRequestException(FIREBASE_CLIENT_PATH);
+  }
 
   @Public()
   @Post("signup")
   @Throttle({ auth: { limit: 10, ttl: 60_000 } })
-  signup(@Body() body: SignupDto) {
-    return this.auth.signup(body);
+  signup(@Body() _body: SignupDto) {
+    this.rejectPasswordSession();
   }
 
   @Public()
   @Post("login")
   @Throttle({ auth: { limit: 20, ttl: 60_000 } })
-  login(@Body() body: LoginDto, @Req() req: Request) {
-    return this.auth.login({
-      ...body,
-      ip: clientIp(req),
-      userAgent: typeof req.headers["user-agent"] === "string" ? req.headers["user-agent"] : undefined,
-    });
+  login(@Body() _body: LoginDto, @Req() _req: Request) {
+    this.rejectPasswordSession();
   }
 
   @Public()
   @Post("refresh")
   @Throttle({ auth: { limit: 30, ttl: 60_000 } })
   refresh(@Body() body: RefreshDto) {
+    if (!this.firebaseAuth.isConfigured()) {
+      throw new ServiceUnavailableException(FIREBASE_UNCONFIGURED);
+    }
     return this.auth.refresh(body.refreshToken);
   }
 
@@ -157,6 +196,36 @@ export class AuthController {
   @Get("supabase/status")
   supabaseStatus() {
     return { configured: this.supabaseAuth.isConfigured() };
+  }
+
+  /**
+   * Sync Firebase Auth → wallet User after web/mobile sign-in.
+   * Authorization: Bearer <Firebase ID token>
+   */
+  @Public()
+  @Post("firebase/ensure")
+  @Throttle({ auth: { limit: 20, ttl: 60_000 } })
+  ensureFirebase(
+    @Headers("authorization") authorization: string | undefined,
+    @Body() body: FirebaseEnsureDto,
+  ) {
+    const token =
+      typeof authorization === "string" && authorization.startsWith("Bearer ")
+        ? authorization.slice("Bearer ".length).trim()
+        : "";
+    return this.firebaseAuth.ensureFromIdToken({
+      idToken: token,
+      phone: body.phone,
+      countryCode: body.countryCode,
+      deviceFingerprint: body.deviceFingerprint,
+      platform: body.platform,
+    });
+  }
+
+  @Public()
+  @Get("firebase/status")
+  firebaseStatus() {
+    return { configured: this.firebaseAuth.isConfigured() };
   }
 
   @Post("logout")

@@ -2,7 +2,12 @@ import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
-import { establishSession, userIdFromToken } from "@/lib/session";
+import { establishSession } from "@/lib/session";
+import {
+  firebaseAuthConfigError,
+  isFirebaseAuthEnabled,
+  signInWithPassword,
+} from "@/lib/firebase";
 import { enableBiometricUnlock, biometricsAvailable } from "@/lib/biometrics";
 import { registerForPushNotificationsAsync } from "@/lib/push";
 import { getDeviceFingerprint } from "@/lib/device";
@@ -30,27 +35,28 @@ export default function LoginScreen() {
     setBusy(true);
     setError(null);
     try {
+      if (!isFirebaseAuthEnabled()) {
+        throw new Error(firebaseAuthConfigError());
+      }
       const deviceFingerprint = await getDeviceFingerprint();
-      const session = await mobileApi.login(
-        email.trim(),
+      const firebase = await signInWithPassword({
+        email: email.trim(),
         password,
+      });
+      const linked = await mobileApi.ensureFirebaseUser({
+        idToken: firebase.idToken,
         deviceFingerprint,
-        totp.trim() || undefined,
-      );
-      const id = userIdFromToken(session.accessToken);
-      if (!id) throw new Error("Invalid token");
+        platform: "expo",
+      });
       await establishSession({
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-        userId: id,
+        accessToken: firebase.idToken,
+        refreshToken: firebase.refreshToken,
+        userId: linked.userId,
       });
       const bio = await biometricsAvailable();
       if (bio.hardware && bio.enrolled) await enableBiometricUnlock();
       const push = await registerForPushNotificationsAsync();
       if (push.token) setNote("Push notifications enabled");
-      if (session.withdrawCoolDownHours) {
-        setNote(`New device cool-down: ${session.withdrawCoolDownHours}h`);
-      }
       router.replace("/(tabs)");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");

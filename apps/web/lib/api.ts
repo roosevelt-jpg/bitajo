@@ -54,11 +54,31 @@ export function clearSession() {
   window.localStorage.removeItem("bitajo_user_id");
   window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
   window.sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+  void import("@/lib/firebase")
+    .then((mod) => mod.signOutFirebase())
+    .catch(() => undefined);
+}
+
+async function resolveBearerToken(): Promise<string | null> {
+  if (typeof window !== "undefined") {
+    try {
+      const { isFirebaseAuthEnabled, getFirebaseIdToken } = await import(
+        "@/lib/firebase"
+      );
+      if (isFirebaseAuthEnabled()) {
+        const idToken = await getFirebaseIdToken();
+        if (idToken) return idToken;
+      }
+    } catch {
+      /* fall through to stored session token */
+    }
+  }
+  return loadAccessToken();
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
-  const token = loadAccessToken();
+  const token = await resolveBearerToken();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init?.headers as Record<string, string> | undefined),
@@ -272,9 +292,9 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
-  /** Sync Supabase Auth identity → Bitajo User (Bearer = Supabase access token). */
-  ensureSupabaseUser: (input: {
-    accessToken: string;
+  /** Sync Firebase Auth identity → wallet User (Bearer = Firebase ID token). */
+  ensureFirebaseUser: (input: {
+    idToken: string;
     deviceFingerprint: string;
     phone?: string;
     countryCode?: string;
@@ -284,11 +304,11 @@ export const api = {
       userId: string;
       email: string;
       countryCode: string;
-      supabaseUserId: string;
+      firebaseUid: string;
       created: boolean;
-    }>("/auth/supabase/ensure", {
+    }>("/auth/firebase/ensure", {
       method: "POST",
-      headers: { Authorization: `Bearer ${input.accessToken}` },
+      headers: { Authorization: `Bearer ${input.idToken}` },
       body: JSON.stringify({
         deviceFingerprint: input.deviceFingerprint,
         phone: input.phone,
@@ -296,6 +316,9 @@ export const api = {
         platform: input.platform,
       }),
     }),
+
+  firebaseStatus: () =>
+    request<{ configured: boolean }>("/auth/firebase/status"),
 
   supabaseStatus: () =>
     request<{ configured: boolean }>("/auth/supabase/status"),

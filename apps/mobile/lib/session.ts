@@ -4,11 +4,37 @@ import {
   loadSecureSession,
   saveSecureSession,
 } from "./secure-session";
+import {
+  idTokenExpired,
+  isFirebaseAuthEnabled,
+  refreshFirebaseIdToken,
+} from "./firebase";
 
 export async function bootstrapSession(): Promise<string | null> {
   const saved = await loadSecureSession();
   if (!saved) return null;
-  setMemorySession(saved.accessToken, saved.userId, saved.refreshToken ?? undefined);
+  let accessToken = saved.accessToken;
+  let refreshToken = saved.refreshToken ?? undefined;
+  if (
+    isFirebaseAuthEnabled() &&
+    refreshToken &&
+    idTokenExpired(accessToken)
+  ) {
+    try {
+      const next = await refreshFirebaseIdToken(refreshToken);
+      accessToken = next.idToken;
+      refreshToken = next.refreshToken;
+      await saveSecureSession({
+        accessToken,
+        refreshToken,
+        userId: saved.userId,
+      });
+    } catch {
+      await clearSecureSession();
+      return null;
+    }
+  }
+  setMemorySession(accessToken, saved.userId, refreshToken);
   return saved.userId;
 }
 

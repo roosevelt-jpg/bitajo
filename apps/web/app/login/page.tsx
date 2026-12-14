@@ -8,12 +8,12 @@ import {
   deviceFingerprint,
   saveTokens,
   saveUserId,
-  userIdFromAccessToken,
 } from "@/lib/api";
 import {
-  isSupabaseAuthEnabled,
+  firebaseAuthConfigError,
+  isFirebaseAuthEnabled,
   signInWithPassword,
-} from "@/lib/supabase";
+} from "@/lib/firebase";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
@@ -29,39 +29,27 @@ function LoginForm() {
   const [socialNote, setSocialNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const supabaseOn = isSupabaseAuthEnabled();
+  const firebaseOn = isFirebaseAuthEnabled();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setPending(true);
     setError(null);
     try {
-      if (supabaseOn) {
-        const data = await signInWithPassword({ email, password });
-        const accessToken = data.session?.access_token;
-        const refreshToken = data.session?.refresh_token;
-        if (!accessToken) {
-          throw new Error("No session returned — confirm your email if required");
-        }
-        const linked = await api.ensureSupabaseUser({
-          accessToken,
-          deviceFingerprint: deviceFingerprint(),
-        });
-        saveUserId(linked.userId);
-        saveTokens(accessToken, refreshToken, remember);
-        router.push("/home");
-        return;
+      if (!firebaseOn) {
+        throw new Error(firebaseAuthConfigError());
       }
-
-      const session = await api.login({
-        email,
-        password,
+      const cred = await signInWithPassword({ email, password });
+      const idToken = await cred.user.getIdToken();
+      if (!idToken) {
+        throw new Error("No Firebase ID token returned — confirm your email if required");
+      }
+      const linked = await api.ensureFirebaseUser({
+        idToken,
         deviceFingerprint: deviceFingerprint(),
-        totpCode: totp || undefined,
       });
-      const userId = userIdFromAccessToken(session.accessToken);
-      if (userId) saveUserId(userId);
-      saveTokens(session.accessToken, session.refreshToken, remember);
+      saveUserId(linked.userId);
+      saveTokens(idToken, cred.user.refreshToken, remember);
       router.push("/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
@@ -108,7 +96,10 @@ function LoginForm() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {!supabaseOn ? (
+        {!firebaseOn ? (
+          <StatusMessage kind="error">{firebaseAuthConfigError()}</StatusMessage>
+        ) : null}
+        {firebaseOn ? null : (
           <label className="f">
             Authenticator code <span className="hint">(if enabled)</span>
             <input
@@ -120,7 +111,7 @@ function LoginForm() {
               onChange={(e) => setTotp(e.target.value)}
             />
           </label>
-        ) : null}
+        )}
         <label className="check">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Keep me logged in on this device
         </label>

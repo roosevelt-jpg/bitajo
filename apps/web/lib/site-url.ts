@@ -47,7 +47,7 @@ export function getSiteUrl(): string {
   return "http://localhost:3000";
 }
 
-/** Supabase emailRedirectTo target — handles hash/query on the production host. */
+/** Firebase email-action continue URL on the production host. */
 export function getAuthEmailRedirectTo(path = "/auth/callback"): string {
   const p = path.startsWith("/") ? path : `/${path}`;
   return `${getSiteUrl()}${p}`;

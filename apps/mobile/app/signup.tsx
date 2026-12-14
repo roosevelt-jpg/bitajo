@@ -2,7 +2,12 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { mobileApi } from "@/lib/api";
-import { establishSession, userIdFromToken } from "@/lib/session";
+import { establishSession } from "@/lib/session";
+import {
+  firebaseAuthConfigError,
+  isFirebaseAuthEnabled,
+  signUpWithPassword,
+} from "@/lib/firebase";
 import { getDeviceFingerprint } from "@/lib/device";
 import { saveCountry, type LaunchCountry } from "@/lib/country";
 import { t } from "@/lib/content";
@@ -33,21 +38,26 @@ export default function SignupScreen() {
     setBusy(true);
     setError(null);
     try {
+      if (!isFirebaseAuthEnabled()) {
+        throw new Error(firebaseAuthConfigError());
+      }
       const deviceFingerprint = await getDeviceFingerprint();
       await saveCountry(country);
-      const session = await mobileApi.signup({
+      const firebase = await signUpWithPassword({
         email: email.trim(),
-        phone: phone.trim(),
         password,
-        countryCode: country,
-        deviceFingerprint,
       });
-      const id = userIdFromToken(session.accessToken);
-      if (!id) throw new Error("Invalid token");
+      const linked = await mobileApi.ensureFirebaseUser({
+        idToken: firebase.idToken,
+        deviceFingerprint,
+        phone: phone.trim(),
+        countryCode: country,
+        platform: "expo",
+      });
       await establishSession({
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-        userId: id,
+        accessToken: firebase.idToken,
+        refreshToken: firebase.refreshToken,
+        userId: linked.userId,
       });
       router.replace({
         pathname: "/otp",

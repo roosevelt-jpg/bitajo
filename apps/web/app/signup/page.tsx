@@ -9,12 +9,12 @@ import {
   deviceFingerprint,
   saveTokens,
   saveUserId,
-  userIdFromAccessToken,
 } from "@/lib/api";
 import {
-  isSupabaseAuthEnabled,
+  firebaseAuthConfigError,
+  isFirebaseAuthEnabled,
   signUpWithPassword,
-} from "@/lib/supabase";
+} from "@/lib/firebase";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { PhoneCountrySelect } from "@/components/auth/PhoneCountrySelect";
 import { StatusMessage } from "@/components/ui";
@@ -42,7 +42,7 @@ export default function SignupPage() {
   const [referral, setReferral] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const supabaseOn = isSupabaseAuthEnabled();
+  const firebaseOn = isFirebaseAuthEnabled();
   const meter = strength(password);
 
   async function finishSession(accessToken: string, refreshToken: string | undefined, userId: string | null) {
@@ -72,39 +72,24 @@ export default function SignupPage() {
     setError(null);
     try {
       saveCountry(country);
-      if (supabaseOn) {
-        const data = await signUpWithPassword({ email, password });
-        const accessToken = data.session?.access_token;
-        const refreshToken = data.session?.refresh_token;
-        if (!accessToken) {
-          throw new Error(
-            "Check your email to confirm the account, then sign in",
-          );
-        }
-        const linked = await api.ensureSupabaseUser({
-          accessToken,
-          deviceFingerprint: deviceFingerprint(),
-          phone,
-          countryCode: country,
-          platform: "web",
-        });
-        await finishSession(accessToken, refreshToken, linked.userId);
-        return;
+      if (!firebaseOn) {
+        throw new Error(firebaseAuthConfigError());
       }
-
-      const session = await api.signup({
-        email,
-        phone,
-        password,
-        countryCode: country,
+      const cred = await signUpWithPassword({ email, password });
+      const idToken = await cred.user.getIdToken();
+      if (!idToken) {
+        throw new Error(
+          "Check your email to confirm the account, then sign in",
+        );
+      }
+      const linked = await api.ensureFirebaseUser({
+        idToken,
         deviceFingerprint: deviceFingerprint(),
+        phone,
+        countryCode: country,
         platform: "web",
       });
-      await finishSession(
-        session.accessToken,
-        session.refreshToken,
-        userIdFromAccessToken(session.accessToken),
-      );
+      await finishSession(idToken, cred.user.refreshToken, linked.userId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
@@ -203,6 +188,9 @@ export default function SignupPage() {
           <Link href="/legal/terms">Terms</Link> and{" "}
           <Link href="/legal/privacy">Privacy policy</Link>.
         </label>
+        {!firebaseOn ? (
+          <StatusMessage kind="error">{firebaseAuthConfigError()}</StatusMessage>
+        ) : null}
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
         <button className="btn btn-primary btn-block" style={{ minHeight: 52 }} type="submit" disabled={pending}>
           {pending ? "Creating…" : t("auth.signup.submit")}

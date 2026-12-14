@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
- * Bitajo demo seed — creates NG + GH users via API (API must be running).
+ * Demo seed — creates NG + GH users via API (API must be running).
+ * Password /auth/signup is fail-closed under Firebase Auth; this script
+ * reports the API error instead of inventing users.
  * Usage: node scripts/seed-demo.mjs
  */
 const API = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? "http://localhost:3001";

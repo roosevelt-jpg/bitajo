@@ -23,6 +23,9 @@
         { "name": "JWT_ACCESS_SECRET", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/jwt-access" },
         { "name": "JWT_REFRESH_SECRET", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/jwt-refresh" },
         { "name": "OPS_STAFF_KEYS", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/ops-staff-keys" },
+        { "name": "FIREBASE_PROJECT_ID", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/firebase-project-id" },
+        { "name": "FIREBASE_CLIENT_EMAIL", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/firebase-client-email" },
+        { "name": "FIREBASE_PRIVATE_KEY", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/firebase-private-key" },
         { "name": "OTEL_EXPORTER_OTLP_ENDPOINT", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:bitajo/staging/otel-endpoint" }
       ],
       "logConfiguration": {
