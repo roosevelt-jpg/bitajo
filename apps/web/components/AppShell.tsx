@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon, Logo } from "@/components/ui/Icon";
+import { NotificationBell } from "@/components/NotificationBell";
 import { t } from "@/lib/cms/ui-strings";
+import { api, loadUserId } from "@/lib/api";
 
 const RAIL: Array<
   | { type: "link"; href: string; label: string; icon: string }
@@ -54,6 +56,16 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [railOpen, setRailOpen] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    const userId = loadUserId();
+    if (!userId) return;
+    void api
+      .profile(userId)
+      .then((profile) => setAvatar(profile.avatarData))
+      .catch(() => undefined);
+  }, []);
 
   return (
     <div className="shell">
@@ -106,15 +118,15 @@ export function AppShell({
           </div>
           <div style={{ flex: 1 }} />
           {title ? <span className="hide-m" style={{ fontWeight: 600 }}>{title}</span> : null}
-          <Link href="/support" className="iconbtn" aria-label="Support">
-            <Icon name="bell" />
-          </Link>
+          <NotificationBell />
           <Link
             href="/security"
             className="row"
             style={{ gap: 10, textDecoration: "none", color: "inherit" }}
           >
-            <span className="avatar">{country ?? "S"}</span>
+            <span className="avatar">
+              {avatar ? <img src={avatar} alt="" /> : (country ?? "S")}
+            </span>
             <span className="hide-m" style={{ fontWeight: 600, fontSize: 14 }}>
               Account
             </span>

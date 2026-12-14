@@ -258,14 +258,14 @@ const styles = StyleSheet.create({
   balanceCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.md,
     gap: 8,
   },
   balanceHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   balanceLabel: { color: colors.muted, fontFamily: fonts.text },
   balance: {
     color: colors.ink,
-    fontSize: 40,
+    fontSize: 28,
     fontWeight: "800",
     fontFamily: fonts.displayExtra,
     letterSpacing: -1,

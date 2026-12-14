@@ -262,6 +262,44 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  marketRates: () =>
+    request<{
+      usdNgn: number | null;
+      btcUsd: number | null;
+      usdtUsd: number | null;
+      fx: Array<{ pair: string; buy: number; sell: number }>;
+      assets: Array<{ symbol: string; priceUsd: number }>;
+    }>("/markets/rates"),
+
+  profile: (userId: string) =>
+    request<{ userId: string; email: string; avatarData: string | null }>(
+      `/account/profile/${userId}`,
+    ),
+
+  saveAvatar: (userId: string, avatarData: string) =>
+    request<{ avatarData: string | null }>(`/account/profile/${userId}/avatar`, {
+      method: "POST",
+      body: JSON.stringify({ avatarData }),
+    }),
+
+  notifications: (userId: string) =>
+    request<{
+      unread: number;
+      items: Array<{
+        id: string;
+        title: string;
+        detail: string;
+        href: string;
+        createdAt: string;
+        read: boolean;
+      }>;
+    }>(`/account/notifications/${userId}`),
+
+  markNotificationsRead: (userId: string) =>
+    request<{ unread: number }>(`/account/notifications/${userId}/read`, {
+      method: "POST",
+    }),
+
   history: (userId: string) =>
     request<{
       items: Array<{

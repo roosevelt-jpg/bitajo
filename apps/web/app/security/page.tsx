@@ -22,12 +22,40 @@ function SecurityInner() {
   const [pinSet, setPinSet] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [photoNote, setPhotoNote] = useState<string | null>(null);
 
   useEffect(() => {
     setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
     void api.pinStatus().then((r) => setPinSet(r.set)).catch(() => undefined);
+    const userId = loadUserId();
+    if (userId) {
+      void api.profile(userId).then((profile) => setAvatar(profile.avatarData)).catch(() => undefined);
+    }
   }, [router]);
+
+  async function savePhoto(file: File) {
+    const userId = loadUserId();
+    if (!userId) return;
+    setPhotoNote(null);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Could not read that photo");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const avatarData = canvas.toDataURL("image/jpeg", 0.82);
+      const saved = await api.saveAvatar(userId, avatarData);
+      setAvatar(saved.avatarData);
+      setPhotoNote("Profile photo saved");
+    } catch (err) {
+      setPhotoNote(err instanceof Error ? err.message : "Could not save that photo");
+    }
+  }
 
   async function enroll() {
     const userId = loadUserId();
@@ -88,6 +116,28 @@ function SecurityInner() {
           {t("auth.security.lead")}
         </p>
       </div>
+
+      {!onboard ? (
+        <div className="card soft stackv" style={{ gap: 10 }}>
+          <h3 style={{ fontSize: 16 }}>Profile photo</h3>
+          <div className="row" style={{ gap: 10 }}>
+            <span className="avatar">{avatar ? <img src={avatar} alt="" /> : "S"}</span>
+            <label className="btn btn-ghost">
+              Choose photo
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void savePhoto(file);
+                }}
+              />
+            </label>
+          </div>
+          {photoNote ? <p className="small muted" style={{ margin: 0 }}>{photoNote}</p> : null}
+        </div>
+      ) : null}
 
       <div className="card soft stackv" style={{ gap: 12 }}>
         <h3 style={{ fontSize: 16 }}>Transaction PIN</h3>

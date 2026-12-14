@@ -581,5 +581,40 @@ export async function ensureAccountSchema(prisma: PrismaClient): Promise<void> {
       logger.warn(`Could not record account schema migration: ${message}`);
     }
   }
+  for (const statement of [
+    `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "avatarData" TEXT`,
+    `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "notificationReadAt" TIMESTAMP(3)`,
+  ]) {
+    try {
+      await prisma.$executeRawUnsafe(statement);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (!alreadyPresent(message)) {
+        logger.error(`Profile schema statement failed: ${message}`);
+        throw err;
+      }
+    }
+  }
+  try {
+    const profileMigration = "20261214193000_profile_photo";
+    const existingProfile = await prisma.$queryRaw<Array<{ migration_name: string }>>`
+      SELECT migration_name FROM "_prisma_migrations" WHERE migration_name = ${profileMigration}
+    `;
+    if (existingProfile.length === 0) {
+      const profileSql = `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "avatarData" TEXT;\nALTER TABLE "User" ADD COLUMN IF NOT EXISTS "notificationReadAt" TIMESTAMP(3);\n`;
+      const profileChecksum = createHash("sha256").update(profileSql).digest("hex");
+      await prisma.$executeRaw`
+        INSERT INTO "_prisma_migrations"
+          (id, checksum, finished_at, migration_name, started_at, applied_steps_count)
+        VALUES
+          (${randomUUID()}, ${profileChecksum}, NOW(), ${profileMigration}, NOW(), 1)
+      `;
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (!/does not exist/i.test(message)) {
+      logger.warn(`Could not record profile schema migration: ${message}`);
+    }
+  }
   logger.log("Account tables are present");
 }
