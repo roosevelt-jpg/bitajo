@@ -20,10 +20,10 @@ type Balance = {
 
 export default function HomePage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [balances, setBalances] = useState<Balance[]>([]);
   const [crossHold, setCrossHold] = useState(false);
-  const [foreignFiat, setForeignFiat] = useState("GHS");
+  const [foreignFiat, setForeignFiat] = useState("NGN");
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +38,7 @@ export default function HomePage() {
     setLoading(true);
     try {
       const data = await api.getBalances(userId);
-      setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "NG");
+      setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "GH");
       setBalances(data.balances);
       setCrossHold(data.crossHoldEnabled);
       setForeignFiat(data.foreignFiat);
@@ -51,7 +51,7 @@ export default function HomePage() {
   }, [router]);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     void refresh();
   }, [refresh]);
 

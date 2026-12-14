@@ -25,7 +25,7 @@ type CatalogItem = {
 
 export default function GiftCardsPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [brand, setBrand] = useState(BRANDS[0]!);
   const [faceUsd, setFaceUsd] = useState("50");
   const [code, setCode] = useState("");
@@ -60,7 +60,7 @@ export default function GiftCardsPage() {
   }, []);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
     else void loadCatalog();
   }, [router, loadCatalog]);

@@ -13,11 +13,11 @@ export default function ProfileOnboardingPage() {
   const [last, setLast] = useState("");
   const [dob, setDob] = useState("");
   const [tag, setTag] = useState("");
-  const [country, setCountry] = useState("NG");
+  const [country, setCountry] = useState("GH");
 
   useEffect(() => {
     if (!loadUserId()) router.replace("/login");
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
   }, [router]);
 
   function onSubmit(e: React.FormEvent) {

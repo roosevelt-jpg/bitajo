@@ -20,8 +20,8 @@ export default function ConvertScreen() {
   const [amount, setAmount] = useState("10");
   const [mode, setMode] = useState<"crypto" | "fiat">("crypto");
   const [cryptoAsset, setCryptoAsset] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
-  const [homeFiat, setHomeFiat] = useState("NGN");
-  const [foreignFiat, setForeignFiat] = useState("GHS");
+  const [homeFiat, setHomeFiat] = useState("GHS");
+  const [foreignFiat, setForeignFiat] = useState("NGN");
   const [crossHold, setCrossHold] = useState(false);
   const [fiatDirection, setFiatDirection] = useState<"home_to_foreign" | "foreign_to_home">(
     "home_to_foreign",

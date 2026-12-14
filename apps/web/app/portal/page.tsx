@@ -17,7 +17,7 @@ type Org = {
 
 export default function BusinessPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [orgs, setOrgs] = useState<Array<{ role: string; organization: Org }>>([]);
   const [name, setName] = useState("Bitajo Demo Merchant");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export default function BusinessPage() {
   }, [router, selectedId]);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load only
   }, []);

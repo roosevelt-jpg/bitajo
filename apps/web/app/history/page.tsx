@@ -19,14 +19,14 @@ type Item = {
 
 export default function HistoryPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     const userId = loadUserId();
     if (!userId) {
       router.replace("/login");

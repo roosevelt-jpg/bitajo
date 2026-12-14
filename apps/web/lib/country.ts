@@ -1,5 +1,8 @@
 export type CountryChoice = "NG" | "GH";
 
+/** Ghana / Cedis is the default display market until the user picks otherwise. */
+export const DEFAULT_COUNTRY: CountryChoice = "GH";
+
 const KEY = "bitajo_country";
 
 export function saveCountry(code: CountryChoice) {

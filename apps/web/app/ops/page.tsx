@@ -18,7 +18,7 @@ type QueueItem = {
 };
 
 export default function OpsPage() {
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [counts, setCounts] = useState<{
     users: number;
     creditedDeposits: number;
@@ -68,7 +68,7 @@ export default function OpsPage() {
   }, []);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (typeof window !== "undefined") {
       setOpsKey(readOpsStaffKey());
     }

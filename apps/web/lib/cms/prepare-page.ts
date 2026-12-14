@@ -13,6 +13,7 @@ export function preparePageForRender(page: CmsPage): CmsPage {
     iconKey: c.iconKey,
     title: c.title,
     subtitle: c.subtitle,
+    slug: c.slug,
   }));
   return hydratePageSections(page, { faqs, help });
 }

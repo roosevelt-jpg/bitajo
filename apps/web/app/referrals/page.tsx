@@ -9,7 +9,7 @@ import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 
 export default function ReferralsPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [code, setCode] = useState<string | null>(null);
   const [invited, setInvited] = useState(0);
   const [rewards, setRewards] = useState<
@@ -42,7 +42,7 @@ export default function ReferralsPage() {
   }, [router]);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     void refresh();
   }, [refresh]);
 

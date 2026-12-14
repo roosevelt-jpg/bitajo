@@ -9,7 +9,7 @@ import { StatusMessage, SuccessMark } from "@/components/ui";
 
 export default function SupportPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [ticketId, setTicketId] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export default function SupportPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     const userId = loadUserId();
     if (!userId) {
       router.replace("/login");

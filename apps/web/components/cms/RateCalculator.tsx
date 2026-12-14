@@ -63,13 +63,21 @@ export function RateCalculator({
 
   const [amount, setAmount] = useState(amountDefault);
   const [from, setFrom] = useState(fromList[0] ?? "USDT");
-  const [to, setTo] = useState(toList[0] ?? display.defaultQuote);
+  const preferredTo =
+    (display.defaultQuote && toList.includes(display.defaultQuote)
+      ? display.defaultQuote
+      : toList[0]) ?? display.defaultQuote;
+  const [to, setTo] = useState(preferredTo);
   const [pulse, setPulse] = useState(false);
 
   useEffect(() => {
-    if (toList[0] && toList[0] !== to) setTo(toList[0]);
+    const next =
+      display.defaultQuote && toList.includes(display.defaultQuote)
+        ? display.defaultQuote
+        : toList[0];
+    if (next && next !== to) setTo(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toList[0]]);
+  }, [toList[0], display.defaultQuote]);
 
   useEffect(() => {
     if (!fromList.includes(from) && fromList[0]) setFrom(fromList[0]);

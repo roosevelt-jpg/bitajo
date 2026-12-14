@@ -18,7 +18,7 @@ type Plan = {
 
 export default function SavingsPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [plans, setPlans] = useState<Plan[]>([]);
   const [asset, setAsset] = useState<"USD" | "BTC">("USD");
   const [amount, setAmount] = useState("10");
@@ -47,7 +47,7 @@ export default function SavingsPage() {
   }, [router]);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     void refresh();
   }, [refresh]);
 

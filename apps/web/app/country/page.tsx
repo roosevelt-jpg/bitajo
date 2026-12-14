@@ -14,18 +14,18 @@ const options: Array<{
   hint: string;
 }> = [
   {
-    code: "NG",
-    title: "Nigeria",
-    phone: "+234",
-    fiat: "NGN",
-    hint: "NIN/BVN KYC · Naira virtual account",
-  },
-  {
     code: "GH",
     title: "Ghana",
     phone: "+233",
     fiat: "GHS",
     hint: "Ghana Card KYC · Cedi deposit rail",
+  },
+  {
+    code: "NG",
+    title: "Nigeria",
+    phone: "+234",
+    fiat: "NGN",
+    hint: "NIN/BVN KYC · Naira virtual account",
   },
 ];
 

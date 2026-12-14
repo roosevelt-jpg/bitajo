@@ -10,7 +10,7 @@ import { PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
 
 export default function CryptoWithdrawPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [assetCode, setAssetCode] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
@@ -20,7 +20,7 @@ export default function CryptoWithdrawPage() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
   }, [router]);
 

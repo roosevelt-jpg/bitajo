@@ -125,6 +125,7 @@ export function loadHelpCategoryItems() {
     iconKey: c.iconKey,
     title: c.title,
     subtitle: c.subtitle,
+    slug: c.slug,
   }));
 }
 

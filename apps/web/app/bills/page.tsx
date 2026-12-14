@@ -19,7 +19,7 @@ type Biller = {
 
 export default function BillsPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [billers, setBillers] = useState<Biller[]>([]);
   const [billerId, setBillerId] = useState("");
   const [customerRef, setCustomerRef] = useState("");
@@ -39,7 +39,7 @@ export default function BillsPage() {
     setLoading(true);
     try {
       const data = await api.billsCatalog(userId);
-      setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "NG");
+      setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "GH");
       setBillers(data.billers);
       setBillerId(data.billers[0]?.billerId ?? "");
       setError(null);
@@ -51,7 +51,7 @@ export default function BillsPage() {
   }, [router]);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     void load();
   }, [load]);
 

@@ -27,7 +27,7 @@ export default function SettingsScreen() {
     (typeof process !== "undefined" && process.env?.EXPO_PUBLIC_API_URL) ||
     "http://localhost:3001";
   const version = Constants.expoConfig?.version ?? "1.0.0";
-  const [country, setCountry] = useState<LaunchCountry>("NG");
+  const [country, setCountry] = useState<LaunchCountry>("GH");
   const [hideBalances, setHide] = useState(areBalancesHidden());
 
   useEffect(() => {
@@ -78,7 +78,7 @@ export default function SettingsScreen() {
 
       <Muted>{t("mobile.settings.market")}</Muted>
       <View style={{ flexDirection: "row", gap: 12 }}>
-        {(["NG", "GH"] as LaunchCountry[]).map((c) => (
+        {(["GH", "NG"] as LaunchCountry[]).map((c) => (
           <Pressable key={c} onPress={() => void pickCountry(c)}>
             <Text
               style={{

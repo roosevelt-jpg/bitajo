@@ -14,7 +14,7 @@ type Tab = "crypto" | "fiat" | "usd";
 
 export default function DepositPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [tab, setTab] = useState<Tab>("crypto");
   const [va, setVa] = useState<{
     accountNumber: string;
@@ -30,7 +30,7 @@ export default function DepositPage() {
   const fiat = country === "NG" ? "NGN" : "GHS";
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
   }, [router]);
 

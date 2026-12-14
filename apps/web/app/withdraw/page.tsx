@@ -11,7 +11,7 @@ import { t } from "@/lib/cms/ui-strings";
 
 export default function WithdrawPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [bankCode, setBankCode] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
@@ -24,7 +24,7 @@ export default function WithdrawPage() {
   const symbol = country === "NG" ? "₦" : "GH₵";
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
   }, [router]);
 

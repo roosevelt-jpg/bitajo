@@ -15,7 +15,7 @@ function KycInner() {
   const router = useRouter();
   const params = useSearchParams();
   const onboard = params.get("onboard") === "1";
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [loading, setLoading] = useState(true);
   const [tier, setTier] = useState("L0");
   const [docs, setDocs] = useState<string[]>([]);
@@ -36,7 +36,7 @@ function KycInner() {
     setError(null);
     try {
       const res = await api.kycStatus(userId);
-      setCountry((res.countryCode as "NG" | "GH") || loadCountry() || "NG");
+      setCountry((res.countryCode as "NG" | "GH") || loadCountry() || "GH");
       setTier(res.kycTier);
       setDocs(res.requiredDocs);
       setCaseStatus(res.latestCase?.status ?? null);

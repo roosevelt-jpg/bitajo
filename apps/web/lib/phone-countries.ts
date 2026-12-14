@@ -50,7 +50,7 @@ export function findPhoneCountry(iso: string): PhoneCountry | undefined {
 
 export function defaultPhoneIso(homeCountry?: string | null): CountryCode {
   if (homeCountry === "NG" || homeCountry === "GH") return homeCountry;
-  return "NG";
+  return "GH";
 }
 
 /**

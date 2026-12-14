@@ -1,7 +1,7 @@
 import type { CmsPage, CmsSection } from "./types";
 
 export type FaqItemLite = { question: string; answer: string; showOnHome?: boolean };
-export type HelpCatLite = { iconKey: string; title: string; subtitle: string };
+export type HelpCatLite = { iconKey: string; title: string; subtitle: string; slug?: string };
 
 /** Client-safe: bake collection FAQ/help into section.data so renderers stay pure. */
 export function hydratePageSections(

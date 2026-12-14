@@ -10,7 +10,7 @@ import { LoadingBlock, PageHeader, StatusMessage, SuccessMark } from "@/componen
 export default function CheckoutPayPage() {
   const params = useParams<{ sessionId: string }>();
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [session, setSession] = useState<{
     id: string;
     status: string;
@@ -39,7 +39,7 @@ export default function CheckoutPayPage() {
   }, [params.sessionId]);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
     void load();
   }, [load, router]);

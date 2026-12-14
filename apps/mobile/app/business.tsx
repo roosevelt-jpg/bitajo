@@ -38,7 +38,7 @@ export default function BusinessScreen() {
   const [webhookUrl, setWebhookUrl] = useState("https://example.com/hooks/bitajo");
   const [portal, setPortal] = useState<string | null>(null);
   const [secretNote, setSecretNote] = useState<string | null>(null);
-  const [country, setCountry] = useState<LaunchCountry>("NG");
+  const [country, setCountry] = useState<LaunchCountry>("GH");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -210,7 +210,7 @@ export default function BusinessScreen() {
         placeholder={t("mobile.business.orgNamePh")}
       />
       <View style={{ flexDirection: "row", gap: 16 }}>
-        {(["NG", "GH"] as LaunchCountry[]).map((c) => (
+        {(["GH", "NG"] as LaunchCountry[]).map((c) => (
           <Pressable key={c} onPress={() => setCountry(c)}>
             <Text style={{ color: country === c ? colors.brand : colors.muted, fontWeight: "700" }}>
               {c}

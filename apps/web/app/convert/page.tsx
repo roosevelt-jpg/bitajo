@@ -12,21 +12,21 @@ type Mode = "crypto" | "fiat";
 
 export default function ConvertPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [mode, setMode] = useState<Mode>("crypto");
   const [amount, setAmount] = useState("10");
   const [fiatDirection, setFiatDirection] = useState<"home_to_foreign" | "foreign_to_home">(
     "home_to_foreign",
   );
   const [crossHold, setCrossHold] = useState(false);
-  const [homeFiat, setHomeFiat] = useState<"NGN" | "GHS">("NGN");
-  const [foreignFiat, setForeignFiat] = useState<"NGN" | "GHS">("GHS");
+  const [homeFiat, setHomeFiat] = useState<"NGN" | "GHS">("GHS");
+  const [foreignFiat, setForeignFiat] = useState<"NGN" | "GHS">("NGN");
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [toAmount, setToAmount] = useState<string | null>(null);
   const [fromAmount, setFromAmount] = useState<string | null>(null);
   const [cryptoAsset, setCryptoAsset] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
   const [fromAsset, setFromAsset] = useState<string>("USDT");
-  const [toAsset, setToAsset] = useState<string>("NGN");
+  const [toAsset, setToAsset] = useState<string>("GHS");
   const [seconds, setSeconds] = useState(20);
   const [pin, setPin] = useState("");
   const [requiresPin, setRequiresPin] = useState(false);
@@ -41,7 +41,7 @@ export default function ConvertPage() {
   }, [mode, homeFiat, foreignFiat, fiatDirection, cryptoAsset]);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
     void refreshWallets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,7 +58,7 @@ export default function ConvertPage() {
     if (!userId) return;
     try {
       const data = await api.getBalances(userId);
-      setCountry((data.countryCode as "NG" | "GH") || "NG");
+      setCountry((data.countryCode as "NG" | "GH") || "GH");
       setHomeFiat(data.homeFiat as "NGN" | "GHS");
       setForeignFiat(data.foreignFiat as "NGN" | "GHS");
       setCrossHold(data.crossHoldEnabled);

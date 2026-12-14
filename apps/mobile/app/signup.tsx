@@ -24,7 +24,7 @@ export default function SignupScreen() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState("");
-  const [country, setCountry] = useState<LaunchCountry>("NG");
+  const [country, setCountry] = useState<LaunchCountry>("GH");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,7 +66,7 @@ export default function SignupScreen() {
       <BrandTitle />
       <Title>{t("mobile.signup.title")}</Title>
       <View style={{ flexDirection: "row", gap: 8 }}>
-        {(["NG", "GH"] as LaunchCountry[]).map((c) => (
+        {(["GH", "NG"] as LaunchCountry[]).map((c) => (
           <Pressable
             key={c}
             onPress={() => setCountry(c)}

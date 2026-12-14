@@ -12,6 +12,7 @@ import { LiveRatesTable } from "./LiveRatesTable";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
 import { LiveAssetListVisual } from "./LiveAssetListVisual";
 import { RateCalculator } from "./RateCalculator";
+import { HelpCategoryHub } from "./HelpCategoryHub";
 
 function bandStyle(bg?: string): CSSProperties | undefined {
   if (bg === "surface") return { background: "var(--surface)" };
@@ -629,25 +630,9 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
 
     case "helpCategories": {
       const helpItems =
-        (d.items as Array<{ iconKey: string; title: string; subtitle: string }> | undefined) ??
+        (d.items as Array<{ iconKey: string; title: string; subtitle: string; slug?: string }> | undefined) ??
         [];
-      return (
-        <div className="band" style={bandStyle(bg)}>
-          <div className="wrap">
-            <div className="grid3">
-              {helpItems.map((item) => (
-                <Link className="hublink" href="/help" key={item.title}>
-                  <Icon name={item.iconKey} />
-                  <span>
-                    <b>{item.title}</b>
-                    <small>{item.subtitle}</small>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
+      return <HelpCategoryHub items={helpItems} background={bg} />;
     }
 
     case "contactForm":

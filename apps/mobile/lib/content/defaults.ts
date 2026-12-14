@@ -51,10 +51,11 @@ export type MediaAsset = {
 
 export const DEFAULT_STRINGS: Record<string, string> = {
   "mobile.splash.cta": "Get started",
-  "mobile.welcome.headline": "Dollars, crypto, and naira — one Bitajo wallet.",
+  "mobile.welcome.headline": "Dollars, crypto, and cedis — one Bitajo wallet.",
   "mobile.welcome.lead": "Open a free account in minutes. Clear rates. Local cash-out.",
   "mobile.welcome.create": "Create account",
   "mobile.welcome.login": "I already have an account",
+  "mobile.welcome.photoAlt": "A customer paying with a phone at a cafe counter",
   "mobile.signup.title": "Create your Bitajo account",
   "mobile.signup.email": "Email",
   "mobile.signup.phone": "Phone",
@@ -1016,6 +1017,11 @@ export const DEFAULT_BANNERS: MobileBanner[] = [
 
 /** Bundled media placeholders — remote CMS urls replace these when present. */
 export const DEFAULT_MEDIA: Record<string, MediaAsset> = {
+  "mobile.welcome.background": {
+    alt: "A customer paying with a phone at a cafe counter",
+    width: 1080,
+    height: 1620,
+  },
   "mobile.intro.1.visual": { alt: "Hold dollars and crypto", width: 390, height: 280 },
   "mobile.intro.2.visual": { alt: "Cash out in minutes", width: 390, height: 280 },
   "mobile.intro.3.visual": { alt: "Cards, bills and gift cards", width: 390, height: 280 },
@@ -1028,4 +1034,4 @@ export const DEFAULT_MEDIA: Record<string, MediaAsset> = {
   "coin.ETH": { alt: "ETH", width: 40, height: 40 },
 };
 
-export const CONTENT_HASH = "bundled-v17";
+export const CONTENT_HASH = "bundled-v18";

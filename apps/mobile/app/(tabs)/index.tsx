@@ -49,10 +49,10 @@ export default function HomeTab() {
   const [balances, setBalances] = useState<
     Array<{ assetCode: string; available: number; isForeignFiat?: boolean }>
   >([]);
-  const [homeFiat, setHomeFiat] = useState("NGN");
-  const [foreignFiat, setForeignFiat] = useState("GHS");
+  const [homeFiat, setHomeFiat] = useState("GHS");
+  const [foreignFiat, setForeignFiat] = useState("NGN");
   const [crossHold, setCrossHold] = useState(false);
-  const [country, setCountry] = useState("NG");
+  const [country, setCountry] = useState("GH");
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [hidden, setHidden] = useState(areBalancesHidden());

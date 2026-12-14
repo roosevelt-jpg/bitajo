@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 
 export default function UsdPage() {
   const router = useRouter();
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [account, setAccount] = useState<{
     accountNumber: string;
     routingNumber: string;
@@ -24,7 +24,7 @@ export default function UsdPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
   }, [router]);
 

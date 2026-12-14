@@ -13,7 +13,7 @@ function SecurityInner() {
   const router = useRouter();
   const params = useSearchParams();
   const onboard = params.get("onboard") === "1";
-  const [country, setCountry] = useState<"NG" | "GH">("NG");
+  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [secret, setSecret] = useState<string | null>(null);
   const [otpauth, setOtpauth] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -24,7 +24,7 @@ function SecurityInner() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "NG");
+    setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
     void api.pinStatus().then((r) => setPinSet(r.set)).catch(() => undefined);
   }, [router]);

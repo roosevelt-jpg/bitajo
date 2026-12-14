@@ -38,7 +38,7 @@ export function PhoneCountrySelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const selected = findPhoneCountry(iso) ?? findPhoneCountry("NG")!;
+  const selected = findPhoneCountry(iso) ?? findPhoneCountry("GH")!;
 
   const filtered = useMemo(() => filterPhoneCountries(query), [query]);
 
