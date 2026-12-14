@@ -19,7 +19,9 @@ export default function BusinessPage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [orgs, setOrgs] = useState<Array<{ role: string; organization: Org }>>([]);
-  const [name, setName] = useState("Sawa Demo Merchant");
+  const [name, setName] = useState("");
+  const [registrationNo, setRegistrationNo] = useState("");
+  const [webhookUrl, setWebhookUrl] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [portal, setPortal] = useState<{
     apiKeyCount: number;
@@ -78,7 +80,7 @@ export default function BusinessPage() {
         userId,
         name,
         countryCode: country,
-        sandbox: true,
+        sandbox: false,
       });
       setSelectedId(res.organization.id);
       setMessage(`${res.organization.name} is ready`);
@@ -95,13 +97,18 @@ export default function BusinessPage() {
     if (!userId || !selectedId) return;
     setBusy(true);
     try {
+      if (!registrationNo.trim()) {
+        setError("Enter the business registration number");
+        setBusy(false);
+        return;
+      }
       const res = await api.submitKyb({
         userId,
         organizationId: selectedId,
         companyName: name,
-        registrationNo: `RC-${Date.now().toString().slice(-8)}`,
+        registrationNo: registrationNo.trim(),
       });
-      setMessage(`KYB ${res.kyb.status}`);
+      setMessage(`Business review ${res.kyb.status}`);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "KYB failed");
@@ -118,7 +125,7 @@ export default function BusinessPage() {
       const res = await api.createApiKey({
         userId,
         organizationId: selectedId,
-        name: "Sandbox key",
+        name: "API key",
       });
       setSecret(res.secret);
       setMessage(`API key ${res.apiKey.keyPrefix}… created`);
@@ -135,10 +142,15 @@ export default function BusinessPage() {
     if (!userId || !selectedId) return;
     setBusy(true);
     try {
+      if (!webhookUrl.trim().startsWith("https://")) {
+        setError("Enter an https payment-update URL");
+        setBusy(false);
+        return;
+      }
       const res = await api.registerWebhook({
         userId,
         organizationId: selectedId,
-        url: "https://merchant.example/sawa/webhooks",
+        url: webhookUrl.trim(),
         events: ["payout.settled", "checkout.paid"],
       });
       setWebhookSecret(res.secret);
@@ -176,7 +188,7 @@ export default function BusinessPage() {
             <span className="muted">Organization name</span>
             <input value={name} onChange={(e) => setName(e.target.value)} />
           </label>
-          <button type="button" className="btn" disabled={busy} onClick={() => void createOrg()}>
+          <button type="button" className="btn" disabled={busy || !name.trim()} onClick={() => void createOrg()}>
             Create organization
           </button>
         </div>
@@ -210,6 +222,18 @@ export default function BusinessPage() {
                 countries {portal.corridors.join(", ")}
               </p>
             ) : null}
+            <label className="stack" style={{ gap: "0.35rem" }}>
+              <span className="muted">Registration number</span>
+              <input value={registrationNo} onChange={(e) => setRegistrationNo(e.target.value)} />
+            </label>
+            <label className="stack" style={{ gap: "0.35rem" }}>
+              <span className="muted">Payment update URL</span>
+              <input
+                value={webhookUrl}
+                onChange={(e) => setWebhookUrl(e.target.value)}
+                placeholder="https://"
+              />
+            </label>
             <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void kyb()}>
                 Submit business details

@@ -64,7 +64,7 @@ export class BusinessService {
       data: {
         name: input.name,
         countryCode: input.countryCode,
-        sandbox: input.sandbox ?? true,
+        sandbox: input.sandbox ?? false,
         members: {
           create: { userId: user.id, role: "OWNER" },
         },

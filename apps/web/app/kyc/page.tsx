@@ -12,6 +12,19 @@ import { Icon } from "@/components/ui/Icon";
 import { t } from "@/lib/cms/ui-strings";
 import { IdDocSample, SelfieSample } from "@/components/kyc/KycSampleVisuals";
 
+async function readDocumentPhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const max = 1280;
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
 function KycInner() {
   const router = useRouter();
   const params = useSearchParams();
@@ -26,6 +39,8 @@ function KycInner() {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [idNumber, setIdNumber] = useState("");
+  const [photos, setPhotos] = useState<Record<string, string>>({});
 
   const refresh = useCallback(async () => {
     const userId = loadUserId();
@@ -76,6 +91,15 @@ function KycInner() {
   async function uploadAll() {
     const userId = loadUserId();
     if (!userId || !caseId) return;
+    if (!idNumber.trim()) {
+      setError("Enter the ID number printed on your document");
+      return;
+    }
+    const missing = docs.filter((docType) => !photos[docType]);
+    if (missing.length > 0) {
+      setError("Add a photo for each required document");
+      return;
+    }
     setPending(true);
     setError(null);
     try {
@@ -84,14 +108,15 @@ function KycInner() {
           await api.submitKycLiveness({
             userId,
             caseId,
-            selfieStorageKey: `mock://liveness/${userId}/${Date.now()}`,
+            selfieStorageKey: photos[docType],
           });
         } else {
           await api.submitKycDoc({
             userId,
             caseId,
             docType,
-            storageKey: `mock://docs/${docType}/${userId}/${Date.now()}`,
+            storageKey: photos[docType],
+            idNumber: idNumber.trim(),
           });
         }
       }
@@ -185,18 +210,33 @@ function KycInner() {
           </p>
 
           {docs.length > 0 ? (
-            <div className="card soft">
-              <p className="muted" style={{ margin: "0 0 0.5rem" }}>
+            <div className="card soft stack">
+              <p className="muted" style={{ margin: 0 }}>
                 Required documents
               </p>
-              <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-                {docs.map((d) => (
-                  <li key={d}>
+              <label className="stack" style={{ gap: "0.35rem" }}>
+                <span className="muted">ID number</span>
+                <input value={idNumber} onChange={(e) => setIdNumber(e.target.value)} />
+              </label>
+              {docs.map((d) => (
+                <label key={d} className="stack" style={{ gap: "0.35rem" }}>
+                  <span className="muted">
                     {d.replaceAll("_", " ")}
-                    {submitted.includes(d) ? " ✓" : ""}
-                  </li>
-                ))}
-              </ul>
+                    {submitted.includes(d) || photos[d] ? " · photo added" : ""}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      void readDocumentPhoto(file)
+                        .then((photo) => setPhotos((prev) => ({ ...prev, [d]: photo })))
+                        .catch(() => setError("Could not read that photo"));
+                    }}
+                  />
+                </label>
+              ))}
             </div>
           ) : null}
 

@@ -152,15 +152,14 @@ export default function OpsPage() {
         <div className="pagettl">
           <div>
             <h1>Ops</h1>
-            <p>Sawa console — flags, fraud queue, corridors, Travel Rule stub.</p>
+            <p>Flags, fraud review, corridors, and recent activity.</p>
           </div>
         </div>
 
         <div className="card stackv">
           <h3>Staff auth</h3>
           <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-            Role keys via <code>OPS_STAFF_KEYS</code> / legacy <code>OPS_API_KEY</code>, or JWT
-            users with <code>staffRole</code>. Current role: {opsRole ?? "—"}.
+            Staff sign in with a staff key or a staff account. Current role: {opsRole ?? "—"}.
           </p>
           <input
             type="password"
@@ -214,7 +213,7 @@ export default function OpsPage() {
         <div className="panel stack">
           <strong>Assign staff role</strong>
           <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-            ADMIN only. Sets <code>User.staffRole</code> for JWT-based ops.
+            Only an admin can change a staff role.
           </p>
           <input
             placeholder="user id"

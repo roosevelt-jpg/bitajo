@@ -566,6 +566,7 @@ export const mobileApi = {
     caseId: string;
     docType: string;
     storageKey: string;
+    idNumber?: string;
   }) =>
     request<{ document: { id: string } }>("/kyc/documents", {
       method: "POST",

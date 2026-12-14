@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { CameraCapture } from "@/lib/CameraCapture";
+import { kvSet } from "@/lib/kv";
 import { t } from "@/lib/content";
 import { Icon } from "@/lib/Icon";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
@@ -12,6 +13,7 @@ type Phase = "capture" | "preview";
 export default function KycIdScreen() {
   const [phase, setPhase] = useState<Phase>("capture");
   const [uri, setUri] = useState<string | null>(null);
+  const [idNumber, setIdNumber] = useState("");
 
   return (
     <View style={styles.root}>
@@ -38,8 +40,15 @@ export default function KycIdScreen() {
             <Text style={styles.hint}>{t("mobile.kyc.id.fit")}</Text>
             <View style={styles.sample}>
               <Text style={styles.sampleTitle}>A good photo looks like this</Text>
-              <Text style={styles.sampleBody}>Flat, in focus, all corners showing, no glare. Specimen only.</Text>
+              <Text style={styles.sampleBody}>Flat, in focus, all corners showing, no glare. Example only.</Text>
             </View>
+            <TextInput
+              value={idNumber}
+              onChangeText={setIdNumber}
+              placeholder="ID number"
+              placeholderTextColor="rgba(255,255,255,0.55)"
+              style={styles.idInput}
+            />
             <CameraCapture
               key={uri ?? "id-cam"}
               facing="back"
@@ -57,7 +66,12 @@ export default function KycIdScreen() {
         <View style={styles.foot}>
           <Pressable
             style={styles.shutter}
-            onPress={() => router.push("/kyc-selfie")}
+            onPress={() => {
+              if (!uri || !idNumber.trim()) return;
+              void kvSet("kyc.idUri", uri);
+              void kvSet("kyc.idNumber", idNumber.trim());
+              router.push("/kyc-selfie");
+            }}
             accessibilityLabel={t("mobile.kyc.id.usePhoto")}
           >
             <Icon name="check" color={colors.limeInk} size={28} />
@@ -108,6 +122,17 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.85)",
     fontFamily: fonts.text,
     textAlign: "center",
+  },
+  idInput: {
+    width: "100%",
+    maxWidth: 360,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
+    color: "#fff",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontFamily: fonts.text,
   },
   sample: {
     width: "100%",

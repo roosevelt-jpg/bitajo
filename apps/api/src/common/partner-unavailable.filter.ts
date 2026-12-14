@@ -6,6 +6,18 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import type { Response } from "express";
+
+/** Hide database internals from account screens. */
+export function publicErrorMessage(message: string): string {
+  if (
+    /prisma\.|Invalid `prisma|does not exist in the current database|P20\d\d/i.test(
+      message,
+    )
+  ) {
+    return "This page could not load your account data. Try again shortly.";
+  }
+  return message;
+}
 import {
   isPartnerUnavailableError,
   partnerUnavailableMessage,
@@ -43,8 +55,9 @@ export class PartnerUnavailableFilter implements ExceptionFilter {
       return;
     }
 
-    const message =
+    const raw =
       exception instanceof Error ? exception.message : "Internal server error";
+    const message = publicErrorMessage(raw);
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message,

@@ -1,5 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit, Logger } from "@nestjs/common";
 import { PrismaClient } from "@bitajo/db";
+import { ensureAccountSchema } from "./account-schema";
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
@@ -9,6 +10,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     try {
       await this.$connect();
       this.logger.log("Connected to Postgres");
+      await ensureAccountSchema(this);
     } catch (err) {
       this.logger.warn(
         `Postgres unavailable at boot (dev/CI may push schema later): ${(err as Error).message}`,

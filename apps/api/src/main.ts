@@ -1,4 +1,5 @@
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import { AppModule } from "./app.module";
 import { PartnerUnavailableFilter } from "./common/partner-unavailable.filter";
@@ -14,10 +15,13 @@ async function bootstrap() {
   if (!nodeSdkStarted()) {
     initOtelExporter();
   }
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ["error", "warn", "log", "debug"],
     rawBody: true,
+    bodyParser: false,
   });
+  app.useBodyParser("json", { limit: "8mb" });
+  app.useBodyParser("urlencoded", { limit: "8mb", extended: true });
 
   app.setGlobalPrefix("v1");
   app.enableCors({

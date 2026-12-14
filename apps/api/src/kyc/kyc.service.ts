@@ -274,7 +274,7 @@ export class KycService {
   private async submitToVendor(input: {
     userId: string;
     caseId: string;
-    docs: Array<{ docType: string; storageKey: string }>;
+    docs: Array<{ docType: string; storageKey: string; contentHash?: string | null }>;
   }) {
     const vendor = this.vendor();
     const user = await this.prisma.user.findUniqueOrThrow({
@@ -291,7 +291,7 @@ export class KycService {
         userId: input.userId,
         countryCode: user.countryCode as "NG" | "GH",
         idType: idDoc.docType as KycIdType,
-        idNumber: idDoc.storageKey,
+        idNumber: idDoc.contentHash?.trim() || idDoc.storageKey,
         selfieImageUrlOrBase64: selfie?.storageKey,
         metadata: { email: user.email, phone: user.phone },
       });
@@ -321,7 +321,11 @@ export class KycService {
     docType: string;
     storageKey: string;
     contentHash?: string;
+    idNumber?: string;
   }) {
+    if (/^(mock:\/\/|mobile-id-|mobile-liveness-)/i.test(input.storageKey)) {
+      throw new BadRequestException("Upload the document photo before submitting");
+    }
     const kycCase = await this.requireOwnedCase(input.userId, input.caseId);
     if (kycCase.status !== "PENDING" && kycCase.status !== "NEEDS_REVIEW") {
       throw new BadRequestException(`Cannot upload docs in status ${kycCase.status}`);
@@ -336,7 +340,7 @@ export class KycService {
         kycCaseId: kycCase.id,
         docType: input.docType,
         storageKey: input.storageKey,
-        contentHash: input.contentHash,
+        contentHash: input.idNumber?.trim() || input.contentHash,
       },
     });
 
@@ -678,8 +682,8 @@ export class KycService {
 
 function pickPrimaryIdDoc(
   country: CountryCode,
-  docs: Array<{ docType: string; storageKey: string }>,
-): { docType: string; storageKey: string } | null {
+  docs: Array<{ docType: string; storageKey: string; contentHash?: string | null }>,
+): { docType: string; storageKey: string; contentHash?: string | null } | null {
   const preference =
     country === "NG"
       ? ["NIN", "BVN", "GOV_ID", "PASSPORT"]

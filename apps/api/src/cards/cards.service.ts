@@ -287,7 +287,7 @@ export class CardsService {
   async setPin(input: { userId: string; cardId: string; pinBlock: string }) {
     const card = await this.requireOwnedCard(input.userId, input.cardId);
     if (!/^\d{4,6}$/.test(input.pinBlock)) {
-      throw new BadRequestException("PIN must be 4–6 digits (mock pin block)");
+      throw new BadRequestException("PIN must be 4 to 6 digits");
     }
     const adapter = createCardProgramAdapter(
       process.env.CARD_ADAPTER_MODE,
