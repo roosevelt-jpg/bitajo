@@ -64,6 +64,28 @@ export interface MappedKycWebhook {
   eventType: string;
 }
 
+export interface ScreenKycSubjectInput {
+  caseId: string;
+  userId: string;
+  countryCode: string;
+  query: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface KycScreeningHit {
+  listName: string;
+  severity: "block" | "review";
+  matchData: Record<string, unknown>;
+}
+
+export interface KycScreeningResult {
+  provider: string;
+  providerRef: string;
+  hits: KycScreeningHit[];
+  message?: string;
+}
+
 /**
  * KYC / identity vendor (Youverify-class).
  * Live mode fails closed without secrets; mock keeps local screening lists.
@@ -72,6 +94,7 @@ export interface KycVendorAdapter {
   readonly provider: string;
   submitIdentity(input: SubmitKycIdentityInput): Promise<KycVendorSubmitResult>;
   getStatus(providerRef: string): Promise<KycVendorStatusResult>;
+  screenSubject(input: ScreenKycSubjectInput): Promise<KycScreeningResult>;
   verifyWebhookSignature(input: VerifyKycWebhookInput): boolean;
   mapWebhook(payload: Record<string, unknown>): MappedKycWebhook | null;
 }

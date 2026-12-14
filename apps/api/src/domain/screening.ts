@@ -1,9 +1,14 @@
 /**
  * Mock sanctions / PEP screening vendor — produces ScreeningHit-shaped matches.
- * Swap for Smile/Youverify / ComplyAdvantage later; keep list names stable.
+ * Default token lists. Live Youverify screening is wired on the KYC vendor; staff still decides tier.
  */
 
-export type ScreeningListName = "MOCK_OFAC" | "MOCK_UN" | "MOCK_PEP";
+export type ScreeningListName =
+  | "MOCK_OFAC"
+  | "MOCK_UN"
+  | "MOCK_PEP"
+  | "YOUVERIFY_SANCTIONS"
+  | "YOUVERIFY_PEP";
 
 export interface ScreeningSubject {
   email: string;

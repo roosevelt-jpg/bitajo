@@ -19,6 +19,7 @@ import { PinConfirmSheet } from "@/lib/pin";
 export default function ConvertScreen() {
   const [amount, setAmount] = useState("10");
   const [mode, setMode] = useState<"crypto" | "fiat">("crypto");
+  const [cryptoAsset, setCryptoAsset] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
   const [homeFiat, setHomeFiat] = useState("NGN");
   const [foreignFiat, setForeignFiat] = useState("GHS");
   const [crossHold, setCrossHold] = useState(false);
@@ -32,10 +33,10 @@ export default function ConvertScreen() {
   const [pendingRequiresPin, setPendingRequiresPin] = useState(false);
 
   const pair = useMemo(() => {
-    if (mode === "crypto") return `USDT/${homeFiat}`;
+    if (mode === "crypto") return `${cryptoAsset}/${homeFiat}`;
     if (fiatDirection === "home_to_foreign") return `${homeFiat}/${foreignFiat}`;
     return `${foreignFiat}/${homeFiat}`;
-  }, [mode, homeFiat, foreignFiat, fiatDirection]);
+  }, [mode, homeFiat, foreignFiat, fiatDirection, cryptoAsset]);
 
   useEffect(() => {
     const userId = getUserId();
@@ -72,7 +73,12 @@ export default function ConvertScreen() {
     setError(null);
     setPinOpen(false);
     try {
-      const scale = mode === "crypto" ? 1_000_000 : 100;
+      const scale =
+        mode === "crypto"
+          ? cryptoAsset === "BTC" || cryptoAsset === "ETH"
+            ? 100_000_000
+            : 1_000_000
+          : 100;
       const fromAmountMinor = String(Math.round(Number(amount) * scale));
       const q = await mobileApi.createQuote({
         userId,
@@ -156,7 +162,18 @@ export default function ConvertScreen() {
             }
             placeholder={t("mobile.convert.directionPh")}
           />
-        ) : null}
+        ) : (
+          <Field
+            value={cryptoAsset}
+            onChangeText={(v) => {
+              const next = v.trim().toUpperCase();
+              if (next === "BTC" || next === "ETH" || next === "USDT" || next === "USDC") {
+                setCryptoAsset(next);
+              }
+            }}
+            placeholder="BTC | ETH | USDT | USDC"
+          />
+        )}
         <Field
           keyboardType="decimal-pad"
           value={amount}

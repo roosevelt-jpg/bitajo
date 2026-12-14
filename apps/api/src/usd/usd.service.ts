@@ -76,7 +76,18 @@ export class UsdService {
     userId: string;
     amountMinor: string;
     providerRef: string;
+    source?: "simulate" | "webhook";
+    rawPayload?: Record<string, unknown>;
   }) {
+    const source = input.source ?? "simulate";
+    if (source === "simulate") {
+      const mode = process.env.USD_ADAPTER_MODE ?? process.env.PARTNERS_MODE ?? "mock";
+      if (mode === "live" || process.env.NODE_ENV === "production") {
+        throw new BadRequestException(
+          "USD simulate-inbound is disabled when a live rail or production is configured — use POST /webhooks/usd",
+        );
+      }
+    }
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
     await this.flags.assertEnabled("deposits.usd", country);
@@ -118,7 +129,11 @@ export class UsdService {
         provider,
         providerRef: input.providerRef,
         countryCode: user.countryCode,
-        rawPayload: { simulated: true, rail: "usd" },
+        rawPayload: {
+          simulated: source === "simulate",
+          rail: "usd",
+          ...(input.rawPayload ?? {}),
+        },
       },
     });
 

@@ -91,15 +91,46 @@ export class PaymentsService {
     rawPayload?: Record<string, unknown>;
   }) {
     const user = await this.requireUser(input.userId);
-    if (user.countryCode !== input.countryCode) {
+    const expansion =
+      input.countryCode === "KE" ||
+      input.countryCode === "ZA" ||
+      input.countryCode === "UG" ||
+      input.countryCode === "RW";
+    if (!expansion && user.countryCode !== input.countryCode) {
       throw new BadRequestException("Deposit country mismatch");
     }
-    const country = input.countryCode as LaunchCountry;
-    const assetCode = HOME_FIAT[country];
-    await this.flags.assertEnabled(
-      country === "NG" ? "deposits.ngn" : "deposits.ghs",
-      country,
-    );
+    const country = input.countryCode;
+    const assetCode = (
+      country === "NG"
+        ? "NGN"
+        : country === "GH"
+          ? "GHS"
+          : country === "KE"
+            ? "KES"
+            : country === "ZA"
+              ? "ZAR"
+              : country === "UG"
+                ? "UGX"
+                : country === "RW"
+                  ? "RWF"
+                  : HOME_FIAT[user.countryCode as LaunchCountry]
+    ) as AssetCode;
+    if (country === "NG" || country === "GH") {
+      await this.flags.assertEnabled(
+        country === "NG" ? "deposits.ngn" : "deposits.ghs",
+        country,
+      );
+    } else if (expansion) {
+      const flag =
+        country === "KE"
+          ? "deposits.kes"
+          : country === "ZA"
+            ? "deposits.zar"
+            : country === "UG"
+              ? "deposits.ugx"
+              : "deposits.rwf";
+      await this.flags.assertEnabled(flag);
+    }
 
     const existing = await this.prisma.deposit.findUnique({
       where: {
@@ -112,6 +143,34 @@ export class PaymentsService {
     if (existing) return { deposit: existing, duplicate: true };
 
     await this.ledger.ensureSystemAccounts();
+    if (expansion) {
+      const existingWallet = await this.prisma.wallet.findUnique({
+        where: { userId_assetCode: { userId: input.userId, assetCode } },
+      });
+      if (!existingWallet) {
+        await this.prisma.wallet.create({
+          data: { userId: input.userId, assetCode },
+        });
+      }
+      const liability = await this.prisma.ledgerAccount.findFirst({
+        where: {
+          userId: input.userId,
+          assetCode,
+          accountType: "USER_LIABILITY",
+        },
+      });
+      if (!liability) {
+        await this.prisma.ledgerAccount.create({
+          data: {
+            userId: input.userId,
+            code: `user:${user.email.toLowerCase()}:${assetCode}`,
+            name: `User ${assetCode} liability`,
+            assetCode,
+            accountType: "USER_LIABILITY",
+          },
+        });
+      }
+    }
     const userAccount = await this.ledger.requireUserLiability(input.userId, assetCode);
     const clearing = await this.ledger.requireSystemAccount(`house:clearing:${assetCode}`);
 
@@ -180,7 +239,7 @@ export class PaymentsService {
   /** Credit crypto deposit after custodian webhook. */
   async creditCryptoDeposit(input: {
     userId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     amountMinor: bigint;
     provider: string;
     providerRef: string;
@@ -405,7 +464,7 @@ export class PaymentsService {
 
   async issueCryptoAddress(input: {
     userId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     network?: string;
   }) {
     await this.flags.assertEnabled("crypto.deposit");
@@ -462,7 +521,7 @@ export class PaymentsService {
 
   async initiateCryptoWithdraw(input: {
     userId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     network?: string;
     amountMinor: string;
     destinationAddress: string;

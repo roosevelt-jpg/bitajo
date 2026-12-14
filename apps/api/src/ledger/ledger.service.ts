@@ -39,14 +39,23 @@ export class LedgerService {
       accountType: LedgerAccountType;
     }> = [
       { code: "house:inventory:BTC", name: "House BTC inventory", assetCode: "BTC", accountType: "HOUSE_INVENTORY" },
+      { code: "house:inventory:ETH", name: "House ETH inventory", assetCode: "ETH", accountType: "HOUSE_INVENTORY" },
       { code: "house:inventory:USDT", name: "House USDT inventory", assetCode: "USDT", accountType: "HOUSE_INVENTORY" },
       { code: "house:inventory:USDC", name: "House USDC inventory", assetCode: "USDC", accountType: "HOUSE_INVENTORY" },
       { code: "house:clearing:NGN", name: "NGN clearing", assetCode: "NGN", accountType: "CLEARING" },
       { code: "house:clearing:GHS", name: "GHS clearing", assetCode: "GHS", accountType: "CLEARING" },
+      { code: "house:clearing:KES", name: "KES clearing", assetCode: "KES", accountType: "CLEARING" },
+      { code: "house:clearing:ZAR", name: "ZAR clearing", assetCode: "ZAR", accountType: "CLEARING" },
+      { code: "house:clearing:UGX", name: "UGX clearing", assetCode: "UGX", accountType: "CLEARING" },
+      { code: "house:clearing:RWF", name: "RWF clearing", assetCode: "RWF", accountType: "CLEARING" },
       { code: "house:clearing:USD", name: "USD clearing", assetCode: "USD", accountType: "CLEARING" },
       { code: "house:card-clearing:USD", name: "USD card float", assetCode: "USD", accountType: "CLEARING" },
       { code: "house:fees:NGN", name: "NGN fees revenue", assetCode: "NGN", accountType: "FEES_REVENUE" },
       { code: "house:fees:GHS", name: "GHS fees revenue", assetCode: "GHS", accountType: "FEES_REVENUE" },
+      { code: "house:fees:KES", name: "KES fees revenue", assetCode: "KES", accountType: "FEES_REVENUE" },
+      { code: "house:fees:ZAR", name: "ZAR fees revenue", assetCode: "ZAR", accountType: "FEES_REVENUE" },
+      { code: "house:fees:UGX", name: "UGX fees revenue", assetCode: "UGX", accountType: "FEES_REVENUE" },
+      { code: "house:fees:RWF", name: "RWF fees revenue", assetCode: "RWF", accountType: "FEES_REVENUE" },
       { code: "house:fees:USD", name: "USD fees revenue", assetCode: "USD", accountType: "FEES_REVENUE" },
     ];
     for (const d of defs) {

@@ -20,8 +20,10 @@ describe("Business API contracts", () => {
   it("maps home fiat per org country", () => {
     assert.equal(businessCountryHomeFiat("NG"), "NGN");
     assert.equal(businessCountryHomeFiat("GH"), "GHS");
-    assert.equal(businessCountryHomeFiat("KE"), "USD");
-    assert.equal(businessCountryHomeFiat("ZA"), "USD");
+    assert.equal(businessCountryHomeFiat("KE"), "KES");
+    assert.equal(businessCountryHomeFiat("ZA"), "ZAR");
+    assert.equal(businessCountryHomeFiat("UG"), "UGX");
+    assert.equal(businessCountryHomeFiat("RW"), "RWF");
   });
 
   it("parses bj_test_ / bj_live_ API keys", () => {

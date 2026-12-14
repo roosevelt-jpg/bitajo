@@ -1,11 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type {
   KycIdType,
+  KycScreeningResult,
   KycVendorAdapter,
   KycVendorDecisionStatus,
   KycVendorStatusResult,
   KycVendorSubmitResult,
   MappedKycWebhook,
+  ScreenKycSubjectInput,
   SubmitKycIdentityInput,
   VerifyKycWebhookInput,
 } from "../kyc/types.js";
@@ -110,6 +112,79 @@ export class YouverifyKycAdapter implements KycVendorAdapter {
       status,
       allValidationPassed: Boolean(data.allValidationPassed ?? data.dataValidation),
       message: res.message ?? data.reason ?? undefined,
+    };
+  }
+
+  /**
+   * Watchlist / AML screening (Youverify Identity Screening).
+   * Docs: https://doc.youverify.co — fail-closed on HTTP errors.
+   */
+  async screenSubject(input: ScreenKycSubjectInput): Promise<KycScreeningResult> {
+    const res = await partnerFetchJson<
+      YouverifyEnvelope<{
+        id?: string;
+        status?: string;
+        isPep?: boolean;
+        isSanctioned?: boolean;
+        hits?: Array<{ list?: string; category?: string; name?: string; score?: number }>;
+        pep?: unknown;
+        sanctions?: unknown;
+      }>
+    >(`${this.baseUrl}/v2/api/verifications/screening`, {
+      method: "POST",
+      headers: {
+        token: this.apiKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        query: input.query,
+        type: "individual",
+        isSubjectConsent: true,
+        metadata: {
+          caseId: input.caseId,
+          userId: input.userId,
+          countryCode: input.countryCode,
+          email: input.email,
+        },
+      }),
+    });
+    const data = res.data ?? {};
+    const hits: KycScreeningResult["hits"] = [];
+    for (const hit of data.hits ?? []) {
+      const cat = `${hit.list ?? ""} ${hit.category ?? ""}`.toLowerCase();
+      const pep = cat.includes("pep");
+      hits.push({
+        listName: pep ? "YOUVERIFY_PEP" : "YOUVERIFY_SANCTIONS",
+        severity: pep ? "review" : "block",
+        matchData: {
+          vendor: "youverify",
+          list: hit.list,
+          category: hit.category,
+          name: hit.name,
+          score: hit.score,
+        },
+      });
+    }
+    if (data.isSanctioned) {
+      hits.push({
+        listName: "YOUVERIFY_SANCTIONS",
+        severity: "block",
+        matchData: { vendor: "youverify", flag: "isSanctioned" },
+      });
+    }
+    if (data.isPep) {
+      hits.push({
+        listName: "YOUVERIFY_PEP",
+        severity: "review",
+        matchData: { vendor: "youverify", flag: "isPep" },
+      });
+    }
+    return {
+      provider: this.provider,
+      providerRef: String(data.id ?? `yv-screen-${input.caseId}`),
+      hits,
+      message: res.message,
     };
   }
 

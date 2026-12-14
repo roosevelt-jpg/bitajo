@@ -11,7 +11,7 @@ import { PageHeader, StatusMessage, SuccessMark } from "@/components/ui";
 export default function CryptoWithdrawPage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("NG");
-  const [assetCode, setAssetCode] = useState<"BTC" | "USDT" | "USDC">("USDT");
+  const [assetCode, setAssetCode] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
@@ -56,7 +56,7 @@ export default function CryptoWithdrawPage() {
       <section className="rise stack">
         <PageHeader
           title="Crypto withdraw"
-          subtitle="Send BTC/USDT/USDC to an external address via custodian."
+          subtitle="Send BTC/ETH/USDT/USDC to an external address via custodian."
           country={country}
         />
         {receipt ? (
@@ -73,11 +73,14 @@ export default function CryptoWithdrawPage() {
               <select
                 id="asset"
                 value={assetCode}
-                onChange={(e) => setAssetCode(e.target.value as "BTC" | "USDT" | "USDC")}
+                onChange={(e) =>
+                  setAssetCode(e.target.value as "BTC" | "ETH" | "USDT" | "USDC")
+                }
               >
                 <option value="USDT">USDT</option>
                 <option value="USDC">USDC</option>
                 <option value="BTC">BTC</option>
+                <option value="ETH">ETH</option>
               </select>
             </div>
             <div className="field">

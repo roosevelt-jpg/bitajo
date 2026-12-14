@@ -8,8 +8,8 @@ class TravelRuleDto {
   @MinLength(4)
   transferId!: string;
 
-  @IsIn(["BTC", "USDT", "USDC"])
-  assetCode!: "BTC" | "USDT" | "USDC";
+  @IsIn(["BTC", "ETH", "USDT", "USDC"])
+  assetCode!: "BTC" | "ETH" | "USDT" | "USDC";
 
   @IsString()
   amountMinor!: string;

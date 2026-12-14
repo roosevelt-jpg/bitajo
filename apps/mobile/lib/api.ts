@@ -175,7 +175,7 @@ export const mobileApi = {
 
   cryptoAddress: (input: {
     userId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     network?: string;
   }) =>
     request<{ address: string; network: string; assetCode: string }>(
@@ -185,7 +185,7 @@ export const mobileApi = {
 
   cryptoWithdraw: (input: {
     userId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     amountMinor: string;
     destinationAddress: string;
     network?: string;

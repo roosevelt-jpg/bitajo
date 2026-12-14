@@ -122,14 +122,29 @@ export { CardtonicSellClient } from "./live/cardtonic-sell.js";
 export { LiveGiftCardProcessor } from "./live/live-giftcards.js";
 export { LithicCardProgramAdapter } from "./live/lithic-cards.js";
 export { HttpUsdRailAdapter } from "./live/http-usd-rail.js";
+export { IncreaseUsdRailAdapter, mapUsdWebhookPayload } from "./live/increase-usd-rail.js";
 export { HttpBillerAdapter } from "./live/http-billers.js";
+export { FlutterwaveBillerAdapter } from "./live/flutterwave-billers.js";
 export { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
+export { FlutterwaveExpansionCorridorAdapter } from "./live/flutterwave-expansion.js";
+export { CoinGeckoCryptoQuoteAdapter } from "./live/coingecko-crypto-quotes.js";
 export { YouverifyKycAdapter } from "./live/youverify-kyc.js";
 export { resolvePartnerMode, type PartnerMode } from "./mode.js";
 export { PartnerHttpError } from "./live/http.js";
 
 export type { FxPair, FxRateAdapter, FxRateQuote } from "./fx/types.js";
 export { MockFxRateAdapter } from "./mocks/mock-fx.js";
+export { MockCryptoQuoteAdapter } from "./mocks/mock-crypto-quotes.js";
+export type {
+  CryptoQuote,
+  CryptoQuoteAdapter,
+  CryptoQuotePair,
+} from "./crypto-quotes/types.js";
+export type {
+  KycScreeningHit,
+  KycScreeningResult,
+  ScreenKycSubjectInput,
+} from "./kyc/types.js";
 export { HttpFxRateAdapter } from "./live/http-fx.js";
 export {
   OpenExchangeRatesFxAdapter,
@@ -161,8 +176,14 @@ import { FireblocksStyleCustodianAdapter } from "./live/fireblocks-custodian.js"
 import { LiveGiftCardProcessor } from "./live/live-giftcards.js";
 import { LithicCardProgramAdapter } from "./live/lithic-cards.js";
 import { HttpUsdRailAdapter } from "./live/http-usd-rail.js";
+import { IncreaseUsdRailAdapter } from "./live/increase-usd-rail.js";
 import { HttpBillerAdapter } from "./live/http-billers.js";
+import { FlutterwaveBillerAdapter } from "./live/flutterwave-billers.js";
 import { HttpExpansionCorridorAdapter } from "./live/http-expansion.js";
+import { FlutterwaveExpansionCorridorAdapter } from "./live/flutterwave-expansion.js";
+import { CoinGeckoCryptoQuoteAdapter } from "./live/coingecko-crypto-quotes.js";
+import { MockCryptoQuoteAdapter } from "./mocks/mock-crypto-quotes.js";
+import type { CryptoQuoteAdapter } from "./crypto-quotes/types.js";
 import { HttpFxRateAdapter } from "./live/http-fx.js";
 import {
   OpenExchangeRatesFxAdapter,
@@ -197,6 +218,10 @@ export function createCustodianAdapter(
 export function createUsdRailAdapter(mode = process.env.USD_ADAPTER_MODE): UsdRailAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
+    const provider = (process.env.USD_PROVIDER ?? "").trim().toLowerCase();
+    if (provider === "increase" || process.env.INCREASE_API_KEY?.trim()) {
+      return new IncreaseUsdRailAdapter();
+    }
     return new HttpUsdRailAdapter();
   }
   return new MockUsdRailAdapter();
@@ -216,9 +241,23 @@ export function createGiftCardProcessor(
 export function createBillerAdapter(mode = process.env.BILLER_ADAPTER_MODE): BillerAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
-    return new HttpBillerAdapter();
+    const provider = (process.env.BILLER_PROVIDER ?? "flutterwave").trim().toLowerCase();
+    if (provider === "http" || provider === "generic") {
+      return new HttpBillerAdapter();
+    }
+    return new FlutterwaveBillerAdapter();
   }
   return new MockBillerAdapter();
+}
+
+export function createCryptoQuoteAdapter(
+  mode = process.env.CRYPTO_QUOTE_ADAPTER_MODE,
+): CryptoQuoteAdapter {
+  const resolved = resolvePartnerMode(mode);
+  if (resolved === "live") {
+    return new CoinGeckoCryptoQuoteAdapter();
+  }
+  return new MockCryptoQuoteAdapter();
 }
 
 export function createExpansionCorridorAdapter(
@@ -227,6 +266,13 @@ export function createExpansionCorridorAdapter(
 ): ExpansionCorridorAdapter {
   const resolved = resolvePartnerMode(mode);
   if (resolved === "live") {
+    const provider = (process.env.EXPANSION_PROVIDER ?? "").trim().toLowerCase();
+    if (provider === "http" || provider === "generic") {
+      return new HttpExpansionCorridorAdapter(country);
+    }
+    if (process.env.FLUTTERWAVE_SECRET_KEY?.trim() || provider === "flutterwave") {
+      return new FlutterwaveExpansionCorridorAdapter(country);
+    }
     return new HttpExpansionCorridorAdapter(country);
   }
   return new MockExpansionCorridorAdapter(country);

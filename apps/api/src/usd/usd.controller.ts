@@ -36,6 +36,6 @@ export class UsdController {
   /** Dev/mock — simulate inbound USD ACH/wire credit */
   @Post("simulate-inbound")
   simulate(@Body() body: SimulateUsdDto) {
-    return this.usd.creditInbound(body);
+    return this.usd.creditInbound({ ...body, source: "simulate" });
   }
 }

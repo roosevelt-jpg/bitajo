@@ -199,53 +199,149 @@ export class LithicCardProgramAdapter implements CardProgramAdapter {
   }
 
   async setPin(input: SetCardPinInput): Promise<SetCardPinResult> {
-    // PIN enroll for virtual cards is issuer-side; Lithic may not expose a PIN
-    // endpoint for VIRTUAL — try POST /v1/cards/{token}/pin, then fall back.
-    // Never log pinBlock. PATCH /v1/cards/{token} is used elsewhere for state/limits.
-    try {
-      const body = await partnerFetchJson<{ pin_set?: boolean; pinSet?: boolean }>(
-        `${this.baseUrl}/v1/cards/${input.providerCardId}/pin`,
-        {
-          method: "POST",
+    // Lithic Update Card accepts `pin` on programs that support PIN.
+    // Virtual cards on many Lithic programs have no PIN enroll — fail closed.
+    // Never log pinBlock.
+    const attempts: Array<{ method: string; path: string; body: Record<string, unknown> }> = [
+      {
+        method: "PATCH",
+        path: `/v1/cards/${input.providerCardId}`,
+        body: { pin: input.pinBlock },
+      },
+      {
+        method: "POST",
+        path: `/v1/cards/${input.providerCardId}/pin`,
+        body: { pin: input.pinBlock },
+      },
+    ];
+    let lastStatus = 0;
+    for (const attempt of attempts) {
+      try {
+        const body = await partnerFetchJson<{
+          pin_status?: string;
+          pin_set?: boolean;
+          pinSet?: boolean;
+        }>(`${this.baseUrl}${attempt.path}`, {
+          method: attempt.method,
           headers: this.headers(),
-          body: JSON.stringify({ pin: input.pinBlock }),
-        },
-      );
-      return {
-        providerCardId: input.providerCardId,
-        pinSet: Boolean(body.pin_set ?? body.pinSet ?? true),
-      };
-    } catch (err) {
-      if (err instanceof PartnerHttpError && err.status === 404) {
-        // Provider note: Lithic virtual cards have no public PIN enroll API —
-        // accept well-formed PIN locally so UX can proceed; issuer enrolls offline.
-        const ok = /^\d{4,6}$/.test(input.pinBlock);
-        return { providerCardId: input.providerCardId, pinSet: ok };
+          body: JSON.stringify(attempt.body),
+        });
+        const pinStatus = (body.pin_status ?? "").toUpperCase();
+        const pinSet =
+          Boolean(body.pin_set ?? body.pinSet) ||
+          pinStatus === "OK" ||
+          pinStatus === "SET";
+        if (pinSet || pinStatus === "OK") {
+          return { providerCardId: input.providerCardId, pinSet: true };
+        }
+        // PATCH may succeed for other fields without setting PIN.
+      } catch (err) {
+        if (err instanceof PartnerHttpError) {
+          lastStatus = err.status;
+          if (err.status === 404 || err.status === 405 || err.status === 400) {
+            continue;
+          }
+        }
+        throw err;
       }
-      throw err;
     }
+    throw new PartnerHttpError(
+      `Lithic PIN enroll is not available for this card program (last HTTP ${lastStatus || "n/a"}). Virtual-card PIN is issuer-limited; Bitajo transaction PIN is separate.`,
+      lastStatus || 501,
+    );
   }
 
   async createThreeDsChallenge(
     input: ThreeDsChallengeInput,
   ): Promise<ThreeDsChallengeResult> {
-    // Local challenge book — Lithic 3DS is event-driven; acsUrl is a deep-link
-    // placeholder styled after /v1/three_ds_authentication/simulate.
-    const challengeId = `lithic-3ds-${input.providerCardId.slice(0, 8)}-${Date.now()}`;
-    this.challenges.set(challengeId, {
-      providerCardId: input.providerCardId,
-      status: "pending",
-    });
-    return {
-      challengeId,
-      status: "pending",
-      acsUrl: `https://acs.lithic.example/challenge/${challengeId}`,
-    };
+    // Sandbox: Lithic simulate endpoint. Production 3DS is network/ACS-driven —
+    // Bitajo does not host a fake ACS.
+    const simulatePath = "/v1/three_ds_authentication/simulate";
+    try {
+      const body = await partnerFetchJson<{
+        token?: string;
+        authentication_result?: string;
+        challenge_request_url?: string;
+        acs_url?: string;
+      }>(`${this.baseUrl}${simulatePath}`, {
+        method: "POST",
+        headers: this.headers(),
+        body: JSON.stringify({
+          card_token: input.providerCardId,
+          merchant: {
+            descriptor: input.merchantName.slice(0, 40),
+            country: "USA",
+            mcc: "5812",
+          },
+          transaction: {
+            amount: Number(input.amountMinor),
+            currency: input.currency,
+          },
+        }),
+      });
+      const challengeId = String(body.token ?? "");
+      if (!challengeId) {
+        throw new PartnerHttpError("Lithic 3DS simulate returned no token", 502);
+      }
+      const result = (body.authentication_result ?? "PENDING").toUpperCase();
+      const status =
+        result === "SUCCESS" || result === "APPROVED"
+          ? "approved"
+          : result === "DECLINE" || result === "FAILED"
+            ? "denied"
+            : "pending";
+      this.challenges.set(challengeId, {
+        providerCardId: input.providerCardId,
+        status,
+      });
+      const acsUrl = body.challenge_request_url || body.acs_url;
+      return {
+        challengeId,
+        status,
+        ...(acsUrl ? { acsUrl } : {}),
+      };
+    } catch (err) {
+      if (err instanceof PartnerHttpError && (err.status === 404 || err.status === 405)) {
+        // Production Lithic: 3DS arrives as issuer events; no ACS URL from this API.
+        const challengeId = `lithic-3ds-${input.providerCardId.slice(0, 8)}-${Date.now()}`;
+        this.challenges.set(challengeId, {
+          providerCardId: input.providerCardId,
+          status: "pending",
+        });
+        return { challengeId, status: "pending" };
+      }
+      throw err;
+    }
   }
 
   async resolveThreeDsChallenge(
     input: ResolveThreeDsInput,
   ): Promise<ThreeDsChallengeResult> {
+    try {
+      const body = await partnerFetchJson<{
+        token?: string;
+        authentication_result?: string;
+      }>(`${this.baseUrl}/v1/three_ds_authentication/${input.challengeId}`, {
+        method: "PATCH",
+        headers: this.headers(),
+        body: JSON.stringify({
+          decision: input.approve ? "APPROVE" : "DECLINE",
+        }),
+      });
+      const result = (body.authentication_result ?? "").toUpperCase();
+      const status = input.approve
+        ? result === "DECLINE" || result === "FAILED"
+          ? "denied"
+          : "approved"
+        : "denied";
+      const challenge = this.challenges.get(input.challengeId);
+      if (challenge) challenge.status = status;
+      return { challengeId: input.challengeId, status };
+    } catch (err) {
+      if (!(err instanceof PartnerHttpError) || (err.status !== 404 && err.status !== 405)) {
+        throw err;
+      }
+    }
     const challenge = this.challenges.get(input.challengeId);
     if (!challenge) {
       return { challengeId: input.challengeId, status: "denied" };

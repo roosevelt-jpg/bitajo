@@ -18,7 +18,7 @@ import {
 } from "@/lib/ui";
 import { colors, fonts, radius } from "@/lib/theme";
 
-const ASSETS = ["USDT", "BTC"] as const;
+const ASSETS = ["USDT", "BTC", "ETH", "USDC"] as const;
 const NETWORKS = ["TRC20", "ERC20", "BEP20"] as const;
 
 export default function SendCryptoScreen() {
@@ -30,7 +30,7 @@ export default function SendCryptoScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
-  const fee = asset === "BTC" ? 0.0001 : 1;
+  const fee = asset === "BTC" || asset === "ETH" ? 0.0001 : 1;
   const sendAmt = Number(amount) || 0;
   const theyGet = Math.max(0, sendAmt - fee);
 
@@ -41,7 +41,7 @@ export default function SendCryptoScreen() {
     setPinOpen(false);
     setError(null);
     try {
-      const scale = asset === "BTC" ? 1e8 : 1e6;
+      const scale = asset === "BTC" || asset === "ETH" ? 1e8 : 1e6;
       const res = await mobileApi.cryptoWithdraw({
         userId,
         assetCode: asset,

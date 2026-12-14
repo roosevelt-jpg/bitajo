@@ -1,8 +1,10 @@
 import type {
+  KycScreeningResult,
   KycVendorAdapter,
   KycVendorStatusResult,
   KycVendorSubmitResult,
   MappedKycWebhook,
+  ScreenKycSubjectInput,
   SubmitKycIdentityInput,
   VerifyKycWebhookInput,
 } from "../kyc/types.js";
@@ -40,6 +42,37 @@ export class MockKycVendorAdapter implements KycVendorAdapter {
       status: "pending",
       allValidationPassed: true,
       message: "Mock vendor: awaiting staff review",
+    };
+  }
+
+  async screenSubject(input: ScreenKycSubjectInput): Promise<KycScreeningResult> {
+    const hay = `${input.query} ${input.email ?? ""} ${input.phone ?? ""}`.toLowerCase();
+    const hits: KycScreeningResult["hits"] = [];
+    if (hay.includes("sanction") || hay.includes("ofac-block") || hay.includes("blocked-person")) {
+      hits.push({
+        listName: "MOCK_OFAC",
+        severity: "block",
+        matchData: { reason: "token_match", vendor: "mock-sanctions" },
+      });
+    }
+    if (hay.includes("un-sanction") || hay.includes("designated")) {
+      hits.push({
+        listName: "MOCK_UN",
+        severity: "block",
+        matchData: { reason: "token_match", vendor: "mock-sanctions" },
+      });
+    }
+    if (hay.includes("pep-") || hay.includes("minister-") || hay.includes("ambassador-")) {
+      hits.push({
+        listName: "MOCK_PEP",
+        severity: "review",
+        matchData: { reason: "pep_token_match", vendor: "mock-pep" },
+      });
+    }
+    return {
+      provider: this.provider,
+      providerRef: `mock-screen-${input.caseId}`,
+      hits,
     };
   }
 

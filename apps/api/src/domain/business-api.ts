@@ -36,12 +36,23 @@ export function parseBusinessApiKey(raw: string): {
   return { ok: true, sandbox, prefix: key.slice(0, 16) };
 }
 
-/** Settlement asset for B2B sandbox payouts until expansion ledger assets ship. */
-export function businessCountryHomeFiat(code: BusinessOrgCountry): "NGN" | "GHS" | "USD" {
+/** Settlement asset for B2B org treasury (expansion fiats are on the ledger). */
+export function businessCountryHomeFiat(
+  code: BusinessOrgCountry,
+): "NGN" | "GHS" | "KES" | "ZAR" | "UGX" | "RWF" | "USD" {
   if (isLaunchCountry(code)) return code === "NG" ? "NGN" : "GHS";
-  // Expansion orgs settle sandbox payouts in USD until KES/ZAR/… join AssetCode.
-  if (isExpansionCountry(code)) return "USD";
+  if (isExpansionCountry(code)) {
+    if (code === "KE") return "KES";
+    if (code === "ZA") return "ZAR";
+    if (code === "UG") return "UGX";
+    return "RWF";
+  }
   return "USD";
+}
+
+export function b2bSandboxOnly(): boolean {
+  const raw = (process.env.B2B_SANDBOX_ONLY ?? "true").trim().toLowerCase();
+  return raw !== "false" && raw !== "0";
 }
 
 export const BUSINESS_SANDBOX_EVENTS = [

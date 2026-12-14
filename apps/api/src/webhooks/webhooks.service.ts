@@ -1,17 +1,23 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   createFiatAdapter,
   createCustodianAdapter,
+  createUsdRailAdapter,
+  createExpansionCorridorAdapter,
   mapPaystackWebhookPayload,
   resolvePaystackWebhookSecret,
   mapFireblocksWebhookPayload,
+  mapUsdWebhookPayload,
 } from "@bitajo/partners";
+import { isExpansionCountry, type ExpansionCountry } from "@bitajo/shared";
 import { Prisma, type CountryCode } from "@bitajo/db";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit/audit.service";
 import { PaymentsService } from "../payments/payments.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { KycService } from "../kyc/kyc.service";
+import { UsdService } from "../usd/usd.service";
 import { webhookDedupeStatus } from "../domain/money-rails";
 import type { LaunchCountry } from "@bitajo/shared";
 
@@ -23,6 +29,7 @@ export class WebhooksService {
     private readonly payments: PaymentsService,
     private readonly flags: FeatureFlagsService,
     private readonly kyc: KycService,
+    private readonly usd: UsdService,
   ) {}
 
   async ingestFiat(input: {
@@ -32,40 +39,65 @@ export class WebhooksService {
     signatureHeader: string;
     payload: Record<string, unknown>;
   }) {
-    const country = input.countryCode as LaunchCountry;
-    await this.flags.assertEnabled(
-      country === "NG" ? "deposits.ngn" : "deposits.ghs",
-      country,
-    );
+    const country = input.countryCode;
+    if (country === "NG" || country === "GH") {
+      await this.flags.assertEnabled(
+        country === "NG" ? "deposits.ngn" : "deposits.ghs",
+        country,
+      );
+    } else {
+      const depositFlag =
+        country === "KE"
+          ? "deposits.kes"
+          : country === "ZA"
+            ? "deposits.zar"
+            : country === "UG"
+              ? "deposits.ugx"
+              : "deposits.rwf";
+      await this.flags.assertEnabled(depositFlag);
+    }
 
+    const expansion = isExpansionCountry(country);
     const fallbackSecret =
       input.countryCode === "NG"
         ? process.env.WEBHOOK_SECRET_NGN ?? ""
-        : process.env.WEBHOOK_SECRET_GHS ?? "";
-    const adapter = createFiatAdapter(
-      country,
-      process.env.FIAT_ADAPTER_MODE,
-    );
-    const isPaystack = adapter.provider.startsWith("paystack");
-    const secret = isPaystack
-      ? resolvePaystackWebhookSecret(fallbackSecret)
-      : fallbackSecret;
-    const valid = adapter.verifyWebhookSignature({
-      rawBody: input.rawBody,
-      signatureHeader: input.signatureHeader,
-      secret,
-    });
-
-    const mapped = isPaystack
-      ? mapPaystackWebhookPayload(input.payload)
-      : null;
+        : input.countryCode === "GH"
+          ? process.env.WEBHOOK_SECRET_GHS ?? ""
+          : process.env.WEBHOOK_SECRET_EXPANSION ??
+            process.env.WEBHOOK_SECRET_NGN ??
+            "";
+    let provider = "expansion-fiat";
+    let valid = false;
+    let mapped: ReturnType<typeof mapPaystackWebhookPayload> | null = null;
+    if (country === "NG" || country === "GH") {
+      const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
+      provider = adapter.provider;
+      const isPaystack = adapter.provider.startsWith("paystack");
+      const secret = isPaystack
+        ? resolvePaystackWebhookSecret(fallbackSecret)
+        : fallbackSecret;
+      valid = adapter.verifyWebhookSignature({
+        rawBody: input.rawBody,
+        signatureHeader: input.signatureHeader,
+        secret,
+      });
+      mapped = isPaystack ? mapPaystackWebhookPayload(input.payload) : null;
+    } else if (expansion) {
+      const adapter = createExpansionCorridorAdapter(
+        country as ExpansionCountry,
+        process.env.EXPANSION_ADAPTER_MODE,
+      );
+      provider = adapter.provider;
+      valid = verifyHmacHex(input.rawBody, input.signatureHeader, fallbackSecret);
+      mapped = mapPaystackWebhookPayload(input.payload);
+    }
     const providerEventId =
       mapped?.providerEventId || input.providerEventId;
 
     const existing = await this.prisma.webhookEvent.findUnique({
       where: {
         provider_providerEventId: {
-          provider: adapter.provider,
+          provider,
           providerEventId,
         },
       },
@@ -81,7 +113,7 @@ export class WebhooksService {
 
     const event = await this.prisma.webhookEvent.create({
       data: {
-        provider: adapter.provider,
+        provider,
         providerEventId,
         countryCode: input.countryCode,
         payload: input.payload as Prisma.InputJsonValue,
@@ -119,7 +151,7 @@ export class WebhooksService {
         await this.payments.creditFiatDeposit({
           userId,
           amountMinor,
-          provider: adapter.provider,
+          provider,
           providerRef: providerEventId,
           countryCode: input.countryCode,
           rawPayload: input.payload,
@@ -216,7 +248,7 @@ export class WebhooksService {
       const assetCode = (mapped?.assetCode ||
         String(
           input.payload.asset_code ?? input.payload.assetCode ?? "USDT",
-        )) as "BTC" | "USDT" | "USDC";
+        )) as "BTC" | "ETH" | "USDT" | "USDC";
       const amountMinor =
         mapped?.amountMinor ??
         BigInt(
@@ -232,7 +264,7 @@ export class WebhooksService {
         shouldCredit &&
         userId &&
         amountMinor > 0n &&
-        ["BTC", "USDT", "USDC"].includes(assetCode)
+        ["BTC", "ETH", "USDT", "USDC"].includes(assetCode)
       ) {
         await this.payments.creditCryptoDeposit({
           userId,
@@ -272,6 +304,96 @@ export class WebhooksService {
     }
   }
 
+  async ingestUsd(input: {
+    providerEventId: string;
+    rawBody: string;
+    signatureHeader: string;
+    payload: Record<string, unknown>;
+  }) {
+    await this.flags.assertEnabled("deposits.usd");
+    const adapter = createUsdRailAdapter(process.env.USD_ADAPTER_MODE);
+    const secret =
+      process.env.USD_RAIL_WEBHOOK_SECRET?.trim() ||
+      process.env.INCREASE_WEBHOOK_SECRET?.trim() ||
+      process.env.WEBHOOK_SECRET_USD ||
+      "";
+    const valid = adapter.verifyWebhookSignature({
+      rawBody: input.rawBody,
+      signatureHeader: input.signatureHeader,
+      secret,
+    });
+    const mapped = mapUsdWebhookPayload(input.payload);
+    const providerEventId = mapped.providerEventId || input.providerEventId;
+
+    const existing = await this.prisma.webhookEvent.findUnique({
+      where: {
+        provider_providerEventId: {
+          provider: adapter.provider,
+          providerEventId,
+        },
+      },
+    });
+    const dedupe = webhookDedupeStatus(existing);
+    if (dedupe.duplicate) {
+      return { status: "DUPLICATE" as const, id: dedupe.existingId! };
+    }
+
+    if (!valid && process.env.NODE_ENV === "production") {
+      throw new UnauthorizedException("Invalid USD webhook signature");
+    }
+
+    const event = await this.prisma.webhookEvent.create({
+      data: {
+        provider: adapter.provider,
+        providerEventId,
+        payload: input.payload as Prisma.InputJsonValue,
+        signatureValid: valid,
+        status: "RECEIVED",
+      },
+    });
+
+    try {
+      let userId = mapped.userId ?? "";
+      if (!userId && mapped.accountNumber) {
+        const acct = await this.prisma.usdReceiveAccount.findFirst({
+          where: { accountNumber: mapped.accountNumber, active: true },
+        });
+        if (acct) userId = acct.userId;
+      }
+      const amountMinor = mapped.amountMinor ?? 0n;
+      if (mapped.creditDeposit && userId && amountMinor > 0n) {
+        await this.usd.creditInbound({
+          userId,
+          amountMinor: amountMinor.toString(),
+          providerRef: providerEventId,
+          source: "webhook",
+          rawPayload: input.payload,
+        });
+      }
+
+      await this.prisma.webhookEvent.update({
+        where: { id: event.id },
+        data: { status: "PROCESSED", processedAt: new Date() },
+      });
+      await this.audit.record({
+        action: "webhook.usd.processed",
+        entityType: "webhook_event",
+        entityId: event.id,
+        metadata: { providerEventId, eventType: mapped.eventType },
+      });
+      return { status: "PROCESSED" as const, id: event.id, signatureValid: valid };
+    } catch (err) {
+      await this.prisma.webhookEvent.update({
+        where: { id: event.id },
+        data: {
+          status: "FAILED",
+          errorMessage: (err as Error).message,
+        },
+      });
+      throw err;
+    }
+  }
+
   async ingestKyc(input: {
     providerEventId: string;
     rawBody: string;
@@ -279,5 +401,16 @@ export class WebhooksService {
     payload: Record<string, unknown>;
   }) {
     return this.kyc.applyVendorWebhook(input);
+  }
+}
+
+function verifyHmacHex(rawBody: string, signatureHeader: string, secret: string): boolean {
+  if (!secret) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const provided = signatureHeader.replace(/^sha256=/i, "").trim();
+  try {
+    return timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
+  } catch {
+    return false;
   }
 }

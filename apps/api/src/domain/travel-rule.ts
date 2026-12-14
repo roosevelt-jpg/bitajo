@@ -3,7 +3,7 @@
  * Architecture-ready for IVMS-101-style payloads — not a live network integration.
  */
 
-export type TravelRuleThresholdAsset = "BTC" | "USDT" | "USDC";
+export type TravelRuleThresholdAsset = "BTC" | "ETH" | "USDT" | "USDC";
 
 /** FATF Recommendation 16 style threshold helper (USD minor units). Stub uses $1,000. */
 export const TRAVEL_RULE_USD_THRESHOLD_MINOR = 100_000n; // $1,000.00

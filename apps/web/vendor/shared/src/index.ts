@@ -25,6 +25,13 @@ export const EXPANSION_PHONE_PREFIX: Record<ExpansionCountry, string> = {
   RW: "+250",
 };
 
+/** ITU-T E.164 — world phones accepted at signup; home KYC country stays NG/GH. */
+export const WORLD_E164 = /^\+[1-9]\d{7,14}$/;
+
+export function isWorldE164(phone: string): boolean {
+  return WORLD_E164.test(phone.trim());
+}
+
 /** Home fiat by launch country (default liability; cross-hold can add the other) */
 export const HOME_FIAT: Record<LaunchCountry, "NGN" | "GHS"> = {
   NG: "NGN",
@@ -51,24 +58,34 @@ export type FiatAsset = (typeof FIAT_ASSETS)[number];
 export const EXPANSION_FIAT_ASSETS = ["KES", "ZAR", "UGX", "RWF"] as const;
 export type ExpansionFiatAsset = (typeof EXPANSION_FIAT_ASSETS)[number];
 
-/** Phase 1 crypto assets */
-export const CRYPTO_ASSETS = ["BTC", "USDT", "USDC"] as const;
+/** Ledger crypto assets (ETH is a BennyBit convert/wallet asset) */
+export const CRYPTO_ASSETS = ["BTC", "ETH", "USDT", "USDC"] as const;
 export type CryptoAsset = (typeof CRYPTO_ASSETS)[number];
 
-export const ASSETS = [...FIAT_ASSETS, "USD", ...CRYPTO_ASSETS] as const;
+export const ASSETS = [
+  ...FIAT_ASSETS,
+  ...EXPANSION_FIAT_ASSETS,
+  "USD",
+  ...CRYPTO_ASSETS,
+] as const;
 export type AssetCode = (typeof ASSETS)[number];
 
-/** Minor-unit scale per live asset (integer ledger amounts) */
+/** Minor-unit scale per ledger asset (integer amounts) */
 export const ASSET_SCALE: Record<AssetCode, number> = {
   NGN: 2,
   GHS: 2,
+  KES: 2,
+  ZAR: 2,
+  UGX: 0,
+  RWF: 0,
   USD: 2,
   USDT: 6,
   USDC: 6,
   BTC: 8,
+  ETH: 8,
 };
 
-/** Expansion fiat scales (scaffolded — not in live ledger AssetCode yet) */
+/** Expansion fiat scales (same as ASSET_SCALE; kept for corridor helpers) */
 export const EXPANSION_ASSET_SCALE: Record<ExpansionFiatAsset, number> = {
   KES: 2,
   ZAR: 2,
@@ -219,9 +236,11 @@ export type BillerCategory = (typeof BILLER_CATEGORIES)[number];
 
 export const CRYPTO_CONVERT_PAIRS = [
   "BTC/NGN",
+  "ETH/NGN",
   "USDT/NGN",
   "USDC/NGN",
   "BTC/GHS",
+  "ETH/GHS",
   "USDT/GHS",
   "USDC/GHS",
 ] as const;
@@ -242,16 +261,52 @@ export function isCryptoConvertPair(pair: string): pair is CryptoConvertPair {
   return (CRYPTO_CONVERT_PAIRS as readonly string[]).includes(pair);
 }
 
-/** Scaffolded convert pairs — not live until corridor flag on */
+/** Expansion convert pairs — gated by corridor.* flags (default OFF) */
 export const EXPANSION_CONVERT_PAIRS = [
   "BTC/KES",
+  "ETH/KES",
   "USDT/KES",
+  "USDC/KES",
   "BTC/ZAR",
+  "ETH/ZAR",
   "USDT/ZAR",
+  "USDC/ZAR",
   "BTC/UGX",
+  "ETH/UGX",
   "USDT/UGX",
+  "USDC/UGX",
   "BTC/RWF",
+  "ETH/RWF",
   "USDT/RWF",
+  "USDC/RWF",
 ] as const;
+export type ExpansionConvertPair = (typeof EXPANSION_CONVERT_PAIRS)[number];
+
+export const ALL_CONVERT_PAIRS = [
+  ...CRYPTO_CONVERT_PAIRS,
+  ...FIAT_FX_PAIRS,
+  ...EXPANSION_CONVERT_PAIRS,
+] as const;
+export type AnyConvertPair = (typeof ALL_CONVERT_PAIRS)[number];
+
+export function isExpansionConvertPair(pair: string): pair is ExpansionConvertPair {
+  return (EXPANSION_CONVERT_PAIRS as readonly string[]).includes(pair);
+}
+
+export function isCryptoAsset(value: string): value is CryptoAsset {
+  return (CRYPTO_ASSETS as readonly string[]).includes(value);
+}
+
+export function expansionCountryForFiat(
+  asset: ExpansionFiatAsset,
+): ExpansionCountry {
+  const map: Record<ExpansionFiatAsset, ExpansionCountry> = {
+    KES: "KE",
+    ZAR: "ZA",
+    UGX: "UG",
+    RWF: "RW",
+  };
+  return map[asset];
+}
 
 export const QUOTE_TTL_SECONDS = 20;

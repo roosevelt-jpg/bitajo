@@ -140,10 +140,20 @@ export class BusinessController {
     return this.business.portalSnapshot(userId, organizationId);
   }
 
-  /** Public sandbox payout — Authorization: Bearer bj_test_… */
+  /** Public B2B payout — sandbox keys always; live keys when B2B_SANDBOX_ONLY=false */
   @Public()
   @Post("sandbox/payouts")
   sandboxPayout(
+    @Headers("authorization") authorization: string | undefined,
+    @Body() body: SandboxPayoutDto,
+  ) {
+    const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
+    return this.business.sandboxPayout({ ...body, apiKey });
+  }
+
+  @Public()
+  @Post("payouts")
+  livePayout(
     @Headers("authorization") authorization: string | undefined,
     @Body() body: SandboxPayoutDto,
   ) {

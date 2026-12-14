@@ -5,17 +5,24 @@ import {
 } from "@nestjs/common";
 import { createHmac } from "node:crypto";
 import {
-  CONVERT_PAIRS,
+  ALL_CONVERT_PAIRS,
+  CORRIDOR_FLAG,
   HOME_FIAT,
   QUOTE_TTL_SECONDS,
+  expansionCountryForFiat,
   isCryptoConvertPair,
+  isExpansionConvertPair,
   isFiatFxPair,
   type AssetCode,
-  type ConvertPair,
+  type ExpansionFiatAsset,
   type FiatFxPair,
   type LaunchCountry,
 } from "@bitajo/shared";
-import { createFxRateAdapter } from "@bitajo/partners";
+import {
+  createCryptoQuoteAdapter,
+  createFxRateAdapter,
+  type CryptoQuotePair,
+} from "@bitajo/partners";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
 import { LedgerService } from "../ledger/ledger.service";
@@ -46,21 +53,7 @@ export class ConvertService {
     return isQuoteExpired(expiresAt, now);
   }
 
-  private mockCryptoRate(pair: ConvertPair): bigint {
-    const table: Record<string, bigint> = {
-      "BTC/NGN": 165_000_000_00000000n,
-      "USDT/NGN": 1_650_00000000n,
-      "USDC/NGN": 1_650_00000000n,
-      "BTC/GHS": 16_500_000_00000000n,
-      "USDT/GHS": 16_00000000n,
-      "USDC/GHS": 16_00000000n,
-    };
-    const rate = table[pair];
-    if (!rate) throw new BadRequestException(`No mock rate for ${pair}`);
-    return rate;
-  }
-
-  private async resolveRate(pair: ConvertPair): Promise<{
+  private async resolveRate(pair: string): Promise<{
     rateScaled: bigint;
     provider: string;
   }> {
@@ -69,7 +62,15 @@ export class ConvertService {
       const quote = await fx.getRate(pair as FiatFxPair);
       return { rateScaled: quote.rateScaled, provider: quote.provider };
     }
-    return { rateScaled: this.mockCryptoRate(pair), provider: "mock-crypto" };
+    const quotes = createCryptoQuoteAdapter(process.env.CRYPTO_QUOTE_ADAPTER_MODE);
+    try {
+      const quote = await quotes.getRate(pair as CryptoQuotePair);
+      return { rateScaled: quote.rateScaled, provider: quote.provider };
+    } catch (err) {
+      throw new BadRequestException(
+        err instanceof Error ? err.message : "Crypto quote unavailable",
+      );
+    }
   }
 
   async createQuote(input: {
@@ -78,7 +79,7 @@ export class ConvertService {
     side: "buy" | "sell";
     fromAmountMinor: string;
   }) {
-    if (!(CONVERT_PAIRS as readonly string[]).includes(input.pair)) {
+    if (!(ALL_CONVERT_PAIRS as readonly string[]).includes(input.pair)) {
       throw new BadRequestException("Unsupported pair");
     }
     const user = await this.prisma.user.findUnique({
@@ -87,7 +88,7 @@ export class ConvertService {
     if (!user) throw new NotFoundException("User not found");
     assertKycAtLeast(user.kycTier, "L1", "convert");
 
-    const pair = input.pair as ConvertPair;
+    const pair = input.pair;
     const [base, quoteAsset] = pair.split("/") as [AssetCode, AssetCode];
     const country = user.countryCode as LaunchCountry;
     const homeFiat = HOME_FIAT[country];
@@ -114,6 +115,13 @@ export class ConvertService {
       const flagKey =
         quoteAsset === "NGN" ? "convert.crypto_ngn" : "convert.crypto_ghs";
       await this.flags.assertEnabled(flagKey, country);
+      await this.wallets.ensureCryptoLiability(input.userId, base);
+    } else if (isExpansionConvertPair(pair)) {
+      const expansionFiat = quoteAsset as ExpansionFiatAsset;
+      const expansionCountry = expansionCountryForFiat(expansionFiat);
+      await this.flags.assertEnabled(CORRIDOR_FLAG[expansionCountry]);
+      await this.wallets.ensureCryptoLiability(input.userId, base);
+      await this.wallets.ensureAssetLiability(input.userId, expansionFiat, user.email);
     }
 
     const fromAmountMinor = BigInt(input.fromAmountMinor);
@@ -196,6 +204,20 @@ export class ConvertService {
       });
       throw err;
     }
+
+    const quoteUser = await this.prisma.user.findUniqueOrThrow({
+      where: { id: input.userId },
+    });
+    await this.wallets.ensureAssetLiability(
+      input.userId,
+      quote.fromAsset,
+      quoteUser.email,
+    );
+    await this.wallets.ensureAssetLiability(
+      input.userId,
+      quote.toAsset,
+      quoteUser.email,
+    );
 
     const fromWallet = await this.prisma.wallet.findUnique({
       where: {
@@ -297,8 +319,18 @@ export class ConvertService {
   }
 
   private houseAccountCode(asset: AssetCode): string {
-    if (asset === "NGN" || asset === "GHS" || asset === "USD") {
-      return `house:clearing:${asset === "USD" ? "NGN" : asset}`;
+    if (
+      asset === "NGN" ||
+      asset === "GHS" ||
+      asset === "KES" ||
+      asset === "ZAR" ||
+      asset === "UGX" ||
+      asset === "RWF"
+    ) {
+      return `house:clearing:${asset}`;
+    }
+    if (asset === "USD") {
+      return `house:clearing:USD`;
     }
     return `house:inventory:${asset}`;
   }

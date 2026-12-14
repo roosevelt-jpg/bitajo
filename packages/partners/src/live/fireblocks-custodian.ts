@@ -249,7 +249,7 @@ export class FireblocksStyleCustodianAdapter implements CustodianAdapter {
 export function mapFireblocksWebhookPayload(payload: Record<string, unknown>): {
   providerEventId: string;
   userId?: string;
-  assetCode?: "BTC" | "USDT" | "USDC";
+  assetCode?: "BTC" | "ETH" | "USDT" | "USDC";
   amountMinor?: bigint;
   creditDeposit: boolean;
   eventType: string;
@@ -270,8 +270,9 @@ export function mapFireblocksWebhookPayload(payload: Record<string, unknown>): {
     (status === "COMPLETED" || status === "CONFIRMED");
 
   const assetId = String(data.assetId ?? data.asset_id ?? "").toUpperCase();
-  let assetCode: "BTC" | "USDT" | "USDC" | undefined;
+  let assetCode: "BTC" | "ETH" | "USDT" | "USDC" | undefined;
   if (assetId.startsWith("BTC")) assetCode = "BTC";
+  else if (assetId === "ETH" || assetId.startsWith("ETH")) assetCode = "ETH";
   else if (assetId.includes("USDC")) assetCode = "USDC";
   else if (assetId.includes("USDT")) assetCode = "USDT";
 
@@ -327,6 +328,7 @@ function isAccountBased(assetId: string): boolean {
 function mapAssetNetwork(asset: string, network: string): string {
   const n = network.toLowerCase();
   if (asset === "BTC") return "BTC";
+  if (asset === "ETH") return "ETH";
   if (asset === "USDT" && (n.includes("tron") || n === "trc20")) return "USDT_TRON";
   if (asset === "USDT") return "USDT_ETH";
   if (asset === "USDC") return "USDC";
@@ -334,7 +336,7 @@ function mapAssetNetwork(asset: string, network: string): string {
 }
 
 function minorToMajorString(amountMinor: bigint, asset: string): string {
-  const scale = asset === "BTC" ? 8 : 6;
+  const scale = asset === "BTC" || asset === "ETH" ? 8 : 6;
   const neg = amountMinor < 0n;
   const abs = neg ? -amountMinor : amountMinor;
   const s = abs.toString().padStart(scale + 1, "0");
@@ -343,8 +345,8 @@ function minorToMajorString(amountMinor: bigint, asset: string): string {
   return `${neg ? "-" : ""}${whole}.${frac}`;
 }
 
-function majorToMinor(major: string, asset: "BTC" | "USDT" | "USDC"): bigint {
-  const scale = asset === "BTC" ? 8 : 6;
+function majorToMinor(major: string, asset: "BTC" | "ETH" | "USDT" | "USDC"): bigint {
+  const scale = asset === "BTC" || asset === "ETH" ? 8 : 6;
   const [w, f = ""] = major.split(".");
   const frac = (f + "0".repeat(scale)).slice(0, scale);
   return BigInt(`${w}${frac}`);

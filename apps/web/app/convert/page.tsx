@@ -24,6 +24,7 @@ export default function ConvertPage() {
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [toAmount, setToAmount] = useState<string | null>(null);
   const [fromAmount, setFromAmount] = useState<string | null>(null);
+  const [cryptoAsset, setCryptoAsset] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
   const [fromAsset, setFromAsset] = useState<string>("USDT");
   const [toAsset, setToAsset] = useState<string>("NGN");
   const [seconds, setSeconds] = useState(20);
@@ -34,10 +35,10 @@ export default function ConvertPage() {
   const [pending, setPending] = useState(false);
 
   const pair = useMemo(() => {
-    if (mode === "crypto") return `USDT/${homeFiat}`;
+    if (mode === "crypto") return `${cryptoAsset}/${homeFiat}`;
     if (fiatDirection === "home_to_foreign") return `${homeFiat}/${foreignFiat}`;
     return `${foreignFiat}/${homeFiat}`;
-  }, [mode, homeFiat, foreignFiat, fiatDirection]);
+  }, [mode, homeFiat, foreignFiat, fiatDirection, cryptoAsset]);
 
   useEffect(() => {
     setCountry(loadCountry() ?? "NG");
@@ -92,7 +93,7 @@ export default function ConvertPage() {
     setPending(true);
     const sellAsset =
       mode === "crypto"
-        ? "USDT"
+        ? cryptoAsset
         : fiatDirection === "home_to_foreign"
           ? homeFiat
           : foreignFiat;
@@ -149,7 +150,7 @@ export default function ConvertPage() {
 
   const sellLabel =
     mode === "crypto"
-      ? "USDT"
+      ? cryptoAsset
       : fiatDirection === "home_to_foreign"
         ? homeFiat
         : foreignFiat;
@@ -255,7 +256,24 @@ export default function ConvertPage() {
                   </option>
                 </select>
               </label>
-            ) : null}
+            ) : (
+              <label className="f">
+                Asset
+                <select
+                  id="crypto"
+                  value={cryptoAsset}
+                  onChange={(e) => {
+                    setCryptoAsset(e.target.value as "BTC" | "ETH" | "USDT" | "USDC");
+                    setQuoteId(null);
+                  }}
+                >
+                  <option value="USDT">USDT</option>
+                  <option value="USDC">USDC</option>
+                  <option value="BTC">BTC</option>
+                  <option value="ETH">ETH</option>
+                </select>
+              </label>
+            )}
 
             <div className="amountbox">
               <div className="small muted">You sell ({sellLabel})</div>

@@ -43,8 +43,13 @@ enum StaffRole {
 enum AssetCode {
   NGN
   GHS
+  KES
+  ZAR
+  UGX
+  RWF
   USD
   BTC
+  ETH
   USDT
   USDC
 }

@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import {
   HOME_FIAT,
-  PHONE_PREFIX,
+  isWorldE164,
   isLaunchCountry,
   type LaunchCountry,
 } from "@bitajo/shared";
@@ -128,10 +128,9 @@ export class SupabaseAuthService {
         throw new BadRequestException("Country must be NG or GH");
       }
       const country = input.countryCode as LaunchCountry;
-      const prefix = PHONE_PREFIX[country];
-      if (!input.phone.startsWith(prefix)) {
+      if (!isWorldE164(input.phone)) {
         throw new BadRequestException(
-          `Phone must start with ${prefix} for ${country}`,
+          "Phone must be a world E.164 number (e.g. +14155552671)",
         );
       }
 
@@ -155,6 +154,7 @@ export class SupabaseAuthService {
               { assetCode: homeFiat },
               { assetCode: "USD" },
               { assetCode: "BTC" },
+              { assetCode: "ETH" },
               { assetCode: "USDT" },
               { assetCode: "USDC" },
             ],
@@ -177,6 +177,12 @@ export class SupabaseAuthService {
                 code: `user:${email}:BTC`,
                 name: "User BTC liability",
                 assetCode: "BTC",
+                accountType: "USER_LIABILITY",
+              },
+              {
+                code: `user:${email}:ETH`,
+                name: "User ETH liability",
+                assetCode: "ETH",
                 accountType: "USER_LIABILITY",
               },
               {

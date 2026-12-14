@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  ASSETS,
+  CRYPTO_ASSETS,
+  CRYPTO_CONVERT_PAIRS,
   CORRIDOR_FLAG,
+  EXPANSION_CONVERT_PAIRS,
   EXPANSION_COUNTRIES,
   EXPANSION_HOME_FIAT,
+  isWorldE164,
   FEATURE_FLAGS_DEFAULT_OFF,
   LAUNCH_COUNTRIES,
   isExpansionCountry,
@@ -49,6 +54,22 @@ describe("Phase 4 — corridor flags default off", () => {
   it("rejects expansion countries as launch signup targets", () => {
     assert.equal(isExpansionCountry("KE"), true);
     assert.equal(isLaunchCountry("KE"), false);
+  });
+
+  it("accepts world E.164 phones and rejects local-only numbers", () => {
+    assert.equal(isWorldE164("+14155552671"), true);
+    assert.equal(isWorldE164("+2348012345678"), true);
+    assert.equal(isWorldE164("+233201234567"), true);
+    assert.equal(isWorldE164("08012345678"), false);
+    assert.equal(isWorldE164("+0123"), false);
+  });
+
+  it("lists ETH as a ledger crypto asset and convert pair", () => {
+    assert.ok((CRYPTO_ASSETS as readonly string[]).includes("ETH"));
+    assert.ok((ASSETS as readonly string[]).includes("ETH"));
+    assert.ok((CRYPTO_CONVERT_PAIRS as readonly string[]).includes("ETH/NGN"));
+    assert.ok((ASSETS as readonly string[]).includes("KES"));
+    assert.ok((EXPANSION_CONVERT_PAIRS as readonly string[]).includes("ETH/KES"));
   });
 });
 

@@ -5,8 +5,19 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
-import { HOME_FIAT, isLaunchCountry, type LaunchCountry } from "@bitajo/shared";
-import { createBillerAdapter, createFiatAdapter } from "@bitajo/partners";
+import {
+  HOME_FIAT,
+  isExpansionCountry,
+  isLaunchCountry,
+  type ExpansionCountry,
+  type LaunchCountry,
+} from "@bitajo/shared";
+import {
+  createBillerAdapter,
+  createCryptoQuoteAdapter,
+  createExpansionCorridorAdapter,
+  createFiatAdapter,
+} from "@bitajo/partners";
 import type { Prisma } from "@bitajo/db";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
@@ -14,9 +25,12 @@ import { AuditService } from "../common/audit/audit.service";
 import { resourceDedupeStatus, signOutboundWebhook } from "../domain/money-rails";
 import {
   businessCountryHomeFiat,
+  b2bSandboxOnly,
   hashBusinessApiKey,
   isBusinessOrgCountry,
 } from "../domain/business-api";
+import { LedgerService } from "../ledger/ledger.service";
+import { buildPayoutLegs } from "../domain/money-rails";
 
 function hashApiKey(raw: string): string {
   return hashBusinessApiKey(raw);
@@ -28,6 +42,7 @@ export class BusinessService {
     private readonly prisma: PrismaService,
     private readonly flags: FeatureFlagsService,
     private readonly audit: AuditService,
+    private readonly ledger: LedgerService,
   ) {}
 
   async createOrganization(input: {
@@ -243,8 +258,19 @@ export class BusinessService {
   }) {
     await this.flags.assertEnabled("b2b.api");
     const org = await this.authenticateApiKey(input.apiKey);
+    if (!org.sandbox && b2bSandboxOnly()) {
+      throw new BadRequestException(
+        "Live org treasury is gated by B2B_SANDBOX_ONLY — set B2B_SANDBOX_ONLY=false on the host to allow live payouts",
+      );
+    }
     if (!org.sandbox) {
-      throw new BadRequestException("Live payouts require licensed rails — sandbox only in Phase 3");
+      const kyb = await this.prisma.kybCase.findFirst({
+        where: { organizationId: org.id },
+        orderBy: { createdAt: "desc" },
+      });
+      if (kyb?.status !== "APPROVED") {
+        throw new BadRequestException("KYB approval required for live org payouts");
+      }
     }
 
     if (!isBusinessOrgCountry(org.countryCode)) {
@@ -284,7 +310,7 @@ export class BusinessService {
     let provider = "sandbox-mock";
     let providerRef = `sbx_${input.idempotencyKey.slice(0, 24)}`;
     let submitted = true;
-    if (isLaunchCountry(country)) {
+    if (!org.sandbox && isLaunchCountry(country)) {
       const adapter = createFiatAdapter(country, process.env.FIAT_ADAPTER_MODE);
       const result = await adapter.initiatePayout({
         idempotencyKey: input.idempotencyKey,
@@ -294,17 +320,89 @@ export class BusinessService {
         bankCode: input.bankCode,
         accountNumber: input.accountNumber,
         accountName: input.accountName,
-        narration: `Bitajo B2B sandbox ${org.id}`,
+        narration: `Bitajo B2B live ${org.id}`,
+      });
+      provider = result.provider;
+      providerRef = result.providerRef;
+      submitted = result.status === "submitted";
+    } else if (!org.sandbox && isExpansionCountry(country)) {
+      const corridorFlag =
+        country === "KE"
+          ? "corridor.kes"
+          : country === "ZA"
+            ? "corridor.zar"
+            : country === "UG"
+              ? "corridor.ugx"
+              : "corridor.rwf";
+      await this.flags.assertEnabled(corridorFlag);
+      const adapter = createExpansionCorridorAdapter(
+        country as ExpansionCountry,
+        process.env.EXPANSION_ADAPTER_MODE,
+      );
+      const result = await adapter.initiatePayout({
+        idempotencyKey: input.idempotencyKey,
+        countryCode: country as ExpansionCountry,
+        assetCode: assetCode as "KES" | "ZAR" | "UGX" | "RWF",
+        amountMinor,
+        bankCode: input.bankCode,
+        accountNumber: input.accountNumber,
+        accountName: input.accountName,
+        narration: `Bitajo B2B ${org.id}`,
       });
       provider = result.provider;
       providerRef = result.providerRef;
       submitted = result.status === "submitted";
     }
 
-    // Sandbox B2B: provider submission + webhook only (org treasury ledger lands with live rails)
     const owner = await this.prisma.orgMember.findFirstOrThrow({
       where: { organizationId: org.id, role: "OWNER" },
     });
+
+    let journalEntryId: string | undefined;
+    if (!org.sandbox) {
+      await this.ledger.ensureSystemAccounts();
+      const wallet = await this.prisma.wallet.findUnique({
+        where: {
+          userId_assetCode: { userId: owner.userId, assetCode: assetCode as never },
+        },
+      });
+      if (!wallet || wallet.availableMinor < amountMinor) {
+        throw new BadRequestException("Insufficient org treasury balance");
+      }
+      const userAccount = await this.ledger.requireUserLiability(
+        owner.userId,
+        assetCode as never,
+      );
+      const clearing = await this.ledger.requireSystemAccount(
+        `house:clearing:${assetCode === "USD" ? "USD" : assetCode}`,
+      );
+      const fees = await this.ledger.requireSystemAccount(
+        `house:fees:${assetCode === "USD" ? "USD" : assetCode}`,
+      );
+      const lines = buildPayoutLegs({
+        clearingAccountId: clearing.id,
+        userLiabilityAccountId: userAccount.id,
+        feeRevenueAccountId: fees.id,
+        amountMinor,
+        feeMinor: 0n,
+        assetCode: assetCode as never,
+      });
+      const journal = await this.ledger.postJournal({
+        idempotencyKey: `b2b-payout:${input.idempotencyKey}`,
+        memo: `B2B live payout ${org.id}`,
+        referenceType: "payout",
+        actorId: owner.userId,
+        lines,
+        walletDeltas: [
+          {
+            userId: owner.userId,
+            assetCode: assetCode as never,
+            deltaAvailable: -amountMinor,
+          },
+        ],
+      });
+      journalEntryId = journal.id;
+    }
 
     const payout = await this.prisma.payout.create({
       data: {
@@ -317,6 +415,7 @@ export class BusinessService {
         providerRef,
         countryCode: country,
         idempotencyKey: input.idempotencyKey,
+        journalEntryId,
       },
     });
 
@@ -325,7 +424,7 @@ export class BusinessService {
       amountMinor: amountMinor.toString(),
       assetCode,
       status: payout.status,
-      sandbox: true,
+      sandbox: org.sandbox,
     });
 
     return {
@@ -460,19 +559,34 @@ export class BusinessService {
     side: "buy" | "sell";
     amountMinor: string;
   }) {
-    await this.authenticateApiKey(input.apiKey);
+    const org = await this.authenticateApiKey(input.apiKey);
     const amount = BigInt(input.amountMinor);
     if (amount <= 0n) throw new BadRequestException("Invalid amount");
-    // Sandbox indicative quote — not a firm RFQ
-    const rateScaled = 1_650_00000000n; // mock USDT/NGN-ish
+    const quotes = createCryptoQuoteAdapter(process.env.CRYPTO_QUOTE_ADAPTER_MODE);
+    let rateScaled = 1_650_00000000n;
+    let provider = "mock-crypto";
+    try {
+      const quote = await quotes.getRate(input.pair as never);
+      rateScaled = quote.rateScaled;
+      provider = quote.provider;
+    } catch (err) {
+      if (!org.sandbox) {
+        throw new BadRequestException(
+          err instanceof Error ? err.message : "Live crypto quote unavailable",
+        );
+      }
+    }
     return {
       pair: input.pair,
       side: input.side,
       amountMinor: amount.toString(),
       rateScaled: rateScaled.toString(),
+      rateProvider: provider,
       expiresAt: new Date(Date.now() + 30_000).toISOString(),
-      sandbox: true,
-      note: "Indicative sandbox quote — execute via consumer convert or live B2B later",
+      sandbox: org.sandbox,
+      note: org.sandbox
+        ? "Indicative sandbox quote"
+        : "Live quote — execute via convert accept after consumer quote lock",
     };
   }
 

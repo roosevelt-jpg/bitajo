@@ -116,7 +116,7 @@ export const api = {
 
   cryptoAddress: (input: {
     userId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     network?: string;
   }) =>
     request<{
@@ -157,7 +157,7 @@ export const api = {
 
   cryptoWithdraw: (input: {
     userId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     amountMinor: string;
     destinationAddress: string;
     network?: string;
@@ -1464,7 +1464,7 @@ export const api = {
 
   travelRuleEvaluate: (input: {
     transferId: string;
-    assetCode: "BTC" | "USDT" | "USDC";
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC";
     amountMinor: string;
     amountUsdMinor: string;
     originatorName: string;
@@ -1532,7 +1532,13 @@ export function deviceFingerprint(): string {
 
 export function formatMinor(amountMinor: string, assetCode: string): string {
   const scale =
-    assetCode === "BTC" ? 8 : assetCode === "USDT" || assetCode === "USDC" ? 6 : 2;
+    assetCode === "BTC" || assetCode === "ETH"
+      ? 8
+      : assetCode === "USDT" || assetCode === "USDC"
+        ? 6
+        : assetCode === "UGX" || assetCode === "RWF"
+          ? 0
+          : 2;
   const n = Number(amountMinor) / 10 ** scale;
   return n.toLocaleString(undefined, {
     minimumFractionDigits: Math.min(2, scale),

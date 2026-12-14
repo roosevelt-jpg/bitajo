@@ -292,10 +292,24 @@ export class CardsService {
     const adapter = createCardProgramAdapter(
       process.env.CARD_ADAPTER_MODE,
     );
-    const result = await adapter.setPin({
-      providerCardId: card.providerCardId,
-      pinBlock: input.pinBlock,
-    });
+    let result;
+    try {
+      result = await adapter.setPin({
+        providerCardId: card.providerCardId,
+        pinBlock: input.pinBlock,
+      });
+    } catch (err) {
+      throw new BadRequestException(
+        err instanceof Error
+          ? err.message
+          : "Card PIN enroll is not available on this issuer program",
+      );
+    }
+    if (!result.pinSet) {
+      throw new BadRequestException(
+        "Issuer did not confirm PIN enrollment. Lithic virtual cards may not support PIN; use the Bitajo transaction PIN.",
+      );
+    }
     const updated = await this.prisma.virtualCard.update({
       where: { id: card.id },
       data: { pinSet: result.pinSet },

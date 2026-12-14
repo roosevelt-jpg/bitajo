@@ -29,6 +29,7 @@ export class WalletsService {
   async listBalances(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException("User not found");
+    await this.ensureCryptoLiability(userId, "ETH", user.email);
     const wallets = await this.prisma.wallet.findMany({ where: { userId } });
     const country = user.countryCode as LaunchCountry;
     const homeFiat = HOME_FIAT[country];
@@ -153,9 +154,42 @@ export class WalletsService {
     });
   }
 
+  async ensureAssetLiability(userId: string, assetCode: string, email?: string) {
+    const user =
+      email != null
+        ? { email }
+        : await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException("User not found");
+    const wallet = await this.prisma.wallet.findUnique({
+      where: { userId_assetCode: { userId, assetCode: assetCode as never } },
+    });
+    if (!wallet) {
+      await this.prisma.wallet.create({
+        data: { userId, assetCode: assetCode as never },
+      });
+    }
+    const code = `user:${user.email.toLowerCase()}:${assetCode}`;
+    const existing = await this.prisma.ledgerAccount.findUnique({ where: { code } });
+    if (!existing) {
+      await this.prisma.ledgerAccount.create({
+        data: {
+          userId,
+          code,
+          name: `User ${assetCode} liability`,
+          assetCode: assetCode as never,
+          accountType: "USER_LIABILITY",
+        },
+      });
+    }
+  }
+
+  async ensureCryptoLiability(userId: string, assetCode: string, email?: string) {
+    return this.ensureAssetLiability(userId, assetCode, email);
+  }
+
   async ensureCryptoAddress(
     userId: string,
-    assetCode: "BTC" | "USDT" | "USDC",
+    assetCode: "BTC" | "ETH" | "USDT" | "USDC",
     network: string,
   ) {
     await this.flags.assertEnabled("crypto.deposit");

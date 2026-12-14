@@ -8,8 +8,8 @@ import * as bcrypt from "bcryptjs";
 import { authenticator } from "otplib";
 import {
   HOME_FIAT,
-  PHONE_PREFIX,
   isLaunchCountry,
+  isWorldE164,
   type LaunchCountry,
 } from "@bitajo/shared";
 import { PrismaService } from "../prisma/prisma.service";
@@ -40,9 +40,10 @@ export class AuthService {
       throw new BadRequestException("Country must be NG or GH");
     }
     const country = input.countryCode as LaunchCountry;
-    const prefix = PHONE_PREFIX[country];
-    if (!input.phone.startsWith(prefix)) {
-      throw new BadRequestException(`Phone must start with ${prefix} for ${country}`);
+    if (!isWorldE164(input.phone)) {
+      throw new BadRequestException(
+        "Phone must be a world E.164 number (e.g. +14155552671)",
+      );
     }
 
     const passwordHash = await bcrypt.hash(input.password, 12);
@@ -66,6 +67,7 @@ export class AuthService {
             { assetCode: homeFiat },
             { assetCode: "USD" },
             { assetCode: "BTC" },
+            { assetCode: "ETH" },
             { assetCode: "USDT" },
             { assetCode: "USDC" },
           ],
@@ -88,6 +90,12 @@ export class AuthService {
               code: `user:${input.email.toLowerCase()}:BTC`,
               name: "User BTC liability",
               assetCode: "BTC",
+              accountType: "USER_LIABILITY",
+            },
+            {
+              code: `user:${input.email.toLowerCase()}:ETH`,
+              name: "User ETH liability",
+              assetCode: "ETH",
               accountType: "USER_LIABILITY",
             },
             {

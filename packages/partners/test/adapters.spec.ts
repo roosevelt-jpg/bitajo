@@ -5,6 +5,7 @@ import {
   createCardProgramAdapter,
   createCustodianAdapter,
   createExpansionCorridorAdapter,
+  createCryptoQuoteAdapter,
   createFiatAdapter,
   createFxRateAdapter,
   createGiftCardProcessor,
@@ -13,8 +14,10 @@ import {
   mapPaystackWebhookPayload,
   MockGiftCardProcessor,
   MockCardProgramAdapter,
+  MockCryptoQuoteAdapter,
   MockFxRateAdapter,
   MockKycVendorAdapter,
+  mapUsdWebhookPayload,
   resetCardProgramAdapterForTests,
   resolvePartnerMode,
 } from "../src/index.js";
@@ -43,6 +46,12 @@ describe("partner adapter selection", () => {
       "USD_RAIL_API_KEY",
       "BILLER_BASE_URL",
       "BILLER_API_KEY",
+      "BILLER_PROVIDER",
+      "FLUTTERWAVE_SECRET_KEY",
+      "USD_PROVIDER",
+      "INCREASE_API_KEY",
+      "CRYPTO_QUOTE_ADAPTER_MODE",
+      "EXPANSION_PROVIDER",
       "EXPANSION_BASE_URL",
       "EXPANSION_API_KEY",
       "FX_BASE_URL",
@@ -142,8 +151,14 @@ describe("partner adapter selection", () => {
     assert.throws(() => createUsdRailAdapter("live"), /USD_RAIL_BASE_URL/);
   });
 
-  it("live biller without keys fail-closes at construct", () => {
+  it("live biller defaults to Flutterwave and fail-closes without secret", () => {
     process.env.BILLER_ADAPTER_MODE = "live";
+    assert.throws(() => createBillerAdapter("live"), /FLUTTERWAVE_SECRET_KEY/);
+  });
+
+  it("live generic HTTP biller without keys fail-closes at construct", () => {
+    process.env.BILLER_ADAPTER_MODE = "live";
+    process.env.BILLER_PROVIDER = "http";
     assert.throws(() => createBillerAdapter("live"), /BILLER_BASE_URL/);
   });
 
@@ -165,6 +180,41 @@ describe("partner adapter selection", () => {
     assert.throws(
       () => createExpansionCorridorAdapter("KE", "live"),
       /EXPANSION_BASE_URL/,
+    );
+  });
+
+  it("live USD Increase fail-closes without key when selected", () => {
+    process.env.USD_ADAPTER_MODE = "live";
+    process.env.USD_PROVIDER = "increase";
+    assert.throws(() => createUsdRailAdapter("live"), /INCREASE_API_KEY/);
+  });
+
+  it("defaults crypto quote factory to mock ETH rates", async () => {
+    const quotes = createCryptoQuoteAdapter();
+    assert.ok(quotes instanceof MockCryptoQuoteAdapter);
+    const q = await quotes.getRate("ETH/NGN");
+    assert.ok(q.rateScaled > 0n);
+  });
+
+  it("maps USD inbound webhook payloads", () => {
+    const mapped = mapUsdWebhookPayload({
+      id: "inc-1",
+      type: "inbound_ach_transfer",
+      data: { amount: 10000, account_number: "000123", metadata: { user_id: "u1" } },
+    });
+    assert.equal(mapped.providerEventId, "inc-1");
+    assert.equal(mapped.userId, "u1");
+    assert.equal(mapped.amountMinor, 10000n);
+    assert.equal(mapped.creditDeposit, true);
+    assert.equal(mapped.accountNumber, "000123");
+  });
+
+  it("live expansion Flutterwave fail-closes without secret", () => {
+    process.env.EXPANSION_ADAPTER_MODE = "live";
+    process.env.EXPANSION_PROVIDER = "flutterwave";
+    assert.throws(
+      () => createExpansionCorridorAdapter("KE", "live"),
+      /FLUTTERWAVE_SECRET_KEY/,
     );
   });
 });

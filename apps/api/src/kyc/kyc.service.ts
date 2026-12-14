@@ -371,11 +371,46 @@ export class KycService {
       where: { id: input.userId },
     });
 
-    const matches = runMockScreening({
+    const vendor = this.vendor();
+    let matches = runMockScreening({
       email: user.email,
       phone: user.phone,
       countryCode: user.countryCode,
     });
+    if (vendor.provider !== "mock-kyc") {
+      try {
+        const screened = await vendor.screenSubject({
+          caseId: kycCase.id,
+          userId: input.userId,
+          countryCode: user.countryCode,
+          query: user.email.split("@")[0] ?? user.email,
+          email: user.email,
+          phone: user.phone,
+        });
+        matches = screened.hits.map((h) => ({
+          listName: h.listName as
+            | "MOCK_OFAC"
+            | "MOCK_UN"
+            | "MOCK_PEP"
+            | "YOUVERIFY_SANCTIONS"
+            | "YOUVERIFY_PEP",
+          severity: h.severity,
+          matchData: { ...h.matchData, provider: screened.provider, providerRef: screened.providerRef },
+        }));
+      } catch (err) {
+        matches = [
+          {
+            listName: "MOCK_OFAC",
+            severity: "review",
+            matchData: {
+              vendor: vendor.provider,
+              reason: "screening_unavailable",
+              error: err instanceof Error ? err.message : "screening failed",
+            },
+          },
+        ];
+      }
+    }
 
     const hits = [];
     for (const match of matches) {
@@ -420,7 +455,13 @@ export class KycService {
       action: "kyc.screening_cleared",
       entityType: "kyc_case",
       entityId: kycCase.id,
-      metadata: { vendor: "mock-sanctions", listsChecked: ["MOCK_OFAC", "MOCK_UN", "MOCK_PEP"] },
+      metadata: {
+        vendor: this.vendor().provider,
+        listsChecked:
+          this.vendor().provider === "mock-kyc"
+            ? ["MOCK_OFAC", "MOCK_UN", "MOCK_PEP"]
+            : ["YOUVERIFY_SANCTIONS", "YOUVERIFY_PEP"],
+      },
     });
     return { cleared: true, hits: [], hit: null };
   }

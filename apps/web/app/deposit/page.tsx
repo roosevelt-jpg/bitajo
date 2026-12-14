@@ -21,7 +21,7 @@ export default function DepositPage() {
     bankName: string | null;
     accountName: string | null;
   } | null>(null);
-  const [asset, setAsset] = useState<"BTC" | "USDT" | "USDC">("USDT");
+  const [asset, setAsset] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
   const [cryptoAddr, setCryptoAddr] = useState<string | null>(null);
   const [loadingVa, setLoadingVa] = useState(false);
   const [loadingCrypto, setLoadingCrypto] = useState(false);
@@ -111,13 +111,14 @@ export default function DepositPage() {
                 <select
                   value={asset}
                   onChange={(e) => {
-                    setAsset(e.target.value as "BTC" | "USDT" | "USDC");
+                    setAsset(e.target.value as "BTC" | "ETH" | "USDT" | "USDC");
                     setCryptoAddr(null);
                   }}
                 >
                   <option value="USDT">USDT</option>
                   <option value="USDC">USDC</option>
                   <option value="BTC">BTC</option>
+                  <option value="ETH">ETH</option>
                 </select>
               </label>
               <label className="f">
