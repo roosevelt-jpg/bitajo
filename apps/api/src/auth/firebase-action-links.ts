@@ -29,6 +29,52 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : "Firebase action link failed";
 }
 
+function adminResponseDetail(err: unknown): string {
+  const http =
+    err && typeof err === "object" && "httpResponse" in err
+      ? (err as { httpResponse?: { status?: number; data?: unknown } }).httpResponse
+      : undefined;
+  const data = http?.data;
+  const keys =
+    data && typeof data === "object" ? Object.keys(data as object).join(",") : "none";
+  const googleMessage =
+    data && typeof data === "object" && "error" in data
+      ? String(
+          typeof (data as { error?: unknown }).error === "string"
+            ? (data as { error: string }).error
+            : ((data as { error?: { message?: string } }).error?.message ?? ""),
+        )
+      : "";
+  return `adminHttp=${http?.status ?? "none"} keys=${keys}${googleMessage ? ` ${googleMessage}` : ""}`;
+}
+
+async function grantedAuthPermissions(token: string, projectId: string): Promise<string> {
+  const res = asHttpResponse(
+    await fetch(
+      `https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:testIamPermissions`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          permissions: [
+            "firebaseauth.users.sendEmail",
+            "firebaseauth.users.get",
+            "firebaseauth.users.update",
+          ],
+        }),
+      },
+    ),
+  );
+  const body = (await res.json()) as { permissions?: string[]; error?: { message?: string } };
+  if (!res.ok) {
+    return `iam=${res.status} ${body.error?.message ?? "denied"}`;
+  }
+  return `iam=${(body.permissions ?? []).join(",") || "none"}`;
+}
+
 async function googleAccessToken(): Promise<string> {
   const email = process.env.FIREBASE_CLIENT_EMAIL?.trim();
   const key = process.env.FIREBASE_PRIVATE_KEY;
@@ -155,8 +201,15 @@ export async function generateFirebaseActionLink(input: {
       if (restCode === "auth/user-not-found" || restCode === "auth/invalid-email") {
         throw restErr;
       }
+      let iam = "iam=unchecked";
+      try {
+        const projectId = firebaseProjectId();
+        if (projectId) iam = await grantedAuthPermissions(await googleAccessToken(), projectId);
+      } catch (iamErr) {
+        iam = `iam=${errorMessage(iamErr)}`;
+      }
       const err = new Error(
-        `Firebase action link failed. Admin: ${errorMessage(adminErr)}. REST: ${errorMessage(restErr)}`,
+        `Firebase action link failed. Admin: ${errorMessage(adminErr)} ${adminResponseDetail(adminErr)}. REST: ${errorMessage(restErr)}. ${iam}`,
       ) as Error & { code?: string };
       throw err;
     }
