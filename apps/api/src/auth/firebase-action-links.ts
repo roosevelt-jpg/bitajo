@@ -157,11 +157,21 @@ async function generateWithRest(input: {
       },
     ),
   );
-  const body = (await res.json()) as {
+  const raw = await res.text();
+  type OobBody = {
     oobLink?: string;
     error?: { message?: string } | string;
-  } | null;
+  };
+  let body: OobBody | null = null;
+  try {
+    body = raw ? (JSON.parse(raw) as OobBody) : null;
+  } catch {
+    body = null;
+  }
   if (res.ok && body?.oobLink) return body.oobLink;
+  if (res.ok && raw.includes("oobLink") && !body?.oobLink) {
+    throw new Error("Firebase action link response could not be parsed");
+  }
   const googleMessage =
     body && typeof body.error === "string"
       ? body.error
@@ -220,6 +230,40 @@ export async function generateFirebaseActionLink(input: {
       } catch (scopeErr) {
         scopes = `scopes=${errorMessage(scopeErr)}`;
       }
+      let alt = "alt=unchecked";
+      try {
+        const token = await googleAccessToken();
+        const altRes = asHttpResponse(
+          await fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              requestType: "PASSWORD_RESET",
+              email: input.email,
+              returnOobLink: true,
+              targetProjectId: firebaseProjectId(),
+              userIp: input.userIp || "127.0.0.1",
+            }),
+          }),
+        );
+        const altRaw = await altRes.text();
+        let altKeys = "none";
+        try {
+          altKeys = Object.keys(JSON.parse(altRaw) as object).join(",");
+        } catch {
+          altKeys = "unparsed";
+        }
+        alt = `alt=${altRes.status} keys=${altKeys} oob=${altRaw.includes("oobLink")}`;
+      } catch (altErr) {
+        alt = `alt=${errorMessage(altErr)}`;
+      }
+      const accountProject =
+        process.env.FIREBASE_CLIENT_EMAIL?.trim().endsWith("@sawa-dbc07.iam.gserviceaccount.com")
+          ? "account=sawa"
+          : "account=other";
       let bare = "bare=unchecked";
       try {
         const auth = await getFirebaseAdminAuth();
@@ -229,7 +273,7 @@ export async function generateFirebaseActionLink(input: {
         bare = `bare=${errorCode(bareErr) || errorMessage(bareErr)} ${adminResponseDetail(bareErr)}`;
       }
       const err = new Error(
-        `Firebase action link failed. Admin: ${errorMessage(adminErr)} ${adminResponseDetail(adminErr)}. REST: ${errorMessage(restErr)}. ${iam}. ${project}. ${scopes}. ${bare}`,
+        `Firebase action link failed. Admin: ${errorMessage(adminErr)} ${adminResponseDetail(adminErr)}. REST: ${errorMessage(restErr)}. ${iam}. ${project}. ${accountProject}. ${scopes}. ${alt}. ${bare}`,
       ) as Error & { code?: string };
       throw err;
     }
