@@ -16,10 +16,10 @@ import { FeatureFlagsService } from "../common/feature-flags/feature-flags.servi
 import {
   firebaseAdminCredentialsConfigured,
   firebaseAuthConfigured,
-  getFirebaseAdminAuth,
   verifyFirebaseIdToken,
   type FirebaseIdClaims,
 } from "./firebase-id-token";
+import { generateFirebaseActionLink } from "./firebase-action-links";
 import { NotifyService } from "../common/notify/notify.service";
 
 const AUTH_ACTION = {
@@ -287,10 +287,11 @@ export class FirebaseAuthService {
   async sendPasswordResetEmail(emailRaw: string) {
     const email = emailRaw.trim().toLowerCase();
     try {
-      const auth = await this.requireAdmin();
-      const link = await auth.generatePasswordResetLink(email, {
-        url: "https://sawamoney.com/login",
-        handleCodeInApp: false,
+      this.requireAdmin();
+      const link = await generateFirebaseActionLink({
+        requestType: "PASSWORD_RESET",
+        email,
+        continueUrl: "https://sawamoney.com/login",
       });
       const sent = await this.notify.sendPasswordReset(email, link);
       if (!sent.queued) {
@@ -337,20 +338,23 @@ export class FirebaseAuthService {
   }
 
   private async deliverVerification(email: string) {
-    const auth = await this.requireAdmin();
-    const link = await auth.generateEmailVerificationLink(email, AUTH_ACTION);
+    this.requireAdmin();
+    const link = await generateFirebaseActionLink({
+      requestType: "VERIFY_EMAIL",
+      email,
+      continueUrl: AUTH_ACTION.url,
+    });
     const sent = await this.notify.sendVerification(email, link);
     if (!sent.queued) {
       throw new ServiceUnavailableException("Could not send the verification email");
     }
   }
 
-  private async requireAdmin() {
+  private requireAdmin() {
     if (!firebaseAdminCredentialsConfigured()) {
       throw new ServiceUnavailableException(
         "Branded auth email needs Firebase Admin credentials on this API.",
       );
     }
-    return getFirebaseAdminAuth();
   }
 }

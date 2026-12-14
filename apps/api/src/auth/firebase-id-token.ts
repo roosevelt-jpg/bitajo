@@ -133,7 +133,14 @@ export async function verifyFirebaseIdToken(
     throw new Error("Firebase Auth is not configured");
   }
   if (firebaseAdminCredentialsConfigured()) {
-    return verifyWithAdmin(token);
+    try {
+      return await verifyWithAdmin(token);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (!/ES Module|firebase-admin|Cannot find module/i.test(msg)) {
+        throw err;
+      }
+    }
   }
   return verifyWithJwks(token);
 }
