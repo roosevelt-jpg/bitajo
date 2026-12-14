@@ -1,5 +1,7 @@
 /** CoinGecko mid-market fetch for public markets board (no API key). */
 
+import { asHttpResponse } from "../common/http-response";
+
 const IDS: Record<string, string> = {
   BTC: "bitcoin",
   ETH: "ethereum",
@@ -35,7 +37,9 @@ export async function fetchLivePrices(): Promise<LivePricesSnapshot> {
   const url =
     `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids)}` +
     `&vs_currencies=usd,ngn&include_24hr_change=true`;
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
+  const res = asHttpResponse(
+    await fetch(url, { headers: { Accept: "application/json" } }),
+  );
   if (!res.ok) {
     throw new Error(`CoinGecko HTTP ${res.status} — markets fail-closed`);
   }

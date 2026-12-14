@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { asHttpResponse } from "../http-response";
 
 export type NotifyKind =
   | "login"
@@ -46,24 +47,22 @@ export class NotifyService {
     }
 
     try {
-      const res = (await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from,
-          to: [input.to],
-          subject: input.subject,
-          html: input.html,
-          text: input.text,
+      const res = asHttpResponse(
+        await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${key}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from,
+            to: [input.to],
+            subject: input.subject,
+            html: input.html,
+            text: input.text,
+          }),
         }),
-      })) as unknown as {
-        ok: boolean;
-        status: number;
-        text(): Promise<string>;
-      };
+      );
       if (!res.ok) {
         const body = await res.text();
         this.logger.error(`Resend failed ${res.status}: ${body}`);
