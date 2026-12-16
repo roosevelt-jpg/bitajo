@@ -40,6 +40,14 @@ class SendDto {
   @IsString()
   @MinLength(8)
   idempotencyKey!: string;
+
+  @IsString()
+  @MinLength(16)
+  presenceToken!: string;
+
+  @IsOptional()
+  @IsString()
+  deviceFingerprint?: string;
 }
 
 @Controller("transfers")

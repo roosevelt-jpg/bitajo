@@ -470,6 +470,7 @@ export const api = {
     deviceFingerprint: string;
     phone?: string;
     countryCode?: string;
+    phoneClaimToken?: string;
     platform?: string;
     totpCode?: string;
     challengeCode?: string;
@@ -487,10 +488,44 @@ export const api = {
         deviceFingerprint: input.deviceFingerprint,
         phone: input.phone,
         countryCode: input.countryCode,
+        phoneClaimToken: input.phoneClaimToken,
         platform: input.platform,
         totpCode: input.totpCode,
         challengeCode: input.challengeCode,
       }),
+    }),
+
+  sendPhoneOtp: (input: { phone: string; email?: string }) =>
+    request<{
+      phone: string;
+      sent: boolean;
+      channel: string;
+      otpPreview?: string;
+      message: string;
+    }>("/auth/phone/otp/send", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  confirmPhoneOtp: (input: { phone: string; otp: string }) =>
+    request<{ phone: string; phoneClaimToken: string; expiresInSeconds: number }>(
+      "/auth/phone/otp/confirm",
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+
+  attestPresence: (input: {
+    userId: string;
+    method: "face" | "voice";
+    deviceFingerprint: string;
+  }) =>
+    request<{
+      presenceToken: string;
+      method: string;
+      expiresAt: string;
+      ttlSeconds: number;
+    }>("/auth/presence/attest", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 
   requestEmailVerification: (idToken: string) =>
@@ -853,6 +888,8 @@ export const api = {
     pin: string;
     memo?: string;
     idempotencyKey: string;
+    presenceToken: string;
+    deviceFingerprint?: string;
   }) =>
     request<{
       transfer: { id: string; status: string; amountMinor: string; assetCode?: string };
@@ -863,6 +900,12 @@ export const api = {
     }>("/transfers/send", {
       method: "POST",
       body: JSON.stringify(input),
+    }),
+
+  opsChangePhone: (userId: string, newPhone: string, note: string) =>
+    request<{ id: string; phone: string }>(`/ops/users/${userId}/phone`, {
+      method: "POST",
+      body: JSON.stringify({ newPhone, note }),
     }),
 
   createSupportTicket: (input: { userId: string; subject: string; body: string }) =>

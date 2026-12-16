@@ -50,14 +50,32 @@ export default function CardsScreen() {
   const [pinOpen, setPinOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [revealLeft, setRevealLeft] = useState(0);
+  const [balanceLabel, setBalanceLabel] = useState<string | undefined>();
 
   const refresh = useCallback(async () => {
     const userId = getUserId();
     if (!userId) return;
     try {
-      const res = await mobileApi.listCards(userId);
+      const [res, bals] = await Promise.all([
+        mobileApi.listCards(userId),
+        mobileApi.balances(userId).catch(() => null),
+      ]);
       setCards(res.items);
       if (!selected && res.items[0]) setSelected(res.items[0].id);
+      if (bals?.balances?.length) {
+        const primary =
+          bals.balances.find((b) => b.isHomeFiat) ??
+          bals.balances.find((b) => b.assetCode === "USD" || b.assetCode === "USDT") ??
+          bals.balances[0];
+        if (primary) {
+          setBalanceLabel(
+            `${primary.available.toLocaleString(undefined, {
+              maximumFractionDigits: 2,
+            })} ${primary.assetCode}`,
+          );
+        }
+        void mobileApi.ensureCryptoAddresses(userId).catch(() => undefined);
+      }
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load cards");
@@ -297,6 +315,7 @@ export default function CardsScreen() {
                   <VirtualCard
                     last4={c.last4}
                     theme={themes[i % themes.length]}
+                    balanceLabel={balanceLabel}
                     status={
                       on && revealed && revealLeft > 0
                         ? `Visible ${revealLeft}s`

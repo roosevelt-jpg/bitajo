@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { getUserId, endSession } from "@/lib/session";
 import { getRefreshToken, mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
-import { loadCountry, saveCountry, type LaunchCountry } from "@/lib/country";
+import { loadCountry, type LaunchCountry } from "@/lib/country";
 import {
   areBalancesHidden,
   hydratePrefs,
@@ -35,11 +35,6 @@ export default function SettingsScreen() {
     void hydratePrefs().then(() => setHide(areBalancesHidden()));
     return subscribePrefs(() => setHide(areBalancesHidden()));
   }, []);
-
-  async function pickCountry(code: LaunchCountry) {
-    setCountry(code);
-    await saveCountry(code);
-  }
 
   async function logout() {
     try {
@@ -76,22 +71,16 @@ export default function SettingsScreen() {
         </View>
       </Panel>
 
-      <Muted>{t("mobile.settings.market")}</Muted>
-      <View style={{ flexDirection: "row", gap: 12 }}>
-        {(["GH", "NG"] as LaunchCountry[]).map((c) => (
-          <Pressable key={c} onPress={() => void pickCountry(c)}>
-            <Text
-              style={{
-                color: country === c ? colors.brand : colors.muted,
-                fontWeight: "700",
-                paddingVertical: 8,
-              }}
-            >
-              {c === "NG" ? t("mobile.settings.ng") : t("mobile.settings.gh")}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <Panel>
+        <Muted>Account country</Muted>
+        <Text style={{ color: colors.ink, fontWeight: "700", marginTop: 6 }}>
+          {country === "NG" ? t("mobile.settings.ng") : t("mobile.settings.gh")}
+        </Text>
+        <Muted>
+          Locked to registration. Change requires email, phone, face, and device
+          re-registration in Security on the web app.
+        </Muted>
+      </Panel>
 
       <PrimaryButton
         label={t("mobile.settings.privacy")}

@@ -203,6 +203,8 @@ model User {
   notificationReadAt DateTime?
   /// Public @handle for people payments. Lowercase alphanumeric + underscore.
   handle       String?     @unique
+  /// Set when phone OTP succeeds at registration. Phone is immutable afterward except via ops.
+  phoneVerifiedAt DateTime?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -219,6 +221,7 @@ model User {
   cryptoAddresses   CryptoAddress[]
   usdReceiveAccounts UsdReceiveAccount[]
   giftCardOrders    GiftCardOrder[]
+  phoneOtpChallenges PhoneOtpChallenge[]
   billPayments      BillPayment[]
   virtualCards      VirtualCard[]
   savingsPlans      SavingsPlan[]
@@ -1125,6 +1128,31 @@ model CountryChangeRequest {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, status])
+}
+
+enum PhoneOtpPurpose {
+  SIGNUP
+  COUNTRY_CHANGE
+  ADMIN_CHANGE
+}
+
+/// SMS/email OTP challenges. Signup OTPs bind phone before User row exists (userId null).
+model PhoneOtpChallenge {
+  id        String          @id @default(cuid())
+  phone     String
+  purpose   PhoneOtpPurpose @default(SIGNUP)
+  codeHash  String
+  expiresAt DateTime
+  verifiedAt DateTime?
+  /// One-time token issued after verify — consumed by signup ensure / admin flows.
+  claimTokenHash String?
+  claimExpiresAt DateTime?
+  userId    String?
+  createdAt DateTime        @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([phone, purpose, createdAt])
 }
 
 enum CryptoWithdrawalStatus {

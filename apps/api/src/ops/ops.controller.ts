@@ -308,6 +308,21 @@ export class OpsController {
     return this.ops.getUser(userId);
   }
 
+  @Post("users/:userId/phone")
+  @RequireOpsRoles("ADMIN")
+  changePhone(
+    @Param("userId") userId: string,
+    @Body() body: { newPhone: string; note: string },
+    @Req() req: { user?: OpsRequestUser },
+  ) {
+    return this.ops.changeUserPhone({
+      actorId: req.user?.userId ?? "ops",
+      userId,
+      newPhone: body.newPhone,
+      note: body.note,
+    });
+  }
+
   @Get("kyc/queue")
   @RequireOpsRoles("VIEWER")
   kycQueue(@Query("status") status?: string, @Query("limit") limit?: string) {
