@@ -7,6 +7,7 @@ import { Icon, Logo } from "@/components/ui/Icon";
 import { NotificationBell } from "@/components/NotificationBell";
 import { AppSearch } from "@/components/AppSearch";
 import { api, loadUserId } from "@/lib/api";
+import { readOpsStaffKey } from "@/lib/cms/ops-key";
 import { SupportChat } from "@/components/SupportChat";
 import { applyAccent, loadLocalProfile } from "@/lib/prefs";
 import { tr, trLabel } from "@/lib/i18n";
@@ -72,13 +73,15 @@ export function AppShell({
     const local = loadLocalProfile();
     if (local.displayName) setInitials(local.displayName.slice(0, 2).toUpperCase());
     else if (country) setInitials(country);
+    // Ops tab: staffRole on account OR a saved x-ops-key (staff key console).
+    if (readOpsStaffKey()) setStaff(true);
     const userId = loadUserId();
     if (!userId) return;
     void api
       .profile(userId)
       .then((profile) => {
         setAvatar(profile.avatarData);
-        setStaff(Boolean(profile.staffRole));
+        if (profile.staffRole) setStaff(true);
       })
       .catch(() => undefined);
   }, [country]);
@@ -110,10 +113,20 @@ export function AppShell({
           ),
         )}
         {staff ? (
-          <Link href="/ops" className={`nav${navOn(pathname, "/ops") ? " on" : ""}`} onClick={() => setRailOpen(false)}>
-            <Icon name="shield" />
-            Ops
-          </Link>
+          <>
+            <Link href="/ops" className={`nav${navOn(pathname, "/ops") ? " on" : ""}`} onClick={() => setRailOpen(false)}>
+              <Icon name="shield" />
+              Ops
+            </Link>
+            <Link
+              href="/admin/ops"
+              className={`nav${navOn(pathname, "/admin") ? " on" : ""}`}
+              onClick={() => setRailOpen(false)}
+            >
+              <Icon name="gear" />
+              Admin
+            </Link>
+          </>
         ) : null}
         <Link href="/login" className="nav" style={{ marginTop: "auto" }}>
           <Icon name="logout" />

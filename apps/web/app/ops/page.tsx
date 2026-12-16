@@ -41,8 +41,9 @@ export default function OpsPage() {
     Array<{ id: string; listName: string; userId: string | null; createdAt: string }>
   >([]);
   const [staffUserId, setStaffUserId] = useState("");
+  const [staffEmail, setStaffEmail] = useState("");
   const [staffRole, setStaffRole] = useState<"VIEWER" | "ANALYST" | "ADMIN" | "NONE">(
-    "VIEWER",
+    "ADMIN",
   );
 
   const refresh = useCallback(async () => {
@@ -88,18 +89,23 @@ export default function OpsPage() {
           void refresh();
           return;
         }
-        if (readOpsStaffKey()) {
+      } catch {
+        /* still try ops key */
+      }
+      if (readOpsStaffKey()) {
+        try {
           const me = await api.opsMe();
           if (me.role) {
             setAllowed(true);
             void refresh();
             return;
           }
+        } catch {
+          /* show key form below */
         }
-        router.replace("/home");
-      } catch {
-        router.replace("/home");
       }
+      // Stay on /ops so the staff key can be entered; do not bounce home.
+      setAllowed(true);
     })();
   }, [refresh, router]);
 
@@ -147,7 +153,8 @@ export default function OpsPage() {
   async function assignStaff() {
     try {
       const res = await api.opsSetStaffRole({
-        userId: staffUserId,
+        ...(staffUserId.trim() ? { userId: staffUserId.trim() } : {}),
+        ...(staffEmail.trim() ? { email: staffEmail.trim() } : {}),
         role: staffRole,
       });
       setMessage(`${res.user.email} → ${res.user.staffRole ?? "NONE"}`);
@@ -252,9 +259,14 @@ export default function OpsPage() {
             Only an admin can change a staff role.
           </p>
           <input
-            placeholder="user id"
+            placeholder="user id or leave blank and use email below"
             value={staffUserId}
             onChange={(e) => setStaffUserId(e.target.value)}
+          />
+          <input
+            placeholder="staff email (e.g. you@company.com)"
+            value={staffEmail}
+            onChange={(e) => setStaffEmail(e.target.value)}
           />
           <select
             value={staffRole}
