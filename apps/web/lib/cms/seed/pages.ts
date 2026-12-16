@@ -138,6 +138,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
             { iconKey: "swap", title: "On and off ramp", body: "Crypto to fiat and fiat to crypto with quoted, locked rates.", style: "plain", href: "/business/ramp" },
             { iconKey: "bolt", title: "Bills API", body: "Airtime, data, power and TV for your users, settled in one balance.", style: "plain", href: "/business/bills" },
             { iconKey: "link", title: "Checkout widget", body: "Drop-in crypto checkout for websites and invoices.", style: "plain", href: "/business/checkout" },
+            { iconKey: "bolt", title: "Plugins and embeds", body: "WordPress, Shopify, WooCommerce, React — ready checkout plugins.", style: "plain", href: "/business/plugins" },
           ],
         },
       },
@@ -150,8 +151,11 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           background: "surface",
           pill: null,
           heading: "Built for developers.",
-          body: "REST API with idempotency keys, signed webhooks, sandbox wallets, and SDKs for Node, Python and PHP.",
-          ctas: [{ label: "Talk to sales", href: "/contact" }],
+          body: "REST API with JSON request/response fields, idempotency keys, signed webhooks, sandbox wallets, checkout embed, and OpenAPI.",
+          ctas: [
+            { label: "Browse endpoints JSON", href: "/api/developers/endpoints" },
+            { label: "Talk to sales", href: "/contact" },
+          ],
           language: "bash",
           code: `curl https://api.sawamoney.com/v1/business/sandbox/payouts \\
   -H "Authorization: Bearer bj_test_…" \\

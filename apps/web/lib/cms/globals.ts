@@ -31,7 +31,9 @@ export const DEFAULT_GLOBALS: CmsGlobals = {
         title: "Business",
         links: [
           { label: "API", href: "/business" },
-          { label: "Payouts", href: "/business" },
+          { label: "Endpoints JSON", href: "/api/developers/endpoints" },
+          { label: "Checkout", href: "/business/checkout" },
+          { label: "Plugins", href: "/business/plugins" },
           { label: "Sales", href: "/contact" },
         ],
       },

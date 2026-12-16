@@ -226,38 +226,88 @@ export class CheckoutService {
     });
   }
 
-  /** Minimal embeddable widget — merchants include via script tag. */
+  /** Production-ready embeddable widget — merchants include via script tag. */
   embedScript(): string {
     const webOrigin =
-      process.env.CORS_ORIGIN?.split(",")[0]?.trim() || "http://localhost:3000";
+      process.env.CORS_ORIGIN?.split(",")[0]?.trim() ||
+      process.env.PUBLIC_WEB_URL?.trim() ||
+      "https://sawamoney.com";
     const apiOrigin =
       process.env.PUBLIC_API_URL?.trim() ||
-      `http://localhost:${process.env.API_PORT ?? 3001}`;
-    return `/*! Sawa checkout embed */
+      "https://api.sawamoney.com";
+    return `/*! Sawa Checkout Embed v2 */
 (function (w, d) {
+  var API = ${JSON.stringify(apiOrigin)};
+  var WEB = ${JSON.stringify(webOrigin)};
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function money(minor, asset) {
+    var n = Number(minor || 0) / 100;
+    return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + esc(asset || '');
+  }
+  function shell(html) {
+    return '<div class="sawa-ck" style="font-family:Manrope,system-ui,sans-serif;padding:1.15rem 1.25rem;border:1px solid #dfe3ef;border-radius:16px;background:#fff;color:#0b0d17;box-shadow:0 18px 40px rgb(11 13 23 / .08);max-width:420px">' + html + '</div>';
+  }
   function mount(el, sessionId) {
-    el.innerHTML = '<div style="font-family:system-ui;padding:1rem;border:1px solid #1f3336;border-radius:12px;background:#0B1C1F;color:#f2f7f7">Loading Sawa checkout…</div>';
-    fetch(${JSON.stringify(apiOrigin)} + '/v1/checkout/sessions/' + encodeURIComponent(sessionId))
-      .then(function (r) { return r.json(); })
+    el.innerHTML = shell('<div style="color:#5b647a">Loading Sawa checkout…</div>');
+    fetch(API + '/v1/checkout/sessions/' + encodeURIComponent(sessionId), { credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('session'); return r.json(); })
       .then(function (data) {
         var s = data.session || data;
-        var amt = Number(s.amountMinor || 0) / 100;
-        el.innerHTML = '<div style="font-family:system-ui;padding:1.1rem;border:1px solid #1f3336;border-radius:12px;background:#0B1C1F;color:#f2f7f7">'
-          + '<div style="color:#D2B48C;font-weight:700;margin-bottom:.35rem">Sawa</div>'
-          + '<div style="font-size:1.35rem;font-weight:700">' + amt.toLocaleString(undefined,{minimumFractionDigits:2}) + ' ' + (s.assetCode||'') + '</div>'
-          + '<div style="color:#9bb0b3;margin:.5rem 0">' + (s.description || 'Checkout') + ' · ' + (s.status||'') + '</div>'
-          + '<a href="' + ${JSON.stringify(webOrigin)} + '/checkout/' + encodeURIComponent(sessionId) + '" style="display:inline-block;background:#3DDC97;color:#0B1C1F;text-decoration:none;padding:.65rem 1rem;border-radius:8px;font-weight:700">Pay with Sawa</a>'
-          + '</div>';
+        var status = String(s.status || 'OPEN').toUpperCase();
+        var payHref = WEB + '/checkout/' + encodeURIComponent(sessionId);
+        var cta = status === 'OPEN'
+          ? '<a href="' + payHref + '" style="display:inline-block;background:#d6ff3c;color:#0b0d17;text-decoration:none;padding:.7rem 1.1rem;border-radius:999px;font-weight:800">Pay with Sawa</a>'
+          : '<span style="display:inline-block;background:#eef0f7;color:#5b647a;padding:.7rem 1.1rem;border-radius:999px;font-weight:700">' + esc(status) + '</span>';
+        el.innerHTML = shell(
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:.55rem">'
+          + '<span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#2433ff;color:#fff;font:800 11px/1 Manrope,system-ui">S</span>'
+          + '<strong style="letter-spacing:-.02em">Sawa Checkout</strong></div>'
+          + '<div style="font-size:1.45rem;font-weight:800;letter-spacing:-.03em">' + money(s.amountMinor, s.assetCode) + '</div>'
+          + '<div style="color:#5b647a;margin:.45rem 0 1rem;font-size:.95rem">' + esc(s.description || 'Payment') + ' · ' + esc(status) + '</div>'
+          + cta
+        );
       })
-      .catch(function (e) {
-        el.innerHTML = '<div style="color:#ff8f8f;font-family:system-ui">Checkout failed to load</div>';
+      .catch(function () {
+        el.innerHTML = shell('<div style="color:#c62828;font-weight:600">Checkout failed to load</div>');
       });
   }
+  function createSession(input) {
+    if (!input || !input.apiKey) return Promise.reject(new Error('apiKey required'));
+    return fetch(API + '/v1/business/sandbox/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + input.apiKey
+      },
+      body: JSON.stringify({
+        assetCode: input.assetCode,
+        amountMinor: String(input.amountMinor),
+        description: input.description,
+        successUrl: input.successUrl,
+        cancelUrl: input.cancelUrl,
+        idempotencyKey: input.idempotencyKey || ('ck_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10))
+      })
+    }).then(function (r) { return r.json().then(function (body) {
+      if (!r.ok) throw new Error((body && body.message) || 'Create failed');
+      return body;
+    }); });
+  }
   w.SawaCheckout = {
+    version: '2',
+    apiBase: API,
+    webBase: WEB,
     mount: function (selector, sessionId) {
       var el = typeof selector === 'string' ? d.querySelector(selector) : selector;
       if (!el || !sessionId) throw new Error('SawaCheckout.mount(el, sessionId) required');
       mount(el, sessionId);
+    },
+    createSession: createSession,
+    open: function (sessionId) {
+      w.location.href = WEB + '/checkout/' + encodeURIComponent(sessionId);
     }
   };
   d.querySelectorAll('[data-sawa-checkout]').forEach(function (node) {
