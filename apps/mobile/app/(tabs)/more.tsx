@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { t } from "@/lib/content";
@@ -46,6 +47,14 @@ const LINKS = [
 ] as const;
 
 export default function MoreTab() {
+  const [staff, setStaff] = useState(false);
+  useEffect(() => {
+    if (!getUserId()) return;
+    void mobileApi
+      .opsMe()
+      .then((me) => setStaff(Boolean(me.role)))
+      .catch(() => setStaff(false));
+  }, []);
   async function logout() {
     try {
       const rt = getRefreshToken();
@@ -61,6 +70,15 @@ export default function MoreTab() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.shell}>
       <Title>{t("mobile.more.title")}</Title>
       <Muted>{t("mobile.more.lead")}</Muted>
+      {staff ? (
+        <Pressable style={styles.card} onPress={() => router.push("/ops")}>
+          <View>
+            <Text style={styles.cardTitle}>{t("mobile.more.link.ops")}</Text>
+            <Text style={styles.cardSub}>{t("mobile.more.link.ops.sub")}</Text>
+          </View>
+          <Icon name="right" color={colors.muted} />
+        </Pressable>
+      ) : null}
       {LINKS.map((l) => (
         <Pressable key={l.href} style={styles.card} onPress={() => router.push(l.href)}>
           <View>

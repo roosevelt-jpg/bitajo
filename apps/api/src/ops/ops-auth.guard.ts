@@ -62,12 +62,16 @@ export class OpsAuthGuard implements CanActivate {
     }
 
     if (!role) {
-      if (!opsAuthConfigured()) {
+      const localOpen =
+        !opsAuthConfigured() &&
+        process.env.NODE_ENV !== "production" &&
+        !process.env.VERCEL;
+      if (localOpen) {
         role = "ADMIN";
         via = "dev_open";
       } else {
         throw new UnauthorizedException(
-          "Ops staff key or staff-role user required",
+          "Ops is limited to staff accounts",
         );
       }
     }

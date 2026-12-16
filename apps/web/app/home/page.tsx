@@ -8,6 +8,7 @@ import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
 import { EmptyState, LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
+import { WalletBalanceCard } from "@/components/WalletBalanceCard";
 import { t } from "@/lib/cms/ui-strings";
 
 type Balance = {
@@ -28,6 +29,7 @@ export default function HomePage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hideBal, setHideBal] = useState(false);
+  const [rateLine, setRateLine] = useState("Loading");
 
   const refresh = useCallback(async () => {
     const userId = loadUserId();
@@ -53,6 +55,26 @@ export default function HomePage() {
   useEffect(() => {
     setCountry(loadCountry() ?? "GH");
     void refresh();
+    void api
+      .marketRates()
+      .then((rates) => {
+        const home = (loadCountry() ?? "GH") === "NG" ? "NGN" : "GHS";
+        const pair = rates.fx.find((row) => row.pair.toUpperCase().includes(home));
+        if (home === "NGN" && rates.usdNgn) {
+          setRateLine(`1 USD = ${rates.usdNgn.toLocaleString(undefined, { maximumFractionDigits: 2 })} NGN`);
+          return;
+        }
+        if (pair) {
+          setRateLine(`1 USD = ${pair.sell.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${home}`);
+          return;
+        }
+        if (rates.usdtUsd) {
+          setRateLine(`1 USDT = $${rates.usdtUsd.toLocaleString(undefined, { maximumFractionDigits: 2 })}`);
+          return;
+        }
+        setRateLine("Unavailable");
+      })
+      .catch(() => setRateLine("Unavailable"));
   }, [refresh]);
 
   async function enableCrossHold() {
@@ -89,7 +111,7 @@ export default function HomePage() {
 
   return (
     <AppShell country={country} title="Home">
-      <div className="stackv" style={{ gap: 24 }}>
+      <div className="stackv" style={{ gap: 12 }}>
         <div className="banner">
           <Icon name="shield" />
           <span style={{ flex: 1 }}>{t("app.home.kycBanner")}</span>
@@ -102,38 +124,17 @@ export default function HomePage() {
 
         {!loading ? (
           <div className="panel2">
-            <div className="stackv" style={{ gap: 24 }}>
-              <div className="balance">
-                <div className="row between">
-                  <span style={{ opacity: 0.85 }}>{t("app.home.total")}</span>
-                  <button
-                    type="button"
-                    className="iconbtn"
-                    style={{
-                      background: "rgb(255 255 255/.14)",
-                      border: 0,
-                      color: "#fff",
-                      width: 36,
-                      height: 36,
-                    }}
-                    aria-label={hideBal ? "Show balance" : "Hide balance"}
-                    onClick={() => setHideBal((v) => !v)}
-                  >
-                    <Icon name="eye" />
-                  </button>
-                </div>
-                <div className="amt" style={{ marginTop: 8 }} aria-live="polite">
-                  {fmt(primary.available)}{" "}
-                  <span style={{ fontSize: "0.42em", fontWeight: 700 }}>{primary.assetCode}</span>
-                </div>
-                {secondary ? (
-                  <div className="row" style={{ marginTop: 6, gap: 10 }}>
-                    <span style={{ opacity: 0.85 }}>
-                      Also {fmt(secondary.available, 2)} {secondary.assetCode}
-                    </span>
-                  </div>
-                ) : null}
-                <div className="row" style={{ marginTop: 22, gap: 10 }}>
+            <div className="stackv" style={{ gap: 12 }}>
+              <div className="stackv" style={{ gap: 8 }}>
+                <WalletBalanceCard
+                  wallets={[primary, ...balances.filter((row) => row.assetCode !== primary.assetCode)]}
+                  hidden={hideBal}
+                  format={fmt}
+                />
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setHideBal((v) => !v)}>
+                  {hideBal ? "Show balances" : "Hide balances"}
+                </button>
+                <div className="row" style={{ gap: 8 }}>
                   <Link href="/deposit" className="btn btn-lime">
                     <Icon name="plus" /> {t("app.home.add")}
                   </Link>
@@ -223,20 +224,20 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="stackv" style={{ gap: 24 }}>
+            <div className="stackv" style={{ gap: 12 }}>
               <div className="card soft">
                 <h3>{t("app.home.rates")}</h3>
-                <div className="kv" style={{ marginTop: 12 }}>
+                <div className="kv" style={{ marginTop: 8 }}>
                   <div>
                     <span>Live rates</span>
-                    <b className="num">From API</b>
+                    <b className="num">{rateLine}</b>
                   </div>
                   <div>
                     <span>Home market</span>
                     <b>{country}</b>
                   </div>
                 </div>
-                <Link href="/convert" className="btn btn-primary btn-block" style={{ marginTop: 16 }}>
+                <Link href="/convert" className="btn btn-primary" style={{ marginTop: 10 }}>
                   Trade at live rate
                 </Link>
               </div>

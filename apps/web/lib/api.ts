@@ -262,6 +262,64 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  marketRates: () =>
+    request<{
+      usdNgn: number | null;
+      btcUsd: number | null;
+      usdtUsd: number | null;
+      fx: Array<{ pair: string; buy: number; sell: number }>;
+      assets: Array<{ symbol: string; priceUsd: number }>;
+    }>("/markets/rates"),
+
+  profile: (userId: string) =>
+    request<{
+      userId: string;
+      email: string;
+      avatarData: string | null;
+      staffRole: string | null;
+    }>(`/account/profile/${userId}`),
+
+  assistantAsk: (input: { userId: string; question: string }) =>
+    request<{
+      answer: string;
+      citations: string[];
+      actions: Array<{ label: string; href: string }>;
+      escalateSuggested: boolean;
+    }>("/assistant/ask", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  assistantEscalate: (input: { userId: string; question: string; transcript: string }) =>
+    request<{ ticket: { id: string; status: string } }>("/assistant/escalate", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  saveAvatar: (userId: string, avatarData: string) =>
+    request<{ avatarData: string | null }>(`/account/profile/${userId}/avatar`, {
+      method: "POST",
+      body: JSON.stringify({ avatarData }),
+    }),
+
+  notifications: (userId: string) =>
+    request<{
+      unread: number;
+      items: Array<{
+        id: string;
+        title: string;
+        detail: string;
+        href: string;
+        createdAt: string;
+        read: boolean;
+      }>;
+    }>(`/account/notifications/${userId}`),
+
+  markNotificationsRead: (userId: string) =>
+    request<{ unread: number }>(`/account/notifications/${userId}/read`, {
+      method: "POST",
+    }),
+
   history: (userId: string) =>
     request<{
       items: Array<{

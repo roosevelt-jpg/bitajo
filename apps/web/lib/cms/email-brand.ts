@@ -61,7 +61,8 @@ export function brandedEmailHtml(input: BrandedEmailInput): string {
             <h1 style="margin:0 0 12px;font-size:24px;letter-spacing:-0.02em">${escapeHtml(input.headline)}</h1>
             <div style="font-size:15px;line-height:1.55;color:${BITAJO_BRAND.muted}">${input.bodyHtml}</div>
             ${cta}
-            <p style="margin:28px 0 0;font-size:12px;color:#8a91a8">
+            <p style="margin:28px 0 0;font-size:14px;color:${BITAJO_BRAND.ink}">The Sawa Team</p>
+            <p style="margin:8px 0 0;font-size:12px;color:#8a91a8">
               You’re receiving this because of activity on your Sawa account.
               Questions? <a href="mailto:${BITAJO_BRAND.supportEmail}" style="color:${BITAJO_BRAND.primary}">${BITAJO_BRAND.supportEmail}</a>
             </p>

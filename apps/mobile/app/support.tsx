@@ -61,14 +61,19 @@ export default function SupportScreen() {
     setMsgs((m) => [...m, { id: `m-${Date.now()}`, from: "me", text: trimmed }]);
     if (!userId) return;
     try {
-      await mobileApi.createSupportTicket({
-        userId,
-        subject: t("mobile.support.ticketSubject"),
-        body: trimmed.length >= 10 ? trimmed : `${trimmed} — follow-up`,
-      });
+      const wantsPerson = /(human|person|someone|agent)/i.test(trimmed);
+      if (wantsPerson) {
+        await mobileApi.assistantEscalate(userId, trimmed, trimmed);
+        setMsgs((m) => [
+          ...m,
+          { id: `ai-${Date.now()}`, from: "agent", text: "A person has this conversation and will reply here." },
+        ]);
+      } else {
+        const result = await mobileApi.assistantAsk(userId, trimmed);
+        setMsgs((m) => [...m, { id: `ai-${Date.now()}`, from: "agent", text: result.answer }]);
+      }
       setToast(t("mobile.support.sent"));
       setError(null);
-      await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("mobile.support.ticketFailed"));
     } finally {

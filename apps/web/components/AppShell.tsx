@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon, Logo } from "@/components/ui/Icon";
+import { NotificationBell } from "@/components/NotificationBell";
 import { t } from "@/lib/cms/ui-strings";
+import { api, loadUserId } from "@/lib/api";
+import { SupportChat } from "@/components/SupportChat";
 
 const RAIL: Array<
   | { type: "link"; href: string; label: string; icon: string }
@@ -54,6 +57,21 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [railOpen, setRailOpen] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [staff, setStaff] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+
+  useEffect(() => {
+    const userId = loadUserId();
+    if (!userId) return;
+    void api
+      .profile(userId)
+      .then((profile) => {
+        setAvatar(profile.avatarData);
+        setStaff(Boolean(profile.staffRole));
+      })
+      .catch(() => undefined);
+  }, []);
 
   return (
     <div className="shell">
@@ -81,6 +99,12 @@ export function AppShell({
             </Link>
           ),
         )}
+        {staff ? (
+          <Link href="/ops" className={`nav${navOn(pathname, "/ops") ? " on" : ""}`} onClick={() => setRailOpen(false)}>
+            <Icon name="shield" />
+            Ops
+          </Link>
+        ) : null}
         <Link href="/login" className="nav" style={{ marginTop: "auto" }}>
           <Icon name="logout" />
           Log out
@@ -106,15 +130,15 @@ export function AppShell({
           </div>
           <div style={{ flex: 1 }} />
           {title ? <span className="hide-m" style={{ fontWeight: 600 }}>{title}</span> : null}
-          <Link href="/support" className="iconbtn" aria-label="Support">
-            <Icon name="bell" />
-          </Link>
+          <NotificationBell />
           <Link
             href="/security"
             className="row"
             style={{ gap: 10, textDecoration: "none", color: "inherit" }}
           >
-            <span className="avatar">{country ?? "S"}</span>
+            <span className="avatar">
+              {avatar ? <img src={avatar} alt="" /> : (country ?? "S")}
+            </span>
             <span className="hide-m" style={{ fontWeight: 600, fontSize: 14 }}>
               Account
             </span>
@@ -122,6 +146,14 @@ export function AppShell({
         </header>
 
         <main className="content">{children}</main>
+        <button type="button" className="btn btn-primary assistfab" onClick={() => setChatOpen((value) => !value)}>
+          {chatOpen ? "Close chat" : "Chat"}
+        </button>
+        {chatOpen ? (
+          <div className="assistpanel">
+            <SupportChat compact />
+          </div>
+        ) : null}
 
         <nav className="tabbar" aria-label="Primary">
           {TABS.map((tab) => (

@@ -6,6 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
 import { StatusMessage, SuccessMark } from "@/components/ui";
+import { SupportChat } from "@/components/SupportChat";
 
 export default function SupportPage() {
   const router = useRouter();
@@ -51,8 +52,9 @@ export default function SupportPage() {
   return (
     <AppShell country={country} title="Support">
       <div className="flow">
-        <h1 style={{ fontSize: 32 }}>Support</h1>
-        <p className="muted">Open a ticket — we reply in-app and by email.</p>
+        <h1 style={{ fontSize: 28 }}>Support</h1>
+        <p className="muted">The assistant answers from the Sawa FAQ and your account. Ask for a person when you need one.</p>
+        <SupportChat />
         {ticketId ? (
           <div className="stub">
             <div className="top">

@@ -38,6 +38,9 @@ export class NotifyService {
       this.config.get<string>("NOTIFY_FROM") ??
       "Sawa <noreply@sawamoney.com>";
     const key = this.config.get<string>("RESEND_API_KEY");
+    if (!input.html.includes("The Sawa Team")) {
+      input = { ...input, html: `${input.html}<p>The Sawa Team</p>` };
+    }
 
     if (!key) {
       this.logger.log(
@@ -59,7 +62,7 @@ export class NotifyService {
             to: [input.to],
             subject: input.subject,
             html: input.html,
-            text: input.text,
+            text: input.text ? `${input.text}\n\nThe Sawa Team` : "The Sawa Team",
           }),
         }),
       );
@@ -106,7 +109,8 @@ export class NotifyService {
           <h1 style="margin:0 0 12px;font-size:24px">${opts.headline}</h1>
           <div style="font-size:15px;line-height:1.55;color:#5b6178">${opts.bodyHtml}</div>
           ${cta}
-          <p style="margin:28px 0 0;font-size:12px;color:#8a91a8">Sawa · <a href="mailto:support@sawamoney.com" style="color:#2433ff">support@sawamoney.com</a></p>
+          <p style="margin:28px 0 0;font-size:14px;color:#0b0d17">The Sawa Team</p>
+          <p style="margin:8px 0 0;font-size:12px;color:#8a91a8">Sawa · <a href="mailto:support@sawamoney.com" style="color:#2433ff">support@sawamoney.com</a></p>
         </td></tr>
       </table></td></tr></table></body></html>`;
   }

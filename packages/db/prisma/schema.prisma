@@ -197,6 +197,10 @@ model User {
   pinHash      String?
   totpSecret   String? // encrypted at rest in prod (KMS)
   totpEnabled  Boolean     @default(false)
+  /// JPEG data URL chosen by the account holder. Null until they set a photo.
+  avatarData   String?
+  /// When the account last opened the notification bell. Null means nothing has been marked read.
+  notificationReadAt DateTime?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
