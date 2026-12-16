@@ -34,13 +34,32 @@ export default function CardsPage() {
   const [txnPin, setTxnPin] = useState("");
   const [topUpUsd, setTopUpUsd] = useState("25");
   const [dailyLimit, setDailyLimit] = useState("500");
+  const [onlineEnabled, setOnlineEnabled] = useState(true);
+  const [atmEnabled, setAtmEnabled] = useState(false);
+  const [mccBlocks, setMccBlocks] = useState<string[]>(["7995"]);
   const [message, setMessage] = useState<string | null>(null);
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
 
+  const MCC_OPTIONS = [
+    { code: "7995", label: "Gambling" },
+    { code: "5813", label: "Bars & nightlife" },
+    { code: "7994", label: "Video games / arcades" },
+    { code: "6051", label: "Crypto / quasi-cash" },
+    { code: "7273", label: "Dating" },
+  ] as const;
+
   const card = cards.find((c) => c.id === selectedId) ?? cards[0] ?? null;
+
+  useEffect(() => {
+    if (!card) return;
+    setOnlineEnabled(card.onlineEnabled);
+    setAtmEnabled(card.atmEnabled);
+    setMccBlocks(card.mccBlocks?.length ? card.mccBlocks : ["7995"]);
+    setDailyLimit(String(Number(card.dailyLimitMinor) / 100));
+  }, [card?.id]);
 
   const refresh = useCallback(async () => {
     const userId = loadUserId();
@@ -52,6 +71,13 @@ export default function CardsPage() {
     try {
       const data = await api.listCards(userId);
       setCards(data.items);
+      const first = data.items[0];
+      if (first) {
+        setOnlineEnabled(first.onlineEnabled);
+        setAtmEnabled(first.atmEnabled);
+        setMccBlocks(first.mccBlocks?.length ? first.mccBlocks : ["7995"]);
+        setDailyLimit(String(Number(first.dailyLimitMinor) / 100));
+      }
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load cards");
@@ -150,16 +176,23 @@ export default function CardsPage() {
         userId,
         cardId: card.id,
         dailyLimitMinor: String(Math.round(Number(dailyLimit) * 100)),
-        onlineEnabled: true,
-        atmEnabled: false,
+        onlineEnabled,
+        atmEnabled,
+        mccBlocks,
       });
-      setMessage(`Daily limit $${dailyLimit}`);
+      setMessage(`Controls saved · $${dailyLimit}/day`);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Controls failed");
     } finally {
       setBusy(false);
     }
+  }
+
+  function toggleMcc(code: string) {
+    setMccBlocks((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code],
+    );
   }
 
   async function start3ds() {
@@ -202,7 +235,7 @@ export default function CardsPage() {
       <div className="pagettl">
         <div>
           <h1>Cards</h1>
-          <p>Virtual USD cards for online payments.</p>
+          <p>Spend anywhere online. Freeze, set limits, and block merchant categories.</p>
         </div>
         {!card ? (
           <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void issue()}>
@@ -337,12 +370,51 @@ export default function CardsPage() {
                 Daily limit (USD)
                 <input type="number" value={dailyLimit} onChange={(e) => setDailyLimit(e.target.value)} />
               </label>
+              <label className="row" style={{ gap: 8, alignItems: "center" }}>
+                <input
+                  type="checkbox"
+                  checked={onlineEnabled}
+                  onChange={(e) => setOnlineEnabled(e.target.checked)}
+                />
+                Online payments
+              </label>
+              <label className="row" style={{ gap: 8, alignItems: "center" }}>
+                <input
+                  type="checkbox"
+                  checked={atmEnabled}
+                  onChange={(e) => setAtmEnabled(e.target.checked)}
+                />
+                ATM withdrawals
+              </label>
+              <div className="stackv" style={{ gap: 6 }}>
+                <span className="small muted">Block merchant categories</span>
+                {MCC_OPTIONS.map((opt) => (
+                  <label key={opt.code} className="row" style={{ gap: 8, alignItems: "center" }}>
+                    <input
+                      type="checkbox"
+                      checked={mccBlocks.includes(opt.code)}
+                      onChange={() => toggleMcc(opt.code)}
+                    />
+                    {opt.label}
+                  </label>
+                ))}
+              </div>
               <p className="small muted">
                 Current daily {formatMinor(card.dailyLimitMinor, "USD")} USD · monthly{" "}
                 {formatMinor(card.monthlyLimitMinor, "USD")} USD
               </p>
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void saveControls()}>
-                Save limits
+                Save controls
+              </button>
+            </div>
+            <div className="card soft stackv">
+              <h3>Physical + wallet pay</h3>
+              <p className="muted" style={{ margin: 0 }}>
+                Metal physical cards and Apple Pay / Google Pay provisioning are on the roadmap.
+                Your virtual card works for online checkout today — freeze it anytime from this screen.
+              </p>
+              <button type="button" className="btn btn-ghost" disabled>
+                Join physical card waitlist
               </button>
             </div>
           </div>

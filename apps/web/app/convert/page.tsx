@@ -170,16 +170,22 @@ export default function ConvertPage() {
           <div>
             <h1 style={{ fontSize: 32 }}>WorldWallet</h1>
             <p>
+              Cross-border FX with a locked quote — no surprise mid-market drift after you confirm.
               Convert crypto to {currencySymbol(homeFiat)}, or move between {currencySymbol(homeFiat)} and{" "}
-              {currencySymbol(foreignFiat)} after you enable cross-hold. Lock a live quote, confirm with your PIN, and the receipt stays in Transactions.
+              {currencySymbol(foreignFiat)} after cross-hold.
             </p>
           </div>
         </div>
         <div className="card soft">
           <CurrencyPairMark from={sellLabel} to={receiveHint} />
           <p className="small muted" style={{ margin: "8px 0 0" }}>
-            Pair {pair} · rates refresh when you lock a quote
+            Pair {pair} · quote holds ~20s · fee shown before PIN · receipt in Transactions
           </p>
+          <ul className="small muted" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+            <li>Rate locked when you tap Get quote</li>
+            <li>Same-wallet settle — no bank delay on crypto pairs</li>
+            <li>Cross-hold keeps ₦ and ₵ ready for local spend</li>
+          </ul>
         </div>
         <div className="seg" style={{ justifySelf: "start" }}>
           <button

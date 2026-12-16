@@ -201,6 +201,8 @@ model User {
   avatarData   String?
   /// When the account last opened the notification bell. Null means nothing has been marked read.
   notificationReadAt DateTime?
+  /// Public @handle for people payments. Lowercase alphanumeric + underscore.
+  handle       String?     @unique
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -231,6 +233,11 @@ model User {
   transfersOut      Transfer[]      @relation("TransferFrom")
   transfersIn       Transfer[]      @relation("TransferTo")
   cryptoWithdrawals CryptoWithdrawal[]
+  moneyRequestsOut  MoneyRequest[]  @relation("MoneyRequestFrom")
+  moneyRequestsIn   MoneyRequest[]  @relation("MoneyRequestTo")
+  recurringOut      RecurringTransfer[] @relation("RecurringFrom")
+  recurringIn       RecurringTransfer[] @relation("RecurringTo")
+  subscriptions     Subscription[]
 
   @@index([countryCode])
   @@index([staffRole])
@@ -716,6 +723,8 @@ model SavingsPlan {
   status          SavingsPlanStatus @default(ACTIVE)
   nextRunAt       DateTime
   label           String?
+  /// Optional goal balance for pot/vault UX (minor units of assetCode).
+  goalTargetMinor BigInt?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
@@ -960,6 +969,88 @@ model Transfer {
 
   @@index([fromUserId, createdAt])
   @@index([toUserId, createdAt])
+}
+
+enum MoneyRequestStatus {
+  OPEN
+  PAID
+  CANCELLED
+  EXPIRED
+}
+
+model MoneyRequest {
+  id             String             @id @default(cuid())
+  fromUserId     String
+  toUserId       String?
+  toHandle       String?
+  assetCode      AssetCode
+  amountMinor    BigInt
+  note           String?
+  splitGroupId   String?
+  status         MoneyRequestStatus @default(OPEN)
+  paidTransferId String?
+  expiresAt      DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  fromUser User  @relation("MoneyRequestFrom", fields: [fromUserId], references: [id])
+  toUser   User? @relation("MoneyRequestTo", fields: [toUserId], references: [id])
+
+  @@index([fromUserId, createdAt])
+  @@index([toUserId, status])
+  @@index([splitGroupId])
+}
+
+enum RecurringTransferStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+model RecurringTransfer {
+  id          String                  @id @default(cuid())
+  fromUserId  String
+  toUserId    String
+  assetCode   AssetCode
+  amountMinor BigInt
+  interval    SavingsInterval
+  status      RecurringTransferStatus @default(ACTIVE)
+  nextRunAt   DateTime
+  memo        String?
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  fromUser User @relation("RecurringFrom", fields: [fromUserId], references: [id])
+  toUser   User @relation("RecurringTo", fields: [toUserId], references: [id])
+
+  @@index([fromUserId, status])
+  @@index([status, nextRunAt])
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+model Subscription {
+  id           String             @id @default(cuid())
+  userId       String
+  merchantName String
+  category     String?
+  assetCode    AssetCode
+  amountMinor  BigInt
+  interval     SavingsInterval
+  status       SubscriptionStatus @default(ACTIVE)
+  nextChargeAt DateTime?
+  autoPay      Boolean            @default(false)
+  note         String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
 }
 
 enum CryptoWithdrawalStatus {

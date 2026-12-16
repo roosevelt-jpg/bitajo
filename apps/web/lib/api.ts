@@ -277,7 +277,15 @@ export const api = {
       email: string;
       avatarData: string | null;
       staffRole: string | null;
+      handle: string | null;
+      phone: string;
     }>(`/account/profile/${userId}`),
+
+  setHandle: (userId: string, handle: string) =>
+    request<{ handle: string | null }>(`/account/profile/${userId}/handle`, {
+      method: "POST",
+      body: JSON.stringify({ handle }),
+    }),
 
   assistantAsk: (input: { userId: string; question: string }) =>
     request<{
@@ -725,10 +733,16 @@ export const api = {
     }),
 
   transferLookup: (handle: string) =>
-    request<{ userId: string; email: string; phone: string; countryCode: string }>(
-      "/transfers/lookup",
-      { method: "POST", body: JSON.stringify({ handle }) },
-    ),
+    request<{
+      userId: string;
+      handle: string | null;
+      email: string;
+      phone: string;
+      countryCode: string;
+    }>("/transfers/lookup", {
+      method: "POST",
+      body: JSON.stringify({ handle }),
+    }),
 
   transferSend: (input: {
     userId: string;
@@ -766,6 +780,7 @@ export const api = {
     monthlyLimitMinor?: string;
     onlineEnabled?: boolean;
     atmEnabled?: boolean;
+    mccBlocks?: string[];
   }) =>
     request<{
       card: {
@@ -774,6 +789,7 @@ export const api = {
         monthlyLimitMinor: string;
         onlineEnabled: boolean;
         atmEnabled: boolean;
+        mccBlocks: string[];
       };
     }>("/cards/controls", {
       method: "POST",
@@ -818,6 +834,7 @@ export const api = {
     amountMinor: string;
     interval: "daily" | "weekly" | "monthly";
     label?: string;
+    goalTargetMinor?: string;
   }) =>
     request<{
       plan: {
@@ -827,6 +844,7 @@ export const api = {
         interval: string;
         status: string;
         nextRunAt: string;
+        goalTargetMinor?: string | null;
       };
     }>("/savings/plans", { method: "POST", body: JSON.stringify(input) }),
 
@@ -837,6 +855,7 @@ export const api = {
         assetCode: string;
         amountMinor: string;
         interval: string;
+        goalTargetMinor?: string | null;
         status: string;
         nextRunAt: string;
       }>;
@@ -1613,6 +1632,169 @@ export const api = {
     request<{ order: { id: string; status: string } }>("/gift-cards/fraud-queue/reject", {
       method: "POST",
       body: JSON.stringify({ orderId }),
+    }),
+
+  createMoneyRequest: (input: {
+    userId: string;
+    toHandle?: string;
+    splitHandles?: string[];
+    assetCode: string;
+    amountMinor: string;
+    note?: string;
+  }) =>
+    request<{
+      items: Array<{
+        id: string;
+        toHandle: string | null;
+        assetCode: string;
+        amountMinor: string;
+        status: string;
+        splitGroupId: string | null;
+      }>;
+      splitGroupId: string | null;
+    }>("/lifestyle/requests", { method: "POST", body: JSON.stringify(input) }),
+
+  listMoneyRequests: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        fromUserId: string;
+        toUserId: string | null;
+        toHandle: string | null;
+        assetCode: string;
+        amountMinor: string;
+        note: string | null;
+        status: string;
+        direction: "in" | "out";
+        createdAt: string;
+      }>;
+    }>(`/lifestyle/requests/${userId}`),
+
+  cancelMoneyRequest: (userId: string, requestId: string) =>
+    request<{ request: { id: string; status: string } }>("/lifestyle/requests/cancel", {
+      method: "POST",
+      body: JSON.stringify({ userId, requestId }),
+    }),
+
+  payMoneyRequest: (input: {
+    userId: string;
+    requestId: string;
+    pin: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      request: { id: string; status: string };
+      transfer: { id: string; amountMinor: string };
+    }>("/lifestyle/requests/pay", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  createRecurring: (input: {
+    userId: string;
+    toHandle: string;
+    assetCode: string;
+    amountMinor: string;
+    interval: "daily" | "weekly" | "monthly";
+    memo?: string;
+  }) =>
+    request<{
+      item: {
+        id: string;
+        assetCode: string;
+        amountMinor: string;
+        interval: string;
+        status: string;
+        nextRunAt: string;
+      };
+    }>("/lifestyle/recurring", { method: "POST", body: JSON.stringify(input) }),
+
+  listRecurring: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        toUserId: string;
+        assetCode: string;
+        amountMinor: string;
+        interval: string;
+        status: string;
+        nextRunAt: string;
+        memo: string | null;
+      }>;
+    }>(`/lifestyle/recurring/${userId}`),
+
+  setRecurringStatus: (
+    userId: string,
+    id: string,
+    status: "ACTIVE" | "PAUSED" | "CANCELLED",
+  ) =>
+    request<{ item: { id: string; status: string } }>("/lifestyle/recurring/status", {
+      method: "POST",
+      body: JSON.stringify({ userId, id, status }),
+    }),
+
+  runRecurring: (input: {
+    userId: string;
+    id: string;
+    pin: string;
+    idempotencyKey: string;
+  }) =>
+    request<{
+      item: { id: string; nextRunAt: string };
+      transfer: { id: string; amountMinor: string };
+    }>("/lifestyle/recurring/run", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  createSubscription: (input: {
+    userId: string;
+    merchantName: string;
+    category?: string;
+    assetCode: string;
+    amountMinor: string;
+    interval: "daily" | "weekly" | "monthly";
+    autoPay?: boolean;
+    note?: string;
+  }) =>
+    request<{
+      item: {
+        id: string;
+        merchantName: string;
+        amountMinor: string;
+        assetCode: string;
+        interval: string;
+        status: string;
+      };
+    }>("/lifestyle/subscriptions", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  listSubscriptions: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        merchantName: string;
+        category: string | null;
+        assetCode: string;
+        amountMinor: string;
+        interval: string;
+        status: string;
+        nextChargeAt: string | null;
+        autoPay: boolean;
+        note: string | null;
+      }>;
+    }>(`/lifestyle/subscriptions/${userId}`),
+
+  setSubscriptionStatus: (
+    userId: string,
+    id: string,
+    status: "ACTIVE" | "PAUSED" | "CANCELLED",
+  ) =>
+    request<{ item: { id: string; status: string } }>("/lifestyle/subscriptions/status", {
+      method: "POST",
+      body: JSON.stringify({ userId, id, status }),
     }),
 };
 

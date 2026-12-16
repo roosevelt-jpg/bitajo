@@ -32,6 +32,7 @@ import { TransfersModule } from "./transfers/transfers.module";
 import { MarketsModule } from "./markets/markets.module";
 import { AccountModule } from "./account/account.module";
 import { AssistantModule } from "./assistant/assistant.module";
+import { LifestyleModule } from "./lifestyle/lifestyle.module";
 
 @Module({
   imports: [
@@ -81,6 +82,7 @@ import { AssistantModule } from "./assistant/assistant.module";
     MarketsModule,
     AccountModule,
     AssistantModule,
+    LifestyleModule,
     HealthModule,
   ],
   providers: [

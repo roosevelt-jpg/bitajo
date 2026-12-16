@@ -18,6 +18,10 @@ class CreatePlanDto {
   @IsOptional()
   @IsString()
   label?: string;
+
+  @IsOptional()
+  @IsString()
+  goalTargetMinor?: string;
 }
 
 class PlanActionDto {
