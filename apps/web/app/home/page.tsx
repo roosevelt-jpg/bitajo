@@ -153,76 +153,72 @@ export default function HomePage() {
         {loading ? <LoadingBlock label="Refreshing balances…" /> : null}
 
         {!loading ? (
-          <div className="panel2">
-            <div className="stackv" style={{ gap: 12 }}>
-              <div className="stackv" style={{ gap: 8 }}>
-                <div className="row between">
-                  <h2 style={{ margin: 0, fontSize: 18 }}>Your currencies</h2>
-                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => setHideBal((v) => !v)}>
-                    {hideBal ? "Show balances" : "Hide balances"}
-                  </button>
-                </div>
-                {cards.length === 0 ? (
-                  <EmptyState title="No wallets yet" detail="Refresh the page, or contact support if this continues." />
-                ) : (
-                  <CurrencyCardsRail wallets={cards} hidden={hideBal} format={fmt} />
-                )}
-                <div className="row" style={{ gap: 8 }}>
-                  <Link href="/deposit" className="btn btn-lime">
-                    <Icon name="plus" /> {t("app.home.add")}
-                  </Link>
-                  <Link href="/withdraw" className="btn btn-white">
-                    <Icon name="minus" /> {t("app.home.cashout")}
-                  </Link>
-                  <Link
-                    href="/send"
-                    className="btn"
-                    style={{ color: "#fff", borderColor: "rgb(255 255 255/.35)" }}
-                  >
-                    <Icon name="send" /> {t("app.home.send")}
-                  </Link>
-                </div>
+          <div className="stackv" style={{ gap: 14 }}>
+            <div className="stackv" style={{ gap: 8 }}>
+              <div className="row between">
+                <h2 style={{ margin: 0, fontSize: 18 }}>Your currencies</h2>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setHideBal((v) => !v)}>
+                  {hideBal ? "Show balances" : "Hide balances"}
+                </button>
               </div>
-
-              <div className="qa" aria-label="Quick actions">
-                <Link href="/convert">
-                  <span className="ic">
-                    <Icon name="plus" />
-                  </span>
-                  Buy
+              {cards.length === 0 ? (
+                <EmptyState title="No wallets yet" detail="Refresh the page, or contact support if this continues." />
+              ) : (
+                <CurrencyCardsRail wallets={cards} hidden={hideBal} format={fmt} />
+              )}
+              <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                <Link href="/deposit" className="btn btn-lime">
+                  <Icon name="plus" /> {t("app.home.add")}
                 </Link>
-                <Link href="/p2p">
-                  <span className="ic">
-                    <Icon name="swap" />
-                  </span>
-                  P2P
+                <Link href="/withdraw" className="btn btn-white">
+                  <Icon name="minus" /> {t("app.home.cashout")}
                 </Link>
-                <Link href="/convert">
-                  <span className="ic">
-                    <Icon name="swap" />
-                  </span>
-                  Swap
-                </Link>
-                <Link href="/gift-cards">
-                  <span className="ic">
-                    <Icon name="gift" />
-                  </span>
-                  Gift cards
-                </Link>
-                <Link href="/bills">
-                  <span className="ic">
-                    <Icon name="bolt" />
-                  </span>
-                  Airtime
-                </Link>
-                <Link href="/cards">
-                  <span className="ic">
-                    <Icon name="card" />
-                  </span>
-                  Card
+                <Link href="/send" className="btn btn-ghost">
+                  <Icon name="send" /> {t("app.home.send")}
                 </Link>
               </div>
+            </div>
 
+            <div className="qa" aria-label="Quick actions">
+              <Link href="/convert">
+                <span className="ic">
+                  <Icon name="plus" />
+                </span>
+                Buy
+              </Link>
+              <Link href="/p2p">
+                <span className="ic">
+                  <Icon name="swap" />
+                </span>
+                P2P
+              </Link>
+              <Link href="/convert">
+                <span className="ic">
+                  <Icon name="swap" />
+                </span>
+                Swap
+              </Link>
+              <Link href="/gift-cards">
+                <span className="ic">
+                  <Icon name="gift" />
+                </span>
+                Gift cards
+              </Link>
+              <Link href="/bills">
+                <span className="ic">
+                  <Icon name="bolt" />
+                </span>
+                Airtime
+              </Link>
+              <Link href="/cards">
+                <span className="ic">
+                  <Icon name="card" />
+                </span>
+                Card
+              </Link>
+            </div>
+
+            <div className="panel2 home-below">
               <div className="card">
                 <div className="row between">
                   <h3>{t("app.home.assets")}</h3>
@@ -262,53 +258,53 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
-            </div>
 
-            <div className="stackv" style={{ gap: 12 }}>
-              <div className="card soft">
-                <h3>{t("app.home.rates")}</h3>
-                <div className="kv" style={{ marginTop: 8 }}>
-                  <div>
-                    <span>Live rates</span>
-                    <b className="num">{rateLine}</b>
+              <div className="stackv" style={{ gap: 12 }}>
+                <div className="card soft">
+                  <h3>{t("app.home.rates")}</h3>
+                  <div className="kv" style={{ marginTop: 8 }}>
+                    <div>
+                      <span>Live rates</span>
+                      <b className="num">{rateLine}</b>
+                    </div>
+                    <div>
+                      <span>Home market</span>
+                      <b>{country}</b>
+                    </div>
                   </div>
-                  <div>
-                    <span>Home market</span>
-                    <b>{country}</b>
+                  <Link href="/convert" className="btn btn-primary" style={{ marginTop: 10 }}>
+                    Trade at live rate
+                  </Link>
+                  <Link href="/p2p" className="btn btn-ghost" style={{ marginTop: 8 }}>
+                    Trade P2P with escrow
+                  </Link>
+                </div>
+
+                {!crossHold ? (
+                  <div className="card">
+                    <h3>Hold NGN and GHS</h3>
+                    <p className="muted" style={{ marginTop: 6 }}>
+                      Opt in to hold both currencies. Local deposits stay in your home currency.
+                    </p>
+                    <button
+                      className="btn btn-ghost"
+                      type="button"
+                      style={{ marginTop: 14 }}
+                      disabled={pending}
+                      onClick={() => void enableCrossHold()}
+                    >
+                      {pending ? "Enabling…" : `Enable ${foreignFiat} cross-hold`}
+                    </button>
                   </div>
-                </div>
-                <Link href="/convert" className="btn btn-primary" style={{ marginTop: 10 }}>
-                  Trade at live rate
-                </Link>
-                <Link href="/p2p" className="btn btn-ghost" style={{ marginTop: 8 }}>
-                  Trade P2P with escrow
-                </Link>
-              </div>
+                ) : null}
 
-              {!crossHold ? (
-                <div className="card">
-                  <h3>Hold NGN and GHS</h3>
-                  <p className="muted" style={{ marginTop: 6 }}>
-                    Opt in to hold both currencies. Local deposits stay in your home currency.
-                  </p>
-                  <button
-                    className="btn btn-ghost"
-                    type="button"
-                    style={{ marginTop: 14 }}
-                    disabled={pending}
-                    onClick={() => void enableCrossHold()}
-                  >
-                    {pending ? "Enabling…" : `Enable ${foreignFiat} cross-hold`}
-                  </button>
+                <div className="card" style={{ background: "var(--lime)", border: 0, color: "#0b0d17" }}>
+                  <h3>{t("app.home.invite")}</h3>
+                  <p style={{ marginTop: 6 }}>{t("app.home.inviteBody")}</p>
+                  <Link href="/referrals" className="btn btn-primary" style={{ marginTop: 14 }}>
+                    <Icon name="copy" /> Copy invite link
+                  </Link>
                 </div>
-              ) : null}
-
-              <div className="card" style={{ background: "var(--lime)", border: 0, color: "#0b0d17" }}>
-                <h3>{t("app.home.invite")}</h3>
-                <p style={{ marginTop: 6 }}>{t("app.home.inviteBody")}</p>
-                <Link href="/referrals" className="btn btn-primary" style={{ marginTop: 14 }}>
-                  <Icon name="copy" /> Copy invite link
-                </Link>
               </div>
             </div>
           </div>
