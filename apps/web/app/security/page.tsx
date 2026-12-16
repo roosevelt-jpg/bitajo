@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { loadCountry } from "@/lib/country";
-import { api, loadUserId } from "@/lib/api";
+import { api, deviceFingerprint, loadUserId } from "@/lib/api";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
 import {
@@ -22,12 +22,31 @@ import {
   type DashboardAccent,
   type LocalProfile,
 } from "@/lib/prefs";
+import { saveCountry } from "@/lib/country";
+
+type CountryChange = {
+  id: string;
+  fromCountry: string;
+  toCountry: string;
+  status: string;
+  checks: { email: boolean; phone: boolean; face: boolean; device: boolean };
+};
+
+const COUNTRY_OPTIONS = [
+  { code: "NG", label: "Nigeria" },
+  { code: "GH", label: "Ghana" },
+  { code: "KE", label: "Kenya" },
+  { code: "ZA", label: "South Africa" },
+  { code: "UG", label: "Uganda" },
+  { code: "RW", label: "Rwanda" },
+] as const;
 
 function SecurityInner() {
   const router = useRouter();
   const params = useSearchParams();
   const onboard = params.get("onboard") === "1";
   const [country, setCountry] = useState<"NG" | "GH">("GH");
+  const [accountCountry, setAccountCountry] = useState("GH");
   const [secret, setSecret] = useState<string | null>(null);
   const [otpauth, setOtpauth] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -43,6 +62,13 @@ function SecurityInner() {
   const [accent, setAccent] = useState<DashboardAccent>("cobalt");
   const [locale, setLocale] = useState<AppLocale>("en");
   const [prefsNote, setPrefsNote] = useState<string | null>(null);
+  const [targetCountry, setTargetCountry] = useState("NG");
+  const [countryChange, setCountryChange] = useState<CountryChange | null>(null);
+  const [emailToken, setEmailToken] = useState("");
+  const [phoneOtp, setPhoneOtp] = useState("");
+  const [phoneOtpPreview, setPhoneOtpPreview] = useState<string | null>(null);
+  const [faceKey, setFaceKey] = useState("");
+  const [countryNote, setCountryNote] = useState<string | null>(null);
 
   useEffect(() => {
     setCountry(loadCountry() ?? "GH");
@@ -57,6 +83,13 @@ function SecurityInner() {
       void api.profile(userId).then((p) => {
         setAvatar(p.avatarData);
         setEmail(p.email);
+        if (p.countryCode) {
+          setAccountCountry(p.countryCode);
+          setCountry((p.countryCode as "NG" | "GH") || "GH");
+          const alt = COUNTRY_OPTIONS.find((c) => c.code !== p.countryCode);
+          if (alt) setTargetCountry(alt.code);
+        }
+        if (p.countryChange) setCountryChange(p.countryChange as CountryChange);
         setProfile((prev) => ({
           ...prev,
           handle: p.handle ?? prev.handle,
@@ -275,6 +308,252 @@ function SecurityInner() {
             </p>
           </div>
           {prefsNote ? <StatusMessage kind="ok">{prefsNote}</StatusMessage> : null}
+
+          <div className="card soft stackv" style={{ gap: 10 }}>
+            <h3 style={{ fontSize: 16 }}>Account country</h3>
+            <p className="muted" style={{ margin: 0 }}>
+              Current home country: <b>{accountCountry}</b>. Changing country requires email, phone,
+              facial verification, and device re-registration. Existing devices are signed out.
+            </p>
+            {!countryChange || countryChange.status === "APPLIED" ? (
+              <>
+                <label className="f">
+                  Move to
+                  <select
+                    value={targetCountry}
+                    onChange={(e) => setTargetCountry(e.target.value)}
+                  >
+                    {COUNTRY_OPTIONS.filter((c) => c.code !== accountCountry).map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.label} ({c.code})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    void (async () => {
+                      const userId = loadUserId();
+                      if (!userId) return;
+                      setPending(true);
+                      setError(null);
+                      setCountryNote(null);
+                      try {
+                        const res = await api.startCountryChange(userId, targetCountry);
+                        setCountryChange(res.request as CountryChange);
+                        setPhoneOtpPreview(res.phoneOtpPreview ?? null);
+                        setCountryNote(res.message);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Could not start country change");
+                      } finally {
+                        setPending(false);
+                      }
+                    })();
+                  }}
+                >
+                  Start country change
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="small" style={{ margin: 0 }}>
+                  {countryChange.fromCountry} → {countryChange.toCountry} · {countryChange.status}
+                </p>
+                <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>
+                  <li>Email {countryChange.checks.email ? "✓" : "○"}</li>
+                  <li>Phone {countryChange.checks.phone ? "✓" : "○"}</li>
+                  <li>Face {countryChange.checks.face ? "✓" : "○"}</li>
+                  <li>Device {countryChange.checks.device ? "✓" : "○"}</li>
+                </ul>
+                {!countryChange.checks.email ? (
+                  <label className="f">
+                    Email token (from your inbox)
+                    <div className="row" style={{ gap: 8 }}>
+                      <input
+                        value={emailToken}
+                        onChange={(e) => setEmailToken(e.target.value)}
+                        placeholder="Paste email token"
+                      />
+                      <button
+                        className="btn btn-ghost"
+                        type="button"
+                        disabled={pending || emailToken.length < 4}
+                        onClick={() => {
+                          void (async () => {
+                            const userId = loadUserId();
+                            if (!userId || !countryChange) return;
+                            setPending(true);
+                            try {
+                              const res = await api.confirmCountryEmail(
+                                userId,
+                                countryChange.id,
+                                emailToken,
+                              );
+                              setCountryChange(res.request as CountryChange);
+                            } catch (err) {
+                              setError(err instanceof Error ? err.message : "Email confirm failed");
+                            } finally {
+                              setPending(false);
+                            }
+                          })();
+                        }}
+                      >
+                        Verify email
+                      </button>
+                    </div>
+                  </label>
+                ) : null}
+                {!countryChange.checks.phone ? (
+                  <label className="f">
+                    Phone OTP
+                    {phoneOtpPreview ? (
+                      <span className="hint">Dev preview: {phoneOtpPreview}</span>
+                    ) : null}
+                    <div className="row" style={{ gap: 8 }}>
+                      <input
+                        inputMode="numeric"
+                        value={phoneOtp}
+                        onChange={(e) => setPhoneOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        placeholder="6-digit OTP"
+                      />
+                      <button
+                        className="btn btn-ghost"
+                        type="button"
+                        disabled={pending || phoneOtp.length < 4}
+                        onClick={() => {
+                          void (async () => {
+                            const userId = loadUserId();
+                            if (!userId || !countryChange) return;
+                            setPending(true);
+                            try {
+                              const res = await api.confirmCountryPhone(
+                                userId,
+                                countryChange.id,
+                                phoneOtp,
+                              );
+                              setCountryChange(res.request as CountryChange);
+                            } catch (err) {
+                              setError(err instanceof Error ? err.message : "Phone confirm failed");
+                            } finally {
+                              setPending(false);
+                            }
+                          })();
+                        }}
+                      >
+                        Verify phone
+                      </button>
+                    </div>
+                  </label>
+                ) : null}
+                {!countryChange.checks.face ? (
+                  <label className="f">
+                    Facial verification
+                    <div className="row" style={{ gap: 8 }}>
+                      <input
+                        value={faceKey}
+                        onChange={(e) => setFaceKey(e.target.value)}
+                        placeholder="Selfie storage key / capture id"
+                      />
+                      <button
+                        className="btn btn-ghost"
+                        type="button"
+                        disabled={pending || faceKey.length < 4}
+                        onClick={() => {
+                          void (async () => {
+                            const userId = loadUserId();
+                            if (!userId || !countryChange) return;
+                            setPending(true);
+                            try {
+                              const key =
+                                faceKey.trim() ||
+                                `face-country-${countryChange.id}-${Date.now()}`;
+                              const res = await api.confirmCountryFace(
+                                userId,
+                                countryChange.id,
+                                key,
+                              );
+                              setCountryChange(res.request as CountryChange);
+                              setFaceKey(key);
+                            } catch (err) {
+                              setError(err instanceof Error ? err.message : "Face confirm failed");
+                            } finally {
+                              setPending(false);
+                            }
+                          })();
+                        }}
+                      >
+                        Verify face
+                      </button>
+                    </div>
+                    <span className="hint">Capture a liveness selfie, then submit the storage key.</span>
+                  </label>
+                ) : null}
+                {!countryChange.checks.device ? (
+                  <button
+                    className="btn btn-ghost"
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      void (async () => {
+                        const userId = loadUserId();
+                        if (!userId || !countryChange) return;
+                        setPending(true);
+                        try {
+                          const res = await api.confirmCountryDevice(
+                            userId,
+                            countryChange.id,
+                            deviceFingerprint(),
+                            "web",
+                          );
+                          setCountryChange(res.request as CountryChange);
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "Device re-reg failed");
+                        } finally {
+                          setPending(false);
+                        }
+                      })();
+                    }}
+                  >
+                    Re-register this device
+                  </button>
+                ) : null}
+                {countryChange.status === "READY" ? (
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      void (async () => {
+                        const userId = loadUserId();
+                        if (!userId || !countryChange) return;
+                        setPending(true);
+                        try {
+                          const res = await api.applyCountryChange(userId, countryChange.id);
+                          setAccountCountry(res.countryCode);
+                          if (res.countryCode === "NG" || res.countryCode === "GH") {
+                            setCountry(res.countryCode);
+                            saveCountry(res.countryCode);
+                          }
+                          setCountryChange(null);
+                          setCountryNote(res.message);
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "Apply failed");
+                        } finally {
+                          setPending(false);
+                        }
+                      })();
+                    }}
+                  >
+                    Apply country change
+                  </button>
+                ) : null}
+              </>
+            )}
+            {countryNote ? <StatusMessage kind="ok">{countryNote}</StatusMessage> : null}
+          </div>
         </>
       ) : null}
 

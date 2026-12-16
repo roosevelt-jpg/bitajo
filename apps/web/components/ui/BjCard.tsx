@@ -5,6 +5,8 @@ import { LogoMark } from "@/components/ui/Icon";
 
 export type BjCardTheme = "cobalt" | "metal" | "lime" | "aurora" | "pearl" | "terminated";
 
+export type BjCardWallet = { assetCode: string; available: number };
+
 function Chip() {
   const id = useId().replace(/:/g, "");
   return (
@@ -42,6 +44,14 @@ function Network({ net }: { net: "visa" | "mc" }) {
   );
 }
 
+function formatWallet(amount: number, asset: string) {
+  const digits = ["BTC", "ETH"].includes(asset) ? 6 : 2;
+  return `${amount.toLocaleString(undefined, {
+    minimumFractionDigits: Math.min(2, digits),
+    maximumFractionDigits: digits,
+  })} ${asset}`;
+}
+
 export function BjCard({
   theme = "cobalt",
   label = "Virtual",
@@ -49,6 +59,7 @@ export function BjCard({
   last4,
   name = "Cardholder",
   bal,
+  wallets,
   net = "visa",
   exp = "09/29",
   cvv,
@@ -64,6 +75,8 @@ export function BjCard({
   last4?: string;
   name?: string;
   bal?: string;
+  /** Per-wallet balances shown on the virtual card faces. */
+  wallets?: BjCardWallet[];
   net?: "visa" | "mc";
   exp?: string;
   cvv?: string;
@@ -78,6 +91,11 @@ export function BjCard({
   const displayPan = pan ?? `•••• •••• •••• ${tail}`;
   const [internalFlip, setInternalFlip] = useState(false);
   const isFlipped = flipped ?? internalFlip;
+  const primary = wallets?.[0];
+  const balLabel =
+    bal ??
+    (primary ? formatWallet(primary.available, primary.assetCode) : undefined);
+  const showWalletRows = Boolean(wallets && wallets.length > 0);
 
   return (
     <div
@@ -110,45 +128,79 @@ export function BjCard({
           </div>
           <div className="bot">
             <div className="meta">
-              {bal ? <span className="bal">{bal}</span> : null}
-              <small>{name}</small>
+              {balLabel ? <span className="bal">{balLabel}</span> : null}
+              {showWalletRows ? (
+                <small>
+                  {wallets!.length} wallet{wallets!.length === 1 ? "" : "s"} · flip for all
+                </small>
+              ) : (
+                <small>{name}</small>
+              )}
               <b>•• {tail}</b>
             </div>
             <Network net={net} />
           </div>
         </div>
         <div className="face back">
-          <div className="row2">
-            <span className="brandmk">
-              <LogoMark size={18} /> sawa
-            </span>
-            <span className="tmr">Card details</span>
-          </div>
-          <div className="row2">
-            <div className="fld">
-              <small>Card number</small>
-              <b>{displayPan}</b>
-            </div>
-          </div>
-          <div className="row2">
-            <div className="fld">
-              <small>Expiry</small>
-              <b>{exp}</b>
-            </div>
-            {cvv ? (
-              <div className="fld">
-                <small>CVV</small>
-                <b>{cvv}</b>
+          {showWalletRows ? (
+            <>
+              <div className="row2">
+                <span className="brandmk">
+                  <LogoMark size={18} /> sawa
+                </span>
+                <span className="tmr">Wallet balances</span>
               </div>
-            ) : null}
-          </div>
-          <div className="row2">
-            <div className="fld">
-              <small>Billing address</small>
-              <b style={{ fontSize: "3.4cqw", letterSpacing: 0 }}>{billing}</b>
-            </div>
-            <Network net={net} />
-          </div>
+              <div className="walletrows">
+                {wallets!.slice(0, 6).map((w) => (
+                  <div key={w.assetCode}>
+                    <span>{w.assetCode}</span>
+                    <b>{formatWallet(w.available, w.assetCode).replace(` ${w.assetCode}`, "")}</b>
+                  </div>
+                ))}
+              </div>
+              <div className="row2">
+                <div className="fld">
+                  <small>Card</small>
+                  <b>•• {tail}</b>
+                </div>
+                <Network net={net} />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="row2">
+                <span className="brandmk">
+                  <LogoMark size={18} /> sawa
+                </span>
+                <span className="tmr">Card details</span>
+              </div>
+              <div className="row2">
+                <div className="fld">
+                  <small>Card number</small>
+                  <b>{displayPan}</b>
+                </div>
+              </div>
+              <div className="row2">
+                <div className="fld">
+                  <small>Expiry</small>
+                  <b>{exp}</b>
+                </div>
+                {cvv ? (
+                  <div className="fld">
+                    <small>CVV</small>
+                    <b>{cvv}</b>
+                  </div>
+                ) : null}
+              </div>
+              <div className="row2">
+                <div className="fld">
+                  <small>Billing address</small>
+                  <b style={{ fontSize: "3.4cqw", letterSpacing: 0 }}>{billing}</b>
+                </div>
+                <Network net={net} />
+              </div>
+            </>
+          )}
         </div>
       </div>
       <div className="frost">

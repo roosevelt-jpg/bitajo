@@ -42,6 +42,7 @@ export default function CardsPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
+  const [wallets, setWallets] = useState<Array<{ assetCode: string; available: number }>>([]);
 
   const MCC_OPTIONS = [
     { code: "7995", label: "Gambling" },
@@ -69,8 +70,24 @@ export default function CardsPage() {
     }
     setLoading(true);
     try {
-      const data = await api.listCards(userId);
+      const [data, balances] = await Promise.all([
+        api.listCards(userId),
+        api.getBalances(userId).catch(() => null),
+      ]);
       setCards(data.items);
+      if (balances?.balances) {
+        const ordered = [...balances.balances].sort((a, b) => {
+          if (a.isHomeFiat) return -1;
+          if (b.isHomeFiat) return 1;
+          return b.available - a.available;
+        });
+        setWallets(
+          ordered.map((b) => ({
+            assetCode: b.assetCode,
+            available: b.available,
+          })),
+        );
+      }
       const first = data.items[0];
       if (first) {
         setOnlineEnabled(first.onlineEnabled);
@@ -279,6 +296,7 @@ export default function CardsPage() {
                       theme={themes[i % themes.length]}
                       label="Virtual"
                       last4={c.last4}
+                      wallets={wallets}
                       frozen={c.status !== "ACTIVE"}
                       flipped={c.id === card.id ? flipped : false}
                       exp={`${String(c.expMonth).padStart(2, "0")}/${String(c.expYear).slice(-2)}`}

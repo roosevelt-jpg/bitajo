@@ -30,6 +30,15 @@ export class WalletsService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException("User not found");
     await this.ensureCryptoLiability(userId, "ETH", user.email);
+    // Lazily assign on-chain deposit addresses for realtime cross-border funding.
+    const chain = await this.ensureAllCryptoAddresses(userId).catch(() => ({
+      items: [] as Array<{
+        assetCode: string;
+        network: string;
+        address: string;
+        memo: string | null;
+      }>,
+    }));
     const wallets = await this.prisma.wallet.findMany({ where: { userId } });
     const country = user.countryCode as LaunchCountry;
     const homeFiat = HOME_FIAT[country];
@@ -39,6 +48,7 @@ export class WalletsService {
       homeFiat,
       foreignFiat,
       crossHoldEnabled: user.crossHoldEnabled,
+      chainAddresses: chain.items,
       balances: wallets.map((w) => ({
         assetCode: w.assetCode,
         availableMinor: w.availableMinor.toString(),
@@ -48,6 +58,45 @@ export class WalletsService {
         isForeignFiat: w.assetCode === foreignFiat,
       })),
     };
+  }
+
+  /** Issue BTC/ETH/USDT/USDC deposit addresses for the user (idempotent). */
+  async ensureAllCryptoAddresses(userId: string) {
+    await this.requireUser(userId);
+    const assets = [
+      { assetCode: "BTC" as const, network: "bitcoin" },
+      { assetCode: "ETH" as const, network: "ethereum" },
+      { assetCode: "USDT" as const, network: "ethereum" },
+      { assetCode: "USDC" as const, network: "ethereum" },
+    ];
+    const items = [];
+    for (const a of assets) {
+      try {
+        const row = await this.ensureCryptoAddress(userId, a.assetCode, a.network);
+        items.push({
+          assetCode: row.assetCode,
+          network: row.network,
+          address: row.address,
+          memo: row.memo,
+          provider: row.provider,
+        });
+      } catch {
+        /* flag off or custodian unavailable — skip asset */
+      }
+    }
+    return { items };
+  }
+
+  async listCryptoAddresses(userId: string) {
+    await this.requireUser(userId);
+    const ensured = await this.ensureAllCryptoAddresses(userId);
+    return ensured;
+  }
+
+  private async requireUser(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException("User not found");
+    return user;
   }
 
   /**

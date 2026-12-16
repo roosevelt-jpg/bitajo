@@ -41,4 +41,15 @@ export class WalletsController {
       body.network,
     );
   }
+
+  /** Ensure + list on-chain deposit addresses for realtime cross-border funding. */
+  @Get(":userId/crypto-addresses")
+  cryptoAddresses(@Param("userId") userId: string) {
+    return this.wallets.listCryptoAddresses(userId);
+  }
+
+  @Post(":userId/crypto-addresses/ensure")
+  ensureCryptoAddresses(@Param("userId") userId: string) {
+    return this.wallets.ensureAllCryptoAddresses(userId);
+  }
 }

@@ -480,10 +480,10 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 /* realistic virtual card faces from the Dec 14 zip */
 .bjcard{container-type:inline-size;width:100%;max-width:400px;aspect-ratio:1.586;perspective:1400px;position:relative;flex:none}
 .walletcard{max-width:300px;width:100%}
-.walletcard .walletrows{position:relative;z-index:1;display:grid;gap:1.4cqw;margin-top:1cqw}
+.walletcard .walletrows,.bjcard .walletrows{position:relative;z-index:1;display:grid;gap:1.4cqw;margin-top:1cqw;flex:1;overflow:auto}
 .gc img{pointer-events:none}
-.walletcard .walletrows div{display:flex;justify-content:space-between;gap:3cqw;font:600 3.6cqw/1.2 var(--text)}
-.walletcard .walletrows b{font-variant-numeric:tabular-nums}
+.walletcard .walletrows div,.bjcard .walletrows div{display:flex;justify-content:space-between;gap:3cqw;font:600 3.6cqw/1.2 var(--text)}
+.walletcard .walletrows b,.bjcard .walletrows b{font-variant-numeric:tabular-nums}
 .currencyrail{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;padding:2px 0 6px;width:100%}
 .currencycard{width:100%;border-radius:14px;padding:10px 11px 9px;color:#fff;display:grid;gap:7px;box-shadow:0 6px 18px -12px rgb(10 14 40/.4);position:relative;overflow:hidden;min-height:0}
 .currencycard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.12) 48%,transparent 62%);pointer-events:none}

@@ -123,6 +123,13 @@ export const api = {
       homeFiat: string;
       foreignFiat: string;
       crossHoldEnabled: boolean;
+      chainAddresses?: Array<{
+        assetCode: string;
+        network: string;
+        address: string;
+        memo: string | null;
+        provider?: string;
+      }>;
       balances: Array<{
         assetCode: string;
         availableMinor: string;
@@ -131,6 +138,17 @@ export const api = {
         isForeignFiat: boolean;
       }>;
     }>(`/wallets/${userId}`),
+
+  ensureCryptoAddresses: (userId: string) =>
+    request<{
+      items: Array<{
+        assetCode: string;
+        network: string;
+        address: string;
+        memo: string | null;
+        provider?: string;
+      }>;
+    }>(`/wallets/${userId}/crypto-addresses/ensure`, { method: "POST" }),
 
   ensureVirtualAccount: (userId: string) =>
     request<{
@@ -239,6 +257,9 @@ export const api = {
       fromAmountMinor: string;
       fromAsset: string;
       toAsset: string;
+      feeMinor?: string;
+      feeBps?: number;
+      grossToAmountMinor?: string;
       expiresAt: string;
       ttlSeconds: number;
       pair: string;
@@ -279,7 +300,84 @@ export const api = {
       staffRole: string | null;
       handle: string | null;
       phone: string;
+      countryCode?: string;
+      countryChange?: {
+        id: string;
+        fromCountry: string;
+        toCountry: string;
+        status: string;
+        checks: {
+          email: boolean;
+          phone: boolean;
+          face: boolean;
+          device: boolean;
+        };
+        createdAt: string;
+      } | null;
     }>(`/account/profile/${userId}`),
+
+  startCountryChange: (userId: string, toCountry: string) =>
+    request<{
+      request: {
+        id: string;
+        fromCountry: string;
+        toCountry: string;
+        status: string;
+        checks: {
+          email: boolean;
+          phone: boolean;
+          face: boolean;
+          device: boolean;
+        };
+      };
+      phoneOtpPreview?: string;
+      message: string;
+    }>(`/account/country-change/${userId}/start`, {
+      method: "POST",
+      body: JSON.stringify({ toCountry }),
+    }),
+
+  confirmCountryEmail: (userId: string, requestId: string, token: string) =>
+    request<{ request: { id: string; status: string; checks: Record<string, boolean> } }>(
+      `/account/country-change/${userId}/email`,
+      { method: "POST", body: JSON.stringify({ requestId, token }) },
+    ),
+
+  confirmCountryPhone: (userId: string, requestId: string, otp: string) =>
+    request<{ request: { id: string; status: string; checks: Record<string, boolean> } }>(
+      `/account/country-change/${userId}/phone`,
+      { method: "POST", body: JSON.stringify({ requestId, otp }) },
+    ),
+
+  confirmCountryFace: (userId: string, requestId: string, storageKey: string) =>
+    request<{ request: { id: string; status: string; checks: Record<string, boolean> } }>(
+      `/account/country-change/${userId}/face`,
+      { method: "POST", body: JSON.stringify({ requestId, storageKey }) },
+    ),
+
+  confirmCountryDevice: (
+    userId: string,
+    requestId: string,
+    deviceFingerprint: string,
+    platform?: string,
+  ) =>
+    request<{ request: { id: string; status: string; checks: Record<string, boolean> } }>(
+      `/account/country-change/${userId}/device`,
+      {
+        method: "POST",
+        body: JSON.stringify({ requestId, deviceFingerprint, platform }),
+      },
+    ),
+
+  applyCountryChange: (userId: string, requestId: string) =>
+    request<{
+      request: { id: string; status: string };
+      countryCode: string;
+      message: string;
+    }>(`/account/country-change/${userId}/apply`, {
+      method: "POST",
+      body: JSON.stringify({ requestId }),
+    }),
 
   setHandle: (userId: string, handle: string) =>
     request<{ handle: string | null }>(`/account/profile/${userId}/handle`, {
@@ -750,14 +848,18 @@ export const api = {
     toHandle?: string;
     toUserId?: string;
     assetCode: string;
+    toAssetCode?: string;
     amountMinor: string;
     pin: string;
     memo?: string;
     idempotencyKey: string;
   }) =>
     request<{
-      transfer: { id: string; status: string; amountMinor: string };
+      transfer: { id: string; status: string; amountMinor: string; assetCode?: string };
       duplicate: boolean;
+      feeBps?: number;
+      feeMinor?: string;
+      fromAsset?: string;
     }>("/transfers/send", {
       method: "POST",
       body: JSON.stringify(input),
