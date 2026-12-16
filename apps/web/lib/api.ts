@@ -1316,7 +1316,8 @@ export const api = {
     }),
 
   opsSetStaffRole: (input: {
-    userId: string;
+    userId?: string;
+    email?: string;
     role: "VIEWER" | "ANALYST" | "ADMIN" | "NONE";
   }) =>
     request<{ user: { id: string; email: string; staffRole: string | null } }>(

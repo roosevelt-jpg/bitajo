@@ -149,19 +149,32 @@ export class OpsService {
   }
 
   async setStaffRole(input: {
-    userId: string;
+    userId?: string;
+    email?: string;
     role: StaffRoleName | null;
   }) {
     await this.flags.assertEnabled("ops.console");
-    const user = await this.prisma.user.findUnique({
-      where: { id: input.userId },
-    });
-    if (!user) throw new NotFoundException("User not found");
     if (input.role !== null && !isStaffRole(input.role)) {
       throw new NotFoundException(`Unknown staff role ${input.role}`);
     }
+    let userId = input.userId?.trim();
+    if (!userId && input.email?.trim()) {
+      const byEmail = await this.prisma.user.findUnique({
+        where: { email: input.email.trim().toLowerCase() },
+        select: { id: true },
+      });
+      if (!byEmail) throw new NotFoundException("User not found for email");
+      userId = byEmail.id;
+    }
+    if (!userId) {
+      throw new NotFoundException("userId or email required");
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) throw new NotFoundException("User not found");
     const updated = await this.prisma.user.update({
-      where: { id: input.userId },
+      where: { id: userId },
       data: { staffRole: input.role },
       select: { id: true, email: true, staffRole: true },
     });

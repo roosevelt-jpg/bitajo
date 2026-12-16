@@ -13,6 +13,7 @@ import { OpsService } from "./ops.service";
 import { OpsAuthGuard } from "./ops-auth.guard";
 import { RequireOpsRoles } from "./ops-roles.decorator";
 import type { OpsRequestUser } from "./ops-auth.guard";
+import { Public } from "../auth/decorators/public.decorator";
 
 class SetFlagDto {
   @IsString()
@@ -23,8 +24,14 @@ class SetFlagDto {
 }
 
 class SetStaffRoleDto {
+  @IsOptional()
   @IsString()
-  userId!: string;
+  userId?: string;
+
+  /** Lookup by email when userId is omitted (bootstrap from ops key). */
+  @IsOptional()
+  @IsString()
+  email?: string;
 
   /** VIEWER | ANALYST | ADMIN | NONE (clears staff role) */
   @IsIn(["VIEWER", "ANALYST", "ADMIN", "NONE"])
@@ -215,6 +222,8 @@ class PlatformSettingsDto {
   };
 }
 
+/** Ops staff key (x-ops-key) is the auth gate — JWT is optional for key-based staff. */
+@Public()
 @UseGuards(OpsAuthGuard)
 @Controller("ops")
 export class OpsController {
@@ -284,6 +293,7 @@ export class OpsController {
   setStaffRole(@Body() body: SetStaffRoleDto) {
     return this.ops.setStaffRole({
       userId: body.userId,
+      email: body.email,
       role: body.role === "NONE" ? null : body.role,
     });
   }
