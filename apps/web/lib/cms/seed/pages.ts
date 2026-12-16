@@ -33,6 +33,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "surface",
+          backgroundImage: "/cms-media/seed/hero-personal.jpg",
+          heroTone: "dark",
           heading: "Everything your money needs, in one wallet.",
           body: "Receive from abroad, trade crypto, pay bills and spend in dollars, without switching apps.",
           ctaLabel: "Open an account",
@@ -108,6 +110,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "ink",
+          backgroundImage: "/cms-media/seed/hero-business.jpg",
+          heroTone: "dark",
           badge: "Sawa for business",
           headline: "Crypto collections and Cedis / Naira payouts for your platform.",
           lead: "One API and dashboard to accept stablecoins, hold USD and pay suppliers, staff and users across Ghana and Nigeria.",
@@ -170,6 +174,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "surface",
+          backgroundImage: "/cms-media/seed/hero-rates.jpg",
+          heroTone: "dark",
           heading: "Today's rates",
           body: "Buy and sell prices across active corridors, updated every 30 seconds. Our fee is included in the rate.",
         },
@@ -210,6 +216,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "lime",
+          backgroundImage: "/cms-media/seed/hero-card.jpg",
+          heroTone: "dark",
           heading: "The USD card for online payments.",
           body: "Create a premium card in seconds. Fund it from crypto, USD, cedis or naira. Spend anywhere Visa and Mastercard are accepted online.",
           ctas: [{ label: "Get your card", href: "/signup" }],
@@ -251,6 +259,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "surface",
+          backgroundImage: "/cms-media/seed/hero-pricing.jpg",
+          heroTone: "light",
           heading: "Pricing",
           body: "No account fees. You pay only when you move money, and you see it before you confirm.",
         },
@@ -306,6 +316,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "brand",
+          backgroundImage: "/cms-media/seed/hero-about.jpg",
+          heroTone: "dark",
           badge: null,
           headline: "Money should move as fast as the people who earn it.",
           lead: "Sawa helps freelancers, traders and families across Africa get paid globally, hold value in dollars and spend locally.",
@@ -346,9 +358,12 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "surface",
+          backgroundImage: "/cms-media/seed/hero-help.jpg",
+          heroTone: "light",
           heading: "How can we help?",
           body: "Search articles or browse topics below.",
           showSearch: true,
+          align: "center",
         },
       },
       {
@@ -399,6 +414,8 @@ export const SEED_PAGES: Record<string, CmsPage> = {
         visible: true,
         data: {
           background: "surface",
+          backgroundImage: "/cms-media/seed/hero-help.jpg",
+          heroTone: "light",
           heading: "Talk to us",
           body: "Support, partnerships or business accounts. We reply within one working day.",
         },

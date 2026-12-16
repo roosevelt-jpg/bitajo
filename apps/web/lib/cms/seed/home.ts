@@ -19,6 +19,8 @@ export const HOME_PAGE: CmsPage = {
       visible: true,
       data: {
         background: "brand",
+        backgroundImage: "/cms-media/seed/hero-home.jpg",
+        heroTone: "dark",
         badge: "New: virtual USD cards for online payments",
         headline: "Your dollar, crypto and cedis/naira in one app.",
         lead: "Get paid in USD, hold stablecoins, convert at clear rates and cash out to Ghana or Nigeria in minutes.",
