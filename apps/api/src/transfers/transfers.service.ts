@@ -28,16 +28,29 @@ export class TransfersService {
   ) {}
 
   async lookup(handle: string) {
-    const q = handle.trim().toLowerCase();
+    const raw = handle.trim();
+    const q = raw.toLowerCase().replace(/^@/, "");
     const user = await this.prisma.user.findFirst({
       where: {
-        OR: [{ email: q }, { phone: handle.trim() }, { id: handle.trim() }],
+        OR: [
+          { handle: q },
+          { email: q },
+          { phone: raw },
+          { id: raw },
+        ],
       },
-      select: { id: true, email: true, phone: true, countryCode: true },
+      select: {
+        id: true,
+        email: true,
+        phone: true,
+        countryCode: true,
+        handle: true,
+      },
     });
     if (!user) throw new NotFoundException("Recipient not found");
     return {
       userId: user.id,
+      handle: user.handle,
       email: user.email.replace(/(.{2}).+(@.+)/, "$1***$2"),
       phone: user.phone.slice(0, 6) + "****",
       countryCode: user.countryCode,

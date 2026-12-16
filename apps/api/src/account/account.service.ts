@@ -16,7 +16,14 @@ export class AccountService {
   async profile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, avatarData: true, staffRole: true },
+      select: {
+        id: true,
+        email: true,
+        avatarData: true,
+        staffRole: true,
+        handle: true,
+        phone: true,
+      },
     });
     if (!user) throw new NotFoundException("Account not found");
     return {
@@ -24,7 +31,29 @@ export class AccountService {
       email: user.email,
       avatarData: user.avatarData,
       staffRole: user.staffRole,
+      handle: user.handle,
+      phone: user.phone,
     };
+  }
+
+  async setHandle(userId: string, handle: string) {
+    const cleaned = handle.trim().toLowerCase().replace(/^@/, "");
+    if (!/^[a-z0-9_]{3,24}$/.test(cleaned)) {
+      throw new BadRequestException(
+        "Handle must be 3–24 characters: letters, numbers, underscore",
+      );
+    }
+    const taken = await this.prisma.user.findFirst({
+      where: { handle: cleaned, NOT: { id: userId } },
+      select: { id: true },
+    });
+    if (taken) throw new BadRequestException("That @handle is taken");
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: { handle: cleaned },
+      select: { handle: true },
+    });
+    return { handle: user.handle };
   }
 
   async saveAvatar(userId: string, avatarData: string) {

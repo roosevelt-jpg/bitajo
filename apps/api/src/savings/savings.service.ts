@@ -35,6 +35,7 @@ export class SavingsService {
     amountMinor: string;
     interval: string;
     label?: string;
+    goalTargetMinor?: string;
   }) {
     const user = await this.requireUser(input.userId);
     await this.flags.assertEnabled("savings.auto", user.countryCode as "NG" | "GH");
@@ -47,6 +48,12 @@ export class SavingsService {
     }
     const amountMinor = BigInt(input.amountMinor);
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
+    const goalTargetMinor = input.goalTargetMinor
+      ? BigInt(input.goalTargetMinor)
+      : null;
+    if (goalTargetMinor !== null && goalTargetMinor <= 0n) {
+      throw new BadRequestException("Invalid goal target");
+    }
 
     const assetCode = input.assetCode as SavingsAsset;
     await this.ensureSavingsHoldAccount(user.id, user.email, assetCode);
@@ -59,6 +66,7 @@ export class SavingsService {
         interval: input.interval as SavingsInterval,
         nextRunAt: nextSavingsRunAt(input.interval as SavingsInterval),
         label: input.label,
+        goalTargetMinor,
         status: "ACTIVE",
       },
     });
@@ -68,7 +76,12 @@ export class SavingsService {
       action: "savings.plan.create",
       entityType: "savings_plan",
       entityId: plan.id,
-      metadata: { assetCode, amountMinor: amountMinor.toString(), interval: input.interval },
+      metadata: {
+        assetCode,
+        amountMinor: amountMinor.toString(),
+        interval: input.interval,
+        goalTargetMinor: goalTargetMinor?.toString() ?? null,
+      },
     });
 
     return { plan: this.serializePlan(plan) };
@@ -328,6 +341,7 @@ export class SavingsService {
     status: string;
     nextRunAt: Date;
     label: string | null;
+    goalTargetMinor?: bigint | null;
     createdAt: Date;
   }) {
     return {
@@ -338,6 +352,7 @@ export class SavingsService {
       status: p.status,
       nextRunAt: p.nextRunAt,
       label: p.label,
+      goalTargetMinor: p.goalTargetMinor?.toString() ?? null,
       createdAt: p.createdAt,
     };
   }

@@ -57,6 +57,11 @@ function SecurityInner() {
       void api.profile(userId).then((p) => {
         setAvatar(p.avatarData);
         setEmail(p.email);
+        setProfile((prev) => ({
+          ...prev,
+          handle: p.handle ?? prev.handle,
+          phone: p.phone || prev.phone,
+        }));
       }).catch(() => undefined);
     }
   }, [router]);
@@ -195,8 +200,22 @@ function SecurityInner() {
               className="btn btn-primary"
               type="button"
               onClick={() => {
-                saveLocalProfile(profile);
-                setPrefsNote("Profile details saved on this device");
+                void (async () => {
+                  const userId = loadUserId();
+                  saveLocalProfile(profile);
+                  if (userId && profile.handle.trim()) {
+                    try {
+                      const saved = await api.setHandle(userId, profile.handle);
+                      setProfile((prev) => ({ ...prev, handle: saved.handle ?? prev.handle }));
+                      setPrefsNote(`@${saved.handle} is live for people payments`);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : "Could not save handle");
+                      setPrefsNote("Saved on this device — handle sync failed");
+                    }
+                  } else {
+                    setPrefsNote("Profile details saved on this device");
+                  }
+                })();
               }}
             >
               Save profile

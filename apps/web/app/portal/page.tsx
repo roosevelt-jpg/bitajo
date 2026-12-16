@@ -179,8 +179,20 @@ export default function BusinessPage() {
         <div className="pagettl">
           <div>
             <h1>Business</h1>
-            <p>Create API keys, confirm your business, and receive payment updates.</p>
+            <p>
+              Merchant money: API keys, KYB, pay-link checkouts, and webhook settlement updates —
+              built for African corridors.
+            </p>
           </div>
+        </div>
+
+        <div className="card soft stackv" style={{ marginBottom: 12 }}>
+          <strong>What you can ship</strong>
+          <ul className="muted" style={{ margin: 0, paddingLeft: 18 }}>
+            <li>Hosted checkout sessions for one-off or invoice payments</li>
+            <li>Webhook events for payout.settled and checkout.paid</li>
+            <li>Corridor-aware payouts once KYB clears</li>
+          </ul>
         </div>
 
         <div className="panel stack">

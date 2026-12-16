@@ -8,6 +8,12 @@ class AvatarDto {
   avatarData!: string;
 }
 
+class HandleDto {
+  @IsString()
+  @MinLength(3)
+  handle!: string;
+}
+
 @Controller("account")
 export class AccountController {
   constructor(private readonly account: AccountService) {}
@@ -15,6 +21,11 @@ export class AccountController {
   @Get("profile/:userId")
   profile(@Param("userId") userId: string) {
     return this.account.profile(userId);
+  }
+
+  @Post("profile/:userId/handle")
+  setHandle(@Param("userId") userId: string, @Body() body: HandleDto) {
+    return this.account.setHandle(userId, body.handle);
   }
 
   @Post("profile/:userId/avatar")
