@@ -18,6 +18,7 @@ export default function SendPage() {
   const [handle, setHandle] = useState("");
   const [splitHandles, setSplitHandles] = useState("");
   const [assetCode, setAssetCode] = useState("USDT");
+  const [toAssetCode, setToAssetCode] = useState("USDT");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
   const [note, setNote] = useState("");
@@ -63,7 +64,12 @@ export default function SendPage() {
         : data.countryCode === "NG"
           ? ["NGN", "USD", "USDT", "USDC", "BTC"]
           : ["GHS", "USD", "USDT", "USDC", "BTC"];
-      setAssets(preferred.filter((a) => codes.includes(a) || a === "USD"));
+      const next = preferred.filter((a) => codes.includes(a) || a === "USD");
+      setAssets(next);
+      if (next[0]) {
+        setAssetCode(next[0]);
+        setToAssetCode(next[0]);
+      }
     });
     void refreshLists(userId);
   }, [router]);
@@ -109,13 +115,19 @@ export default function SendPage() {
         userId,
         toHandle: handle,
         assetCode,
+        toAssetCode: toAssetCode !== assetCode ? toAssetCode : undefined,
         amountMinor: amountMinorOf(),
         pin,
         memo: note || undefined,
         idempotencyKey: `web-xfer-${Date.now()}`,
       });
+      const settledAsset = res.transfer.assetCode ?? toAssetCode;
+      const feeLabel =
+        res.feeBps && res.feeBps > 0
+          ? ` · convert fee ${(res.feeBps / 100).toFixed(2)}%`
+          : " · free same-currency";
       setReceipt(
-        `${res.transfer.id} · ${formatMinor(res.transfer.amountMinor, assetCode)} ${assetCode}`,
+        `${res.transfer.id} · ${formatMinor(res.transfer.amountMinor, settledAsset)} ${settledAsset}${feeLabel}`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Transfer failed");
@@ -227,7 +239,8 @@ export default function SendPage() {
       <div className="flow">
         <h1 style={{ fontSize: 32 }}>{t("app.home.send")} money</h1>
         <p className="muted">
-          Pay people with @handle, email, or phone. Request, split a bill, or schedule recurring sends.
+          Pay people with @handle, email, or phone. Same-currency sends are free; sending into a
+          different currency converts first (0.50% fee) then delivers.
         </p>
 
         <div className="seg" style={{ flexWrap: "wrap" }}>
@@ -325,8 +338,15 @@ export default function SendPage() {
                 />
               </label>
               <label className="f">
-                Asset
-                <select id="asset" value={assetCode} onChange={(e) => setAssetCode(e.target.value)}>
+                You send
+                <select
+                  id="asset"
+                  value={assetCode}
+                  onChange={(e) => {
+                    setAssetCode(e.target.value);
+                    if (tab !== "send") setToAssetCode(e.target.value);
+                  }}
+                >
                   {assets.map((a) => (
                     <option key={a} value={a}>
                       {a}
@@ -335,6 +355,27 @@ export default function SendPage() {
                 </select>
               </label>
             </div>
+            {tab === "send" ? (
+              <label className="f">
+                They receive
+                <select
+                  id="toAsset"
+                  value={toAssetCode}
+                  onChange={(e) => setToAssetCode(e.target.value)}
+                >
+                  {assets.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
+                <span className="hint">
+                  {toAssetCode === assetCode
+                    ? "Same currency — free on Sawa"
+                    : "Different currency — 0.50% convert fee, then free delivery"}
+                </span>
+              </label>
+            ) : null}
             {tab === "recurring" ? (
               <label className="f">
                 Cadence

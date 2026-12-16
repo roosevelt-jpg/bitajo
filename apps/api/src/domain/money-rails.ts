@@ -95,11 +95,23 @@ export function buildConvertLegs(input: {
   userToAccountId: string;
   houseFromAccountId: string;
   houseToAccountId: string;
+  /** Optional FX/convert fee skimmed from the receive (to) asset. */
+  feeMinor?: bigint;
+  feeRevenueAccountId?: string;
 }) {
   if (input.fromAmountMinor <= 0n || input.toAmountMinor <= 0n) {
     throw new BadRequestException("Convert amounts must be positive");
   }
-  // User loses fromAsset, gains toAsset; house mirrors.
+  const feeMinor = input.feeMinor ?? 0n;
+  if (feeMinor < 0n) throw new BadRequestException("Fee cannot be negative");
+  if (feeMinor > 0n && !input.feeRevenueAccountId) {
+    throw new BadRequestException("Fee revenue account required");
+  }
+  const userReceives = input.toAmountMinor - feeMinor;
+  if (userReceives <= 0n) {
+    throw new BadRequestException("Amount too small after convert fee");
+  }
+  // User loses fromAsset, gains toAsset (net of fee); house mirrors; fee → revenue.
   const lines = [
     {
       ledgerAccountId: input.userFromAccountId,
@@ -118,10 +130,17 @@ export function buildConvertLegs(input: {
     },
     {
       ledgerAccountId: input.userToAccountId,
-      amountMinor: -input.toAmountMinor,
+      amountMinor: -userReceives,
       assetCode: input.toAsset,
     },
   ];
+  if (feeMinor > 0n && input.feeRevenueAccountId) {
+    lines.push({
+      ledgerAccountId: input.feeRevenueAccountId,
+      amountMinor: -feeMinor,
+      assetCode: input.toAsset,
+    });
+  }
   assertLinesBalanced(lines);
   assertAssetBooksBalanced(lines);
   return lines;

@@ -29,10 +29,38 @@ export default function DepositPage() {
   const [error, setError] = useState<string | null>(null);
   const fiat = country === "NG" ? "NGN" : "GHS";
 
+  const [chainAddresses, setChainAddresses] = useState<
+    Array<{ assetCode: string; network: string; address: string; memo: string | null }>
+  >([]);
+
   useEffect(() => {
     setCountry(loadCountry() ?? "GH");
-    if (!loadUserId()) router.replace("/login");
+    const userId = loadUserId();
+    if (!userId) {
+      router.replace("/login");
+      return;
+    }
+    void (async () => {
+      try {
+        const [balances, ensured] = await Promise.all([
+          api.getBalances(userId),
+          api.ensureCryptoAddresses(userId).catch(() => null),
+        ]);
+        setCountry((balances.countryCode as "NG" | "GH") || "GH");
+        const items = ensured?.items ?? balances.chainAddresses ?? [];
+        setChainAddresses(items);
+        const match = items.find((i) => i.assetCode === asset);
+        if (match) setCryptoAddr(match.address);
+      } catch {
+        /* deposit buttons still work on demand */
+      }
+    })();
   }, [router]);
+
+  useEffect(() => {
+    const match = chainAddresses.find((i) => i.assetCode === asset);
+    setCryptoAddr(match?.address ?? null);
+  }, [asset, chainAddresses]);
 
   async function loadVa() {
     const userId = loadUserId();
@@ -54,6 +82,13 @@ export default function DepositPage() {
     setLoadingCrypto(true);
     setError(null);
     try {
+      const ensured = await api.ensureCryptoAddresses(userId);
+      setChainAddresses(ensured.items);
+      const match = ensured.items.find((i) => i.assetCode === asset);
+      if (match) {
+        setCryptoAddr(match.address);
+        return;
+      }
       const data = await api.cryptoAddress({
         userId,
         assetCode: asset,
@@ -115,7 +150,7 @@ export default function DepositPage() {
               {loadingCrypto ? <LoadingBlock label="Requesting address…" /> : null}
               {cryptoAddr && !loadingCrypto ? (
                 <>
-                  <div className="small muted">Your {asset} address</div>
+                  <div className="small muted">Your assigned {asset} wallet</div>
                   <code style={{ fontWeight: 600, fontSize: 15, overflowWrap: "anywhere" }}>{cryptoAddr}</code>
                   <button
                     className="btn btn-primary"
@@ -132,13 +167,29 @@ export default function DepositPage() {
                   onClick={() => void loadCrypto()}
                   disabled={loadingCrypto}
                 >
-                  Generate {asset} address
+                  Assign {asset} address
                 </button>
               )}
             </div>
+            {chainAddresses.length > 0 ? (
+              <div className="card soft stackv" style={{ gap: 8 }}>
+                <div className="small muted">Your blockchain wallets</div>
+                {chainAddresses.map((row) => (
+                  <div key={`${row.assetCode}-${row.network}`} className="row between" style={{ gap: 8 }}>
+                    <span>
+                      <b>{row.assetCode}</b>{" "}
+                      <span className="muted small">{row.network}</span>
+                    </span>
+                    <code className="small" style={{ overflowWrap: "anywhere", textAlign: "right" }}>
+                      {row.address.slice(0, 10)}…{row.address.slice(-6)}
+                    </code>
+                  </div>
+                ))}
+              </div>
+            ) : null}
             <div className="banner small">
               <Icon name="shield" />
-              Send only {asset} on the selected network. Credited after confirmations.
+              Every Sawa account gets BTC/ETH/USDT/USDC deposit addresses for realtime cross-border funding. Send only {asset} on the selected network.
             </div>
           </div>
         ) : null}

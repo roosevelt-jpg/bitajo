@@ -3,19 +3,23 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import type { AssetCode } from "@bitajo/shared";
+import { ALL_CONVERT_PAIRS, type AssetCode } from "@bitajo/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { LedgerService } from "../ledger/ledger.service";
 import { AuditService } from "../common/audit/audit.service";
 import { NotifyService } from "../common/notify/notify.service";
 import { PinService } from "../auth/pin.service";
+import { ConvertService } from "../convert/convert.service";
+import { WalletsService } from "../wallets/wallets.service";
 import {
   buildInternalTransferLegs,
   resourceDedupeStatus,
 } from "../domain/money-rails";
 import { assertKycAtLeast } from "../common/kyc-gate";
 
-const TRANSFER_ASSETS = new Set(["NGN", "GHS", "USD", "USDT", "USDC", "BTC"]);
+const TRANSFER_ASSETS = new Set(["NGN", "GHS", "USD", "USDT", "USDC", "BTC", "ETH"]);
+/** Align with ConvertService — cross-currency user-to-user attracts this fee via convert. */
+const CROSS_CURRENCY_FEE_NOTE_BPS = 50;
 
 @Injectable()
 export class TransfersService {
@@ -25,6 +29,8 @@ export class TransfersService {
     private readonly audit: AuditService,
     private readonly notify: NotifyService,
     private readonly pin: PinService,
+    private readonly convert: ConvertService,
+    private readonly wallets: WalletsService,
   ) {}
 
   async lookup(handle: string) {
@@ -62,6 +68,8 @@ export class TransfersService {
     toUserId?: string;
     toHandle?: string;
     assetCode: string;
+    /** Optional receive asset. Same as assetCode = free. Different = convert fee then send. */
+    toAssetCode?: string;
     amountMinor: string;
     memo?: string;
     pin: string;
@@ -72,8 +80,12 @@ export class TransfersService {
     if (!TRANSFER_ASSETS.has(input.assetCode)) {
       throw new BadRequestException("Unsupported asset for transfer");
     }
-    const assetCode = input.assetCode as AssetCode;
-    const amountMinor = BigInt(input.amountMinor);
+    const fromAsset = input.assetCode as AssetCode;
+    const toAsset = (input.toAssetCode ?? input.assetCode) as AssetCode;
+    if (!TRANSFER_ASSETS.has(toAsset)) {
+      throw new BadRequestException("Unsupported receive asset");
+    }
+    let amountMinor = BigInt(input.amountMinor);
     if (amountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
     let toUserId = input.toUserId;
@@ -98,9 +110,37 @@ export class TransfersService {
     });
     const dedupe = resourceDedupeStatus(existing);
     if (dedupe.duplicate && existing) {
-      return { transfer: this.serialize(existing), duplicate: true };
+      return {
+        transfer: this.serialize(existing),
+        duplicate: true,
+        feeBps: fromAsset === toAsset ? 0 : CROSS_CURRENCY_FEE_NOTE_BPS,
+      };
     }
 
+    let convertQuoteId: string | undefined;
+    let feeMinor = "0";
+
+    // Cross-currency: convert on sender (fee) then same-currency send of net receive.
+    if (fromAsset !== toAsset) {
+      const route = this.resolveConvertRoute(fromAsset, toAsset);
+      const quote = await this.convert.createQuote({
+        userId: input.userId,
+        pair: route.pair,
+        side: route.side,
+        fromAmountMinor: amountMinor.toString(),
+      });
+      const accepted = await this.convert.acceptQuote({
+        quoteId: quote.id,
+        userId: input.userId,
+        pin: input.pin,
+      });
+      amountMinor = BigInt(accepted.toAmountMinor);
+      convertQuoteId = accepted.id;
+      feeMinor = quote.feeMinor ?? "0";
+      await this.wallets.ensureAssetLiability(toUserId, toAsset, toUser.email);
+    }
+
+    const assetCode = toAsset;
     const wallet = await this.prisma.wallet.findUnique({
       where: { userId_assetCode: { userId: input.userId, assetCode } },
     });
@@ -109,6 +149,7 @@ export class TransfersService {
     }
 
     await this.ledger.ensureSystemAccounts();
+    await this.wallets.ensureAssetLiability(toUserId, assetCode, toUser.email);
     const fromAcct = await this.ledger.requireUserLiability(input.userId, assetCode);
     const toAcct = await this.ledger.requireUserLiability(toUserId, assetCode);
     const lines = buildInternalTransferLegs({
@@ -155,13 +196,21 @@ export class TransfersService {
       entityId: updated.id,
       metadata: {
         toUserId,
+        fromAsset,
         assetCode,
         amountMinor: amountMinor.toString(),
+        convertQuoteId,
+        feeMinor,
+        feeBps: fromAsset === toAsset ? 0 : CROSS_CURRENCY_FEE_NOTE_BPS,
       },
     });
 
     const when = new Date().toLocaleString();
     const amountLabel = `${amountMinor.toString()} ${assetCode}`;
+    const feeNote =
+      fromAsset === toAsset
+        ? "Same-currency transfer — no fee."
+        : `Cross-currency convert fee ${CROSS_CURRENCY_FEE_NOTE_BPS / 100}% applied before send.`;
     await Promise.all([
       this.notify.sendActivity({
         to: fromUser.email,
@@ -169,7 +218,7 @@ export class TransfersService {
         subject: "Sawa transfer sent",
         html: this.notify.brandedShell({
           headline: "Transfer sent",
-          bodyHtml: `<p>You sent <b>${amountLabel}</b>.</p><p><b>When:</b> ${when}</p>`,
+          bodyHtml: `<p>You sent <b>${amountLabel}</b>.</p><p>${feeNote}</p><p><b>When:</b> ${when}</p>`,
           ctaLabel: "View activity",
           ctaHref: "https://sawamoney.com/home",
         }),
@@ -187,7 +236,29 @@ export class TransfersService {
       }),
     ]);
 
-    return { transfer: this.serialize(updated), duplicate: false };
+    return {
+      transfer: this.serialize(updated),
+      duplicate: false,
+      feeBps: fromAsset === toAsset ? 0 : CROSS_CURRENCY_FEE_NOTE_BPS,
+      feeMinor,
+      convertQuoteId,
+      fromAsset,
+    };
+  }
+
+  private resolveConvertRoute(fromAsset: AssetCode, toAsset: AssetCode) {
+    const forward = `${fromAsset}/${toAsset}`;
+    const reverse = `${toAsset}/${fromAsset}`;
+    const pairs = ALL_CONVERT_PAIRS as readonly string[];
+    if (pairs.includes(forward)) {
+      return { pair: forward, side: "sell" as const };
+    }
+    if (pairs.includes(reverse)) {
+      return { pair: reverse, side: "buy" as const };
+    }
+    throw new BadRequestException(
+      `No convert route from ${fromAsset} to ${toAsset}`,
+    );
   }
 
   async list(userId: string) {

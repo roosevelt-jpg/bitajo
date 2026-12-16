@@ -38,6 +38,9 @@ import { assertKycAtLeast } from "../common/kyc-gate";
 import { PinService } from "../auth/pin.service";
 import { WalletsService } from "../wallets/wallets.service";
 
+/** Cross-currency convert / FX fee (basis points of receive amount). Same-asset is free. */
+const CONVERT_FEE_BPS = 50;
+
 @Injectable()
 export class ConvertService {
   constructor(
@@ -144,17 +147,27 @@ export class ConvertService {
       throw new BadRequestException("Amount too small for quote");
     }
 
+    const fromAsset = input.side === "buy" ? quoteAsset : base;
+    const toAsset = input.side === "buy" ? base : quoteAsset;
+
+    // Same-currency moves are free; cross-currency convert attracts a platform fee.
+    const feeMinor =
+      fromAsset === toAsset
+        ? 0n
+        : (toAmountMinor * BigInt(CONVERT_FEE_BPS)) / 10000n;
+    const netToAmountMinor = toAmountMinor - feeMinor;
+    if (netToAmountMinor <= 0n) {
+      throw new BadRequestException("Amount too small after convert fee");
+    }
+
     const expiresAt = new Date(Date.now() + QUOTE_TTL_SECONDS * 1000);
-    const payload = `${input.userId}|${pair}|${input.side}|${fromAmountMinor}|${toAmountMinor}|${expiresAt.toISOString()}`;
+    const payload = `${input.userId}|${pair}|${input.side}|${fromAmountMinor}|${netToAmountMinor}|${feeMinor}|${expiresAt.toISOString()}`;
     const signature = createHmac(
       "sha256",
       process.env.JWT_ACCESS_SECRET ?? "dev-quote-secret",
     )
       .update(payload)
       .digest("hex");
-
-    const fromAsset = input.side === "buy" ? quoteAsset : base;
-    const toAsset = input.side === "buy" ? base : quoteAsset;
 
     const quoteRow = await this.prisma.quote.create({
       data: {
@@ -164,9 +177,9 @@ export class ConvertService {
         fromAsset,
         toAsset,
         fromAmountMinor,
-        toAmountMinor,
+        toAmountMinor: netToAmountMinor,
         rateScaled,
-        feeMinor: 0n,
+        feeMinor,
         expiresAt,
         signature,
       },
@@ -176,6 +189,8 @@ export class ConvertService {
       ...this.serializeQuote(quoteRow),
       rateProvider: provider,
       requiresPin: isFiatFxPair(pair),
+      feeBps: fromAsset === toAsset ? 0 : CONVERT_FEE_BPS,
+      grossToAmountMinor: toAmountMinor.toString(),
     };
   }
 
@@ -252,17 +267,25 @@ export class ConvertService {
     const houseToCode = this.houseAccountCode(quote.toAsset);
     const houseFrom = await this.ledger.requireSystemAccount(houseFromCode);
     const houseTo = await this.ledger.requireSystemAccount(houseToCode);
+    const feeAcct =
+      quote.feeMinor > 0n
+        ? await this.ledger.requireSystemAccount(`house:fees:${quote.toAsset}`)
+        : null;
 
+    // Gross receive = net (stored) + fee so house inventory balances before fee skim.
+    const grossTo = quote.toAmountMinor + quote.feeMinor;
     const lines = buildConvertLegs({
       side: quote.side as "buy" | "sell",
       fromAmountMinor: quote.fromAmountMinor,
-      toAmountMinor: quote.toAmountMinor,
+      toAmountMinor: grossTo,
       fromAsset: quote.fromAsset,
       toAsset: quote.toAsset,
       userFromAccountId: userFrom.id,
       userToAccountId: userTo.id,
       houseFromAccountId: houseFrom.id,
       houseToAccountId: houseTo.id,
+      feeMinor: quote.feeMinor,
+      feeRevenueAccountId: feeAcct?.id,
     });
 
     const journal = await this.ledger.postJournal({

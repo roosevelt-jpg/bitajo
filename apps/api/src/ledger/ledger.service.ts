@@ -57,6 +57,10 @@ export class LedgerService {
       { code: "house:fees:UGX", name: "UGX fees revenue", assetCode: "UGX", accountType: "FEES_REVENUE" },
       { code: "house:fees:RWF", name: "RWF fees revenue", assetCode: "RWF", accountType: "FEES_REVENUE" },
       { code: "house:fees:USD", name: "USD fees revenue", assetCode: "USD", accountType: "FEES_REVENUE" },
+      { code: "house:fees:USDT", name: "USDT fees revenue", assetCode: "USDT", accountType: "FEES_REVENUE" },
+      { code: "house:fees:USDC", name: "USDC fees revenue", assetCode: "USDC", accountType: "FEES_REVENUE" },
+      { code: "house:fees:BTC", name: "BTC fees revenue", assetCode: "BTC", accountType: "FEES_REVENUE" },
+      { code: "house:fees:ETH", name: "ETH fees revenue", assetCode: "ETH", accountType: "FEES_REVENUE" },
     ];
     for (const d of defs) {
       await this.prisma.ledgerAccount.upsert({

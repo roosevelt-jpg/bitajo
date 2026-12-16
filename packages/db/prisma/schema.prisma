@@ -240,6 +240,7 @@ model User {
   subscriptions     Subscription[]
   p2pOffersMade     P2pOffer[]      @relation("P2pMaker")
   p2pOffersTaken    P2pOffer[]      @relation("P2pTaker")
+  countryChangeRequests CountryChangeRequest[]
 
   @@index([countryCode])
   @@index([staffRole])
@@ -1089,6 +1090,41 @@ model P2pOffer {
   @@index([status, createdAt])
   @@index([makerId, status])
   @@index([sellAsset, wantAsset, status])
+}
+
+enum CountryChangeStatus {
+  PENDING_VERIFICATION
+  READY
+  APPLIED
+  CANCELLED
+  REJECTED
+}
+
+/// Change home country — requires email, phone, face, and device re-registration.
+model CountryChangeRequest {
+  id                   String              @id @default(cuid())
+  userId               String
+  fromCountry          CountryCode
+  toCountry            CountryCode
+  status               CountryChangeStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt      DateTime?
+  phoneVerifiedAt      DateTime?
+  faceVerifiedAt       DateTime?
+  deviceReregisteredAt DateTime?
+  /// Hashed 6-digit phone OTP for this request.
+  phoneOtpHash         String?
+  phoneOtpExpiresAt    DateTime?
+  /// One-time email confirm token hash.
+  emailTokenHash       String?
+  emailTokenExpiresAt  DateTime?
+  faceStorageKey       String?
+  newDeviceFingerprint String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
 }
 
 enum CryptoWithdrawalStatus {

@@ -26,6 +26,8 @@ export default function ConvertPage() {
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [toAmount, setToAmount] = useState<string | null>(null);
   const [fromAmount, setFromAmount] = useState<string | null>(null);
+  const [feeMinor, setFeeMinor] = useState<string | null>(null);
+  const [feeBps, setFeeBps] = useState(0);
   const [cryptoAsset, setCryptoAsset] = useState<"BTC" | "ETH" | "USDT" | "USDC">("USDT");
   const [fromAsset, setFromAsset] = useState<string>("USDT");
   const [toAsset, setToAsset] = useState<string>("GHS");
@@ -111,6 +113,8 @@ export default function ConvertPage() {
       setQuoteId(q.id);
       setToAmount(q.toAmountMinor);
       setFromAmount(q.fromAmountMinor);
+      setFeeMinor(q.feeMinor ?? "0");
+      setFeeBps(q.feeBps ?? (q.fromAsset === q.toAsset ? 0 : 50));
       setFromAsset(q.fromAsset);
       setToAsset(q.toAsset);
       setSeconds(q.ttlSeconds);
@@ -182,9 +186,9 @@ export default function ConvertPage() {
             Pair {pair} · quote holds ~20s · fee shown before PIN · receipt in Transactions
           </p>
           <ul className="small muted" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
-            <li>Rate locked when you tap Get quote</li>
+            <li>Same-currency moves are free · cross-currency convert fee 0.50%</li>
+            <li>Rate locked when you tap Lock quote</li>
             <li>Same-wallet settle — no bank delay on crypto pairs</li>
-            <li>Cross-hold keeps ₦ and ₵ ready for local spend</li>
           </ul>
         </div>
         <div className="seg" style={{ justifySelf: "start" }}>
@@ -318,6 +322,14 @@ export default function ConvertPage() {
                   <span>You sell</span>
                   <b className="num">
                     {formatMinor(fromAmount, fromAsset as AssetCode)} {fromAsset}
+                  </b>
+                </div>
+                <div>
+                  <span>Convert fee</span>
+                  <b className="num">
+                    {feeBps === 0 || !feeMinor || feeMinor === "0"
+                      ? "Free"
+                      : `${formatMinor(feeMinor, toAsset as AssetCode)} ${toAsset} (${(feeBps / 100).toFixed(2)}%)`}
                   </b>
                 </div>
               </div>

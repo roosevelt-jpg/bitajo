@@ -19,8 +19,12 @@ class SendDto {
   @IsString()
   toHandle?: string;
 
-  @IsIn(["NGN", "GHS", "USD", "USDT", "USDC", "BTC"])
+  @IsIn(["NGN", "GHS", "USD", "USDT", "USDC", "BTC", "ETH"])
   assetCode!: string;
+
+  @IsOptional()
+  @IsIn(["NGN", "GHS", "USD", "USDT", "USDC", "BTC", "ETH"])
+  toAssetCode?: string;
 
   @IsString()
   amountMinor!: string;
