@@ -33,6 +33,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [hideBal, setHideBal] = useState(false);
   const [rateLine, setRateLine] = useState("Loading");
+  const [isStaff, setIsStaff] = useState(false);
 
   const refresh = useCallback(async () => {
     const userId = loadUserId();
@@ -42,7 +43,7 @@ export default function HomePage() {
     }
     setLoading(true);
     try {
-      const [data, hist] = await Promise.all([
+      const [data, hist, profile] = await Promise.all([
         api.getBalances(userId),
         api.history(userId).catch(() => ({ items: [] as Array<{
           type: string;
@@ -50,7 +51,9 @@ export default function HomePage() {
           amountMinor: string;
           direction?: "in" | "out";
         }> })),
+        api.profile(userId).catch(() => null),
       ]);
+      setIsStaff(Boolean(profile?.staffRole));
       setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "GH");
       setBalances(data.balances);
       setCrossHold(data.crossHoldEnabled);
@@ -146,13 +149,15 @@ export default function HomePage() {
   return (
     <AppShell country={country} title="Home">
       <div className="stackv" style={{ gap: 12 }}>
-        <div className="banner">
-          <Icon name="shield" />
-          <span style={{ flex: 1 }}>{t("app.home.kycBanner")}</span>
-          <Link href="/kyc" className="btn btn-sm btn-ghost">
-            View status
-          </Link>
-        </div>
+        {!isStaff ? (
+          <div className="banner">
+            <Icon name="shield" />
+            <span style={{ flex: 1 }}>{t("app.home.kycBanner")}</span>
+            <Link href="/kyc" className="btn btn-sm btn-ghost">
+              View status
+            </Link>
+          </div>
+        ) : null}
 
         {loading ? <LoadingBlock label="Refreshing balances…" /> : null}
 

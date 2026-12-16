@@ -96,7 +96,7 @@ export class ConvertService {
       where: { id: input.userId },
     });
     if (!user) throw new NotFoundException("User not found");
-    assertKycAtLeast(user.kycTier, "L1", "convert");
+    assertKycAtLeast(user.kycTier, "L1", "convert", user.staffRole);
 
     const pair = input.pair;
     const [base, quoteAsset] = pair.split("/") as [AssetCode, AssetCode];

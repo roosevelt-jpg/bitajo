@@ -113,7 +113,7 @@ export class TransfersService {
       this.prisma.user.findUnique({ where: { id: toUserId } }),
     ]);
     if (!fromUser || !toUser) throw new NotFoundException("User not found");
-    assertKycAtLeast(fromUser.kycTier, "L1", "internal transfer");
+    assertKycAtLeast(fromUser.kycTier, "L1", "internal transfer", fromUser.staffRole);
 
     const existing = await this.prisma.transfer.findUnique({
       where: { idempotencyKey: input.idempotencyKey },

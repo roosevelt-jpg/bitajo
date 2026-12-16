@@ -33,7 +33,7 @@ export class CardsService {
     const country = user.countryCode as LaunchCountry;
     await this.flags.assertEnabled("cards.issue", country);
 
-    if (user.kycTier === "L0") {
+    if (user.kycTier === "L0" && !user.staffRole) {
       throw new BadRequestException("KYC L1+ required to issue a virtual card");
     }
 

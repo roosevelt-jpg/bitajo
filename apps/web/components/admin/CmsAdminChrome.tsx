@@ -20,6 +20,7 @@ const MOBILE_LINKS = [
 
 const OTHER = [
   { href: "/admin/ops", label: "Ops hub" },
+  { href: "/home", label: "App home" },
   { href: "/", label: "View site" },
 ];
 
@@ -32,37 +33,40 @@ export function CmsAdminChrome({
 }) {
   return (
     <div className="cms-admin">
-      <aside className="side">
-        <Link href="/" className="logo" style={{ color: "#fff", padding: "6px 10px 18px" }}>
+      <aside className="side" aria-label="CMS navigation">
+        <Link href="/admin/content" className="logo">
           sawa
+          <span>CMS</span>
         </Link>
-        <p className="grp" style={{ fontSize: 12, color: "#6c7390", padding: "8px 12px" }}>
-          Website content
-        </p>
         <CmsRoleBadge />
-        {WEB_LINKS.map((l) => (
-          <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
-            {l.label}
-          </Link>
-        ))}
-        <p className="grp" style={{ fontSize: 12, color: "#6c7390", padding: "16px 12px 8px" }}>
-          Mobile app
-        </p>
-        {MOBILE_LINKS.map((l) => (
-          <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
-            {l.label}
-          </Link>
-        ))}
-        <p className="grp" style={{ fontSize: 12, color: "#6c7390", padding: "16px 12px 8px" }}>
-          More
-        </p>
-        {OTHER.map((l) => (
-          <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
-            {l.label}
-          </Link>
-        ))}
+        <div className="side-group">
+          <p className="grp">Website content</p>
+          {WEB_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
+              {l.label}
+            </Link>
+          ))}
+        </div>
+        <div className="side-group">
+          <p className="grp">Mobile app</p>
+          {MOBILE_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
+              {l.label}
+            </Link>
+          ))}
+        </div>
+        <div className="side-group">
+          <p className="grp">More</p>
+          {OTHER.map((l) => (
+            <Link key={l.href} href={l.href} className={active === l.href ? "on" : undefined}>
+              {l.label}
+            </Link>
+          ))}
+        </div>
       </aside>
-      <div className="body">{children}</div>
+      <div className="body">
+        <div className="admin-panel">{children}</div>
+      </div>
     </div>
   );
 }

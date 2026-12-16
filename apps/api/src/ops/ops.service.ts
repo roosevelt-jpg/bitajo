@@ -175,8 +175,12 @@ export class OpsService {
     if (!user) throw new NotFoundException("User not found");
     const updated = await this.prisma.user.update({
       where: { id: userId },
-      data: { staffRole: input.role },
-      select: { id: true, email: true, staffRole: true },
+      data: {
+        staffRole: input.role,
+        // Staff accounts are not limited by consumer KYC tiers.
+        ...(input.role ? { kycTier: "L2" as const } : {}),
+      },
+      select: { id: true, email: true, staffRole: true, kycTier: true },
     });
     return { user: updated };
   }

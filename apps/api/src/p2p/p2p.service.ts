@@ -74,7 +74,7 @@ export class P2pService {
   }) {
     await this.pin.assertPin(input.userId, input.pin);
     const maker = await this.requireUser(input.userId);
-    assertKycAtLeast(maker.kycTier, "L1", "P2P escrow");
+    assertKycAtLeast(maker.kycTier, "L1", "P2P escrow", maker.staffRole);
 
     this.assertAsset(input.sellAsset);
     this.assertAsset(input.wantAsset);
@@ -225,7 +225,7 @@ export class P2pService {
   }) {
     await this.pin.assertPin(input.userId, input.pin);
     const taker = await this.requireUser(input.userId);
-    assertKycAtLeast(taker.kycTier, "L1", "P2P escrow");
+    assertKycAtLeast(taker.kycTier, "L1", "P2P escrow", taker.staffRole);
 
     const offer = await this.prisma.p2pOffer.findFirst({
       where: { id: input.offerId, status: "OPEN" },
