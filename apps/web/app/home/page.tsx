@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
-import { api, loadUserId } from "@/lib/api";
+import { ApiError, api, loadUserId } from "@/lib/api";
 import { EmptyState, LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { CurrencyCardsRail, type CurrencyCardStat } from "@/components/CurrencyCardsRail";
@@ -73,6 +73,10 @@ export default function HomePage() {
       setFlows(next);
       setError(null);
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        router.replace("/login");
+        return;
+      }
       setError(err instanceof Error ? err.message : "Failed to load balances");
     } finally {
       setLoading(false);

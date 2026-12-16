@@ -13,7 +13,9 @@ import {
   signInWithPopup,
   signOut,
   applyActionCode,
+  onAuthStateChanged,
   type Auth,
+  type User,
   type UserCredential,
 } from "firebase/auth";
 
@@ -113,13 +115,73 @@ export async function applyFirebaseEmailAction(oobCode: string): Promise<void> {
   await applyActionCode(getFirebaseAuth(), oobCode);
 }
 
+/** Wait until Firebase restores the persisted session (or confirms signed-out). */
+export function waitForFirebaseUser(timeoutMs = 8_000): Promise<User | null> {
+  if (!isFirebaseAuthEnabled()) return Promise.resolve(null);
+  const firebaseAuth = getFirebaseAuth();
+  if (firebaseAuth.currentUser) return Promise.resolve(firebaseAuth.currentUser);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (user: User | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      unsub();
+      resolve(user);
+    };
+    const unsub = onAuthStateChanged(firebaseAuth, (user) => finish(user));
+    const timer = setTimeout(() => finish(firebaseAuth.currentUser), timeoutMs);
+  });
+}
+
 export async function getFirebaseIdToken(
   forceRefresh = false,
 ): Promise<string | null> {
   if (!isFirebaseAuthEnabled()) return null;
-  const user = getFirebaseAuth().currentUser;
+  const user = (await waitForFirebaseUser()) ?? getFirebaseAuth().currentUser;
   if (!user) return null;
   return user.getIdToken(forceRefresh);
+}
+
+/** True when a JWT is past exp (with skew). Non-JWTs are treated as not expired. */
+export function idTokenExpired(token: string, skewSeconds = 60): boolean {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return true;
+    const payload = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as {
+      exp?: number;
+    };
+    if (typeof payload.exp !== "number") return true;
+    return payload.exp * 1000 <= Date.now() + skewSeconds * 1000;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Refresh via Google Secure Token API using the stored Firebase refresh token.
+ * Used when Auth.currentUser is unavailable but we still have a refresh token.
+ */
+export async function refreshFirebaseIdTokenWithRefreshToken(
+  refreshToken: string,
+): Promise<{ idToken: string; refreshToken: string } | null> {
+  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim();
+  if (!apiKey || !refreshToken) return null;
+  const res = await fetch(
+    `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refreshToken)}`,
+    },
+  );
+  const data = (await res.json().catch(() => null)) as {
+    id_token?: string;
+    refresh_token?: string;
+  } | null;
+  if (!res.ok || !data?.id_token || !data.refresh_token) return null;
+  return { idToken: data.id_token, refreshToken: data.refresh_token };
 }
 
 export async function signOutFirebase() {
