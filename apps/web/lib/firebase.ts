@@ -7,8 +7,10 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import {
   getAuth,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   applyActionCode,
   type Auth,
@@ -94,6 +96,12 @@ export async function signInWithPassword(input: {
     input.email,
     input.password,
   );
+}
+
+export async function signInWithGoogle(): Promise<UserCredential> {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  return signInWithPopup(getFirebaseAuth(), provider);
 }
 
 export async function sendFirebasePasswordReset(email: string): Promise<void> {

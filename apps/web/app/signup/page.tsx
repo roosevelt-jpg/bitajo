@@ -13,6 +13,7 @@ import {
 import {
   firebaseAuthConfigError,
   isFirebaseAuthEnabled,
+  signInWithGoogle,
   signUpWithPassword,
 } from "@/lib/firebase";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -207,6 +208,37 @@ export default function SignupPage() {
         {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
         <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
           {pending ? "Creating…" : t("auth.signup.submit")}
+        </button>
+        <div className="row" style={{ gap: 10 }}>
+          <div className="divider" style={{ flex: 1, margin: 0 }} />
+          <span className="small muted">or</span>
+          <div className="divider" style={{ flex: 1, margin: 0 }} />
+        </div>
+        <button
+          type="button"
+          className="btn btn-ghost btn-block"
+          disabled={pending}
+          onClick={() => {
+            setPending(true);
+            setError(null);
+            void (async () => {
+              try {
+                if (!firebaseOn) throw new Error(firebaseAuthConfigError());
+                const cred = await signInWithGoogle();
+                const idToken = await cred.user.getIdToken();
+                if (!idToken) throw new Error("Google sign-in did not return a token");
+                window.sessionStorage.setItem("sawa_google_id_token", idToken);
+                window.sessionStorage.setItem("sawa_google_refresh", cred.user.refreshToken);
+                router.push("/signup/complete");
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Google sign-in failed");
+              } finally {
+                setPending(false);
+              }
+            })();
+          }}
+        >
+          Continue with Google
         </button>
         <p className="small muted" style={{ textAlign: "center" }}>
           {t("auth.signup.haveAccount")} <Link href="/login">{t("auth.signup.login")}</Link>

@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import { authenticator } from "otplib";
 import {
   HOME_FIAT,
   isWorldE164,
@@ -26,6 +27,14 @@ const AUTH_ACTION = {
   url: "https://sawamoney.com/auth/callback",
   handleCodeInApp: false,
 };
+
+type DeviceChallenge = {
+  code: string;
+  reason: "new_device" | "ip_change";
+  expiresAt: number;
+};
+
+const deviceChallenges = new Map<string, DeviceChallenge>();
 
 @Injectable()
 export class FirebaseAuthService {
@@ -97,7 +106,10 @@ export class FirebaseAuthService {
     countryCode?: string;
     deviceFingerprint: string;
     platform?: string;
+    totpCode?: string;
+    challengeCode?: string;
     ip?: string;
+    userAgent?: string;
   }) {
     const claims = await this.verifyIdToken(input.idToken);
     const email = claims.email?.toLowerCase();
@@ -228,14 +240,104 @@ export class FirebaseAuthService {
       let device = user.devices.find(
         (d) => d.fingerprint === input.deviceFingerprint && !d.revokedAt,
       );
+      const isNewDevice = !device;
+      const lastSession = device
+        ? await this.prisma.session.findFirst({
+            where: { userId: user.id, deviceId: device.id },
+            orderBy: { createdAt: "desc" },
+          })
+        : await this.prisma.session.findFirst({
+            where: { userId: user.id },
+            orderBy: { createdAt: "desc" },
+          });
+      const previousIp = lastSession?.ip ?? undefined;
+      const ipChanged = Boolean(input.ip && previousIp && previousIp !== input.ip);
+      const challengeKey = `${user.id}:${input.deviceFingerprint}`;
+
+      if (isNewDevice || ipChanged) {
+        const reason: DeviceChallenge["reason"] = isNewDevice ? "new_device" : "ip_change";
+        if (user.totpEnabled && user.totpSecret) {
+          if (!input.totpCode) {
+            throw new UnauthorizedException(
+              isNewDevice
+                ? "New device — enter your authenticator code"
+                : "IP change — enter your authenticator code",
+            );
+          }
+          if (!authenticator.check(input.totpCode, user.totpSecret)) {
+            throw new UnauthorizedException("Invalid authenticator code");
+          }
+        } else {
+          const pending = deviceChallenges.get(challengeKey);
+          if (!input.challengeCode) {
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            deviceChallenges.set(challengeKey, {
+              code,
+              reason,
+              expiresAt: Date.now() + 10 * 60_000,
+            });
+            await this.notify.sendActivity({
+              to: user.email,
+              kind: "device_verify",
+              subject: isNewDevice
+                ? "Verify this device for Sawa"
+                : "Confirm a new IP on your Sawa account",
+              html: this.notify.brandedShell({
+                headline: isNewDevice ? "New device detected" : "New IP detected",
+                bodyHtml: `<p>Use this code to finish signing in:</p>
+                  <p style="font-size:28px;font-weight:800;letter-spacing:.2em">${code}</p>
+                  <p>It expires in 10 minutes.${input.ip ? ` IP: ${input.ip}` : ""}</p>`,
+                ctaLabel: "Open security",
+                ctaHref: "https://sawamoney.com/security",
+              }),
+            });
+            throw new UnauthorizedException(
+              isNewDevice
+                ? "New device — check your email for a verification code"
+                : "IP change — check your email for a verification code",
+            );
+          }
+          if (
+            !pending ||
+            pending.expiresAt < Date.now() ||
+            pending.code !== input.challengeCode.trim()
+          ) {
+            throw new UnauthorizedException("Invalid or expired verification code");
+          }
+          deviceChallenges.delete(challengeKey);
+        }
+      }
+
       if (!device) {
         device = await this.prisma.device.create({
           data: {
             userId: user.id,
             fingerprint: input.deviceFingerprint,
-            platform: input.platform,
-            label: "Firebase device",
+            platform: input.platform ?? input.userAgent?.slice(0, 120),
+            label: "Verified device",
           },
+        });
+        await this.audit.record({
+          actorId: user.id,
+          action: "auth.new_device",
+          entityType: "device",
+          entityId: device.id,
+          metadata: { stepUp: user.totpEnabled ? "totp" : "email", ip: input.ip },
+          ip: input.ip,
+        });
+        await this.notify.sendActivity({
+          to: user.email,
+          kind: "new_device",
+          subject: "New device signed in to Sawa",
+          html: this.notify.brandedShell({
+            headline: "New device detected",
+            bodyHtml: `<p>A new device just accessed your account.</p>
+              <ul><li><b>When:</b> ${new Date().toLocaleString()}</li>
+              ${input.ip ? `<li><b>IP:</b> ${input.ip}</li>` : ""}</ul>
+              <p>If this was not you, secure your account now.</p>`,
+            ctaLabel: "Review security",
+            ctaHref: "https://sawamoney.com/security",
+          }),
         });
       } else {
         await this.prisma.device.update({
@@ -244,12 +346,65 @@ export class FirebaseAuthService {
         });
       }
 
+      if (ipChanged) {
+        await this.audit.record({
+          actorId: user.id,
+          action: "auth.ip_change",
+          entityType: "device",
+          entityId: device.id,
+          metadata: { previousIp, ip: input.ip },
+          ip: input.ip,
+        });
+        await this.notify.sendActivity({
+          to: user.email,
+          kind: "ip_change",
+          subject: "Unusual IP on your Sawa account",
+          html: this.notify.brandedShell({
+            headline: "Sign-in from a new IP",
+            bodyHtml: `<p>Your trusted device signed in from a new IP.</p>
+              <ul>
+                ${previousIp ? `<li><b>Previous:</b> ${previousIp}</li>` : ""}
+                ${input.ip ? `<li><b>New:</b> ${input.ip}</li>` : ""}
+              </ul>`,
+            ctaLabel: "Review security",
+            ctaHref: "https://sawamoney.com/security",
+          }),
+        });
+      }
+
+      const openSession = await this.prisma.session.findFirst({
+        where: { userId: user.id, deviceId: device.id, revokedAt: null },
+        orderBy: { createdAt: "desc" },
+      });
+      if (openSession) {
+        await this.prisma.session.update({
+          where: { id: openSession.id },
+          data: {
+            ip: input.ip ?? openSession.ip,
+            userAgent: input.userAgent?.slice(0, 240) ?? openSession.userAgent,
+            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60_000),
+          },
+        });
+      } else {
+        await this.prisma.session.create({
+          data: {
+            userId: user.id,
+            deviceId: device.id,
+            refreshTokenHash: `firebase:${claims.sub}:${Date.now()}`,
+            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60_000),
+            ip: input.ip,
+            userAgent: input.userAgent?.slice(0, 240),
+          },
+        });
+      }
+
       await this.audit.record({
         actorId: user.id,
         action: "auth.firebase_ensure",
         entityType: "user",
         entityId: user.id,
-        metadata: { firebaseUid: claims.sub },
+        metadata: { firebaseUid: claims.sub, ip: input.ip },
+        ip: input.ip,
       });
     }
 

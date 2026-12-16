@@ -7,6 +7,8 @@ import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { giftCardArtForBrand, GIFT_CARD_ART } from "@/lib/gift-card-art";
 import { StatusMessage, SuccessMark } from "@/components/ui";
+import { CountryFlag } from "@/components/ui/CountryFlag";
+import { currencySymbol } from "@/lib/currency-display";
 
 const BRANDS = Object.keys(GIFT_CARD_ART);
 
@@ -127,7 +129,7 @@ export default function GiftCardsPage() {
         <div>
           <h1>Gift cards</h1>
           <p>
-            Sell a gift card and receive {settle}. Buy a card when the catalog is available.
+            Sell Amazon, Apple, Google Play, Steam and more into {currencySymbol(settle)}. Buy a US card when that brand is in the catalog. The face value and the amount you receive are shown before you confirm.
           </p>
         </div>
       </div>
@@ -139,12 +141,16 @@ export default function GiftCardsPage() {
             className="gc gc-face"
             style={{
               background: `radial-gradient(120% 100% at 100% 0%, ${sellArt.accent}, transparent 55%), ${sellArt.accent}`,
+              backgroundImage: `url(${sellArt.src}), radial-gradient(120% 100% at 100% 0%, ${sellArt.accent}, transparent 55%)`,
+              backgroundSize: "cover, cover",
+              backgroundPosition: "center",
             }}
             aria-hidden
           >
+            <img src={sellArt.src} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit", opacity: 0.95 }} />
             <b style={{ position: "relative", zIndex: 1 }}>{sellArt.label}</b>
             <span className="small" style={{ position: "relative", zIndex: 1, opacity: 0.9 }}>
-              Sell rate shown before you confirm · {settle}
+              Sell rate shown before you confirm · <CountryFlag currency={settle} /> {currencySymbol(settle)}
             </span>
             <span className="den">${faceUsd || "0"}</span>
           </div>
@@ -159,16 +165,24 @@ export default function GiftCardsPage() {
                   className="gc"
                   onClick={() => setBrand(b)}
                   style={{
-                    background: `radial-gradient(140% 120% at 0% 0%, ${art.accent}, #0b0d17)`,
+                    background: `#0b0d17`,
                     outline: on ? `2px solid ${art.accent}` : undefined,
                     boxShadow: on ? `0 0 0 2px ${art.accent}` : undefined,
+                    position: "relative",
+                    overflow: "hidden",
+                    minHeight: 110,
                   }}
                 >
+                  <img
+                    src={art.src}
+                    alt=""
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.92 }}
+                  />
                   <b style={{ position: "relative", zIndex: 1 }}>{b}</b>
-                  <span className="small" style={{ position: "relative", zIndex: 1, opacity: 0.9 }}>
-                    Sell to {settle}
+                  <span className="small" style={{ position: "relative", zIndex: 1, opacity: 0.95 }}>
+                    Sell to {currencySymbol(settle)}
                   </span>
-                  <span className="den">$100</span>
+                  <span className="den" style={{ position: "relative", zIndex: 1 }}>$100</span>
                 </button>
               );
             })}
@@ -199,12 +213,19 @@ export default function GiftCardsPage() {
             <div
               className="gc gc-face"
               style={{
-                background: `radial-gradient(120% 100% at 100% 0%, ${giftCardArtForBrand(selected.brand).accent}, transparent 55%), ${giftCardArtForBrand(selected.brand).accent}`,
+                background: giftCardArtForBrand(selected.brand).accent,
+                position: "relative",
+                overflow: "hidden",
               }}
               aria-hidden
             >
+              <img
+                src={giftCardArtForBrand(selected.brand).src}
+                alt=""
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+              />
               <b style={{ position: "relative", zIndex: 1 }}>{selected.brand}</b>
-              <span className="den">${buyUnitPrice}</span>
+              <span className="den" style={{ position: "relative", zIndex: 1 }}>${buyUnitPrice}</span>
             </div>
           ) : null}
           <label className="f">

@@ -9,6 +9,8 @@ import { api, loadUserId } from "@/lib/api";
 import { EmptyState, LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { WalletBalanceCard } from "@/components/WalletBalanceCard";
+import { AssetMark } from "@/components/ui/AssetMark";
+import { assetTitle, currencySymbol } from "@/lib/currency-display";
 import { t } from "@/lib/cms/ui-strings";
 
 type Balance = {
@@ -203,9 +205,14 @@ export default function HomePage() {
                   <div className="list" style={{ marginTop: 6 }}>
                     {balances.map((b) => (
                       <div key={b.assetCode} className="li">
-                        <span className="avatar">{b.assetCode.slice(0, 2)}</span>
+                        <AssetMark code={b.assetCode} />
                         <div className="grow">
-                          <div className="t">{b.assetCode}</div>
+                          <div className="t">
+                            {assetTitle(b.assetCode)}{" "}
+                            <span className="muted" style={{ fontWeight: 600 }}>
+                              {currencySymbol(b.assetCode)}
+                            </span>
+                          </div>
                           <div className="s">
                             {b.isHomeFiat
                               ? "Home currency"
@@ -215,7 +222,9 @@ export default function HomePage() {
                           </div>
                         </div>
                         <div className="r">
-                          <b className="num">{fmt(b.available)}</b>
+                          <b className="num">
+                            {hideBal ? "••••" : `${currencySymbol(b.assetCode)}${fmt(b.available)}`}
+                          </b>
                         </div>
                       </div>
                     ))}

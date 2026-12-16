@@ -130,6 +130,14 @@ class FirebaseEnsureDto {
   @IsOptional()
   @IsString()
   platform?: string;
+
+  @IsOptional()
+  @IsString()
+  totpCode?: string;
+
+  @IsOptional()
+  @IsString()
+  challengeCode?: string;
 }
 
 @Controller("auth")
@@ -225,7 +233,10 @@ export class AuthController {
       countryCode: body.countryCode,
       deviceFingerprint: body.deviceFingerprint,
       platform: body.platform,
+      totpCode: body.totpCode,
+      challengeCode: body.challengeCode,
       ip: clientIp(req),
+      userAgent: req.headers["user-agent"],
     });
   }
 

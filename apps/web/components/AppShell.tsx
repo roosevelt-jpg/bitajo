@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon, Logo } from "@/components/ui/Icon";
 import { NotificationBell } from "@/components/NotificationBell";
-import { t } from "@/lib/cms/ui-strings";
+import { AppSearch } from "@/components/AppSearch";
 import { api, loadUserId } from "@/lib/api";
 import { SupportChat } from "@/components/SupportChat";
+import { applyAccent, loadLocalProfile } from "@/lib/prefs";
+import { tr, trLabel } from "@/lib/i18n";
 
 const RAIL: Array<
   | { type: "link"; href: string; label: string; icon: string }
@@ -15,7 +17,7 @@ const RAIL: Array<
 > = [
   { type: "link", href: "/home", label: "Home", icon: "home" },
   { type: "link", href: "/deposit", label: "Wallets", icon: "wallet" },
-  { type: "link", href: "/convert", label: "Buy, sell and swap", icon: "swap" },
+  { type: "link", href: "/convert", label: "WorldWallet", icon: "swap" },
   { type: "link", href: "/send", label: "Send", icon: "send" },
   { type: "link", href: "/deposit", label: "Receive", icon: "receive" },
   { type: "link", href: "/history", label: "Transactions", icon: "list" },
@@ -35,7 +37,7 @@ const RAIL: Array<
 
 const TABS = [
   { href: "/home", label: "Home", icon: "home" },
-  { href: "/convert", label: "Trade", icon: "swap" },
+  { href: "/convert", label: "WorldWallet", icon: "swap" },
   { href: "/cards", label: "Cards", icon: "card" },
   { href: "/bills", label: "Pay", icon: "bolt" },
   { href: "/security", label: "More", icon: "menu" },
@@ -60,8 +62,13 @@ export function AppShell({
   const [avatar, setAvatar] = useState<string | null>(null);
   const [staff, setStaff] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [initials, setInitials] = useState(country ?? "S");
 
   useEffect(() => {
+    applyAccent();
+    const local = loadLocalProfile();
+    if (local.displayName) setInitials(local.displayName.slice(0, 2).toUpperCase());
+    else if (country) setInitials(country);
     const userId = loadUserId();
     if (!userId) return;
     void api
@@ -71,7 +78,7 @@ export function AppShell({
         setStaff(Boolean(profile.staffRole));
       })
       .catch(() => undefined);
-  }, []);
+  }, [country]);
 
   return (
     <div className="shell">
@@ -85,7 +92,7 @@ export function AppShell({
         {RAIL.map((item, i) =>
           item.type === "grp" ? (
             <div key={`g-${item.label}-${i}`} className="grp">
-              {item.label}
+              {trLabel(item.label)}
             </div>
           ) : (
             <Link
@@ -95,7 +102,7 @@ export function AppShell({
               onClick={() => setRailOpen(false)}
             >
               <Icon name={item.icon} />
-              {item.label}
+              {trLabel(item.label)}
             </Link>
           ),
         )}
@@ -121,13 +128,7 @@ export function AppShell({
           >
             <Icon name="menu" />
           </button>
-          <div className="search">
-            <input
-              aria-label="Search"
-              placeholder={t("app.search.placeholder")}
-              readOnly
-            />
-          </div>
+          <AppSearch />
           <div style={{ flex: 1 }} />
           {title ? <span className="hide-m" style={{ fontWeight: 600 }}>{title}</span> : null}
           <NotificationBell />
@@ -137,17 +138,17 @@ export function AppShell({
             style={{ gap: 10, textDecoration: "none", color: "inherit" }}
           >
             <span className="avatar">
-              {avatar ? <img src={avatar} alt="" /> : (country ?? "S")}
+              {avatar ? <img src={avatar} alt="" /> : initials}
             </span>
             <span className="hide-m" style={{ fontWeight: 600, fontSize: 14 }}>
-              Account
+              {trLabel("Account")}
             </span>
           </Link>
         </header>
 
         <main className="content">{children}</main>
         <button type="button" className="btn btn-primary assistfab" onClick={() => setChatOpen((value) => !value)}>
-          {chatOpen ? "Close chat" : "Chat"}
+          {chatOpen ? tr("Close chat", "Close chat") : tr("Chat", "Chat")}
         </button>
         {chatOpen ? (
           <div className="assistpanel">
@@ -163,7 +164,7 @@ export function AppShell({
               className={navOn(pathname, tab.href) ? "on" : undefined}
             >
               <Icon name={tab.icon} />
-              {tab.label}
+              {trLabel(tab.label)}
             </Link>
           ))}
         </nav>
