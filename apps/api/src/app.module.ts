@@ -33,6 +33,7 @@ import { MarketsModule } from "./markets/markets.module";
 import { AccountModule } from "./account/account.module";
 import { AssistantModule } from "./assistant/assistant.module";
 import { LifestyleModule } from "./lifestyle/lifestyle.module";
+import { P2pModule } from "./p2p/p2p.module";
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { LifestyleModule } from "./lifestyle/lifestyle.module";
     AccountModule,
     AssistantModule,
     LifestyleModule,
+    P2pModule,
     HealthModule,
   ],
   providers: [

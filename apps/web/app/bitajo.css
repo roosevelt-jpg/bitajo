@@ -484,6 +484,35 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .gc img{pointer-events:none}
 .walletcard .walletrows div{display:flex;justify-content:space-between;gap:3cqw;font:600 3.6cqw/1.2 var(--text)}
 .walletcard .walletrows b{font-variant-numeric:tabular-nums}
+.currencyrail{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.currencyrail::-webkit-scrollbar{height:6px}
+.currencycard{flex:0 0 min(240px,78vw);scroll-snap-align:start;border-radius:18px;padding:14px 14px 12px;color:#fff;display:grid;gap:10px;box-shadow:0 10px 28px -14px rgb(10 14 40/.45);position:relative;overflow:hidden;min-height:168px}
+.currencycard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.14) 48%,transparent 62%);pointer-events:none}
+.currencycard>*{position:relative;z-index:1}
+.currencycard[data-theme=cobalt]{background:radial-gradient(120% 140% at 0% 0%,#5867ff 0%,#2a3aff 36%,#0c127a 100%)}
+.currencycard[data-theme=aurora]{background:radial-gradient(90% 120% at 100% 0%,#d6ff3c 0%,transparent 45%),linear-gradient(135deg,#2433ff,#0c127a)}
+.currencycard[data-theme=metal]{background:linear-gradient(135deg,#4a4f5c,#121419 55%,#2d313b)}
+.currencycard[data-theme=lime]{color:#0b0d17;background:radial-gradient(120% 150% at 10% 0%,#f1ff9e,#d6ff3c 40%,#83a90c)}
+.currencycard[data-theme=pearl]{color:#0b0d17;background:radial-gradient(120% 140% at 0% 0%,#fff,#eef0f8 50%,#d7dbea)}
+.currencycard-top{display:flex;align-items:center;gap:10px}
+.currencycard-code{font:800 15px/1.1 var(--display);letter-spacing:-.02em}
+.currencycard-sub{font-size:11px;opacity:.7;font-weight:600}
+.currencycard-net{font:700 11px/1 var(--text);padding:4px 8px;border-radius:999px;background:rgb(255 255 255/.18)}
+.currencycard[data-theme=lime] .currencycard-net,.currencycard[data-theme=pearl] .currencycard-net{background:rgb(11 13 23/.08)}
+.currencycard-net.up{color:inherit}
+.currencycard-bal{display:grid;gap:2px}
+.currencycard-bal small{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
+.currencycard-bal b{font:800 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.currencycard-bar{height:6px;border-radius:999px;background:rgb(255 255 255/.22);overflow:hidden}
+.currencycard[data-theme=lime] .currencycard-bar,.currencycard[data-theme=pearl] .currencycard-bar{background:rgb(11 13 23/.12)}
+.currencycard-bar i{display:block;height:100%;background:currentColor;opacity:.85;border-radius:inherit}
+.currencycard-stats{display:flex;justify-content:space-between;gap:8px;font:600 11px/1.2 var(--text);margin-top:6px;font-variant-numeric:tabular-nums}
+.currencycard-stats .up{opacity:.95}
+.currencycard-stats .down{opacity:.8}
+.currencycard-actions{display:flex;gap:8px}
+.currencycard-actions a{flex:1;text-align:center;font:700 11px/1 var(--text);padding:7px 0;border-radius:999px;background:rgb(255 255 255/.16);color:inherit;text-decoration:none}
+.currencycard[data-theme=lime] .currencycard-actions a,.currencycard[data-theme=pearl] .currencycard-actions a{background:rgb(11 13 23/.08)}
+.currencycard-actions a:hover{background:rgb(255 255 255/.28)}
 .assistfab{position:fixed;right:16px;bottom:78px;z-index:45}
 .assistpanel{position:fixed;right:16px;bottom:124px;width:min(360px,calc(100vw - 24px));z-index:46}
 .bjcard .flip{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}

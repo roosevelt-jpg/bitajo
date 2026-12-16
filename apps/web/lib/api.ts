@@ -338,6 +338,7 @@ export const api = {
         status: string;
         createdAt: string;
         pair?: string;
+        direction?: "in" | "out";
       }>;
     }>(`/payments/history/${userId}`),
 
@@ -1795,6 +1796,73 @@ export const api = {
     request<{ item: { id: string; status: string } }>("/lifestyle/subscriptions/status", {
       method: "POST",
       body: JSON.stringify({ userId, id, status }),
+    }),
+
+  listP2pOffers: (userId?: string) =>
+    request<{
+      feeBpsDefault: number;
+      items: Array<{
+        id: string;
+        sellAsset: string;
+        sellAmountMinor: string;
+        wantAsset: string;
+        wantAmountMinor: string;
+        feeBps: number;
+        feeMinor: string;
+        status: string;
+        note: string | null;
+        mine: boolean;
+        role: "maker" | "taker" | null;
+      }>;
+    }>(`/p2p/offers${userId ? `?userId=${encodeURIComponent(userId)}` : ""}`),
+
+  listMyP2pOffers: (userId: string) =>
+    request<{
+      items: Array<{
+        id: string;
+        sellAsset: string;
+        sellAmountMinor: string;
+        wantAsset: string;
+        wantAmountMinor: string;
+        feeBps: number;
+        feeMinor: string;
+        status: string;
+        note: string | null;
+        mine: boolean;
+        role: "maker" | "taker" | null;
+      }>;
+    }>(`/p2p/offers/mine/${userId}`),
+
+  createP2pOffer: (input: {
+    userId: string;
+    sellAsset: string;
+    sellAmountMinor: string;
+    wantAsset: string;
+    wantAmountMinor: string;
+    note?: string;
+    pin: string;
+    idempotencyKey: string;
+  }) =>
+    request<{ offer: { id: string; status: string }; duplicate: boolean }>("/p2p/offers", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  cancelP2pOffer: (input: { userId: string; offerId: string; pin: string }) =>
+    request<{ offer: { id: string; status: string } }>("/p2p/offers/cancel", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  takeP2pOffer: (input: {
+    userId: string;
+    offerId: string;
+    pin: string;
+    idempotencyKey: string;
+  }) =>
+    request<{ offer: { id: string; status: string } }>("/p2p/offers/take", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 };
 
