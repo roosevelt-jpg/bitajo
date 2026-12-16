@@ -24,7 +24,7 @@ export class AccountService {
   ) {}
 
   async profile(userId: string) {
-    const user = await this.prisma.user.findUnique({
+    let user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
@@ -34,9 +34,27 @@ export class AccountService {
         handle: true,
         phone: true,
         countryCode: true,
+        kycTier: true,
       },
     });
     if (!user) throw new NotFoundException("Account not found");
+    // Staff accounts are never held at consumer L0/L1 limits.
+    if (user.staffRole && user.kycTier !== "L2") {
+      user = await this.prisma.user.update({
+        where: { id: userId },
+        data: { kycTier: "L2" },
+        select: {
+          id: true,
+          email: true,
+          avatarData: true,
+          staffRole: true,
+          handle: true,
+          phone: true,
+          countryCode: true,
+          kycTier: true,
+        },
+      });
+    }
     const openChange = await this.prisma.countryChangeRequest.findFirst({
       where: {
         userId,
@@ -52,6 +70,7 @@ export class AccountService {
       handle: user.handle,
       phone: user.phone,
       countryCode: user.countryCode,
+      kycTier: user.kycTier,
       countryChange: openChange ? this.serializeCountryChange(openChange) : null,
     };
   }

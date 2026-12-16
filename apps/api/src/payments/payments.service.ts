@@ -335,7 +335,7 @@ export class PaymentsService {
   }) {
     await this.pin.assertPin(input.userId, input.pin);
     const user = await this.requireUser(input.userId);
-    assertKycAtLeast(user.kycTier, "L1", "bank payout");
+    assertKycAtLeast(user.kycTier, "L1", "bank payout", user.staffRole);
     await this.assertNoNewDeviceCoolDown(input.userId);
     const country = user.countryCode as LaunchCountry;
     const assetCode = HOME_FIAT[country];
@@ -552,7 +552,7 @@ export class PaymentsService {
     await this.pin.assertPin(input.userId, input.pin);
     await this.flags.assertEnabled("crypto.withdraw");
     const user = await this.requireUser(input.userId);
-    assertKycAtLeast(user.kycTier, "L1", "crypto withdraw");
+    assertKycAtLeast(user.kycTier, "L1", "crypto withdraw", user.staffRole);
     await this.assertNoNewDeviceCoolDown(input.userId);
 
     const amountMinor = BigInt(input.amountMinor);
@@ -822,8 +822,13 @@ export class PaymentsService {
     return user;
   }
 
-  /** 24h cool-down after new-device login before high-risk withdraws. */
+  /** 24h cool-down after new-device login before high-risk withdraws. Staff exempt. */
   private async assertNoNewDeviceCoolDown(userId: string) {
+    const staff = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { staffRole: true },
+    });
+    if (staff?.staffRole) return;
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const hit = await this.prisma.auditEvent.findFirst({
       where: {

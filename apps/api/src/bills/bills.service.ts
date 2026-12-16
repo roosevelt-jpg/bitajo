@@ -56,7 +56,7 @@ export class BillsService {
   }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
-    assertKycAtLeast(user.kycTier, "L1", "bill payment");
+    assertKycAtLeast(user.kycTier, "L1", "bill payment", user.staffRole);
     const assetCode = HOME_FIAT[country];
     await this.flags.assertEnabled(
       country === "NG" ? "bills.ng" : "bills.gh",

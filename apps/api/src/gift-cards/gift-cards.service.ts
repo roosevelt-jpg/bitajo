@@ -41,7 +41,7 @@ export class GiftCardsService {
   }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
-    assertKycAtLeast(user.kycTier, "L1", "gift card sell");
+    assertKycAtLeast(user.kycTier, "L1", "gift card sell", user.staffRole);
     await this.flags.assertEnabled("giftcards.sell", country);
 
     const faceValueMinor = BigInt(input.faceValueMinor);
@@ -237,7 +237,7 @@ export class GiftCardsService {
   }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
-    assertKycAtLeast(user.kycTier, "L1", "gift card buy");
+    assertKycAtLeast(user.kycTier, "L1", "gift card buy", user.staffRole);
     await this.flags.assertEnabled("giftcards.buy", country);
 
     const existing = await this.prisma.giftCardOrder.findUnique({

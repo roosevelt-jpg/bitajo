@@ -106,7 +106,7 @@ export class WalletsService {
   async enableCrossHold(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException("User not found");
-    assertKycAtLeast(user.kycTier, "L1", "cross-hold");
+    assertKycAtLeast(user.kycTier, "L1", "cross-hold", user.staffRole);
     const country = user.countryCode as LaunchCountry;
     await this.flags.assertEnabled("wallets.cross_hold", country);
 

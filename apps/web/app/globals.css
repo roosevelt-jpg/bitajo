@@ -122,37 +122,190 @@
   cursor: not-allowed;
 }
 
-/* Admin CMS chrome */
+/* Admin + CMS chrome — shared ink sidebar */
 .cms-admin {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
+  background: #f4f5fb;
+  color: #0b0d17;
 }
 .cms-admin .side {
   background: #0b0d17;
   color: #cfd3e2;
-  padding: 20px 14px;
+  padding: 18px 12px 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid #1c2030;
+}
+.cms-admin .side .logo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #fff !important;
+  text-decoration: none;
+  font: 800 22px/1.1 var(--display, Manrope, system-ui, sans-serif);
+  letter-spacing: -0.03em;
+  padding: 8px 12px 18px;
+}
+.cms-admin .side .logo span {
+  font: 600 11px/1 var(--text, Inter, system-ui, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6c7390;
+}
+.cms-admin .side-group {
+  margin-bottom: 6px;
+}
+.cms-admin .side .grp {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6c7390;
+  padding: 14px 12px 6px;
+  margin: 0;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cms-admin .side a {
   display: block;
   color: #9aa1b8;
   text-decoration: none;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
   font-weight: 500;
+  font-size: 14px;
+  line-height: 1.25;
 }
-.cms-admin .side a:hover,
+.cms-admin .side a:hover {
+  background: #171b28;
+  color: #fff;
+}
 .cms-admin .side a.on {
   background: #1f2a8a;
   color: #fff;
+  font-weight: 600;
 }
 .cms-admin .body {
-  padding: 18px;
+  padding: 22px clamp(16px, 3vw, 28px) 40px;
   display: grid;
-  gap: 12px;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  background: #f4f5fb;
+}
+.cms-admin .admin-pagehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding-bottom: 4px;
+}
+.cms-admin .admin-eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #596075;
+}
+.cms-admin .admin-pagehead h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 28px);
+}
+.cms-admin .admin-sub {
+  margin: 6px 0 0;
+  color: #596075;
+  max-width: 52rem;
+  font-size: 14px;
+}
+.cms-admin .admin-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.cms-admin .admin-panel > .pagettl {
+  display: none; /* title lives in AdminChrome header */
+}
+.cms-admin .admin-card {
+  background: #fff;
+  border: 1px solid #e1e4ef;
+  border-radius: 14px;
+  padding: 16px 18px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cms-admin .admin-card:hover {
+  border-color: color-mix(in srgb, #2433ff 35%, #e1e4ef);
+  box-shadow: 0 8px 24px rgb(11 13 23 / 0.06);
+}
+.cms-admin .admin-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.cms-admin .admin-card p {
+  margin: 6px 0 0;
+  color: #596075;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cms-admin .admin-section-label {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #596075;
+}
+.cms-admin .tablewrap,
+.cms-admin .card,
+.cms-admin .panel,
+.cms-admin .panel2 > .card {
+  background: #fff;
+  border: 1px solid #e1e4ef;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.cms-admin .card.soft {
+  background: #fff;
+}
+.cms-admin .tablewrap {
+  padding: 4px 0;
+  overflow: auto;
+}
+.cms-admin table.stack {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cms-admin table.stack th,
+.cms-admin table.stack td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #eef0f6;
+  font-size: 14px;
+}
+.cms-admin table.stack th {
+  font-size: 12px;
+  font-weight: 600;
+  color: #596075;
+  background: #fafbfe;
+}
+.cms-admin input,
+.cms-admin select,
+.cms-admin textarea {
+  background: #fff;
+  border: 1px solid #e1e4ef;
+  border-radius: 10px;
 }
 @media (max-width: 900px) {
   .cms-admin {
     grid-template-columns: 1fr;
+  }
+  .cms-admin .side {
+    position: relative;
+    height: auto;
+    max-height: none;
   }
 }

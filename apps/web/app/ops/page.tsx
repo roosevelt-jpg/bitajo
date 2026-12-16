@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
-import { loadCountry } from "@/lib/country";
+import { AdminChrome } from "@/components/admin/AdminChrome";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { readOpsStaffKey, writeOpsStaffKey } from "@/lib/cms/ops-key";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
@@ -21,7 +20,6 @@ type QueueItem = {
 export default function OpsPage() {
   const router = useRouter();
   const [allowed, setAllowed] = useState(false);
-  const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [counts, setCounts] = useState<{
     users: number;
     creditedDeposits: number;
@@ -72,7 +70,6 @@ export default function OpsPage() {
   }, []);
 
   useEffect(() => {
-    setCountry(loadCountry() ?? "GH");
     if (typeof window !== "undefined") {
       setOpsKey(readOpsStaffKey());
     }
@@ -183,170 +180,165 @@ export default function OpsPage() {
 
   if (!allowed) {
     return (
-      <AppShell country={country} title="Ops">
+      <AdminChrome title="Live console" subtitle="Checking staff access…" active="/ops">
         <LoadingBlock label="Checking staff access…" />
-      </AppShell>
+      </AdminChrome>
     );
   }
 
   return (
-    <AppShell country={country} title="Ops">
-      <section className="rise stack">
-        <div className="pagettl">
-          <div>
-            <h1>Ops</h1>
-            <p>Flags, fraud review, corridors, and recent activity.</p>
-          </div>
-        </div>
+    <AdminChrome
+      title="Live console"
+      subtitle="Flags, fraud review, corridors, and recent staff activity."
+      active="/ops"
+    >
+      <div className="card stackv">
+        <h3>Staff auth</h3>
+        <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
+          Staff sign in with a staff key or a staff account. Current role: {opsRole ?? "—"}.
+        </p>
+        <input
+          type="password"
+          placeholder="x-ops-key"
+          value={opsKey}
+          onChange={(e) => {
+            setOpsKey(e.target.value);
+            writeOpsStaffKey(e.target.value);
+          }}
+        />
+        <button type="button" className="btn btn-ghost" onClick={() => void refresh()}>
+          Reload with key
+        </button>
+      </div>
 
+      {loading ? <LoadingBlock label="Loading ops…" /> : null}
+
+      {counts ? (
         <div className="card stackv">
-          <h3>Staff auth</h3>
-          <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-            Staff sign in with a staff key or a staff account. Current role: {opsRole ?? "—"}.
+          <h3>Snapshot</h3>
+          <p className="muted" style={{ margin: 0 }}>
+            Users {counts.users} · deposits {counts.creditedDeposits} · gift fraud queue{" "}
+            {counts.giftCardFraudQueue} · orgs {counts.organizations}
           </p>
-          <input
-            type="password"
-            placeholder="x-ops-key"
-            value={opsKey}
-            onChange={(e) => {
-              setOpsKey(e.target.value);
-              writeOpsStaffKey(e.target.value);
-            }}
-          />
-          <button type="button" className="btn btn-ghost" onClick={() => void refresh()}>
-            Reload with key
-          </button>
         </div>
+      ) : null}
 
-        {loading ? <LoadingBlock label="Loading ops…" /> : null}
+      <div className="card stackv">
+        <h3>Travel Rule stub</h3>
+        <button type="button" className="btn btn-ghost" onClick={() => void travelRuleDemo()}>
+          Evaluate sample USDT transfer
+        </button>
+        {trNote ? <StatusMessage kind="info">{trNote}</StatusMessage> : null}
+      </div>
 
-        {counts ? (
-          <div className="panel stack">
-            <strong>Snapshot</strong>
-            <p className="muted" style={{ margin: 0 }}>
-              Users {counts.users} · deposits {counts.creditedDeposits} · gift fraud queue{" "}
-              {counts.giftCardFraudQueue} · orgs {counts.organizations}
-            </p>
+      <div className="card stackv">
+        <h3>Sanctions / PEP hits</h3>
+        {hits.length === 0 ? <p className="muted">No open hits</p> : null}
+        {hits.map((h) => (
+          <div key={h.id} className="row">
+            <span>
+              {h.listName} · {h.userId ?? "—"}
+            </span>
+            <button type="button" className="btn btn-ghost" onClick={() => void clearHit(h.id)}>
+              Clear
+            </button>
           </div>
-        ) : null}
+        ))}
+      </div>
 
-        <div className="panel stack">
-          <strong>Travel Rule stub</strong>
-          <button type="button" className="btn btn-ghost" onClick={() => void travelRuleDemo()}>
-            Evaluate sample USDT transfer
-          </button>
-          {trNote ? <StatusMessage kind="info">{trNote}</StatusMessage> : null}
-        </div>
+      <div className="card stackv">
+        <h3>Assign staff role</h3>
+        <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
+          Only an admin can change a staff role.
+        </p>
+        <input
+          placeholder="user id or leave blank and use email below"
+          value={staffUserId}
+          onChange={(e) => setStaffUserId(e.target.value)}
+        />
+        <input
+          placeholder="staff email (e.g. you@company.com)"
+          value={staffEmail}
+          onChange={(e) => setStaffEmail(e.target.value)}
+        />
+        <select
+          value={staffRole}
+          onChange={(e) =>
+            setStaffRole(e.target.value as "VIEWER" | "ANALYST" | "ADMIN" | "NONE")
+          }
+        >
+          <option value="VIEWER">VIEWER</option>
+          <option value="ANALYST">ANALYST</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="NONE">NONE</option>
+        </select>
+        <button type="button" className="btn btn-primary" onClick={() => void assignStaff()}>
+          Save role
+        </button>
+      </div>
 
-        <div className="panel stack">
-          <strong>Sanctions / PEP hits</strong>
-          {hits.length === 0 ? <p className="muted">No open hits</p> : null}
-          {hits.map((h) => (
-            <div key={h.id} className="row">
+      <div className="card stackv">
+        <h3>Gift-card fraud queue</h3>
+        {queue.length === 0 ? <p className="muted">Queue empty</p> : null}
+        {queue.map((q) => (
+          <div key={q.id} className="stackv" style={{ gap: 6 }}>
+            <div className="row between">
               <span>
-                {h.listName} · {h.userId ?? "—"}
+                {q.brand} · risk {q.riskScore ?? "—"} · {q.countryCode}
               </span>
-              <button type="button" className="btn btn-ghost" onClick={() => void clearHit(h.id)}>
-                Clear
+              <span className="muted">
+                {formatMinor(q.settlementMinor, q.settlementAsset)} {q.settlementAsset}
+              </span>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => void approve(q.id)}>
+                Approve
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void reject(q.id)}>
+                Reject
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card stackv">
+        <h3>Feature flags</h3>
+        <div className="stackv" style={{ gap: 0, maxHeight: 320, overflow: "auto" }}>
+          {flags.map((f) => (
+            <div
+              key={f.key}
+              className="row between"
+              style={{ padding: "10px 0", borderBottom: "1px solid #eef0f6" }}
+            >
+              <div>
+                <code style={{ fontSize: "0.85rem" }}>{f.key}</code>
+                {f.defaultOff ? (
+                  <div className="muted" style={{ fontSize: "0.75rem" }}>
+                    default off
+                  </div>
+                ) : null}
+              </div>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void toggle(f)}>
+                {f.enabled ? "On" : "Off"}
               </button>
             </div>
           ))}
         </div>
+      </div>
 
-        <div className="panel stack">
-          <strong>Assign staff role</strong>
-          <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-            Only an admin can change a staff role.
-          </p>
-          <input
-            placeholder="user id or leave blank and use email below"
-            value={staffUserId}
-            onChange={(e) => setStaffUserId(e.target.value)}
-          />
-          <input
-            placeholder="staff email (e.g. you@company.com)"
-            value={staffEmail}
-            onChange={(e) => setStaffEmail(e.target.value)}
-          />
-          <select
-            value={staffRole}
-            onChange={(e) =>
-              setStaffRole(e.target.value as "VIEWER" | "ANALYST" | "ADMIN" | "NONE")
-            }
-          >
-            <option value="VIEWER">VIEWER</option>
-            <option value="ANALYST">ANALYST</option>
-            <option value="ADMIN">ADMIN</option>
-            <option value="NONE">NONE</option>
-          </select>
-          <button type="button" className="btn" onClick={() => void assignStaff()}>
-            Save role
-          </button>
-        </div>
-
-        <div className="panel stack">
-          <strong>Gift-card fraud queue</strong>
-          {queue.length === 0 ? <p className="muted">Queue empty</p> : null}
-          {queue.map((q) => (
-            <div key={q.id} className="stack" style={{ gap: "0.35rem" }}>
-              <div className="row">
-                <span>
-                  {q.brand} · risk {q.riskScore ?? "—"} · {q.countryCode}
-                </span>
-                <span className="muted">
-                  {formatMinor(q.settlementMinor, q.settlementAsset)} {q.settlementAsset}
-                </span>
-              </div>
-              <div className="row" style={{ gap: "0.5rem" }}>
-                <button type="button" className="btn" onClick={() => void approve(q.id)}>
-                  Approve
-                </button>
-                <button type="button" className="btn btn-ghost" onClick={() => void reject(q.id)}>
-                  Reject
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="panel stack">
-          <strong>Feature flags</strong>
-          <div className="stack" style={{ gap: 0, maxHeight: 320, overflow: "auto" }}>
-            {flags.map((f) => (
-              <div
-                key={f.key}
-                className="row"
-                style={{ padding: "0.55rem 0", borderBottom: "1px solid var(--border)" }}
-              >
-                <div>
-                  <code style={{ color: "var(--sand)", fontSize: "0.85rem" }}>{f.key}</code>
-                  {f.defaultOff ? (
-                    <div className="muted" style={{ fontSize: "0.75rem" }}>
-                      default off
-                    </div>
-                  ) : null}
-                </div>
-                <button type="button" className="btn btn-ghost" onClick={() => void toggle(f)}>
-                  {f.enabled ? "On" : "Off"}
-                </button>
-              </div>
-            ))}
+      <div className="card stackv">
+        <h3>Recent audit</h3>
+        {audit.map((a) => (
+          <div key={a.id} className="row between" style={{ fontSize: "0.9rem" }}>
+            <span>{a.action}</span>
+            <span className="muted">{new Date(a.createdAt).toLocaleString()}</span>
           </div>
-        </div>
+        ))}
+      </div>
 
-        <div className="panel stack">
-          <strong>Recent audit</strong>
-          {audit.map((a) => (
-            <div key={a.id} className="row" style={{ fontSize: "0.9rem" }}>
-              <span>{a.action}</span>
-              <span className="muted">{new Date(a.createdAt).toLocaleString()}</span>
-            </div>
-          ))}
-        </div>
-
-        {message ? <SuccessMark label={message} /> : null}
-        {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-      </section>
-    </AppShell>
+      {message ? <SuccessMark label={message} /> : null}
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
+    </AdminChrome>
   );
 }
