@@ -64,7 +64,7 @@ export function CurrencyCardsRail({
             data-theme={themeFor(wallet.assetCode, index)}
           >
             <div className="currencycard-top">
-              <AssetMark code={wallet.assetCode} size={36} />
+              <AssetMark code={wallet.assetCode} size={28} />
               <div className="grow">
                 <div className="currencycard-code">{wallet.assetCode}</div>
                 <div className="currencycard-sub">
