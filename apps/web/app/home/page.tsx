@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
@@ -8,7 +8,7 @@ import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
 import { EmptyState, LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
-import { WalletBalanceCard } from "@/components/WalletBalanceCard";
+import { CurrencyCardsRail, type CurrencyCardStat } from "@/components/CurrencyCardsRail";
 import { AssetMark } from "@/components/ui/AssetMark";
 import { assetTitle, currencySymbol } from "@/lib/currency-display";
 import { t } from "@/lib/cms/ui-strings";
@@ -25,6 +25,7 @@ export default function HomePage() {
   const router = useRouter();
   const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [balances, setBalances] = useState<Balance[]>([]);
+  const [flows, setFlows] = useState<Record<string, { inMinor: number; outMinor: number }>>({});
   const [crossHold, setCrossHold] = useState(false);
   const [foreignFiat, setForeignFiat] = useState("NGN");
   const [loading, setLoading] = useState(true);
@@ -41,11 +42,35 @@ export default function HomePage() {
     }
     setLoading(true);
     try {
-      const data = await api.getBalances(userId);
+      const [data, hist] = await Promise.all([
+        api.getBalances(userId),
+        api.history(userId).catch(() => ({ items: [] as Array<{
+          type: string;
+          assetCode: string;
+          amountMinor: string;
+          direction?: "in" | "out";
+        }> })),
+      ]);
       setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "GH");
       setBalances(data.balances);
       setCrossHold(data.crossHoldEnabled);
       setForeignFiat(data.foreignFiat);
+      const next: Record<string, { inMinor: number; outMinor: number }> = {};
+      for (const item of hist.items) {
+        const code = item.assetCode;
+        if (!next[code]) next[code] = { inMinor: 0, outMinor: 0 };
+        const amount = Number(item.amountMinor) || 0;
+        const direction =
+          item.direction ??
+          (item.type === "deposit" || item.type === "convert"
+            ? "in"
+            : item.type === "payout" || item.type === "crypto_withdraw"
+              ? "out"
+              : null);
+        if (direction === "in") next[code].inMinor += amount;
+        if (direction === "out") next[code].outMinor += amount;
+      }
+      setFlows(next);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load balances");
@@ -96,16 +121,19 @@ export default function HomePage() {
     }
   }
 
-  const primary =
-    balances.find((b) => b.isHomeFiat) ??
-    balances[0] ?? {
-      assetCode: country === "NG" ? "NGN" : "GHS",
-      available: 0,
-      availableMinor: "0",
-      isHomeFiat: true,
-    };
+  const cards: CurrencyCardStat[] = useMemo(
+    () =>
+      balances.map((b) => ({
+        assetCode: b.assetCode,
+        available: b.available,
+        isHomeFiat: b.isHomeFiat,
+        isForeignFiat: b.isForeignFiat,
+        inMinor: flows[b.assetCode]?.inMinor ?? 0,
+        outMinor: flows[b.assetCode]?.outMinor ?? 0,
+      })),
+    [balances, flows],
+  );
 
-  const secondary = crossHold ? balances.find((b) => b.isForeignFiat) : undefined;
   const fmt = (n: number, max = 8) =>
     hideBal
       ? "••••••"
@@ -128,14 +156,17 @@ export default function HomePage() {
           <div className="panel2">
             <div className="stackv" style={{ gap: 12 }}>
               <div className="stackv" style={{ gap: 8 }}>
-                <WalletBalanceCard
-                  wallets={[primary, ...balances.filter((row) => row.assetCode !== primary.assetCode)]}
-                  hidden={hideBal}
-                  format={fmt}
-                />
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setHideBal((v) => !v)}>
-                  {hideBal ? "Show balances" : "Hide balances"}
-                </button>
+                <div className="row between">
+                  <h2 style={{ margin: 0, fontSize: 18 }}>Your currencies</h2>
+                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => setHideBal((v) => !v)}>
+                    {hideBal ? "Show balances" : "Hide balances"}
+                  </button>
+                </div>
+                {cards.length === 0 ? (
+                  <EmptyState title="No wallets yet" detail="Refresh the page, or contact support if this continues." />
+                ) : (
+                  <CurrencyCardsRail wallets={cards} hidden={hideBal} format={fmt} />
+                )}
                 <div className="row" style={{ gap: 8 }}>
                   <Link href="/deposit" className="btn btn-lime">
                     <Icon name="plus" /> {t("app.home.add")}
@@ -160,11 +191,11 @@ export default function HomePage() {
                   </span>
                   Buy
                 </Link>
-                <Link href="/withdraw">
+                <Link href="/p2p">
                   <span className="ic">
-                    <Icon name="minus" />
+                    <Icon name="swap" />
                   </span>
-                  Sell
+                  P2P
                 </Link>
                 <Link href="/convert">
                   <span className="ic">
@@ -248,6 +279,9 @@ export default function HomePage() {
                 </div>
                 <Link href="/convert" className="btn btn-primary" style={{ marginTop: 10 }}>
                   Trade at live rate
+                </Link>
+                <Link href="/p2p" className="btn btn-ghost" style={{ marginTop: 8 }}>
+                  Trade P2P with escrow
                 </Link>
               </div>
 

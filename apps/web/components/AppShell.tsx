@@ -18,6 +18,7 @@ const RAIL: Array<
   { type: "link", href: "/home", label: "Home", icon: "home" },
   { type: "link", href: "/deposit", label: "Wallets", icon: "wallet" },
   { type: "link", href: "/convert", label: "WorldWallet", icon: "swap" },
+  { type: "link", href: "/p2p", label: "P2P market", icon: "swap" },
   { type: "link", href: "/send", label: "People", icon: "send" },
   { type: "link", href: "/deposit", label: "Receive", icon: "receive" },
   { type: "link", href: "/salary", label: "Salary in", icon: "receive" },

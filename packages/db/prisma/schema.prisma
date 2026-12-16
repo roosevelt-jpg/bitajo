@@ -238,6 +238,8 @@ model User {
   recurringOut      RecurringTransfer[] @relation("RecurringFrom")
   recurringIn       RecurringTransfer[] @relation("RecurringTo")
   subscriptions     Subscription[]
+  p2pOffersMade     P2pOffer[]      @relation("P2pMaker")
+  p2pOffersTaken    P2pOffer[]      @relation("P2pTaker")
 
   @@index([countryCode])
   @@index([staffRole])
@@ -1051,6 +1053,42 @@ model Subscription {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, status])
+}
+
+enum P2pOfferStatus {
+  OPEN
+  SETTLED
+  CANCELLED
+  EXPIRED
+}
+
+/// Peer-to-peer escrow exchange. Maker locks sell asset; taker pays want asset + Sawa fee.
+model P2pOffer {
+  id               String         @id @default(cuid())
+  makerId          String
+  takerId          String?
+  sellAsset        AssetCode
+  sellAmountMinor  BigInt
+  wantAsset        AssetCode
+  wantAmountMinor  BigInt
+  /// Platform escrow fee in basis points of wantAmount (e.g. 50 = 0.50%).
+  feeBps           Int            @default(50)
+  feeMinor         BigInt         @default(0)
+  status           P2pOfferStatus @default(OPEN)
+  note             String?
+  lockJournalId    String?
+  settleJournalId  String?
+  idempotencyKey   String?        @unique
+  expiresAt        DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  maker User  @relation("P2pMaker", fields: [makerId], references: [id])
+  taker User? @relation("P2pTaker", fields: [takerId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([makerId, status])
+  @@index([sellAsset, wantAsset, status])
 }
 
 enum CryptoWithdrawalStatus {

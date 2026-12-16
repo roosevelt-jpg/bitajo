@@ -708,6 +708,7 @@ export class PaymentsService {
         amountMinor: d.amountMinor.toString(),
         status: d.status,
         createdAt: d.createdAt,
+        direction: "in" as const,
       })),
       ...payouts.map((p) => ({
         type: "payout" as const,
@@ -716,6 +717,7 @@ export class PaymentsService {
         amountMinor: p.amountMinor.toString(),
         status: p.status,
         createdAt: p.createdAt,
+        direction: "out" as const,
       })),
       ...quotes.map((q) => ({
         type: "convert" as const,
@@ -725,6 +727,7 @@ export class PaymentsService {
         status: q.status,
         createdAt: q.createdAt,
         pair: q.pair,
+        direction: "in" as const,
       })),
       ...cryptoWithdrawals.map((w) => ({
         type: "crypto_withdraw" as const,
@@ -733,6 +736,7 @@ export class PaymentsService {
         amountMinor: w.amountMinor.toString(),
         status: w.status,
         createdAt: w.createdAt,
+        direction: "out" as const,
       })),
       ...transfers.map((t) => ({
         type: "transfer" as const,
@@ -741,6 +745,7 @@ export class PaymentsService {
         amountMinor: t.amountMinor.toString(),
         status: t.status,
         createdAt: t.createdAt,
+        direction: (t.toUserId === userId ? "in" : "out") as "in" | "out",
       })),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
