@@ -112,7 +112,7 @@ export class AssistantService {
     if (!key) return fallback;
     try {
       const catalog = SAWA_FAQS.map((faq) => `Q: ${faq.question}\nA: ${faq.answer}`).join("\n\n");
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const res = (await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${key}`,
@@ -133,7 +133,7 @@ export class AssistantService {
             },
           ],
         }),
-      });
+      })) as { ok: boolean; json: () => Promise<unknown> };
       if (!res.ok) return fallback;
       const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
       return data.choices?.[0]?.message?.content?.trim() || fallback;

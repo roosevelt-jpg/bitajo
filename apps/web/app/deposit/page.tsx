@@ -8,6 +8,7 @@ import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
 import { LoadingBlock, StatusMessage } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
+import { currencySymbol } from "@/lib/currency-display";
 import { t } from "@/lib/cms/ui-strings";
 
 type Tab = "crypto" | "fiat" | "usd";
@@ -70,15 +71,18 @@ export default function DepositPage() {
     <AppShell country={country} title="Add money">
       <div className="flow">
         <h1 style={{ fontSize: 32 }}>{t("app.home.add")}</h1>
+        <p className="muted">
+          Fund with crypto, a local {currencySymbol(fiat)} bank transfer, or USD. Match the network for crypto, and only send from an account in your name for bank transfers.
+        </p>
         <div className="tabs">
           <button type="button" className={tab === "crypto" ? "on" : undefined} onClick={() => setTab("crypto")}>
             Crypto
           </button>
           <button type="button" className={tab === "fiat" ? "on" : undefined} onClick={() => setTab("fiat")}>
-            {fiat} transfer
+            {currencySymbol(fiat)} transfer
           </button>
           <button type="button" className={tab === "usd" ? "on" : undefined} onClick={() => setTab("usd")}>
-            USD
+            $ USD
           </button>
         </div>
 
@@ -94,7 +98,7 @@ export default function DepositPage() {
                     setCryptoAddr(null);
                   }}
                 >
-                  <option value="USDT">USDT</option>
+                  <option value="USDT">₮ USDT</option>
                   <option value="USDC">USDC</option>
                   <option value="BTC">BTC</option>
                   <option value="ETH">ETH</option>

@@ -8,6 +8,20 @@ import { loadCountry } from "@/lib/country";
 import { api, loadUserId } from "@/lib/api";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
+import {
+  ACCENT_PRESETS,
+  LOCALES,
+  applyAccent,
+  loadAccent,
+  loadLocale,
+  loadLocalProfile,
+  saveAccent,
+  saveLocale,
+  saveLocalProfile,
+  type AppLocale,
+  type DashboardAccent,
+  type LocalProfile,
+} from "@/lib/prefs";
 
 function SecurityInner() {
   const router = useRouter();
@@ -24,14 +38,26 @@ function SecurityInner() {
   const [pending, setPending] = useState(false);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [photoNote, setPhotoNote] = useState<string | null>(null);
+  const [profile, setProfile] = useState<LocalProfile>({ displayName: "", handle: "", phone: "" });
+  const [email, setEmail] = useState("");
+  const [accent, setAccent] = useState<DashboardAccent>("cobalt");
+  const [locale, setLocale] = useState<AppLocale>("en");
+  const [prefsNote, setPrefsNote] = useState<string | null>(null);
 
   useEffect(() => {
     setCountry(loadCountry() ?? "GH");
+    setProfile(loadLocalProfile());
+    setAccent(loadAccent());
+    setLocale(loadLocale());
+    applyAccent();
     if (!loadUserId()) router.replace("/login");
     void api.pinStatus().then((r) => setPinSet(r.set)).catch(() => undefined);
     const userId = loadUserId();
     if (userId) {
-      void api.profile(userId).then((profile) => setAvatar(profile.avatarData)).catch(() => undefined);
+      void api.profile(userId).then((p) => {
+        setAvatar(p.avatarData);
+        setEmail(p.email);
+      }).catch(() => undefined);
     }
   }, [router]);
 
@@ -118,25 +144,119 @@ function SecurityInner() {
       </div>
 
       {!onboard ? (
-        <div className="card soft stackv" style={{ gap: 10 }}>
-          <h3 style={{ fontSize: 16 }}>Profile photo</h3>
-          <div className="row" style={{ gap: 10 }}>
-            <span className="avatar">{avatar ? <img src={avatar} alt="" /> : "S"}</span>
-            <label className="btn btn-ghost">
-              Choose photo
+        <>
+          <div className="card soft stackv" style={{ gap: 10 }}>
+            <h3 style={{ fontSize: 16 }}>Profile</h3>
+            <div className="row" style={{ gap: 10 }}>
+              <span className="avatar">{avatar ? <img src={avatar} alt="" /> : "S"}</span>
+              <label className="btn btn-ghost">
+                Choose photo
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void savePhoto(file);
+                  }}
+                />
+              </label>
+            </div>
+            {photoNote ? <p className="small muted" style={{ margin: 0 }}>{photoNote}</p> : null}
+            <label className="f">
+              Display name
               <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                hidden
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) void savePhoto(file);
-                }}
+                value={profile.displayName}
+                onChange={(e) => setProfile({ ...profile, displayName: e.target.value })}
+                placeholder="Your name"
               />
             </label>
+            <label className="f">
+              @handle
+              <input
+                value={profile.handle}
+                onChange={(e) => setProfile({ ...profile, handle: e.target.value.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24) })}
+                placeholder="sawa_user"
+              />
+            </label>
+            <label className="f">
+              Phone
+              <input
+                value={profile.phone}
+                onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                placeholder="+233…"
+              />
+            </label>
+            <label className="f">
+              Email
+              <input value={email} readOnly />
+            </label>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => {
+                saveLocalProfile(profile);
+                setPrefsNote("Profile details saved on this device");
+              }}
+            >
+              Save profile
+            </button>
           </div>
-          {photoNote ? <p className="small muted" style={{ margin: 0 }}>{photoNote}</p> : null}
-        </div>
+
+          <div className="card soft stackv" style={{ gap: 10 }}>
+            <h3 style={{ fontSize: 16 }}>Dashboard colors</h3>
+            <p className="muted" style={{ margin: 0 }}>
+              Pick an accent for buttons, links, and highlights on your dashboard.
+            </p>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {(Object.keys(ACCENT_PRESETS) as DashboardAccent[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="btn btn-sm"
+                  style={{
+                    background: ACCENT_PRESETS[key].brand,
+                    color: "#fff",
+                    borderColor: accent === key ? "#0b0d17" : "transparent",
+                  }}
+                  onClick={() => {
+                    setAccent(key);
+                    saveAccent(key);
+                    setPrefsNote(`Accent set to ${ACCENT_PRESETS[key].label}`);
+                  }}
+                >
+                  {ACCENT_PRESETS[key].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="card soft stackv" style={{ gap: 10 }}>
+            <h3 style={{ fontSize: 16 }}>Language</h3>
+            <label className="f">
+              App language
+              <select
+                value={locale}
+                onChange={(e) => {
+                  const next = e.target.value as AppLocale;
+                  setLocale(next);
+                  saveLocale(next);
+                  setPrefsNote(`Language set to ${LOCALES.find((item) => item.code === next)?.label}`);
+                }}
+              >
+                {LOCALES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="small muted" style={{ margin: 0 }}>
+              Navigation and common labels update immediately. More screens keep English until their copy is translated.
+            </p>
+          </div>
+          {prefsNote ? <StatusMessage kind="ok">{prefsNote}</StatusMessage> : null}
+        </>
       ) : null}
 
       <div className="card soft stackv" style={{ gap: 12 }}>

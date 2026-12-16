@@ -481,6 +481,7 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .bjcard{container-type:inline-size;width:100%;max-width:400px;aspect-ratio:1.586;perspective:1400px;position:relative;flex:none}
 .walletcard{max-width:420px}
 .walletcard .walletrows{position:relative;z-index:1;display:grid;gap:1.4cqw;margin-top:1cqw}
+.gc img{pointer-events:none}
 .walletcard .walletrows div{display:flex;justify-content:space-between;gap:3cqw;font:600 3.6cqw/1.2 var(--text)}
 .walletcard .walletrows b{font-variant-numeric:tabular-nums}
 .assistfab{position:fixed;right:16px;bottom:78px;z-index:45}

@@ -6,7 +6,9 @@ import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
-import { Icon } from "@/components/ui/Icon";
+import { billerLogo } from "@/components/ui/BrandLogo";
+import { CountryFlag } from "@/components/ui/CountryFlag";
+import { currencySymbol } from "@/lib/currency-display";
 
 type Biller = {
   billerId: string;
@@ -93,7 +95,22 @@ export default function BillsPage() {
       <div className="pagettl">
         <div>
           <h1>Bills and airtime</h1>
-          <p>Airtime, data, electricity, and cable for {country}.</p>
+          <p>
+            Top up airtime and data, pay electricity and cable with your {currencySymbol(fiat)} wallet.
+            Pick a biller, enter the meter or phone number, and confirm the amount before you pay.
+          </p>
+        </div>
+      </div>
+
+      <div className="card soft" style={{ marginBottom: 12 }}>
+        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+          <span className="pill brand">Airtime</span>
+          <span className="pill brand">Data</span>
+          <span className="pill brand">Electricity</span>
+          <span className="pill brand">Cable</span>
+          <span className="small muted" style={{ marginLeft: "auto" }}>
+            Settles in {currencySymbol(fiat)} · <CountryFlag currency={fiat} /> {country}
+          </span>
         </div>
       </div>
 
@@ -129,12 +146,10 @@ export default function BillsPage() {
                         borderRadius: 12,
                       }}
                     >
-                      <span className="avatar">
-                        <Icon name="bolt" />
-                      </span>
+                      {billerLogo(b.name)}
                       <div className="grow">
                         <div className="t">{b.name}</div>
-                        <div className="s">{b.category}</div>
+                        <div className="s" style={{ textTransform: "capitalize" }}>{b.category}</div>
                       </div>
                       {billerId === b.billerId ? <span className="pill brand">Selected</span> : null}
                     </button>
@@ -155,8 +170,9 @@ export default function BillsPage() {
             <h3>Pay {selected?.name ?? "biller"}</h3>
             {selected ? (
               <p className="small muted">
-                Range {formatMinor(selected.minAmountMinor, fiat)}–
-                {formatMinor(selected.maxAmountMinor, fiat)} {fiat}
+                Range {currencySymbol(fiat)}
+                {formatMinor(selected.minAmountMinor, fiat)}–{currencySymbol(fiat)}
+                {formatMinor(selected.maxAmountMinor, fiat)}
               </p>
             ) : null}
             <label className="f">
@@ -168,7 +184,7 @@ export default function BillsPage() {
               />
             </label>
             <label className="f">
-              Amount ({fiat})
+              Amount ({currencySymbol(fiat)})
               <input
                 type="number"
                 min={0}
@@ -178,6 +194,9 @@ export default function BillsPage() {
                 required
               />
             </label>
+            <p className="small muted">
+              Payments are final once the biller accepts them. Keep the receipt from Transactions if you need support.
+            </p>
             <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
               {busy ? "Paying…" : "Pay bill"}
             </button>

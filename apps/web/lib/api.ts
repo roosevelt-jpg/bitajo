@@ -364,6 +364,8 @@ export const api = {
     phone?: string;
     countryCode?: string;
     platform?: string;
+    totpCode?: string;
+    challengeCode?: string;
   }) =>
     request<{
       userId: string;
@@ -379,6 +381,8 @@ export const api = {
         phone: input.phone,
         countryCode: input.countryCode,
         platform: input.platform,
+        totpCode: input.totpCode,
+        challengeCode: input.challengeCode,
       }),
     }),
 

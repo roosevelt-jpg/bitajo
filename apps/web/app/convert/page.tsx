@@ -7,6 +7,8 @@ import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { ASSET_SCALE, type AssetCode } from "@bitajo/shared";
 import { StatusMessage, SuccessMark } from "@/components/ui";
+import { CurrencyPairMark } from "@/components/ui/AssetMark";
+import { currencySymbol } from "@/lib/currency-display";
 
 type Mode = "crypto" | "fiat";
 
@@ -162,9 +164,23 @@ export default function ConvertPage() {
         : homeFiat;
 
   return (
-    <AppShell country={country} title="Trade">
+    <AppShell country={country} title="WorldWallet">
       <div className="flow">
-        <h1 style={{ fontSize: 32 }}>Buy, sell and swap</h1>
+        <div className="pagettl" style={{ padding: 0 }}>
+          <div>
+            <h1 style={{ fontSize: 32 }}>WorldWallet</h1>
+            <p>
+              Convert crypto to {currencySymbol(homeFiat)}, or move between {currencySymbol(homeFiat)} and{" "}
+              {currencySymbol(foreignFiat)} after you enable cross-hold. Lock a live quote, confirm with your PIN, and the receipt stays in Transactions.
+            </p>
+          </div>
+        </div>
+        <div className="card soft">
+          <CurrencyPairMark from={sellLabel} to={receiveHint} />
+          <p className="small muted" style={{ margin: "8px 0 0" }}>
+            Pair {pair} · rates refresh when you lock a quote
+          </p>
+        </div>
         <div className="seg" style={{ justifySelf: "start" }}>
           <button
             type="button"
@@ -175,7 +191,7 @@ export default function ConvertPage() {
               setReceipt(null);
             }}
           >
-            Crypto → {homeFiat}
+            Crypto → {currencySymbol(homeFiat)}
           </button>
           <button
             type="button"
@@ -187,15 +203,15 @@ export default function ConvertPage() {
               setReceipt(null);
             }}
           >
-            {homeFiat}↔{foreignFiat}
+            {currencySymbol(homeFiat)}↔{currencySymbol(foreignFiat)}
           </button>
         </div>
 
         {!crossHold ? (
           <div className="card soft stackv">
             <p className="muted" style={{ margin: 0 }}>
-              Hold both NGN and GHS on one account. Deposits and local bank payouts stay in your
-              home currency ({homeFiat}).
+              Hold both ₦ and ₵ on one account. Deposits and local bank payouts stay in your
+              home currency ({currencySymbol(homeFiat)}).
             </p>
             <button
               className="btn btn-primary"
@@ -203,7 +219,7 @@ export default function ConvertPage() {
               disabled={pending}
               onClick={() => void enableCrossHold()}
             >
-              {pending ? "Enabling…" : `Enable ${foreignFiat} cross-hold`}
+              {pending ? "Enabling…" : `Enable ${currencySymbol(foreignFiat)} cross-hold`}
             </button>
           </div>
         ) : null}
@@ -226,7 +242,7 @@ export default function ConvertPage() {
           <div className="stackv">
             <div className="row between">
               <strong>
-                {sellLabel} → {receiveHint}
+                <CurrencyPairMark from={sellLabel} to={receiveHint} />
               </strong>
               <span
                 className="pill brand"
