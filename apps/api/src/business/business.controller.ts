@@ -8,7 +8,9 @@ import {
   MinLength,
 } from "class-validator";
 import { BusinessService } from "./business.service";
+import { CheckoutService } from "../checkout/checkout.service";
 import { Public } from "../auth/decorators/public.decorator";
+import { businessOpenApiDocument } from "./business-openapi";
 
 class CreateOrgDto {
   @IsString()
@@ -82,9 +84,36 @@ class SandboxPayoutDto {
   idempotencyKey!: string;
 }
 
+class SandboxCheckoutDto {
+  @IsIn(["NGN", "GHS", "USD", "USDT", "USDC"])
+  assetCode!: "NGN" | "GHS" | "USD" | "USDT" | "USDC";
+
+  @IsString()
+  amountMinor!: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  successUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  cancelUrl?: string;
+
+  @IsString()
+  @MinLength(8)
+  idempotencyKey!: string;
+}
+
 @Controller("business")
 export class BusinessController {
-  constructor(private readonly business: BusinessService) {}
+  constructor(
+    private readonly business: BusinessService,
+    private readonly checkout: CheckoutService,
+  ) {}
 
   @Post("organizations")
   createOrg(@Body() body: CreateOrgDto) {
@@ -192,5 +221,33 @@ export class BusinessController {
   ) {
     const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
     return this.business.sandboxCryptoQuote({ ...body, apiKey });
+  }
+
+  /** Create a checkout session with a merchant API key (plugins + server integrations). */
+  @Public()
+  @Post("sandbox/checkout/sessions")
+  async sandboxCheckout(
+    @Headers("authorization") authorization: string | undefined,
+    @Body() body: SandboxCheckoutDto,
+  ) {
+    const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
+    const merchant = await this.business.resolveApiKeyMerchant(apiKey);
+    return this.checkout.createSession({
+      merchantUserId: merchant.userId,
+      organizationId: merchant.organizationId,
+      assetCode: body.assetCode,
+      amountMinor: body.amountMinor,
+      description: body.description,
+      successUrl: body.successUrl,
+      cancelUrl: body.cancelUrl,
+      idempotencyKey: body.idempotencyKey,
+    });
+  }
+
+  /** OpenAPI-style JSON of business + checkout integration endpoints. */
+  @Public()
+  @Get("openapi.json")
+  openApi() {
+    return businessOpenApiDocument();
   }
 }

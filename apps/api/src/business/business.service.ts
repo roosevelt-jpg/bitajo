@@ -498,6 +498,21 @@ export class BusinessService {
     return { delivered: results };
   }
 
+  /** Resolve org + owner user for API-key authenticated merchant calls. */
+  async resolveApiKeyMerchant(apiKey: string) {
+    await this.flags.assertEnabled("b2b.api");
+    const org = await this.authenticateApiKey(apiKey);
+    const owner = await this.prisma.orgMember.findFirstOrThrow({
+      where: { organizationId: org.id, role: "OWNER" },
+    });
+    return {
+      organizationId: org.id,
+      userId: owner.userId,
+      sandbox: org.sandbox,
+      countryCode: org.countryCode,
+    };
+  }
+
   async sandboxWallet(apiKey: string) {
     const org = await this.authenticateApiKey(apiKey);
     const owner = await this.prisma.orgMember.findFirstOrThrow({
