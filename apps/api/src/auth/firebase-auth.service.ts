@@ -22,6 +22,7 @@ import {
 } from "./firebase-id-token";
 import { firebaseUserExists, generateFirebaseActionLink } from "./firebase-action-links";
 import { NotifyService } from "../common/notify/notify.service";
+import { PhoneOtpService } from "./phone-otp.service";
 
 const AUTH_ACTION = {
   url: "https://sawamoney.com/auth/callback",
@@ -43,6 +44,7 @@ export class FirebaseAuthService {
     private readonly audit: AuditService,
     private readonly flags: FeatureFlagsService,
     private readonly notify: NotifyService,
+    private readonly phoneOtp: PhoneOtpService,
   ) {}
 
   isConfigured(): boolean {
@@ -104,6 +106,8 @@ export class FirebaseAuthService {
     idToken: string;
     phone?: string;
     countryCode?: string;
+    /** Required for new signups — proves phone OTP completed. */
+    phoneClaimToken?: string;
     deviceFingerprint: string;
     platform?: string;
     totpCode?: string;
@@ -159,12 +163,19 @@ export class FirebaseAuthService {
           "Phone must be a world E.164 number (e.g. +14155552671)",
         );
       }
+      if (!input.phoneClaimToken?.trim()) {
+        throw new BadRequestException(
+          "Verify your phone with OTP before creating the account",
+        );
+      }
+      await this.phoneOtp.consumeSignupClaim(input.phone, input.phoneClaimToken);
 
       const homeFiat = HOME_FIAT[country];
       user = await this.prisma.user.create({
         data: {
           email,
           phone: input.phone,
+          phoneVerifiedAt: new Date(),
           passwordHash: null,
           firebaseUid: claims.sub,
           countryCode: country,

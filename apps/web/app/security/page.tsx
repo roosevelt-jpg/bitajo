@@ -219,11 +219,10 @@ function SecurityInner() {
             </label>
             <label className="f">
               Phone
-              <input
-                value={profile.phone}
-                onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                placeholder="+233…"
-              />
+              <input value={profile.phone} readOnly />
+              <span className="hint">
+                Locked after registration. Contact Sawa admin for an identity-verified change.
+              </span>
             </label>
             <label className="f">
               Email

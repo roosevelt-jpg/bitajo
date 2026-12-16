@@ -10,6 +10,7 @@ import { FeatureFlagsService } from "../common/feature-flags/feature-flags.servi
 import { CorridorsService } from "../corridors/corridors.service";
 import { snapshotMetrics } from "../common/observability/observability";
 import { KycService } from "../kyc/kyc.service";
+import { PhoneOtpService } from "../auth/phone-otp.service";
 import { isStaffRole, type StaffRoleName } from "./ops-roles";
 import {
   readOpsConfig,
@@ -28,7 +29,18 @@ export class OpsService {
     private readonly flags: FeatureFlagsService,
     private readonly corridors: CorridorsService,
     private readonly kyc: KycService,
+    private readonly phoneOtp: PhoneOtpService,
   ) {}
+
+  async changeUserPhone(input: {
+    actorId: string;
+    userId: string;
+    newPhone: string;
+    note: string;
+  }) {
+    await this.flags.assertEnabled("ops.console");
+    return this.phoneOtp.adminChangePhone(input);
+  }
 
   async dashboard() {
     await this.flags.assertEnabled("ops.console");

@@ -116,6 +116,29 @@ export async function signUpWithPassword(input: {
   return asSession(data);
 }
 
+/** Exchange a Google ID token for a Firebase session (Identity Toolkit). */
+export async function signInWithGoogleIdToken(
+  googleIdToken: string,
+): Promise<FirebaseSession> {
+  const data = await identityPost<{
+    idToken?: string;
+    refreshToken?: string;
+    localId?: string;
+    email?: string;
+    expiresIn?: string;
+  }>("accounts:signInWithIdp", {
+    postBody: `id_token=${encodeURIComponent(googleIdToken)}&providerId=google.com`,
+    requestUri: "https://sawamoney.com",
+    returnIdpCredential: true,
+    returnSecureToken: true,
+  });
+  return asSession(data);
+}
+
+export function googleWebClientId(): string | null {
+  return process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || null;
+}
+
 export async function sendFirebasePasswordReset(email: string): Promise<void> {
   const { mobileApi } = await import("./api");
   await mobileApi.requestPasswordReset(email.trim());

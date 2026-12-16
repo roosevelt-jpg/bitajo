@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
-import { api, formatMinor, loadUserId } from "@/lib/api";
+import { api, deviceFingerprint, formatMinor, loadUserId } from "@/lib/api";
 import { ASSET_SCALE } from "@bitajo/shared";
 import { StatusMessage, SuccessMark } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
@@ -104,6 +104,20 @@ export default function SendPage() {
     }
   }
 
+  async function attest(method: "face" | "voice") {
+    if (method === "face") {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      stream.getTracks().forEach((t) => t.stop());
+    } else if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
+      /* voice path: browser speech or mic grant */
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+    } else {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+    }
+  }
+
   async function onSend(e: React.FormEvent) {
     e.preventDefault();
     const userId = loadUserId();
@@ -111,6 +125,15 @@ export default function SendPage() {
     setPending(true);
     setError(null);
     try {
+      const method = window.confirm("Use face scan? Cancel for voice instead.")
+        ? "face"
+        : "voice";
+      await attest(method);
+      const presence = await api.attestPresence({
+        userId,
+        method,
+        deviceFingerprint: deviceFingerprint(),
+      });
       const res = await api.transferSend({
         userId,
         toHandle: handle,
@@ -120,14 +143,12 @@ export default function SendPage() {
         pin,
         memo: note || undefined,
         idempotencyKey: `web-xfer-${Date.now()}`,
+        presenceToken: presence.presenceToken,
+        deviceFingerprint: deviceFingerprint(),
       });
       const settledAsset = res.transfer.assetCode ?? toAssetCode;
-      const feeLabel =
-        res.feeBps && res.feeBps > 0
-          ? ` · convert fee ${(res.feeBps / 100).toFixed(2)}%`
-          : " · free same-currency";
       setReceipt(
-        `${res.transfer.id} · ${formatMinor(res.transfer.amountMinor, settledAsset)} ${settledAsset}${feeLabel}`,
+        `${formatMinor(res.transfer.amountMinor, settledAsset)} ${settledAsset}`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Transfer failed");

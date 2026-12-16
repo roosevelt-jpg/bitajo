@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { mobileApi } from "@/lib/api";
 import { t } from "@/lib/content";
 import { getUserId } from "@/lib/session";
+import { getDeviceFingerprint } from "@/lib/device";
+import { authenticateSensitive } from "@/lib/biometrics";
 import { Avatar } from "@/lib/ui";
 import { Icon } from "@/lib/Icon";
 import { PinConfirmSheet, Keypad } from "@/lib/pin";
@@ -20,16 +22,14 @@ import { colors, fonts, spacing } from "@/lib/theme";
 
 export default function SendTagScreen() {
   const params = useLocalSearchParams<{ tag?: string }>();
-  const [tag, setTag] = useState(params.tag ?? "tundeb");
-  const [resolved, setResolved] = useState<{ name: string; email: string } | null>({
-    name: "Tunde Bakare",
-    email: "verified",
-  });
-  const [amount, setAmount] = useState("50");
+  const [tag, setTag] = useState(params.tag ?? "");
+  const [resolved, setResolved] = useState<{ name: string; email: string } | null>(null);
+  const [amount, setAmount] = useState("0");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
+  const [presenceToken, setPresenceToken] = useState<string | null>(null);
 
   async function lookup() {
     setBusy(true);
@@ -45,13 +45,48 @@ export default function SendTagScreen() {
     }
   }
 
-  async function send(pin: string) {
+  async function preparePresence() {
     const userId = getUserId();
     if (!userId) return;
+    const choice = await new Promise<"face" | "voice" | null>((resolve) => {
+      Alert.alert("Confirm it's you", undefined, [
+        { text: "Face", onPress: () => resolve("face") },
+        { text: "Voice", onPress: () => resolve("voice") },
+        { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
+      ]);
+    });
+    if (!choice) return;
+    if (choice === "face") {
+      const ok = await authenticateSensitive("Scan face to send");
+      if (!ok) {
+        setError("Face confirmation failed");
+        return;
+      }
+    } else {
+      const ok = await authenticateSensitive("Speak to confirm send");
+      if (!ok) {
+        setError("Voice confirmation failed");
+        return;
+      }
+    }
+    const deviceFingerprint = await getDeviceFingerprint();
+    const attested = await mobileApi.attestPresence({
+      userId,
+      method: choice,
+      deviceFingerprint,
+    });
+    setPresenceToken(attested.presenceToken);
+    setPinOpen(true);
+  }
+
+  async function send(pin: string) {
+    const userId = getUserId();
+    if (!userId || !presenceToken) return;
     setBusy(true);
     setPinOpen(false);
     setError(null);
     try {
+      const deviceFingerprint = await getDeviceFingerprint();
       const res = await mobileApi.transferSend({
         userId,
         toHandle: tag.trim(),
@@ -60,13 +95,15 @@ export default function SendTagScreen() {
         pin,
         memo: note.trim() || undefined,
         idempotencyKey: `m-tag-${Date.now()}`,
+        presenceToken,
+        deviceFingerprint,
       });
+      setPresenceToken(null);
       router.replace({
         pathname: "/success",
         params: {
           title: t("mobile.send.tag.success"),
-          body: `${amount} USDT to @${tag} · ${res.transfer.status}${note ? ` · ${note}` : ""}`,
-          receipt: `/receipt/BTJ-${Date.now()}`,
+          body: `${amount} USDT · ${res.transfer.status}`,
         },
       });
     } catch (err) {
@@ -116,7 +153,7 @@ export default function SendTagScreen() {
         label={t("mobile.send.tag.cta")}
         busy={busy}
         disabled={!resolved || !Number(amount)}
-        onPress={() => setPinOpen(true)}
+        onPress={() => void preparePresence()}
       />
       <ErrorText>{error}</ErrorText>
       <PinConfirmSheet
@@ -125,6 +162,7 @@ export default function SendTagScreen() {
         subtitle={t("mobile.send.tag.pinSub", { amount, tag })}
         onCancel={() => setPinOpen(false)}
         onConfirm={(pin) => void send(pin)}
+        faceId={() => void preparePresence()}
       />
     </Screen>
   );

@@ -41,6 +41,9 @@ export default function SignupPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState("");
+  const [otp, setOtp] = useState("");
+  const [phoneClaimToken, setPhoneClaimToken] = useState<string | null>(null);
+  const [otpPreview, setOtpPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const firebaseOn = isFirebaseAuthEnabled();
@@ -74,6 +77,10 @@ export default function SignupPage() {
       setError("Enter a valid phone number");
       return;
     }
+    if (!phoneClaimToken) {
+      setError("Verify your phone with OTP first");
+      return;
+    }
     setPending(true);
     setError(null);
     try {
@@ -99,6 +106,7 @@ export default function SignupPage() {
         deviceFingerprint: deviceFingerprint(),
         phone,
         countryCode: country,
+        phoneClaimToken,
         platform: "web",
       });
       await finishSession(idToken, cred.user.refreshToken, linked.userId, mailFailed);
@@ -112,14 +120,8 @@ export default function SignupPage() {
   return (
     <AuthShell>
       <form className="formbox" onSubmit={onSubmit} aria-labelledby="signup-title">
-        <div className="progress">
-          <i style={{ width: "15%" }} />
-        </div>
         <div>
           <h2 id="signup-title">{t("auth.signup.title")}</h2>
-          <p className="muted" style={{ marginTop: 6 }}>
-            {t("auth.signup.lead")}
-          </p>
         </div>
         <div className="row" style={{ gap: 8 }}>
           {(["GH", "NG"] as CountryChoice[]).map((c) => (
@@ -161,10 +163,73 @@ export default function SignupPage() {
             name="phone"
             homeCountry={country}
             value={phone}
-            onChange={setPhone}
+            onChange={(v) => {
+              setPhone(v);
+              setPhoneClaimToken(null);
+            }}
             required
           />
         </label>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={pending || phone.length < 8}
+            onClick={() => {
+              void (async () => {
+                setPending(true);
+                setError(null);
+                try {
+                  const res = await api.sendPhoneOtp({
+                    phone,
+                    email: email.trim() || undefined,
+                  });
+                  setOtpPreview(res.otpPreview ?? null);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "OTP send failed");
+                } finally {
+                  setPending(false);
+                }
+              })();
+            }}
+          >
+            Send phone OTP
+          </button>
+          {otpPreview ? <span className="small muted">Dev {otpPreview}</span> : null}
+        </div>
+        <label className="f">
+          Phone OTP
+          <div className="row" style={{ gap: 8 }}>
+            <input
+              inputMode="numeric"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="6-digit code"
+            />
+            <button
+              className="btn btn-ghost"
+              type="button"
+              disabled={pending || otp.length < 4}
+              onClick={() => {
+                void (async () => {
+                  setPending(true);
+                  setError(null);
+                  try {
+                    const res = await api.confirmPhoneOtp({ phone, otp });
+                    setPhoneClaimToken(res.phoneClaimToken);
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "OTP failed");
+                  } finally {
+                    setPending(false);
+                  }
+                })();
+              }}
+            >
+              Verify phone
+            </button>
+          </div>
+        </label>
+        {phoneClaimToken ? <StatusMessage kind="ok">Phone verified</StatusMessage> : null}
         <label className="f">
           Password
           <input

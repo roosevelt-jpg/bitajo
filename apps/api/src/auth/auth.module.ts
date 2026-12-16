@@ -6,6 +6,8 @@ import { PinService } from "./pin.service";
 import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import { SupabaseAuthService } from "./supabase-auth.service";
 import { FirebaseAuthService } from "./firebase-auth.service";
+import { PhoneOtpService } from "./phone-otp.service";
+import { PresenceService } from "./presence.service";
 
 @Module({
   imports: [
@@ -21,6 +23,8 @@ import { FirebaseAuthService } from "./firebase-auth.service";
     PinService,
     SupabaseAuthService,
     FirebaseAuthService,
+    PhoneOtpService,
+    PresenceService,
     JwtAuthGuard,
   ],
   exports: [
@@ -28,6 +32,8 @@ import { FirebaseAuthService } from "./firebase-auth.service";
     PinService,
     SupabaseAuthService,
     FirebaseAuthService,
+    PhoneOtpService,
+    PresenceService,
     JwtAuthGuard,
   ],
 })

@@ -120,6 +120,7 @@ export const mobileApi = {
     deviceFingerprint: string;
     phone?: string;
     countryCode?: string;
+    phoneClaimToken?: string;
     platform?: string;
   }) =>
     request<{
@@ -135,8 +136,36 @@ export const mobileApi = {
         deviceFingerprint: input.deviceFingerprint,
         phone: input.phone,
         countryCode: input.countryCode,
+        phoneClaimToken: input.phoneClaimToken,
         platform: input.platform ?? "expo",
       }),
+    }),
+
+  sendPhoneOtp: (input: { phone: string; email?: string }) =>
+    request<{
+      phone: string;
+      sent: boolean;
+      otpPreview?: string;
+      message: string;
+    }>("/auth/phone/otp/send", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  confirmPhoneOtp: (input: { phone: string; otp: string }) =>
+    request<{ phone: string; phoneClaimToken: string }>(
+      "/auth/phone/otp/confirm",
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+
+  attestPresence: (input: {
+    userId: string;
+    method: "face" | "voice";
+    deviceFingerprint: string;
+  }) =>
+    request<{ presenceToken: string; method: string }>("/auth/presence/attest", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 
   requestEmailVerification: (idToken: string) =>
@@ -186,6 +215,12 @@ export const mobileApi = {
       foreignFiat: string;
       crossHoldEnabled: boolean;
       countryCode: string;
+      chainAddresses?: Array<{
+        assetCode: string;
+        network: string;
+        address: string;
+        memo: string | null;
+      }>;
       balances: Array<{
         assetCode: string;
         available: number;
@@ -194,6 +229,16 @@ export const mobileApi = {
         isForeignFiat?: boolean;
       }>;
     }>(`/wallets/${id}`),
+
+  ensureCryptoAddresses: (userId: string) =>
+    request<{
+      items: Array<{
+        assetCode: string;
+        network: string;
+        address: string;
+        memo: string | null;
+      }>;
+    }>(`/wallets/${userId}/crypto-addresses/ensure`, { method: "POST" }),
 
   ensureVirtualAccount: (userId: string) =>
     request<{
@@ -341,15 +386,21 @@ export const mobileApi = {
     toHandle?: string;
     toUserId?: string;
     assetCode: string;
+    toAssetCode?: string;
     amountMinor: string;
     pin: string;
     memo?: string;
     idempotencyKey: string;
+    presenceToken: string;
+    deviceFingerprint?: string;
   }) =>
-    request<{ transfer: { id: string; status: string } }>("/transfers/send", {
-      method: "POST",
-      body: JSON.stringify(input),
-    }),
+    request<{ transfer: { id: string; status: string; amountMinor?: string } }>(
+      "/transfers/send",
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
 
   listCards: (userId: string) =>
     request<{

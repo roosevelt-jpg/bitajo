@@ -11,6 +11,7 @@ import { NotifyService } from "../common/notify/notify.service";
 import { PinService } from "../auth/pin.service";
 import { ConvertService } from "../convert/convert.service";
 import { WalletsService } from "../wallets/wallets.service";
+import { PresenceService } from "../auth/presence.service";
 import {
   buildInternalTransferLegs,
   resourceDedupeStatus,
@@ -31,6 +32,7 @@ export class TransfersService {
     private readonly pin: PinService,
     private readonly convert: ConvertService,
     private readonly wallets: WalletsService,
+    private readonly presence: PresenceService,
   ) {}
 
   async lookup(handle: string) {
@@ -74,8 +76,16 @@ export class TransfersService {
     memo?: string;
     pin: string;
     idempotencyKey: string;
+    /** Face or voice attestation token from POST /auth/presence/attest */
+    presenceToken?: string;
+    deviceFingerprint?: string;
   }) {
     await this.pin.assertPin(input.userId, input.pin);
+    this.presence.assertValid({
+      userId: input.userId,
+      presenceToken: input.presenceToken,
+      deviceFingerprint: input.deviceFingerprint,
+    });
 
     if (!TRANSFER_ASSETS.has(input.assetCode)) {
       throw new BadRequestException("Unsupported asset for transfer");

@@ -9,12 +9,14 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
-import { IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
+import { IsEmail, IsIn, IsOptional, IsString, Length, MinLength } from "class-validator";
 import type { Request } from "express";
 import { AuthService } from "./auth.service";
 import { PinService } from "./pin.service";
 import { SupabaseAuthService } from "./supabase-auth.service";
 import { FirebaseAuthService } from "./firebase-auth.service";
+import { PhoneOtpService } from "./phone-otp.service";
+import { PresenceService } from "./presence.service";
 import { Public } from "./decorators/public.decorator";
 import { CurrentUser } from "./decorators/current-user.decorator";
 
@@ -129,6 +131,10 @@ class FirebaseEnsureDto {
 
   @IsOptional()
   @IsString()
+  phoneClaimToken?: string;
+
+  @IsOptional()
+  @IsString()
   platform?: string;
 
   @IsOptional()
@@ -140,6 +146,36 @@ class FirebaseEnsureDto {
   challengeCode?: string;
 }
 
+class PhoneOtpSendDto {
+  @IsString()
+  phone!: string;
+
+  @IsOptional()
+  @IsString()
+  email?: string;
+}
+
+class PhoneOtpConfirmDto {
+  @IsString()
+  phone!: string;
+
+  @IsString()
+  @Length(4, 8)
+  otp!: string;
+}
+
+class PresenceDto {
+  @IsString()
+  userId!: string;
+
+  @IsIn(["face", "voice"])
+  method!: "face" | "voice";
+
+  @IsString()
+  @MinLength(8)
+  deviceFingerprint!: string;
+}
+
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -147,6 +183,8 @@ export class AuthController {
     private readonly pin: PinService,
     private readonly supabaseAuth: SupabaseAuthService,
     private readonly firebaseAuth: FirebaseAuthService,
+    private readonly phoneOtp: PhoneOtpService,
+    private readonly presence: PresenceService,
   ) {}
 
   private rejectPasswordSession(): never {
@@ -231,6 +269,7 @@ export class AuthController {
       idToken: token,
       phone: body.phone,
       countryCode: body.countryCode,
+      phoneClaimToken: body.phoneClaimToken,
       deviceFingerprint: body.deviceFingerprint,
       platform: body.platform,
       totpCode: body.totpCode,
@@ -238,6 +277,26 @@ export class AuthController {
       ip: clientIp(req),
       userAgent: req.headers["user-agent"],
     });
+  }
+
+  @Public()
+  @Post("phone/otp/send")
+  @Throttle({ auth: { limit: 8, ttl: 60_000 } })
+  sendPhoneOtp(@Body() body: PhoneOtpSendDto) {
+    return this.phoneOtp.sendSignupOtp(body);
+  }
+
+  @Public()
+  @Post("phone/otp/confirm")
+  @Throttle({ auth: { limit: 12, ttl: 60_000 } })
+  confirmPhoneOtp(@Body() body: PhoneOtpConfirmDto) {
+    return this.phoneOtp.confirmSignupOtp(body);
+  }
+
+  @Post("presence/attest")
+  @Throttle({ auth: { limit: 30, ttl: 60_000 } })
+  attestPresence(@Body() body: PresenceDto) {
+    return this.presence.issue(body);
   }
 
   @Public()
