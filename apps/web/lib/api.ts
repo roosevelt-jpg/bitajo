@@ -54,6 +54,14 @@ export function loadAccessToken(): string | null {
   return tokenStore().getItem(ACCESS_TOKEN_KEY) ?? window.localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
+export function loadRefreshToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return (
+    tokenStore().getItem(REFRESH_TOKEN_KEY) ??
+    window.localStorage.getItem(REFRESH_TOKEN_KEY)
+  );
+}
+
 export function clearSession() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
@@ -66,26 +74,68 @@ export function clearSession() {
     .catch(() => undefined);
 }
 
-async function resolveBearerToken(): Promise<string | null> {
+function rememberPreference(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.localStorage.getItem(REMEMBER_KEY) !== "0";
+}
+
+function isAuthExpiredMessage(message: string): boolean {
+  return /id-token-expired|token has expired|expired access token|expired Firebase ID token|auth\/id-token/i.test(
+    message,
+  );
+}
+
+async function resolveBearerToken(forceRefresh = false): Promise<string | null> {
   if (typeof window !== "undefined") {
     try {
-      const { isFirebaseAuthEnabled, getFirebaseIdToken } = await import(
-        "@/lib/firebase"
-      );
+      const {
+        isFirebaseAuthEnabled,
+        getFirebaseIdToken,
+        idTokenExpired,
+        refreshFirebaseIdTokenWithRefreshToken,
+      } = await import("@/lib/firebase");
       if (isFirebaseAuthEnabled()) {
-        const idToken = await getFirebaseIdToken();
-        if (idToken) return idToken;
+        const idToken = await getFirebaseIdToken(forceRefresh);
+        if (idToken) {
+          saveTokens(idToken, loadRefreshToken() ?? undefined, rememberPreference());
+          return idToken;
+        }
+        const storedRefresh = loadRefreshToken();
+        if (storedRefresh) {
+          const refreshed =
+            await refreshFirebaseIdTokenWithRefreshToken(storedRefresh);
+          if (refreshed) {
+            saveTokens(
+              refreshed.idToken,
+              refreshed.refreshToken,
+              rememberPreference(),
+            );
+            return refreshed.idToken;
+          }
+        }
+        // Never send a stale Firebase ID token from storage when Auth is enabled.
+        const stored = loadAccessToken();
+        if (stored && !idTokenExpired(stored)) return stored;
+        return null;
       }
     } catch {
       /* fall through to stored session token */
     }
   }
-  return loadAccessToken();
+  const stored = loadAccessToken();
+  if (!stored) return null;
+  try {
+    const { idTokenExpired } = await import("@/lib/firebase");
+    if (idTokenExpired(stored)) return null;
+  } catch {
+    /* ignore */
+  }
+  return stored;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, retried = false): Promise<T> {
   let res: Response;
-  const token = await resolveBearerToken();
+  const token = await resolveBearerToken(retried);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init?.headers as Record<string, string> | undefined),
@@ -111,7 +161,33 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const text = await res.text();
   const body = text ? JSON.parse(text) : null;
   if (!res.ok) {
-    throw new ApiError(messageFromBody(body, res.statusText), res.status, body);
+    const message = messageFromBody(body, res.statusText);
+    if (
+      !retried &&
+      res.status === 401 &&
+      isAuthExpiredMessage(message) &&
+      typeof window !== "undefined"
+    ) {
+      try {
+        return await request<T>(path, init, true);
+      } catch {
+        clearSession();
+        throw new ApiError(
+          "Your session expired. Sign in again to continue.",
+          401,
+          body,
+        );
+      }
+    }
+    if (res.status === 401 && isAuthExpiredMessage(message)) {
+      clearSession();
+      throw new ApiError(
+        "Your session expired. Sign in again to continue.",
+        401,
+        body,
+      );
+    }
+    throw new ApiError(message, res.status, body);
   }
   return body as T;
 }

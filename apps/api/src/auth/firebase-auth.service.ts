@@ -64,8 +64,15 @@ export class FirebaseAuthService {
     try {
       return await verifyFirebaseIdToken(token);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Invalid Firebase ID token";
-      throw new UnauthorizedException(msg);
+      const raw = err instanceof Error ? err.message : "";
+      if (/id-token-expired|token.*expired|jwt expired/i.test(raw)) {
+        throw new UnauthorizedException(
+          "Firebase ID token has expired. Get a fresh ID token from your client app and try again (auth/id-token-expired).",
+        );
+      }
+      throw new UnauthorizedException(
+        raw && raw.length < 180 ? raw : "Invalid or expired Firebase ID token",
+      );
     }
   }
 
