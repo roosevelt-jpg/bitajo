@@ -38,13 +38,23 @@ export default async function BusinessProductPage({
     <>
       <SiteHeader globals={globals} />
       <main>
-        <div className="band" style={{ background: "var(--surface)" }}>
+        <div
+          className="band band-hero-photo tone-dark pagehead"
+          style={{
+            backgroundImage: "url(/cms-media/seed/hero-business.jpg)",
+            color: "#fff",
+          }}
+        >
           <div className="wrap" style={{ maxWidth: 860 }}>
-            <Link className="backlink" href="/business#products">
+            <Link
+              className="backlink"
+              href="/business#products"
+              style={{ color: "rgb(255 255 255 / .85)" }}
+            >
               All products
             </Link>
-            <h1 style={{ marginTop: 16 }}>{doc.title}</h1>
-            <p className="muted" style={{ marginTop: 12, maxWidth: "62ch" }}>
+            <h1 style={{ marginTop: 16, color: "#fff" }}>{doc.title}</h1>
+            <p style={{ marginTop: 12, maxWidth: "62ch", color: "rgb(255 255 255 / .88)" }}>
               {doc.summary}
             </p>
             <p style={{ marginTop: 16 }}>

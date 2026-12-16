@@ -6,6 +6,7 @@ import {
 } from "./collections-store";
 import { DEFAULT_GLOBALS } from "./globals";
 import { getStoredGlobals, getStoredPage, listStoredPages } from "./file-store";
+import { DEFAULT_HERO_BACKGROUNDS } from "./hero-backgrounds";
 import { LEGAL_DOCS, SEED_PAGES } from "./seed/pages";
 import type { CmsGlobals, CmsPage } from "./types";
 
@@ -20,12 +21,38 @@ function clonePage(page: CmsPage): CmsPage {
   };
 }
 
+/** Fill missing hero photos on stored/admin overlays from seed defaults. */
+function withHeroBackgroundDefaults(page: CmsPage): CmsPage {
+  return {
+    ...page,
+    sections: page.sections.map((section) => {
+      const def = DEFAULT_HERO_BACKGROUNDS[section.key];
+      if (!def) return section;
+      const hasImage =
+        typeof section.data.backgroundImage === "string" &&
+        section.data.backgroundImage.trim().length > 0;
+      if (hasImage) return section;
+      return {
+        ...section,
+        data: {
+          ...section.data,
+          backgroundImage: def.src,
+          heroTone: section.data.heroTone ?? def.tone,
+          ...(section.key === "help.header" && !section.data.align
+            ? { align: "center" }
+            : {}),
+        },
+      };
+    }),
+  };
+}
+
 /** Prefer persisted overlay, else seed. */
 export function loadPageRaw(slug: string): CmsPage | null {
   const stored = getStoredPage(slug);
-  if (stored) return clonePage(stored);
+  if (stored) return withHeroBackgroundDefaults(clonePage(stored));
   const seed = SEED_PAGES[slug];
-  return seed ? clonePage(seed) : null;
+  return seed ? withHeroBackgroundDefaults(clonePage(seed)) : null;
 }
 
 /** Public marketing load — published + visible sections only. */

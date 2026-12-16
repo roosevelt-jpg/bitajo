@@ -3,6 +3,10 @@ import type { CSSProperties } from "react";
 import { AskAiPanel } from "@/components/ai/AskAiPanel";
 import { CoinBadge } from "@/components/ui/CoinBadge";
 import { Icon } from "@/components/ui/Icon";
+import {
+  resolveHeroBackground,
+  type HeroTone,
+} from "@/lib/cms/hero-backgrounds";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
 import { LiveRateHighlights } from "./LiveRateHighlights";
@@ -21,6 +25,19 @@ function bandStyle(bg?: string): CSSProperties | undefined {
   return undefined;
 }
 
+function heroPhotoClass(tone: HeroTone): string {
+  return `band-hero-photo tone-${tone}`;
+}
+
+function heroPhotoStyle(src: string, tone: HeroTone, bg?: string): CSSProperties {
+  const base = bandStyle(bg) ?? {};
+  return {
+    ...base,
+    backgroundImage: `url(${src})`,
+    color: tone === "dark" ? "#fff" : "#0b0d17",
+  };
+}
+
 function featureStyle(style: string): CSSProperties {
   if (style === "brand") return { background: "var(--brand)", color: "#fff" };
   if (style === "lime") return { background: "var(--lime)", color: "#0b0d17" };
@@ -31,18 +48,41 @@ function featureStyle(style: string): CSSProperties {
 export function SectionRenderer({ section }: { section: CmsSection }) {
   const d = section.data;
   const bg = d.background as string | undefined;
+  const heroBg = resolveHeroBackground(section.key, d);
+  const photoTone = heroBg?.tone;
+  const onDarkPhoto = photoTone === "dark" || (!heroBg && (bg === "brand" || bg === "ink"));
 
   switch (section.type) {
     case "hero":
       return (
-        <div className={bg === "brand" || bg === "ink" ? "hero band" : "band"} style={bandStyle(bg)}>
+        <div
+          className={[
+            bg === "brand" || bg === "ink" || heroBg ? "hero band" : "band",
+            heroBg ? heroPhotoClass(heroBg.tone) : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          style={heroBg ? heroPhotoStyle(heroBg.src, heroBg.tone, bg) : bandStyle(bg)}
+        >
           <div className="wrap in" style={d.media ? undefined : { gridTemplateColumns: "1fr" }}>
             <div className="rise-in">
               {d.badge ? <span className="pill lime">{String(d.badge)}</span> : null}
-              <h1 style={{ marginTop: d.badge ? 20 : 0, color: bg === "brand" || bg === "ink" ? "#fff" : undefined }}>
+              <h1
+                style={{
+                  marginTop: d.badge ? 20 : 0,
+                  color: onDarkPhoto ? "#fff" : undefined,
+                }}
+              >
                 {String(d.headline)}
               </h1>
-              <p className="lead" style={bg === "ink" ? { color: "#b9bfd3" } : undefined}>
+              <p
+                className="lead"
+                style={
+                  onDarkPhoto
+                    ? { color: "rgb(255 255 255 / .88)" }
+                    : undefined
+                }
+              >
                 {String(d.lead)}
               </p>
               <div className="row ctas">
@@ -60,8 +100,10 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                     className="btn"
                     href={safeCmsHref((d.secondaryCta as { href: string }).href)}
                     style={{
-                      color: "#fff",
-                      borderColor: "rgb(255 255 255 / .35)",
+                      color: onDarkPhoto ? "#fff" : undefined,
+                      borderColor: onDarkPhoto
+                        ? "rgb(255 255 255 / .35)"
+                        : undefined,
                     }}
                   >
                     {(d.secondaryCta as { label: string }).label}
@@ -327,15 +369,37 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
           <LiveAssetListVisual />
         ) : null;
 
+      const spotlightOnDark = heroBg?.tone === "dark";
       const copy = (
         <div>
           {d.eyebrowPill ? <span className="pill brand">{String(d.eyebrowPill)}</span> : null}
-          <h2 style={{ marginTop: d.eyebrowPill ? 12 : 0 }}>{String(d.heading)}</h2>
-          <p className={bg === "lime" ? undefined : "muted"} style={{ marginTop: 12, fontSize: 18 }}>
+          <h2
+            style={{
+              marginTop: d.eyebrowPill ? 12 : 0,
+              color: spotlightOnDark ? "#fff" : undefined,
+            }}
+          >
+            {String(d.heading)}
+          </h2>
+          <p
+            className={bg === "lime" && !heroBg ? undefined : "muted"}
+            style={{
+              marginTop: 12,
+              fontSize: 18,
+              color: spotlightOnDark ? "rgb(255 255 255 / .88)" : undefined,
+            }}
+          >
             {String(d.body)}
           </p>
           {Array.isArray(d.bullets) ? (
-            <ul className="muted" style={{ marginTop: 14, lineHeight: 2 }}>
+            <ul
+              className="muted"
+              style={{
+                marginTop: 14,
+                lineHeight: 2,
+                color: spotlightOnDark ? "rgb(255 255 255 / .82)" : undefined,
+              }}
+            >
               {(d.bullets as string[]).map((b) => (
                 <li key={b}>{b}</li>
               ))}
@@ -349,8 +413,13 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                   className={i === 0 ? "btn btn-primary" : "btn btn-ghost"}
                   href={safeCmsHref(c.href)}
                   style={
-                    i > 0 && bg === "lime"
-                      ? { borderColor: "rgb(0 0 0 / .2)" }
+                    i > 0 && (bg === "lime" || spotlightOnDark)
+                      ? {
+                          borderColor: spotlightOnDark
+                            ? "rgb(255 255 255 / .35)"
+                            : "rgb(0 0 0 / .2)",
+                          color: spotlightOnDark ? "#fff" : undefined,
+                        }
                       : undefined
                   }
                 >
@@ -363,7 +432,12 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       );
 
       return (
-        <div className="band" style={bandStyle(bg)}>
+        <div
+          className={["band", heroBg ? heroPhotoClass(heroBg.tone) : ""]
+            .filter(Boolean)
+            .join(" ")}
+          style={heroBg ? heroPhotoStyle(heroBg.src, heroBg.tone, bg) : bandStyle(bg)}
+        >
           <div className="wrap grid2" style={{ alignItems: "center", gap: 48 }}>
             {reverse ? (
               <>
@@ -513,14 +587,57 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         </div>
       );
 
-    case "pageHeader":
+    case "pageHeader": {
+      const center = Boolean(d.align === "center" || d.showSearch);
+      const headerOnDark = heroBg?.tone === "dark";
       return (
-        <div className="pagehead band" style={bandStyle(bg)}>
-          <div className="wrap">
-            <h1>{String(d.heading)}</h1>
-            {d.body ? <p>{String(d.body)}</p> : null}
+        <div
+          className={[
+            "pagehead band",
+            heroBg ? heroPhotoClass(heroBg.tone) : "",
+            center ? "pagehead-center" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          style={heroBg ? heroPhotoStyle(heroBg.src, heroBg.tone, bg) : bandStyle(bg)}
+        >
+          <div
+            className="wrap"
+            style={
+              center
+                ? {
+                    textAlign: "center",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                  }
+                : undefined
+            }
+          >
+            <h1 style={headerOnDark ? { color: "#fff" } : undefined}>
+              {String(d.heading)}
+            </h1>
+            {d.body ? (
+              <p
+                style={
+                  headerOnDark
+                    ? { color: "rgb(255 255 255 / .88)", maxWidth: "42rem" }
+                    : undefined
+                }
+              >
+                {String(d.body)}
+              </p>
+            ) : null}
             {d.showSearch ? (
-              <div className="inputgrp" style={{ maxWidth: 560, marginTop: 20 }}>
+              <div
+                className="inputgrp help-search"
+                style={{
+                  maxWidth: 560,
+                  width: "100%",
+                  marginTop: 20,
+                  marginInline: "auto",
+                }}
+              >
                 <span className="addon" style={{ background: "var(--bg)" }}>
                   <Icon name="search" />
                 </span>
@@ -528,13 +645,18 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
               </div>
             ) : null}
             {d.ctaLabel && d.ctaHref ? (
-              <Link className="btn btn-primary" href={safeCmsHref(d.ctaHref)} style={{ marginTop: 24 }}>
+              <Link
+                className="btn btn-primary"
+                href={safeCmsHref(d.ctaHref)}
+                style={{ marginTop: 24 }}
+              >
                 {String(d.ctaLabel)}
               </Link>
             ) : null}
           </div>
         </div>
       );
+    }
 
     case "priceTable":
       return (
