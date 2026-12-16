@@ -24,7 +24,7 @@ export function WalletBalanceCard({
       data-theme="cobalt"
       onClick={() => setFlipped((value) => !value)}
       aria-label={flipped ? "Show total balance" : "Show each wallet balance"}
-      style={{ maxWidth: "none", width: "100%", border: 0, padding: 0, background: "transparent", cursor: "pointer", textAlign: "left" }}
+      style={{ border: 0, padding: 0, background: "transparent", cursor: "pointer", textAlign: "left" }}
     >
       <div className="flip">
         <div className="face front">

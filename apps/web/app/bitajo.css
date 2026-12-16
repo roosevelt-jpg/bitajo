@@ -479,7 +479,7 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 
 /* realistic virtual card faces from the Dec 14 zip */
 .bjcard{container-type:inline-size;width:100%;max-width:400px;aspect-ratio:1.586;perspective:1400px;position:relative;flex:none}
-.walletcard{max-width:420px}
+.walletcard{max-width:300px;width:100%}
 .walletcard .walletrows{position:relative;z-index:1;display:grid;gap:1.4cqw;margin-top:1cqw}
 .gc img{pointer-events:none}
 .walletcard .walletrows div{display:flex;justify-content:space-between;gap:3cqw;font:600 3.6cqw/1.2 var(--text)}
