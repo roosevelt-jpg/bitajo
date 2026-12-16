@@ -23,6 +23,7 @@ import {
   type LocalProfile,
 } from "@/lib/prefs";
 import { saveCountry } from "@/lib/country";
+import { WORLD_COUNTRIES, worldCountryName } from "@bitajo/shared";
 
 type CountryChange = {
   id: string;
@@ -32,14 +33,10 @@ type CountryChange = {
   checks: { email: boolean; phone: boolean; face: boolean; device: boolean };
 };
 
-const COUNTRY_OPTIONS = [
-  { code: "NG", label: "Nigeria" },
-  { code: "GH", label: "Ghana" },
-  { code: "KE", label: "Kenya" },
-  { code: "ZA", label: "South Africa" },
-  { code: "UG", label: "Uganda" },
-  { code: "RW", label: "Rwanda" },
-] as const;
+const COUNTRY_OPTIONS = WORLD_COUNTRIES.map((c) => ({
+  code: c.code,
+  label: c.name,
+}));
 
 function SecurityInner() {
   const router = useRouter();
@@ -63,6 +60,7 @@ function SecurityInner() {
   const [locale, setLocale] = useState<AppLocale>("en");
   const [prefsNote, setPrefsNote] = useState<string | null>(null);
   const [targetCountry, setTargetCountry] = useState("NG");
+  const [countryFilter, setCountryFilter] = useState("");
   const [countryChange, setCountryChange] = useState<CountryChange | null>(null);
   const [emailToken, setEmailToken] = useState("");
   const [phoneOtp, setPhoneOtp] = useState("");
@@ -85,7 +83,9 @@ function SecurityInner() {
         setEmail(p.email);
         if (p.countryCode) {
           setAccountCountry(p.countryCode);
-          setCountry((p.countryCode as "NG" | "GH") || "GH");
+          if (p.countryCode === "NG" || p.countryCode === "GH") {
+            setCountry(p.countryCode);
+          }
           const alt = COUNTRY_OPTIONS.find((c) => c.code !== p.countryCode);
           if (alt) setTargetCountry(alt.code);
         }
@@ -311,18 +311,38 @@ function SecurityInner() {
           <div className="card soft stackv" style={{ gap: 10 }}>
             <h3 style={{ fontSize: 16 }}>Account country</h3>
             <p className="muted" style={{ margin: 0 }}>
-              Current home country: <b>{accountCountry}</b>. Changing country requires email, phone,
+              Current home country:{" "}
+              <b>
+                {worldCountryName(accountCountry)} ({accountCountry})
+              </b>
+              . Any country in the world is supported. Changing country requires email, phone,
               facial verification, and device re-registration. Existing devices are signed out.
             </p>
             {!countryChange || countryChange.status === "APPLIED" ? (
               <>
+                <label className="f">
+                  Search countries
+                  <input
+                    value={countryFilter}
+                    onChange={(e) => setCountryFilter(e.target.value)}
+                    placeholder="Type a country name or code"
+                  />
+                </label>
                 <label className="f">
                   Move to
                   <select
                     value={targetCountry}
                     onChange={(e) => setTargetCountry(e.target.value)}
                   >
-                    {COUNTRY_OPTIONS.filter((c) => c.code !== accountCountry).map((c) => (
+                    {COUNTRY_OPTIONS.filter((c) => {
+                      if (c.code === accountCountry) return false;
+                      const q = countryFilter.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        c.label.toLowerCase().includes(q) ||
+                        c.code.toLowerCase().includes(q)
+                      );
+                    }).map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.label} ({c.code})
                       </option>

@@ -7,6 +7,7 @@ import { api, deviceFingerprint, saveTokens, saveUserId } from "@/lib/api";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
 import { saveCountry } from "@/lib/country";
+import { clearReferralCode, loadReferralCode } from "@/lib/referral";
 
 export default function CompleteSignupPage() {
   const router = useRouter();
@@ -69,6 +70,15 @@ export default function CompleteSignupPage() {
       saveUserId(linked.userId);
       saveTokens(idToken, refresh, true);
       saveCountry(countryCode);
+      const ref = loadReferralCode();
+      if (ref && linked.userId) {
+        try {
+          await api.applyReferral({ refereeUserId: linked.userId, code: ref });
+          clearReferralCode();
+        } catch {
+          /* invite still optional */
+        }
+      }
       window.sessionStorage.removeItem("sawa_google_id_token");
       window.sessionStorage.removeItem("sawa_google_refresh");
       router.push("/home");

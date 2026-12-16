@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { REFERRAL_REWARD_USD_MINOR, type LaunchCountry } from "@bitajo/shared";
+import { REFERRAL_REWARD_USD_MINOR } from "@bitajo/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { LedgerService } from "../ledger/ledger.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
@@ -26,7 +26,7 @@ export class ReferralsService {
 
   async ensureCode(userId: string) {
     const user = await this.requireUser(userId);
-    await this.flags.assertEnabled("referrals", user.countryCode as LaunchCountry);
+    await this.flags.assertEnabled("referrals", user.countryCode);
 
     const existing = await this.prisma.referralCode.findUnique({ where: { userId } });
     if (existing) return { code: existing };
@@ -46,7 +46,7 @@ export class ReferralsService {
 
   async applyCode(input: { refereeUserId: string; code: string }) {
     const referee = await this.requireUser(input.refereeUserId);
-    await this.flags.assertEnabled("referrals", referee.countryCode as LaunchCountry);
+    await this.flags.assertEnabled("referrals", referee.countryCode);
 
     const already = await this.prisma.referralAttribution.findUnique({
       where: { refereeId: input.refereeUserId },

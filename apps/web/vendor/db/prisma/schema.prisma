@@ -10,14 +10,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum CountryCode {
-  NG
-  GH
-  KE
-  ZA
-  UG
-  RW
-}
+/// ISO 3166-1 alpha-2 (was enum; world residency supported via TEXT)
+/// Keep legacy name in app code as String = string.
 
 enum KycTier {
   L0
@@ -189,7 +183,7 @@ model User {
   supabaseUserId String?   @unique
   /// Firebase Auth uid. Unique when set.
   firebaseUid    String?   @unique
-  countryCode  CountryCode
+  countryCode  String
   kycTier      KycTier     @default(L0)
   staffRole    StaffRole?
   /// Opt-in dual NGN+GHS liability (home fiat always; foreign fiat after enable)
@@ -197,6 +191,14 @@ model User {
   pinHash      String?
   totpSecret   String? // encrypted at rest in prod (KMS)
   totpEnabled  Boolean     @default(false)
+  /// JPEG data URL chosen by the account holder. Null until they set a photo.
+  avatarData   String?
+  /// When the account last opened the notification bell. Null means nothing has been marked read.
+  notificationReadAt DateTime?
+  /// Public @handle for people payments. Lowercase alphanumeric + underscore.
+  handle       String?     @unique
+  /// Set when phone OTP succeeds at registration. Phone is immutable afterward except via ops.
+  phoneVerifiedAt DateTime?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -213,6 +215,7 @@ model User {
   cryptoAddresses   CryptoAddress[]
   usdReceiveAccounts UsdReceiveAccount[]
   giftCardOrders    GiftCardOrder[]
+  phoneOtpChallenges PhoneOtpChallenge[]
   billPayments      BillPayment[]
   virtualCards      VirtualCard[]
   savingsPlans      SavingsPlan[]
@@ -227,6 +230,14 @@ model User {
   transfersOut      Transfer[]      @relation("TransferFrom")
   transfersIn       Transfer[]      @relation("TransferTo")
   cryptoWithdrawals CryptoWithdrawal[]
+  moneyRequestsOut  MoneyRequest[]  @relation("MoneyRequestFrom")
+  moneyRequestsIn   MoneyRequest[]  @relation("MoneyRequestTo")
+  recurringOut      RecurringTransfer[] @relation("RecurringFrom")
+  recurringIn       RecurringTransfer[] @relation("RecurringTo")
+  subscriptions     Subscription[]
+  p2pOffersMade     P2pOffer[]      @relation("P2pMaker")
+  p2pOffersTaken    P2pOffer[]      @relation("P2pTaker")
+  countryChangeRequests CountryChangeRequest[]
 
   @@index([countryCode])
   @@index([staffRole])
@@ -271,7 +282,7 @@ model Session {
 model KycCase {
   id          String      @id @default(cuid())
   userId      String
-  countryCode CountryCode
+  countryCode String
   tierTarget  KycTier
   status      KycStatus   @default(NOT_STARTED)
   vendorRef   String?
@@ -427,7 +438,7 @@ model Deposit {
   status         DepositStatus @default(PENDING)
   provider       String
   providerRef    String
-  countryCode    CountryCode?
+  countryCode    String?
   journalEntryId String?
   rawPayload     Json?
   createdAt      DateTime      @default(now())
@@ -450,7 +461,7 @@ model Payout {
   provider       String
   providerRef    String?
   bankAccountId  String?
-  countryCode    CountryCode
+  countryCode    String
   idempotencyKey String       @unique
   journalEntryId String?
   createdAt      DateTime     @default(now())
@@ -467,7 +478,7 @@ model Payout {
 model BankAccount {
   id            String      @id @default(cuid())
   userId        String
-  countryCode   CountryCode
+  countryCode   String
   bankCode      String
   accountNumber String
   accountName   String
@@ -484,7 +495,7 @@ model BankAccount {
 model VirtualAccount {
   id            String      @id @default(cuid())
   userId        String
-  countryCode   CountryCode
+  countryCode   String
   assetCode     AssetCode
   provider      String
   accountNumber String
@@ -519,7 +530,7 @@ model WebhookEvent {
   id              String               @id @default(cuid())
   provider        String
   providerEventId String
-  countryCode     CountryCode?
+  countryCode     String?
   payload         Json
   signatureValid  Boolean              @default(false)
   status          WebhookProcessStatus @default(RECEIVED)
@@ -535,7 +546,7 @@ model FeatureFlag {
   id          String   @id @default(cuid())
   key         String   @unique
   enabled     Boolean  @default(true)
-  countryCode CountryCode?
+  countryCode String?
   description String?
   updatedAt   DateTime @updatedAt
   createdAt   DateTime @default(now())
@@ -585,7 +596,7 @@ model UsdReceiveAccount {
 model GiftCardOrder {
   id               String              @id @default(cuid())
   userId           String
-  countryCode      CountryCode
+  countryCode      String
   brand            String
   faceValueMinor   BigInt
   faceCurrency     AssetCode           @default(USD)
@@ -614,7 +625,7 @@ model GiftCardOrder {
 model BillPayment {
   id             String            @id @default(cuid())
   userId         String
-  countryCode    CountryCode
+  countryCode    String
   billerId       String
   billerName     String
   category       String
@@ -641,7 +652,7 @@ model BillPayment {
 model VirtualCard {
   id                 String            @id @default(cuid())
   userId             String
-  countryCode        CountryCode
+  countryCode        String
   provider           String
   providerCardId     String
   last4              String
@@ -712,6 +723,8 @@ model SavingsPlan {
   status          SavingsPlanStatus @default(ACTIVE)
   nextRunAt       DateTime
   label           String?
+  /// Optional goal balance for pot/vault UX (minor units of assetCode).
+  goalTargetMinor BigInt?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
@@ -814,7 +827,7 @@ model ReferralReward {
 model Organization {
   id          String      @id @default(cuid())
   name        String
-  countryCode CountryCode
+  countryCode String
   sandbox     Boolean     @default(true)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
@@ -845,7 +858,7 @@ model OrgMember {
 model KybCase {
   id             String    @id @default(cuid())
   organizationId String
-  countryCode    CountryCode
+  countryCode    String
   status         KybStatus @default(NOT_STARTED)
   companyName    String?
   registrationNo String?
@@ -918,7 +931,7 @@ enum SupportTicketStatus {
 model SupportTicket {
   id        String              @id @default(cuid())
   userId    String
-  countryCode CountryCode
+  countryCode String
   subject   String
   body      String
   status    SupportTicketStatus @default(OPEN)
@@ -956,6 +969,184 @@ model Transfer {
 
   @@index([fromUserId, createdAt])
   @@index([toUserId, createdAt])
+}
+
+enum MoneyRequestStatus {
+  OPEN
+  PAID
+  CANCELLED
+  EXPIRED
+}
+
+model MoneyRequest {
+  id             String             @id @default(cuid())
+  fromUserId     String
+  toUserId       String?
+  toHandle       String?
+  assetCode      AssetCode
+  amountMinor    BigInt
+  note           String?
+  splitGroupId   String?
+  status         MoneyRequestStatus @default(OPEN)
+  paidTransferId String?
+  expiresAt      DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  fromUser User  @relation("MoneyRequestFrom", fields: [fromUserId], references: [id])
+  toUser   User? @relation("MoneyRequestTo", fields: [toUserId], references: [id])
+
+  @@index([fromUserId, createdAt])
+  @@index([toUserId, status])
+  @@index([splitGroupId])
+}
+
+enum RecurringTransferStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+model RecurringTransfer {
+  id          String                  @id @default(cuid())
+  fromUserId  String
+  toUserId    String
+  assetCode   AssetCode
+  amountMinor BigInt
+  interval    SavingsInterval
+  status      RecurringTransferStatus @default(ACTIVE)
+  nextRunAt   DateTime
+  memo        String?
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  fromUser User @relation("RecurringFrom", fields: [fromUserId], references: [id])
+  toUser   User @relation("RecurringTo", fields: [toUserId], references: [id])
+
+  @@index([fromUserId, status])
+  @@index([status, nextRunAt])
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+model Subscription {
+  id           String             @id @default(cuid())
+  userId       String
+  merchantName String
+  category     String?
+  assetCode    AssetCode
+  amountMinor  BigInt
+  interval     SavingsInterval
+  status       SubscriptionStatus @default(ACTIVE)
+  nextChargeAt DateTime?
+  autoPay      Boolean            @default(false)
+  note         String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+}
+
+enum P2pOfferStatus {
+  OPEN
+  SETTLED
+  CANCELLED
+  EXPIRED
+}
+
+/// Peer-to-peer escrow exchange. Maker locks sell asset; taker pays want asset + Sawa fee.
+model P2pOffer {
+  id               String         @id @default(cuid())
+  makerId          String
+  takerId          String?
+  sellAsset        AssetCode
+  sellAmountMinor  BigInt
+  wantAsset        AssetCode
+  wantAmountMinor  BigInt
+  /// Platform escrow fee in basis points of wantAmount (e.g. 50 = 0.50%).
+  feeBps           Int            @default(50)
+  feeMinor         BigInt         @default(0)
+  status           P2pOfferStatus @default(OPEN)
+  note             String?
+  lockJournalId    String?
+  settleJournalId  String?
+  idempotencyKey   String?        @unique
+  expiresAt        DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  maker User  @relation("P2pMaker", fields: [makerId], references: [id])
+  taker User? @relation("P2pTaker", fields: [takerId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([makerId, status])
+  @@index([sellAsset, wantAsset, status])
+}
+
+enum CountryChangeStatus {
+  PENDING_VERIFICATION
+  READY
+  APPLIED
+  CANCELLED
+  REJECTED
+}
+
+/// Change home country — requires email, phone, face, and device re-registration.
+model CountryChangeRequest {
+  id                   String              @id @default(cuid())
+  userId               String
+  fromCountry          String
+  toCountry            String
+  status               CountryChangeStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt      DateTime?
+  phoneVerifiedAt      DateTime?
+  faceVerifiedAt       DateTime?
+  deviceReregisteredAt DateTime?
+  /// Hashed 6-digit phone OTP for this request.
+  phoneOtpHash         String?
+  phoneOtpExpiresAt    DateTime?
+  /// One-time email confirm token hash.
+  emailTokenHash       String?
+  emailTokenExpiresAt  DateTime?
+  faceStorageKey       String?
+  newDeviceFingerprint String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+}
+
+enum PhoneOtpPurpose {
+  SIGNUP
+  COUNTRY_CHANGE
+  ADMIN_CHANGE
+}
+
+/// SMS/email OTP challenges. Signup OTPs bind phone before User row exists (userId null).
+model PhoneOtpChallenge {
+  id        String          @id @default(cuid())
+  phone     String
+  purpose   PhoneOtpPurpose @default(SIGNUP)
+  codeHash  String
+  expiresAt DateTime
+  verifiedAt DateTime?
+  /// One-time token issued after verify — consumed by signup ensure / admin flows.
+  claimTokenHash String?
+  claimExpiresAt DateTime?
+  userId    String?
+  createdAt DateTime        @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([phone, purpose, createdAt])
 }
 
 enum CryptoWithdrawalStatus {

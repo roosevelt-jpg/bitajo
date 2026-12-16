@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DEFAULT_COUNTRY, saveCountry, type CountryChoice } from "@/lib/country";
 import {
   api,
@@ -20,6 +20,11 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { PhoneCountrySelect } from "@/components/auth/PhoneCountrySelect";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
+import {
+  clearReferralCode,
+  loadReferralCode,
+  saveReferralCode,
+} from "@/lib/referral";
 
 function strength(password: string) {
   let score = 0;
@@ -33,8 +38,9 @@ function strength(password: string) {
   return { label: "Strong", width: "100%", color: "var(--up)" };
 }
 
-export default function SignupPage() {
+function SignupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [country, setCountry] = useState<CountryChoice>(DEFAULT_COUNTRY);
   const [mode, setMode] = useState<"email" | "phone">("email");
   const [email, setEmail] = useState("");
@@ -49,6 +55,17 @@ export default function SignupPage() {
   const firebaseOn = isFirebaseAuthEnabled();
   const meter = strength(password);
 
+  useEffect(() => {
+    const fromQuery = searchParams.get("ref")?.trim() ?? "";
+    if (fromQuery) {
+      saveReferralCode(fromQuery);
+      setReferral(fromQuery);
+      return;
+    }
+    const stored = loadReferralCode();
+    if (stored) setReferral(stored);
+  }, [searchParams]);
+
   async function finishSession(
     accessToken: string,
     refreshToken: string | undefined,
@@ -57,9 +74,11 @@ export default function SignupPage() {
   ) {
     if (userId) saveUserId(userId);
     saveTokens(accessToken, refreshToken);
-    if (referral.trim() && userId) {
+    const code = referral.trim() || loadReferralCode() || "";
+    if (code && userId) {
       try {
-        await api.applyReferral({ refereeUserId: userId, code: referral.trim() });
+        await api.applyReferral({ refereeUserId: userId, code });
+        clearReferralCode();
       } catch {
         /* signup still succeeds if a code is unknown */
       }
@@ -310,5 +329,13 @@ export default function SignupPage() {
         </p>
       </form>
     </AuthShell>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<AuthShell><p className="muted">Loading…</p></AuthShell>}>
+      <SignupForm />
+    </Suspense>
   );
 }

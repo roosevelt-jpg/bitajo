@@ -47,11 +47,30 @@ function withHeroBackgroundDefaults(page: CmsPage): CmsPage {
   };
 }
 
+/** Pull new seed sections (e.g. globeMap) into older admin overlays. */
+function withMissingSeedSections(page: CmsPage, seed: CmsPage | undefined): CmsPage {
+  if (!seed) return page;
+  const keys = new Set(page.sections.map((s) => s.key));
+  const missing = seed.sections.filter((s) => !keys.has(s.key));
+  if (missing.length === 0) return page;
+  return {
+    ...page,
+    sections: [
+      ...page.sections,
+      ...missing.map((s) => ({ ...s, data: { ...s.data } })),
+    ],
+  };
+}
+
 /** Prefer persisted overlay, else seed. */
 export function loadPageRaw(slug: string): CmsPage | null {
-  const stored = getStoredPage(slug);
-  if (stored) return withHeroBackgroundDefaults(clonePage(stored));
   const seed = SEED_PAGES[slug];
+  const stored = getStoredPage(slug);
+  if (stored) {
+    return withHeroBackgroundDefaults(
+      withMissingSeedSections(clonePage(stored), seed),
+    );
+  }
   return seed ? withHeroBackgroundDefaults(clonePage(seed)) : null;
 }
 
