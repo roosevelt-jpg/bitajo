@@ -10,14 +10,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum CountryCode {
-  NG
-  GH
-  KE
-  ZA
-  UG
-  RW
-}
+/// ISO 3166-1 alpha-2 (was enum; world residency supported via TEXT)
+/// Keep legacy name in app code as String = string.
 
 enum KycTier {
   L0
@@ -189,7 +183,7 @@ model User {
   supabaseUserId String?   @unique
   /// Firebase Auth uid. Unique when set.
   firebaseUid    String?   @unique
-  countryCode  CountryCode
+  countryCode  String
   kycTier      KycTier     @default(L0)
   staffRole    StaffRole?
   /// Opt-in dual NGN+GHS liability (home fiat always; foreign fiat after enable)
@@ -288,7 +282,7 @@ model Session {
 model KycCase {
   id          String      @id @default(cuid())
   userId      String
-  countryCode CountryCode
+  countryCode String
   tierTarget  KycTier
   status      KycStatus   @default(NOT_STARTED)
   vendorRef   String?
@@ -444,7 +438,7 @@ model Deposit {
   status         DepositStatus @default(PENDING)
   provider       String
   providerRef    String
-  countryCode    CountryCode?
+  countryCode    String?
   journalEntryId String?
   rawPayload     Json?
   createdAt      DateTime      @default(now())
@@ -467,7 +461,7 @@ model Payout {
   provider       String
   providerRef    String?
   bankAccountId  String?
-  countryCode    CountryCode
+  countryCode    String
   idempotencyKey String       @unique
   journalEntryId String?
   createdAt      DateTime     @default(now())
@@ -484,7 +478,7 @@ model Payout {
 model BankAccount {
   id            String      @id @default(cuid())
   userId        String
-  countryCode   CountryCode
+  countryCode   String
   bankCode      String
   accountNumber String
   accountName   String
@@ -501,7 +495,7 @@ model BankAccount {
 model VirtualAccount {
   id            String      @id @default(cuid())
   userId        String
-  countryCode   CountryCode
+  countryCode   String
   assetCode     AssetCode
   provider      String
   accountNumber String
@@ -536,7 +530,7 @@ model WebhookEvent {
   id              String               @id @default(cuid())
   provider        String
   providerEventId String
-  countryCode     CountryCode?
+  countryCode     String?
   payload         Json
   signatureValid  Boolean              @default(false)
   status          WebhookProcessStatus @default(RECEIVED)
@@ -552,7 +546,7 @@ model FeatureFlag {
   id          String   @id @default(cuid())
   key         String   @unique
   enabled     Boolean  @default(true)
-  countryCode CountryCode?
+  countryCode String?
   description String?
   updatedAt   DateTime @updatedAt
   createdAt   DateTime @default(now())
@@ -602,7 +596,7 @@ model UsdReceiveAccount {
 model GiftCardOrder {
   id               String              @id @default(cuid())
   userId           String
-  countryCode      CountryCode
+  countryCode      String
   brand            String
   faceValueMinor   BigInt
   faceCurrency     AssetCode           @default(USD)
@@ -631,7 +625,7 @@ model GiftCardOrder {
 model BillPayment {
   id             String            @id @default(cuid())
   userId         String
-  countryCode    CountryCode
+  countryCode    String
   billerId       String
   billerName     String
   category       String
@@ -658,7 +652,7 @@ model BillPayment {
 model VirtualCard {
   id                 String            @id @default(cuid())
   userId             String
-  countryCode        CountryCode
+  countryCode        String
   provider           String
   providerCardId     String
   last4              String
@@ -833,7 +827,7 @@ model ReferralReward {
 model Organization {
   id          String      @id @default(cuid())
   name        String
-  countryCode CountryCode
+  countryCode String
   sandbox     Boolean     @default(true)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
@@ -864,7 +858,7 @@ model OrgMember {
 model KybCase {
   id             String    @id @default(cuid())
   organizationId String
-  countryCode    CountryCode
+  countryCode    String
   status         KybStatus @default(NOT_STARTED)
   companyName    String?
   registrationNo String?
@@ -937,7 +931,7 @@ enum SupportTicketStatus {
 model SupportTicket {
   id        String              @id @default(cuid())
   userId    String
-  countryCode CountryCode
+  countryCode String
   subject   String
   body      String
   status    SupportTicketStatus @default(OPEN)
@@ -1107,8 +1101,8 @@ enum CountryChangeStatus {
 model CountryChangeRequest {
   id                   String              @id @default(cuid())
   userId               String
-  fromCountry          CountryCode
-  toCountry            CountryCode
+  fromCountry          String
+  toCountry            String
   status               CountryChangeStatus @default(PENDING_VERIFICATION)
   emailVerifiedAt      DateTime?
   phoneVerifiedAt      DateTime?

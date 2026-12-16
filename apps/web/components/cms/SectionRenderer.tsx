@@ -16,6 +16,7 @@ import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
 import { LiveAssetListVisual } from "./LiveAssetListVisual";
 import { RateCalculator } from "./RateCalculator";
 import { HelpCategoryHub } from "./HelpCategoryHub";
+import { AfricaGlobe } from "./AfricaGlobe";
 
 function bandStyle(bg?: string): CSSProperties | undefined {
   if (bg === "surface") return { background: "var(--surface)" };
@@ -823,6 +824,15 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
             </div>
           </div>
         </div>
+      );
+
+    case "globeMap":
+      return (
+        <AfricaGlobe
+          eyebrow={d.eyebrow ? String(d.eyebrow) : undefined}
+          heading={d.heading ? String(d.heading) : "The Revolut of Africa."}
+          body={d.body ? String(d.body) : undefined}
+        />
       );
 
     default:

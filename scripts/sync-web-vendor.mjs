@@ -20,7 +20,9 @@ function reset(dir) {
 
 reset(path.join(vendorRoot, "shared"));
 mkdirSync(path.join(vendorRoot, "shared/src"), { recursive: true });
-cpSync(path.join(root, "packages/shared/src/index.ts"), path.join(vendorRoot, "shared/src/index.ts"));
+cpSync(path.join(root, "packages/shared/src"), path.join(vendorRoot, "shared/src"), {
+  recursive: true,
+});
 writeFileSync(
   path.join(vendorRoot, "shared/package.json"),
   `${JSON.stringify(

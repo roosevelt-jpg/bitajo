@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import type { CountryCode } from "@bitajo/db";
+import { isWorldCountryCode } from "@bitajo/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { PaymentsService } from "../payments/payments.service";
 import { SupportService } from "../support/support.service";
@@ -12,7 +12,6 @@ import { NotifyService } from "../common/notify/notify.service";
 import { AuditService } from "../common/audit/audit.service";
 
 const MAX_AVATAR_CHARS = 400_000;
-const ALLOWED_COUNTRIES = new Set(["NG", "GH", "KE", "ZA", "UG", "RW"]);
 
 @Injectable()
 export class AccountService {
@@ -140,7 +139,7 @@ export class AccountService {
     const user = await this.prisma.user.findUnique({ where: { id: input.userId } });
     if (!user) throw new NotFoundException("Account not found");
     const toCountry = input.toCountry.trim().toUpperCase();
-    if (!ALLOWED_COUNTRIES.has(toCountry)) {
+    if (!isWorldCountryCode(toCountry)) {
       throw new BadRequestException("Unsupported country");
     }
     if (toCountry === user.countryCode) {
@@ -171,7 +170,7 @@ export class AccountService {
       data: {
         userId: input.userId,
         fromCountry: user.countryCode,
-        toCountry: toCountry as CountryCode,
+        toCountry,
         status: "PENDING_VERIFICATION",
         emailTokenHash: this.hash(emailToken),
         emailTokenExpiresAt: new Date(Date.now() + 60 * 60 * 1000),

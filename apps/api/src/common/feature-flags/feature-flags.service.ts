@@ -3,7 +3,6 @@ import {
   FEATURE_FLAGS,
   isFeatureFlagDefaultOff,
   type FeatureFlagKey,
-  type LaunchCountry,
 } from "@bitajo/shared";
 import { PrismaService } from "../../prisma/prisma.service";
 
@@ -19,7 +18,7 @@ export class FeatureFlagsService {
     }
   }
 
-  async isEnabled(key: FeatureFlagKey, countryCode?: LaunchCountry): Promise<boolean> {
+  async isEnabled(key: FeatureFlagKey, countryCode?: string): Promise<boolean> {
     if (this.overrides.has(key)) return this.overrides.get(key)!;
 
     try {
@@ -46,7 +45,7 @@ export class FeatureFlagsService {
     }
   }
 
-  async assertEnabled(key: FeatureFlagKey, countryCode?: LaunchCountry) {
+  async assertEnabled(key: FeatureFlagKey, countryCode?: string) {
     const ok = await this.isEnabled(key, countryCode);
     if (!ok) {
       throw new ForbiddenException(`Feature disabled: ${key}`);
@@ -54,7 +53,7 @@ export class FeatureFlagsService {
   }
 
   /** Kill switch helper for rails — persists override in DB when available */
-  async setFlag(key: FeatureFlagKey, enabled: boolean, countryCode?: LaunchCountry) {
+  async setFlag(key: FeatureFlagKey, enabled: boolean, countryCode?: string) {
     this.overrides.set(key, enabled);
     try {
       const existing = await this.prisma.featureFlag.findFirst({

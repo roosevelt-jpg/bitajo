@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { loadCountry } from "@/lib/country";
 import { api, formatMinor, loadUserId } from "@/lib/api";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { getSiteUrl } from "@/lib/site-url";
+import { referralInviteUrl } from "@/lib/referral";
 
 export default function ReferralsPage() {
   const router = useRouter();
@@ -19,6 +21,11 @@ export default function ReferralsPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const inviteLink = useMemo(
+    () => (code ? referralInviteUrl(code, getSiteUrl()) : null),
+    [code],
+  );
 
   const refresh = useCallback(async () => {
     const userId = loadUserId();
@@ -46,6 +53,16 @@ export default function ReferralsPage() {
     void refresh();
   }, [refresh]);
 
+  async function copyInvite() {
+    if (!inviteLink || !code) return;
+    try {
+      await navigator.clipboard?.writeText(inviteLink);
+      setMessage("Invite link copied — friends open it to join with your code");
+    } catch {
+      setMessage(inviteLink);
+    }
+  }
+
   async function apply() {
     const userId = loadUserId();
     if (!userId) return;
@@ -71,17 +88,26 @@ export default function ReferralsPage() {
       {!loading ? (
         <div className="panel2">
           <div className="card" style={{ background: "var(--lime)", border: 0, color: "#0b0d17" }}>
-            <h3>Your invite code</h3>
+            <h3>Your invite link</h3>
             <div style={{ font: "800 28px/1.2 var(--display)", marginTop: 10 }}>{code ?? "—"}</div>
+            {inviteLink ? (
+              <p className="small" style={{ marginTop: 8, wordBreak: "break-all" }}>
+                {inviteLink}
+              </p>
+            ) : null}
             <p style={{ marginTop: 8 }}>Invited {invited}</p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              style={{ marginTop: 14 }}
-              onClick={() => code && void navigator.clipboard?.writeText(code)}
-            >
-              Copy invite code
-            </button>
+            <div className="row" style={{ marginTop: 14, gap: 8 }}>
+              <button type="button" className="btn btn-primary" onClick={() => void copyInvite()}>
+                Copy invite link
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => code && void navigator.clipboard?.writeText(code)}
+              >
+                Copy code only
+              </button>
+            </div>
           </div>
           <div className="card soft stackv">
             <h3>Apply a code</h3>

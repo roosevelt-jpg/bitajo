@@ -7,9 +7,9 @@ export const HOME_PAGE: CmsPage = {
   template: "MARKETING",
   status: "PUBLISHED",
   seo: {
-    title: "Sawa — Your dollar, crypto and cedis/naira in one app",
+    title: "Sawa — The Revolut of Africa",
     description:
-      "Get paid in USD, hold stablecoins, convert at clear rates and cash out to Ghana or Nigeria in minutes.",
+      "USD, crypto, cedis and naira in one app. Get paid globally, convert at clear rates, cash out across Africa in minutes.",
   },
   sections: [
     {
@@ -21,9 +21,9 @@ export const HOME_PAGE: CmsPage = {
         background: "brand",
         backgroundImage: "/cms-media/seed/hero-home.jpg",
         heroTone: "dark",
-        badge: "New: virtual USD cards for online payments",
-        headline: "Your dollar, crypto and cedis/naira in one app.",
-        lead: "Get paid in USD, hold stablecoins, convert at clear rates and cash out to Ghana or Nigeria in minutes.",
+        badge: "Built for Africa. Open to the world.",
+        headline: "Sawa — the Revolut of Africa.",
+        lead: "Hold USD and crypto, spend with a virtual dollar card, and cash out to Ghana, Nigeria and beyond in minutes.",
         primaryCta: { label: "Create free account", href: "/signup" },
         secondaryCta: { label: "See today's rates", href: "/rates" },
         trustPoints: [
@@ -77,6 +77,17 @@ export const HOME_PAGE: CmsPage = {
       visible: true,
       data: {
         assets: ["BTC", "ETH", "USDT", "USDC", "SOL", "BNB", "TRX"],
+      },
+    },
+    {
+      key: "home.globe",
+      type: "globeMap",
+      order: 25,
+      visible: true,
+      data: {
+        eyebrow: "From Lagos to the world",
+        heading: "One app that moves money like Revolut — built for Africa.",
+        body: "Watch corridors light up across the continent while you hold dollars, swap crypto, and pay out in local currency. Join from any country; cash out where our rails run.",
       },
     },
     {
