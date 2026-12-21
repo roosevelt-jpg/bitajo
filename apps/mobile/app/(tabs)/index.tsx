@@ -10,6 +10,7 @@ import {
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { mobileApi } from "@/lib/api";
+import { getAssetMeta } from "@/lib/assets";
 import { t, useBanner, useQuickActions, syncMobileContent } from "@/lib/content";
 import { Icon, type IconName } from "@/lib/Icon";
 import {
@@ -36,6 +37,20 @@ import {
 } from "@/lib/ui";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 
+const CURRENCY_MARKS: Record<string, string> = {
+  GHS: "₵",
+  NGN: "₦",
+  USD: "$",
+  USDT: "₮",
+  USDC: "$",
+  BTC: "₿",
+  ETH: "Ξ",
+};
+
+function currencyMark(code: string) {
+  return CURRENCY_MARKS[code.toUpperCase()] ?? "";
+}
+
 type Recent = {
   id: string;
   title: string;
@@ -47,7 +62,7 @@ type Recent = {
 
 export default function HomeTab() {
   const [balances, setBalances] = useState<
-    Array<{ assetCode: string; available: number; isForeignFiat?: boolean }>
+    Array<{ assetCode: string; available: number; isHomeFiat?: boolean; isForeignFiat?: boolean }>
   >([]);
   const [homeFiat, setHomeFiat] = useState("GHS");
   const [foreignFiat, setForeignFiat] = useState("NGN");
@@ -208,6 +223,53 @@ export default function HomeTab() {
           </View>
         </Pressable>
 
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>Your currencies</Text>
+          <Pressable
+            onPress={() => {
+              const next = !hidden;
+              setHidden(next);
+              void setHideBalances(next);
+            }}
+          >
+            <Text style={styles.seeAll}>{hidden ? "Show balances" : "Hide balances"}</Text>
+          </Pressable>
+        </View>
+        <View style={styles.currencyGrid}>
+          {balances.map((row) => {
+            const meta = getAssetMeta(row.assetCode);
+            return (
+              <View key={row.assetCode} style={styles.currencyCard}>
+                <View style={styles.currencyTop}>
+                  <View style={[styles.currencyMark, { backgroundColor: meta.color }]}>
+                    <Text style={styles.currencyMarkText}>{meta.mark}</Text>
+                  </View>
+                  <Text style={styles.currencyCode}>{row.assetCode}</Text>
+                </View>
+                <Text style={styles.currencyAmount}>
+                  {hidden
+                    ? "••••"
+                    : `${currencyMark(row.assetCode)}${row.available.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`}
+                </Text>
+                <Text style={styles.currencyMeta}>
+                  {row.isHomeFiat ? "Home currency" : row.isForeignFiat ? "Foreign currency" : "Wallet"}
+                </Text>
+                <View style={styles.currencyActions}>
+                  <Pressable style={styles.currencyAction} onPress={() => router.push("/add-money")}>
+                    <Text style={styles.currencyActionText}>Add</Text>
+                  </Pressable>
+                  <Pressable style={styles.currencyAction} onPress={() => router.push("/swap")}>
+                    <Text style={styles.currencyActionText}>Swap</Text>
+                  </Pressable>
+                  <Pressable style={styles.currencyAction} onPress={() => router.push("/send")}>
+                    <Text style={styles.currencyActionText}>Send</Text>
+                  </Pressable>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+
         <View style={styles.tiles}>
           {actions.map((a) => (
             <Tile
@@ -310,6 +372,30 @@ const styles = StyleSheet.create({
   },
   ctaGhostText: { color: "#fff", fontWeight: "600", fontFamily: fonts.textSemi },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  currencyGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  currencyCard: {
+    width: "48%",
+    flexGrow: 1,
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    padding: 12,
+    gap: 4,
+  },
+  currencyTop: { flexDirection: "row", alignItems: "center", gap: 6 },
+  currencyMark: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  currencyMarkText: { color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: fonts.textBold },
+  currencyCode: { color: colors.muted, fontFamily: fonts.textSemi, fontSize: 12, fontWeight: "700" },
+  currencyAmount: { color: colors.ink, fontFamily: fonts.displaySemi, fontSize: 16, fontWeight: "700" },
+  currencyMeta: { color: colors.muted, fontFamily: fonts.text, fontSize: 12 },
+  currencyActions: { flexDirection: "row", gap: 4, marginTop: 4 },
+  currencyAction: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "rgba(11,13,23,.06)",
+  },
+  currencyActionText: { color: colors.ink, fontSize: 11, fontWeight: "700", fontFamily: fonts.textSemi },
   sectionHead: {
     flexDirection: "row",
     justifyContent: "space-between",

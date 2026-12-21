@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { api, saveTokens, saveUserId } from "@/lib/api";
 import { StatusMessage } from "@/components/ui";
 import { GoogleContinue } from "@/components/auth/GoogleContinue";
+import { isAppScreenPreview } from "@/lib/app-screen-preview";
 
 export function QrAuthGate({
   purpose,
@@ -29,6 +30,15 @@ export function QrAuthGate({
     let cancelled = false;
     void (async () => {
       try {
+        if (isAppScreenPreview()) {
+          const origin = window.location.origin;
+          const data = await QRCode.toDataURL(`${origin}/signup`, { margin: 1, width: 196 });
+          if (!cancelled) {
+            setQr(data);
+            setStatus("Scan with the Sawa app, or open the link on your phone.");
+          }
+          return;
+        }
         const started = await api.startPairing(purpose);
         if (cancelled) return;
         setPair({ id: started.id, secret: started.secret });

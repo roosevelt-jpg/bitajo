@@ -4,10 +4,41 @@ import { useEffect, useState } from "react";
 import { ScaledAppFrame } from "./ScaledAppFrame";
 
 const SCREENS = [
-  { src: "/signup?preview=screens", title: "Create account", body: "Email, phone and a verified device." },
-  { src: "/home?preview=screens", title: "Home wallet", body: "USD, crypto and local cash in one view." },
-  { src: "/send?preview=screens", title: "Send money", body: "Live transfer status as it settles." },
-  { src: "/cards?preview=screens", title: "Cards", body: "Virtual colours and a physical multi-currency card." },
+  {
+    src: "/signup?preview=screens",
+    title: "Create account",
+    body: "Email, phone and a verified device.",
+    motion: [
+      "Verify phone, then bind",
+      "Email stays on this phone",
+      "Continue when code arrives",
+    ],
+  },
+  {
+    src: "/home?preview=screens",
+    title: "Home wallet",
+    body: "USD, crypto and local cash in one view.",
+  },
+  {
+    src: "/send?preview=screens",
+    title: "Send money",
+    body: "Live transfer status as it settles.",
+    motion: [
+      "Sending to Ama · now",
+      "Settling · MTN MoMo",
+      "Delivered · ₵250",
+    ],
+  },
+  {
+    src: "/cards?preview=screens",
+    title: "Cards",
+    body: "Virtual colours and a physical multi-currency card.",
+    motion: [
+      "Netflix · Today · USD",
+      "Apple.com · Yesterday",
+      "Card ready to use",
+    ],
+  },
 ];
 
 function ScreenLinks() {
@@ -18,7 +49,7 @@ function ScreenLinks() {
     if (!root) return;
 
     const draw = () => {
-      const phones = [...root.querySelectorAll<HTMLElement>(".app-screen-phone")];
+      const phones = [...root.querySelectorAll<HTMLElement>(".app-screen-device")];
       const box = root.getBoundingClientRect();
       const next: string[] = [];
       for (let i = 0; i < phones.length - 1; i += 1) {
@@ -83,7 +114,7 @@ export function AppScreensBand({
           <ScreenLinks />
           {SCREENS.map((screen) => (
             <figure key={screen.src}>
-              <ScaledAppFrame src={screen.src} title={screen.title} />
+              <ScaledAppFrame src={screen.src} title={screen.title} motion={screen.motion} />
               <figcaption>
                 <b>{screen.title}</b>
                 <span>{screen.body}</span>

@@ -11,6 +11,8 @@ import { readOpsStaffKey } from "@/lib/cms/ops-key";
 import { SupportChat } from "@/components/SupportChat";
 import { applyAccent, loadLocalProfile } from "@/lib/prefs";
 import { tr, trLabel } from "@/lib/i18n";
+import { isAppScreenPreview } from "@/lib/app-screen-preview";
+import { LiveHomeTicker } from "@/components/cms/LivePhoneMotion";
 
 const RAIL: Array<
   | { type: "link"; href: string; label: string; icon: string }
@@ -67,6 +69,11 @@ export function AppShell({
   const [staff, setStaff] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [initials, setInitials] = useState(country ?? "S");
+  const [previewHome, setPreviewHome] = useState(false);
+
+  useEffect(() => {
+    setPreviewHome(pathname === "/home" && isAppScreenPreview());
+  }, [pathname]);
 
   useEffect(() => {
     applyAccent();
@@ -163,6 +170,7 @@ export function AppShell({
         </header>
 
         <main className="content">{children}</main>
+        {previewHome ? <LiveHomeTicker /> : null}
         <button type="button" className="btn btn-primary assistfab" onClick={() => setChatOpen((value) => !value)}>
           {chatOpen ? tr("Close chat", "Close chat") : tr("Chat", "Chat")}
         </button>
