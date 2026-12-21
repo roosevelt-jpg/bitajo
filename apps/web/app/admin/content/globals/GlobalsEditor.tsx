@@ -87,6 +87,43 @@ export function GlobalsEditor({ initial }: { initial: CmsGlobals }) {
                   }}
                 />
               </label>
+              <div className="row" style={{ gap: 6 }}>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  disabled={!canEdit || idx === 0}
+                  onClick={() => {
+                    const links = [...globals.header.links];
+                    [links[idx - 1], links[idx]] = [links[idx]!, links[idx - 1]!];
+                    setGlobals({ ...globals, header: { ...globals.header, links } });
+                  }}
+                >
+                  Up
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  disabled={!canEdit || idx === globals.header.links.length - 1}
+                  onClick={() => {
+                    const links = [...globals.header.links];
+                    [links[idx + 1], links[idx]] = [links[idx]!, links[idx + 1]!];
+                    setGlobals({ ...globals, header: { ...globals.header, links } });
+                  }}
+                >
+                  Down
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  disabled={!canEdit}
+                  onClick={() => {
+                    const links = globals.header.links.filter((_, i) => i !== idx);
+                    setGlobals({ ...globals, header: { ...globals.header, links } });
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           ))}
           <div className="row" style={{ gap: 8 }}>
@@ -334,6 +371,48 @@ export function GlobalsEditor({ initial }: { initial: CmsGlobals }) {
                       setGlobals({ ...globals, footer: { ...globals.footer, columns } });
                     }}
                   />
+                  <div className="row" style={{ gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      disabled={!canEdit || linkIdx === 0}
+                      onClick={() => {
+                        const columns = [...globals.footer.columns];
+                        const links = [...col.links];
+                        [links[linkIdx - 1], links[linkIdx]] = [links[linkIdx]!, links[linkIdx - 1]!];
+                        columns[colIdx] = { ...col, links };
+                        setGlobals({ ...globals, footer: { ...globals.footer, columns } });
+                      }}
+                    >
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      disabled={!canEdit || linkIdx === col.links.length - 1}
+                      onClick={() => {
+                        const columns = [...globals.footer.columns];
+                        const links = [...col.links];
+                        [links[linkIdx + 1], links[linkIdx]] = [links[linkIdx]!, links[linkIdx + 1]!];
+                        columns[colIdx] = { ...col, links };
+                        setGlobals({ ...globals, footer: { ...globals.footer, columns } });
+                      }}
+                    >
+                      Down
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      disabled={!canEdit}
+                      onClick={() => {
+                        const columns = [...globals.footer.columns];
+                        columns[colIdx] = { ...col, links: col.links.filter((_, i) => i !== linkIdx) };
+                        setGlobals({ ...globals, footer: { ...globals.footer, columns } });
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </div>
               ))}
               <button
@@ -353,6 +432,22 @@ export function GlobalsEditor({ initial }: { initial: CmsGlobals }) {
               </button>
             </div>
           ))}
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={!canEdit}
+            onClick={() =>
+              setGlobals({
+                ...globals,
+                footer: {
+                  ...globals.footer,
+                  columns: [...globals.footer.columns, { title: "New column", links: [] }],
+                },
+              })
+            }
+          >
+            Add footer column
+          </button>
           <label className="f">
             CTA heading
             <input

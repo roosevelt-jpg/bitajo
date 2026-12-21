@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RateCalculator } from "@/components/cms/RateCalculator";
 import { CoinBadge } from "@/components/ui/CoinBadge";
 import { CountryFlag } from "@/components/ui/CountryFlag";
@@ -68,11 +68,34 @@ export function LiveRatesTable({
   }, [activeFiat, calculator?.toCurrencies, corridors, display.calculatorExtraTo]);
 
   const corridorMeta = rates.corridors?.find((c) => c.code === activeFiat);
+  const pairsRef = useRef<HTMLDivElement>(null);
+  const calcRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const pairs = pairsRef.current;
+    const calc = calcRef.current;
+    if (!pairs || !calc || !calculator) return;
+    const sync = () => {
+      if (window.innerWidth <= 1100) {
+        pairs.style.height = "";
+        return;
+      }
+      pairs.style.height = `${Math.round(calc.getBoundingClientRect().height)}px`;
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(calc);
+    window.addEventListener("resize", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, [calculator, activeFiat, safe.length, live]);
 
   return (
     <>
-      <div>
-      <div className="row between" style={{ marginBottom: 12 }}>
+      <div className="rates-pairs" ref={pairsRef}>
+      <div className="row between rates-pairs-toolbar">
         <p className="muted small" style={{ margin: 0 }}>
           Prices include our fee. Quotes refresh from live markets.
         </p>
@@ -105,7 +128,7 @@ export function LiveRatesTable({
         </p>
       ) : null}
       <div className="tablewrap rise-in">
-        <table>
+        <table className="stack">
           <thead>
             <tr>
               <th>Asset</th>
@@ -143,7 +166,7 @@ export function LiveRatesTable({
                   <td className={`n ${chClass}`} data-l="24h">
                     {fmtPct(ch)}
                   </td>
-                  <td className="n">
+                  <td className="n" data-l="Trade">
                     <Link className="btn btn-sm btn-ghost" href={safeCmsHref(ctaHref)}>
                       {ctaLabel}
                     </Link>
@@ -153,23 +176,25 @@ export function LiveRatesTable({
             })}
           </tbody>
         </table>
-        <p className="small muted" style={{ margin: "10px 16px 14px" }}>
+      </div>
+        <p className="small muted rates-pairs-source">
           {corridorMeta?.country ? `${corridorMeta.country} · ` : ""}
           {corridorMeta?.label ?? activeFiat} · {live ? rates.source : "unavailable"} ·{" "}
           {new Date(rates.updatedAt).toLocaleTimeString()}
         </p>
       </div>
-      </div>
       {calculator ? (
-        <RateCalculator
-          compact
-          fromAssets={calculator.fromAssets ?? display.calculatorFromAssets}
-          toCurrencies={calcTo}
-          defaultAmount={calculator.defaultAmount ?? display.calculatorDefaultAmount}
-          ctaLabel={calculator.ctaLabel}
-          ctaHref={calculator.ctaHref}
-          note={calculator.note}
-        />
+        <div className="rates-calc" ref={calcRef}>
+          <RateCalculator
+            compact
+            fromAssets={calculator.fromAssets ?? display.calculatorFromAssets}
+            toCurrencies={calcTo}
+            defaultAmount={calculator.defaultAmount ?? display.calculatorDefaultAmount}
+            ctaLabel={calculator.ctaLabel}
+            ctaHref={calculator.ctaHref}
+            note={calculator.note}
+          />
+        </div>
       ) : null}
     </>
   );

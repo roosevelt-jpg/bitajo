@@ -382,6 +382,20 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .tabbar{display:none}
 .backlink{display:inline-flex;gap:6px;align-items:center;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
 .panel2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+.rates-board{align-items:start}
+.rates-pairs{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.rates-pairs-toolbar{margin:0;gap:8px;align-items:center}
+.rates-pairs-toolbar .muted{font-size:12px}
+.rates-pairs .seg button{padding:4px 8px;font-size:12px}
+.rates-pairs .tablewrap{flex:1;min-height:0;overflow:auto}
+.rates-pairs th,.rates-pairs td{padding:6px 10px;font-size:13px}
+.rates-pairs .cellu{gap:8px}
+.rates-pairs .cellu .coin{width:28px;height:28px}
+.rates-pairs .cellu span{font-size:12px}
+.rates-pairs .btn-sm{min-height:28px;padding:3px 8px;font-size:12px}
+.rates-pairs-source{margin:0}
+.rates-calc{min-width:0}
+.rates-calc .calc{max-width:none;width:100%}
 @media(max-width:1100px){.panel2{grid-template-columns:minmax(0,1fr)}}
 .flow{max-width:480px;width:100%;margin-inline:auto;display:grid;gap:12px}
 .amountbox{background:var(--surface);border-radius:14px;padding:14px}

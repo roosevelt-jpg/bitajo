@@ -1,13 +1,13 @@
 import { CmsAdminChrome } from "@/components/admin/CmsAdminChrome";
-import { loadGlobals } from "@/lib/cms/load";
+import { loadGlobalsLive } from "@/lib/cms/load";
 import { GlobalsEditor } from "./GlobalsEditor";
 
 export const metadata = { title: "CMS globals" };
 
-export default function AdminGlobalsPage() {
+export default async function AdminGlobalsPage() {
   return (
     <CmsAdminChrome active="/admin/content/globals">
-      <GlobalsEditor initial={loadGlobals()} />
+      <GlobalsEditor initial={await loadGlobalsLive()} />
     </CmsAdminChrome>
   );
 }

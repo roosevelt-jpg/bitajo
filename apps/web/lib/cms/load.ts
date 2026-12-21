@@ -5,7 +5,9 @@ import {
   listLegalDocs,
 } from "./collections-store";
 import { DEFAULT_GLOBALS } from "./globals";
-import { getStoredGlobals, getStoredPage, listStoredPages } from "./file-store";
+import { getStoredGlobals, getStoredPage, listStoredPages, saveStoredGlobals } from "./file-store";
+import { prismaGetGlobals } from "./prisma-extras";
+import { repoGetPage, repoListPages } from "./repository";
 import { DEFAULT_HERO_BACKGROUNDS } from "./hero-backgrounds";
 import { LEGAL_DOCS, SEED_PAGES } from "./seed/pages";
 import type { CmsGlobals, CmsPage } from "./types";
@@ -117,6 +119,52 @@ export function listAllCmsPages(): Array<{ slug: string; title: string; status: 
   }));
 }
 
+function publishablePage(page: CmsPage): CmsPage | null {
+  if (page.status !== "PUBLISHED") return null;
+  return {
+    ...page,
+    sections: page.sections
+      .filter((s) => s.visible)
+      .slice()
+      .sort((a, b) => a.order - b.order),
+  };
+}
+
+/** Public page load that prefers the database copy used in production. */
+export async function loadPageLive(slug: string): Promise<CmsPage | null> {
+  const fromDb = await repoGetPage(slug);
+  if (fromDb) {
+    const seed = SEED_PAGES[slug];
+    return publishablePage(
+      withHeroBackgroundDefaults(withMissingSeedSections(clonePage(fromDb), seed)),
+    );
+  }
+  return loadPage(slug);
+}
+
+export async function loadPageForEditLive(slug: string): Promise<CmsPage | null> {
+  const fromDb = await repoGetPage(slug);
+  if (fromDb) {
+    return {
+      ...fromDb,
+      sections: fromDb.sections.slice().sort((a, b) => a.order - b.order),
+    };
+  }
+  return loadPageForEdit(slug);
+}
+
+export async function listAllCmsPagesLive(): Promise<Array<{ slug: string; title: string; status: CmsPage["status"] }>> {
+  const bySlug = new Map<string, CmsPage>();
+  for (const p of Object.values(SEED_PAGES)) bySlug.set(p.slug, p);
+  for (const p of listStoredPages()) bySlug.set(p.slug, p);
+  for (const p of await repoListPages()) bySlug.set(p.slug, p);
+  return [...bySlug.values()].map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    status: p.status,
+  }));
+}
+
 export function loadGlobals(): CmsGlobals {
   const stored = getStoredGlobals();
   if (!stored) return structuredClone(DEFAULT_GLOBALS);
@@ -141,6 +189,13 @@ export function loadGlobals(): CmsGlobals {
     ctaBand: { ...DEFAULT_GLOBALS.ctaBand, ...stored.ctaBand },
     contact: { ...DEFAULT_GLOBALS.contact, ...stored.contact },
   };
+}
+
+/** Menu and site chrome for public pages, including production database saves. */
+export async function loadGlobalsLive(): Promise<CmsGlobals> {
+  const fromDb = await prismaGetGlobals();
+  if (fromDb) saveStoredGlobals(fromDb);
+  return loadGlobals();
 }
 
 export function loadLegal(slug: string) {

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { CmsAdminChrome } from "@/components/admin/CmsAdminChrome";
-import { listAllCmsPages } from "@/lib/cms/load";
+import { listAllCmsPagesLive } from "@/lib/cms/load";
+import { CreatePageForm } from "./CreatePageForm";
 
 export const metadata = { title: "CMS pages" };
 
-export default function AdminContentPages() {
-  const pages = listAllCmsPages();
+export default async function AdminContentPages() {
+  const pages = await listAllCmsPagesLive();
   return (
     <CmsAdminChrome active="/admin/content">
       <div className="pagettl">
@@ -18,6 +19,7 @@ export default function AdminContentPages() {
           </p>
         </div>
       </div>
+      <CreatePageForm />
       <div className="tablewrap">
         <table>
           <thead>
