@@ -170,7 +170,10 @@ export function EditorClient({
     });
   }
 
-  function updateTopString(field: "headline" | "lead" | "heading" | "body" | "badge", value: string) {
+  function updateTopString(
+    field: "headline" | "lead" | "heading" | "body" | "badge" | "backgroundImage",
+    value: string,
+  ) {
     if (!selected) return;
     try {
       const data = { ...(JSON.parse(jsonDraft) as Record<string, unknown>) };
@@ -362,6 +365,16 @@ export function EditorClient({
                         value={String(quick.body)}
                         disabled={!canEdit || pending}
                         onChange={(e) => updateTopString("body", e.target.value)}
+                      />
+                    </label>
+                  ) : null}
+                  {"backgroundImage" in quick || selected.type === "hero" || selected.type === "pageHeader" ? (
+                    <label className="f">
+                      Background image URL
+                      <input
+                        value={String(quick.backgroundImage ?? "")}
+                        disabled={!canEdit || pending}
+                        onChange={(e) => updateTopString("backgroundImage", e.target.value)}
                       />
                     </label>
                   ) : null}

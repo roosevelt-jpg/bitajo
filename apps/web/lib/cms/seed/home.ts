@@ -7,7 +7,7 @@ export const HOME_PAGE: CmsPage = {
   template: "MARKETING",
   status: "PUBLISHED",
   seo: {
-    title: "Sawa — The Revolut of Africa",
+    title: "Sawa — Dollar, crypto and local cash in one app",
     description:
       "USD, crypto, cedis and naira in one app. Get paid globally, convert at clear rates, cash out across Africa in minutes.",
   },
@@ -22,8 +22,8 @@ export const HOME_PAGE: CmsPage = {
         backgroundImage: "/cms-media/seed/hero-home.jpg",
         heroTone: "dark",
         badge: "Built for Africa. Open to the world.",
-        headline: "Sawa — the Revolut of Africa.",
-        lead: "Hold USD and crypto, spend with a virtual dollar card, and cash out to Ghana, Nigeria and beyond in minutes.",
+        headline: "Your dollar, crypto and local cash in one app.",
+        lead: "Hold USD and crypto, spend with a multi-currency card, and cash out to Ghana, Nigeria and beyond in minutes.",
         primaryCta: { label: "Create free account", href: "/signup" },
         secondaryCta: { label: "See today's rates", href: "/rates" },
         trustPoints: [
@@ -86,7 +86,7 @@ export const HOME_PAGE: CmsPage = {
       visible: true,
       data: {
         eyebrow: "From Lagos to the world",
-        heading: "One app that moves money like Revolut — built for Africa.",
+        heading: "One app for dollars, crypto and African payouts.",
         body: "Watch corridors light up across the continent while you hold dollars, swap crypto, and pay out in local currency. Join from any country; cash out where our rails run.",
       },
     },
@@ -98,7 +98,7 @@ export const HOME_PAGE: CmsPage = {
       data: {
         background: "white",
         heading: "Know exactly what lands in your account.",
-        body: "Rates update every 30 seconds and include our fee. What you see is what you get, with no surprise deductions at payout.",
+        body: "Rates refresh as the market moves and include our fee. What you see is what you get, with no surprise deductions at payout.",
         fromAssets: ["USDT", "USDC", "BTC", "ETH", "SOL", "USD"],
         toCurrencies: ["USD"],
         defaultAmount: "500",
@@ -134,6 +134,16 @@ export const HOME_PAGE: CmsPage = {
       },
     },
     {
+      key: "home.screens",
+      type: "appScreens",
+      order: 35,
+      visible: true,
+      data: {
+        heading: "See the app before you download.",
+        body: "Signup, wallet, send and cards — the same screens you use on your phone.",
+      },
+    },
+    {
       key: "home.features",
       type: "featureGrid",
       order: 40,
@@ -146,7 +156,7 @@ export const HOME_PAGE: CmsPage = {
         items: [
           { iconKey: "swap", title: "Buy, sell and swap crypto", body: "BTC, ETH, USDT, USDC, SOL, BNB and TRX at one clear rate.", style: "brand" },
           { iconKey: "building", title: "USD account", body: "Your own US account details to get paid by clients and platforms abroad.", style: "lime" },
-          { iconKey: "card", title: "Virtual dollar card", body: "Pay for Netflix, Apple, ads and shopping in USD from your balance.", style: "ink" },
+          { iconKey: "card", title: "Multi-currency cards", body: "Virtual colours by verification tier, plus a physical card delivered for a fee.", style: "ink" },
           { iconKey: "gift", title: "Gift cards", body: "Sell Amazon, Apple, Steam and more for Cedis or Naira, paid on approval.", style: "plain" },
           { iconKey: "bolt", title: "Bills and airtime", body: "Airtime, data, electricity, cable TV and betting top-ups in Ghana and Nigeria.", style: "plain" },
           { iconKey: "piggy", title: "Dollar savings", body: "Lock USDT in a vault, or auto-save a little every week.", style: "plain" },

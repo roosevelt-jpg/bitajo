@@ -8,6 +8,7 @@ import { SupabaseAuthService } from "./supabase-auth.service";
 import { FirebaseAuthService } from "./firebase-auth.service";
 import { PhoneOtpService } from "./phone-otp.service";
 import { PresenceService } from "./presence.service";
+import { PairingService } from "./pairing.service";
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { PresenceService } from "./presence.service";
     FirebaseAuthService,
     PhoneOtpService,
     PresenceService,
+    PairingService,
     JwtAuthGuard,
   ],
   exports: [
@@ -34,6 +36,7 @@ import { PresenceService } from "./presence.service";
     FirebaseAuthService,
     PhoneOtpService,
     PresenceService,
+    PairingService,
     JwtAuthGuard,
   ],
 })

@@ -62,7 +62,13 @@ export const DEFAULT_GLOBALS: CmsGlobals = {
     enabled: true,
     text: "Zero fees on USDT sells this weekend",
     href: "/pricing",
-    endsAt: "2026-12-14",
+    endsAt: "2027-12-31",
+    messages: [
+      "Zero fees on USDT sells this weekend",
+      "Multi-currency virtual and physical cards now available",
+      "Invite a friend — you both earn $5 after their first deposit",
+      "Live rates refresh as the market moves",
+    ],
   },
   ctaBand: {
     heading: "Open your free account today.",

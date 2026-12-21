@@ -3,12 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import {
-  api,
-  deviceFingerprint,
-  saveTokens,
-  saveUserId,
-} from "@/lib/api";
+import { api, saveTokens, saveUserId } from "@/lib/api";
 import {
   firebaseAuthConfigError,
   isFirebaseAuthEnabled,
@@ -16,8 +11,10 @@ import {
   signInWithPassword,
 } from "@/lib/firebase";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { QrAuthGate } from "@/components/auth/QrAuthGate";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
+import { collectDeviceTelemetry } from "@/lib/device-telemetry";
 
 function LoginForm() {
   const router = useRouter();
@@ -36,12 +33,13 @@ function LoginForm() {
     refreshToken: string;
   } | null>(null);
   const firebaseOn = isFirebaseAuthEnabled();
+  const [browser, setBrowser] = useState(false);
 
   async function finishEnsure(idToken: string, refreshToken: string) {
     try {
       const linked = await api.ensureFirebaseUser({
         idToken,
-        deviceFingerprint: deviceFingerprint(),
+        ...collectDeviceTelemetry(),
         platform: "web",
         totpCode: totp || undefined,
         challengeCode: challengeCode || undefined,
@@ -124,6 +122,14 @@ function LoginForm() {
     } finally {
       setPending(false);
     }
+  }
+
+  if (!browser) {
+    return (
+      <AuthShell>
+        <QrAuthGate purpose="login" onBrowser={() => setBrowser(true)} />
+      </AuthShell>
+    );
   }
 
   return (

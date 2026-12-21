@@ -9,7 +9,7 @@ import {
 } from "@/lib/marketing-rates";
 import { defaultRatesDisplay } from "@/lib/cms/pricing-types";
 
-const POLL_MS = 30_000;
+const POLL_MS = 8_000;
 
 export function useMarketingRates(): MarketingRatesPayload {
   const [data, setData] = useState<MarketingRatesPayload>(() =>

@@ -25,7 +25,10 @@ async function bootstrap() {
 
   app.setGlobalPrefix("v1");
   app.enableCors({
-    origin: process.env.CORS_ORIGIN?.split(",") ?? ["http://localhost:3000"],
+    origin: process.env.CORS_ORIGIN?.split(",").map((v) => v.trim()).filter(Boolean) ?? [
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+    ],
     credentials: true,
   });
   app.useGlobalPipes(

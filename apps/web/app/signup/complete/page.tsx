@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { api, deviceFingerprint, saveTokens, saveUserId } from "@/lib/api";
+import { api, saveTokens, saveUserId } from "@/lib/api";
+import { collectDeviceTelemetry } from "@/lib/device-telemetry";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { StatusMessage } from "@/components/ui";
 import { saveCountry } from "@/lib/country";
@@ -61,7 +62,7 @@ export default function CompleteSignupPage() {
       }
       const linked = await api.ensureFirebaseUser({
         idToken,
-        deviceFingerprint: deviceFingerprint(),
+        ...collectDeviceTelemetry(),
         platform: "web",
         phone: phone.trim(),
         countryCode,

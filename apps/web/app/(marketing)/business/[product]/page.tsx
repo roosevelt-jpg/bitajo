@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteCtaBand, SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { BUSINESS_PRODUCTS, businessProduct } from "@/lib/business-api-docs";
+import { JsonCopyBlock } from "@/components/business/JsonCopyBlock";
 import { loadGlobals } from "@/lib/cms/load";
 
 export function generateStaticParams() {
@@ -25,28 +26,7 @@ export async function generateMetadata({
 }
 
 function JsonBlock({ label, value }: { label: string; value: unknown }) {
-  return (
-    <div style={{ marginTop: 12 }}>
-      <div className="small muted" style={{ fontWeight: 700, marginBottom: 6 }}>
-        {label}
-      </div>
-      <pre
-        className="card"
-        style={{
-          margin: 0,
-          padding: 14,
-          overflowX: "auto",
-          fontSize: 12.5,
-          lineHeight: 1.45,
-          background: "#0b0d17",
-          color: "#e8ecf8",
-          borderColor: "#1f2438",
-        }}
-      >
-        {JSON.stringify(value, null, 2)}
-      </pre>
-    </div>
-  );
+  return <JsonCopyBlock label={label} value={value} />;
 }
 
 export default async function BusinessProductPage({

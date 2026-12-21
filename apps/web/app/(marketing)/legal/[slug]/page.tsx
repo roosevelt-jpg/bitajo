@@ -18,7 +18,7 @@ export async function generateMetadata({
   if (!doc) return {};
   return {
     title: doc.title,
-    description: `${doc.title} — Sawa (placeholder for counsel)`,
+    description: `${doc.title} — Sawa`,
   };
 }
 
@@ -39,7 +39,7 @@ export default async function LegalDocPage({
       <div className="pagehead band">
         <div className="wrap">
           <h1>Legal</h1>
-          <p>Placeholder outlines. Replace with text from your counsel before launch.</p>
+          <p>Terms, privacy, AML and risk disclosures for Sawa accounts.</p>
         </div>
       </div>
       <div className="band">
@@ -64,7 +64,6 @@ export default async function LegalDocPage({
           <article className="legal">
             <div className="row" style={{ gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
               <h2 style={{ margin: 0 }}>{doc.title}</h2>
-              <span className="pill">Placeholder for counsel</span>
             </div>
             {"version" in doc && doc.version ? (
               <p className="small muted" style={{ marginBottom: 16 }}>

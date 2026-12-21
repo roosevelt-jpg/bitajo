@@ -4,12 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DEFAULT_COUNTRY, saveCountry, type CountryChoice } from "@/lib/country";
-import {
-  api,
-  deviceFingerprint,
-  saveTokens,
-  saveUserId,
-} from "@/lib/api";
+import { api, saveTokens, saveUserId } from "@/lib/api";
 import {
   firebaseAuthConfigError,
   isFirebaseAuthEnabled,
@@ -17,6 +12,8 @@ import {
   signUpWithPassword,
 } from "@/lib/firebase";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { QrAuthGate } from "@/components/auth/QrAuthGate";
+import { collectDeviceTelemetry } from "@/lib/device-telemetry";
 import { PhoneCountrySelect } from "@/components/auth/PhoneCountrySelect";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
@@ -54,6 +51,9 @@ function SignupForm() {
   const [pending, setPending] = useState(false);
   const firebaseOn = isFirebaseAuthEnabled();
   const meter = strength(password);
+  const pairId = searchParams.get("pairId") ?? "";
+  const pairSecret = searchParams.get("pairSecret") ?? "";
+  const [browser, setBrowser] = useState(Boolean(pairId && pairSecret));
 
   useEffect(() => {
     const fromQuery = searchParams.get("ref")?.trim() ?? "";
@@ -75,6 +75,19 @@ function SignupForm() {
     if (userId) saveUserId(userId);
     saveTokens(accessToken, refreshToken);
     const code = referral.trim() || loadReferralCode() || "";
+    if (pairId && pairSecret && userId) {
+      try {
+        await api.completePairing({
+          id: pairId,
+          secret: pairSecret,
+          userId,
+          idToken: accessToken,
+          refreshToken,
+        });
+      } catch {
+        /* desktop pairing is best-effort after phone signup */
+      }
+    }
     if (code && userId) {
       try {
         await api.applyReferral({ refereeUserId: userId, code });
@@ -122,7 +135,7 @@ function SignupForm() {
       }
       const linked = await api.ensureFirebaseUser({
         idToken,
-        deviceFingerprint: deviceFingerprint(),
+        ...collectDeviceTelemetry(),
         phone,
         countryCode: country,
         phoneClaimToken,
@@ -134,6 +147,14 @@ function SignupForm() {
     } finally {
       setPending(false);
     }
+  }
+
+  if (!browser) {
+    return (
+      <AuthShell>
+        <QrAuthGate purpose="signup" onBrowser={() => setBrowser(true)} />
+      </AuthShell>
+    );
   }
 
   return (

@@ -127,6 +127,15 @@ export function loadGlobals(): CmsGlobals {
     announcement: {
       ...DEFAULT_GLOBALS.announcement!,
       ...(stored.announcement ?? {}),
+      messages:
+        stored.announcement?.messages?.length
+          ? stored.announcement.messages
+          : DEFAULT_GLOBALS.announcement?.messages,
+      endsAt:
+        stored.announcement?.endsAt &&
+        stored.announcement.endsAt >= new Date().toISOString().slice(0, 10)
+          ? stored.announcement.endsAt
+          : DEFAULT_GLOBALS.announcement?.endsAt,
     },
     footer: { ...DEFAULT_GLOBALS.footer, ...stored.footer },
     ctaBand: { ...DEFAULT_GLOBALS.ctaBand, ...stored.ctaBand },
@@ -136,19 +145,34 @@ export function loadGlobals(): CmsGlobals {
 
 export function loadLegal(slug: string) {
   const fromCollection = getLegalDoc(slug);
+  const seed = LEGAL_DOCS[slug];
   if (fromCollection && fromCollection.status === "PUBLISHED") {
+    const sections =
+      seed && legalLooksThin(fromCollection.sections)
+        ? seed.sections
+        : fromCollection.sections;
     return {
       slug: fromCollection.slug,
       title: fromCollection.title,
-      sections: fromCollection.sections,
+      sections,
       version: fromCollection.version,
       effectiveAt: fromCollection.effectiveAt,
     };
   }
-  const seed = LEGAL_DOCS[slug];
   return seed
     ? { slug: seed.slug, title: seed.title, sections: seed.sections }
     : null;
+}
+
+function legalLooksThin(sections: Array<{ heading: string; body: string }>) {
+  const total = sections.reduce((n, s) => n + s.body.trim().length, 0);
+  return (
+    sections.length < 5 ||
+    total < 900 ||
+    sections.some(
+      (s) => /placeholder|lorem ipsum|todo\b/i.test(s.body) || s.body.trim().length < 48,
+    )
+  );
 }
 
 export function listLegal() {

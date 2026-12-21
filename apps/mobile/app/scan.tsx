@@ -13,6 +13,22 @@ export default function ScanScreen() {
   function continueWith(value: string) {
     const trimmed = value.trim();
     if (!trimmed) return;
+    if (trimmed.includes("/pair?") || trimmed.includes("sawamoney.com/pair")) {
+      try {
+        const url = new URL(trimmed);
+        router.replace({
+          pathname: "/pair",
+          params: {
+            id: url.searchParams.get("id") ?? "",
+            s: url.searchParams.get("s") ?? "",
+            p: url.searchParams.get("p") ?? "login",
+          },
+        });
+      } catch {
+        setPayload(trimmed);
+      }
+      return;
+    }
     if (trimmed.startsWith("@") || trimmed.includes("sawamoney.com/")) {
       router.replace({
         pathname: "/send-tag",

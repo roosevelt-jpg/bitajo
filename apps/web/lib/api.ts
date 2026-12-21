@@ -550,6 +550,13 @@ export const api = {
     platform?: string;
     totpCode?: string;
     challengeCode?: string;
+    timezone?: string;
+    locale?: string;
+    areaCode?: string;
+    imei?: string;
+    city?: string;
+    country?: string;
+    region?: string;
   }) =>
     request<{
       userId: string;
@@ -568,7 +575,44 @@ export const api = {
         platform: input.platform,
         totpCode: input.totpCode,
         challengeCode: input.challengeCode,
+        timezone: input.timezone,
+        locale: input.locale,
+        areaCode: input.areaCode,
+        imei: input.imei,
+        city: input.city,
+        country: input.country,
+        region: input.region,
       }),
+    }),
+
+  startPairing: (purpose: "signup" | "login") =>
+    request<{ id: string; secret: string; purpose: string; expiresAt: string }>(
+      "/auth/pair/start",
+      { method: "POST", body: JSON.stringify({ purpose }) },
+    ),
+
+  pollPairing: (id: string, secret: string) =>
+    request<{
+      status: string;
+      purpose?: string;
+      userId?: string | null;
+      idToken?: string | null;
+      refreshToken?: string | null;
+    }>(`/auth/pair/${id}/poll`, {
+      method: "POST",
+      body: JSON.stringify({ secret }),
+    }),
+
+  completePairing: (input: {
+    id: string;
+    secret: string;
+    userId: string;
+    idToken: string;
+    refreshToken?: string;
+  }) =>
+    request<{ ok: boolean; purpose: string }>("/auth/pair/complete", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 
   sendPhoneOtp: (input: { phone: string; email?: string }) =>
@@ -884,7 +928,18 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
-  issueCard: (userId: string, displayName?: string) =>
+  issueCard: (
+    userId: string,
+    displayName?: string,
+    product?: string,
+    shippingAddress?: {
+      name: string;
+      line1: string;
+      city: string;
+      country: string;
+      postalCode?: string;
+    },
+  ) =>
     request<{
       card: {
         id: string;
@@ -897,12 +952,31 @@ export const api = {
         pinSet: boolean;
         onlineEnabled: boolean;
         atmEnabled: boolean;
+        product?: string;
+        form?: string;
+        color?: string;
       };
       duplicate: boolean;
     }>("/cards/issue", {
       method: "POST",
-      body: JSON.stringify({ userId, displayName }),
+      body: JSON.stringify({ userId, displayName, product, shippingAddress }),
     }),
+
+  cardProducts: (userId: string) =>
+    request<{
+      kycTier: string;
+      items: Array<{
+        product: string;
+        form: string;
+        color: string;
+        label: string;
+        minTier: string;
+        dailyLimitMinor: string;
+        monthlyLimitMinor: string;
+        feeMinor: string;
+        eligible: boolean;
+      }>;
+    }>(`/cards/products/${userId}`),
 
   listCards: (userId: string) =>
     request<{
@@ -918,6 +992,10 @@ export const api = {
         onlineEnabled: boolean;
         atmEnabled: boolean;
         mccBlocks: string[];
+        product?: string;
+        form?: string;
+        color?: string;
+        shippingStatus?: string | null;
       }>;
     }>(`/cards/${userId}`),
 
@@ -1371,6 +1449,9 @@ export const api = {
         crossHoldEnabled: boolean;
         totpEnabled: boolean;
         createdAt: string;
+        updatedAt?: string;
+        handle?: string | null;
+        phoneVerifiedAt?: string | null;
         wallets: Array<{ assetCode: string; availableMinor: string; heldMinor: string }>;
         kycCases: Array<{
           id: string;
@@ -1378,6 +1459,62 @@ export const api = {
           tierTarget: string;
           createdAt: string;
           decidedAt: string | null;
+        }>;
+        devices?: Array<{
+          id: string;
+          fingerprint: string;
+          platform: string | null;
+          lastIp: string | null;
+          city: string | null;
+          country: string | null;
+          region: string | null;
+          areaCode: string | null;
+          imei: string | null;
+          userAgent: string | null;
+          timezone: string | null;
+          lastSeenAt: string;
+        }>;
+        sessions?: Array<{
+          id: string;
+          ip: string | null;
+          city: string | null;
+          country: string | null;
+          region: string | null;
+          areaCode: string | null;
+          fingerprint: string | null;
+          imei: string | null;
+          userAgent: string | null;
+          createdAt: string;
+        }>;
+        virtualCards?: Array<{
+          id: string;
+          last4: string;
+          status: string;
+          product: string;
+          form: string;
+          color: string;
+          shippingStatus: string | null;
+        }>;
+        auditEvents?: Array<{
+          id: string;
+          action: string;
+          entityType: string;
+          ip: string | null;
+          createdAt: string;
+        }>;
+        deposits?: Array<{
+          id: string;
+          assetCode: string;
+          amountMinor: string;
+          status: string;
+          createdAt: string;
+        }>;
+        payouts?: Array<{
+          id: string;
+          assetCode: string;
+          amountMinor: string;
+          status: string;
+          createdAt: string;
         }>;
       };
     }>(`/ops/users/${userId}`),
@@ -2115,15 +2252,7 @@ export function userIdFromAccessToken(token: string): string | null {
   }
 }
 
-export function deviceFingerprint(): string {
-  if (typeof window === "undefined") return "server";
-  let fp = window.localStorage.getItem("bitajo_device_fp");
-  if (!fp) {
-    fp = `web-${Math.random().toString(36).slice(2)}-${Date.now()}`;
-    window.localStorage.setItem("bitajo_device_fp", fp);
-  }
-  return fp;
-}
+export { deviceFingerprint } from "@/lib/device-telemetry";
 
 export function formatMinor(amountMinor: string, assetCode: string): string {
   const scale =
