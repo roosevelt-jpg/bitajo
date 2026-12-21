@@ -22,6 +22,7 @@ import {
   loadReferralCode,
   saveReferralCode,
 } from "@/lib/referral";
+import { isAppScreenPreview, markAppScreenEmbed } from "@/lib/app-screen-preview";
 
 function strength(password: string) {
   let score = 0;
@@ -56,6 +57,7 @@ function SignupForm() {
   const [browser, setBrowser] = useState(Boolean(pairId && pairSecret));
 
   useEffect(() => {
+    if (isAppScreenPreview()) markAppScreenEmbed();
     const fromQuery = searchParams.get("ref")?.trim() ?? "";
     if (fromQuery) {
       saveReferralCode(fromQuery);

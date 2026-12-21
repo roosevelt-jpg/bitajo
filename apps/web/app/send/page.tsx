@@ -8,6 +8,7 @@ import { api, deviceFingerprint, formatMinor, loadUserId } from "@/lib/api";
 import { ASSET_SCALE } from "@bitajo/shared";
 import { StatusMessage, SuccessMark } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
+import { isAppScreenPreview, markAppScreenEmbed } from "@/lib/app-screen-preview";
 
 type Tab = "send" | "request" | "split" | "recurring";
 
@@ -52,6 +53,16 @@ export default function SendPage() {
   >([]);
 
   useEffect(() => {
+    if (isAppScreenPreview()) {
+      markAppScreenEmbed();
+      setCountry("GH");
+      setAssets(["GHS", "USD", "USDT", "USDC", "BTC"]);
+      setAssetCode("GHS");
+      setToAssetCode("GHS");
+      setHandle("@ama");
+      setAmount("7700");
+      return;
+    }
     setCountry(loadCountry() ?? "GH");
     if (!loadUserId()) router.replace("/login");
     const userId = loadUserId();
