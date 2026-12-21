@@ -14,7 +14,11 @@ function curlFor(endpoint: ApiEndpoint) {
     endpoint.auth.toLowerCase().includes("public")
       ? []
       : endpoint.auth.toLowerCase().includes("api key")
-        ? ['  -H "Authorization: Bearer bj_test_…"']
+        ? [
+            endpoint.path === "/v1/business/payouts"
+              ? '  -H "Authorization: Bearer bj_live_…"'
+              : '  -H "Authorization: Bearer bj_test_…"',
+          ]
         : ['  -H "Authorization: Bearer <session>"'];
   const lines = [`curl -X ${endpoint.method} ${url}`, ...auth];
   if (endpoint.request && Object.keys(endpoint.request).length > 0) {
