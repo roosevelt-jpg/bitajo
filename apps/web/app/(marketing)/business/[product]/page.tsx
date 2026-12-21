@@ -61,10 +61,16 @@ export default async function BusinessProductPage({
             <p style={{ marginTop: 10, maxWidth: "62ch", color: "rgb(255 255 255 / .88)" }}>
               {doc.summary}
             </p>
-            <p style={{ marginTop: 12, fontSize: 13 }}>
+            <p style={{ marginTop: 12, fontSize: 13, color: "rgb(255 255 255 / .9)" }}>
               Base URL <code>https://api.sawamoney.com</code>. Create keys in the{" "}
-              <Link href="/portal">merchant dashboard</Link>. Full reference:{" "}
-              <Link href={`/developers/${doc.slug}`}>/developers/{doc.slug}</Link>.
+              <Link href="/portal" style={{ color: "#d6ff3c" }}>
+                merchant dashboard
+              </Link>
+              . Full reference:{" "}
+              <Link href={`/developers/${doc.slug}`} style={{ color: "#d6ff3c" }}>
+                /developers/{doc.slug}
+              </Link>
+              .
             </p>
           </div>
         </div>

@@ -56,7 +56,7 @@ export default async function DeveloperProductPage({
             <ApiDocsNav products={BUSINESS_PRODUCTS} active={doc.slug} />
           </div>
         </div>
-        <div className="band">
+        <div className="band" style={{ paddingTop: 8 }}>
           <div className="wrap api-endpoint-list">
             {doc.endpoints.map((endpoint) => (
               <EndpointDocCard
