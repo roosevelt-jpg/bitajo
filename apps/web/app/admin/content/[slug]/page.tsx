@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { CmsAdminChrome } from "@/components/admin/CmsAdminChrome";
 import { listRevisions } from "@/lib/cms/file-store";
-import { loadPageForEdit } from "@/lib/cms/load";
+import { loadPageForEditLive } from "@/lib/cms/load";
 import { EditorClient } from "./EditorClient";
 
 export default async function AdminContentEditor({
@@ -10,7 +10,7 @@ export default async function AdminContentEditor({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const page = loadPageForEdit(slug);
+  const page = await loadPageForEditLive(slug);
   if (!page) notFound();
   const revisions = listRevisions(slug).map((r) => ({
     id: r.id,

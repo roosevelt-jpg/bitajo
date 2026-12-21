@@ -755,7 +755,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
       };
       return (
         <div className="band" style={bandStyle(bg)}>
-          <div className="wrap panel2">
+          <div className="wrap panel2 rates-board">
             <LiveRatesTable
               assets={assets.length ? assets : undefined}
               quoteCurrencies={quoteCurrencies.length ? quoteCurrencies : undefined}
