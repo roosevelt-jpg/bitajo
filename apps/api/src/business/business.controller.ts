@@ -187,7 +187,7 @@ export class BusinessController {
     @Body() body: SandboxPayoutDto,
   ) {
     const apiKey = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
-    return this.business.sandboxPayout({ ...body, apiKey });
+    return this.business.livePayout({ ...body, apiKey });
   }
 
   @Public()

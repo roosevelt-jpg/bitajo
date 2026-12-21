@@ -30,7 +30,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/business/sandbox/payouts",
         auth: keyAuth,
-        purpose: "Create a sandbox payout.",
+        purpose: "Create a sandbox payout. The payout currency is the organization's home fiat.",
         request: {
           amountMinor: "100000",
           bankCode: "058",
@@ -43,7 +43,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
             id: "pay_sandbox_01",
             status: "SUBMITTED",
             amountMinor: "100000",
-            assetCode: "NGN",
+            assetCode: "GHS",
             providerRef: "sbx_payout-1001",
           },
           duplicate: false,
@@ -53,7 +53,8 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/business/payouts",
         auth: keyAuth,
-        purpose: "Create a live payout with a live key. Requires approved KYB.",
+        purpose:
+          "Create a live payout with a live key. Sandbox keys are rejected. Requires approved KYB.",
         request: {
           amountMinor: "100000",
           bankCode: "058",
@@ -79,7 +80,6 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         purpose: "Resolve an account name before a payout.",
         request: {
           userId: "usr_…",
-          countryCode: "NG",
           bankCode: "058",
           accountNumber: "0123456789",
         },
@@ -87,20 +87,21 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           accountName: "ADA OKAFOR",
           bankCode: "058",
           accountNumber: "0123456789",
+          matched: true,
         },
       },
       {
         method: "POST",
         path: "/v1/payments/payout",
         auth: sessionAuth,
-        purpose: "Start a wallet payout for a signed-in user.",
+        purpose:
+          "Start a wallet payout for a signed-in user. Requires KYC L1, a 6-digit PIN, and available home-fiat balance.",
         request: {
           userId: "usr_…",
           amountMinor: "50000",
-          assetCode: "NGN",
           bankCode: "058",
           accountNumber: "0123456789",
-          accountName: "Ada Okafor",
+          pin: "123456",
           idempotencyKey: "user-payout-1",
         },
         response: {
@@ -125,7 +126,8 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
               type: "payout",
               status: "SUBMITTED",
               amountMinor: "50000",
-              assetCode: "NGN",
+              assetCode: "GHS",
+              direction: "out",
               createdAt: "2026-12-16T08:00:00.000Z",
             },
           ],
@@ -149,8 +151,8 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           organizationId: "org_…",
           sandbox: true,
           wallets: [
-            { assetCode: "NGN", availableMinor: "2500000", heldMinor: "0" },
-            { assetCode: "USDT", availableMinor: "100000000", heldMinor: "0" },
+            { assetCode: "GHS", availableMinor: "0", heldMinor: "0" },
+            { assetCode: "USDT", availableMinor: "0", heldMinor: "0" },
           ],
         },
       },
@@ -169,6 +171,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
             {
               assetCode: "GHS",
               availableMinor: "150000",
+              heldMinor: "0",
               available: 1500,
               isHomeFiat: true,
               isForeignFiat: false,
@@ -183,21 +186,28 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         purpose: "Create or return the user's local virtual account.",
         request: {},
         response: {
-          virtualAccount: {
-            bankName: "Partner Bank",
-            accountNumber: "830122974410",
-            accountName: "Sawa / User",
-            currency: "NGN",
-          },
+          bankName: "Sawa Mock Bank GH",
+          accountNumber: "8301229744",
+          accountName: "Sawa/user",
+          assetCode: "GHS",
+          countryCode: "GH",
+          active: true,
         },
       },
       {
         method: "POST",
         path: "/v1/wallets/:userId/cross-hold",
         auth: sessionAuth,
-        purpose: "Enable holding both naira and cedi balances.",
-        request: { enabled: true },
-        response: { crossHoldEnabled: true, foreignFiat: "NGN" },
+        purpose:
+          "Enable holding both naira and cedi balances. Requires KYC L1. The request body is ignored.",
+        request: {},
+        response: {
+          countryCode: "GH",
+          homeFiat: "GHS",
+          foreignFiat: "NGN",
+          crossHoldEnabled: true,
+          balances: [],
+        },
       },
       {
         method: "POST",
@@ -262,7 +272,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/cards/issue",
         auth: sessionAuth,
-        purpose: "Issue a card.",
+        purpose: "Issue a card. Requires KYC L1.",
         request: { userId: "usr_…", displayName: "Ama Mensah" },
         response: {
           card: {
@@ -304,12 +314,12 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/cards/top-up",
         auth: sessionAuth,
-        purpose: "Top up a card.",
+        purpose: "Top up a card. PIN is 6 digits. Requires an issued card and wallet balance.",
         request: {
           userId: "usr_…",
           cardId: "card_…",
           amountMinor: "2500",
-          pin: "1234",
+          pin: "123456",
           idempotencyKey: "card-topup-1",
         },
         response: {
@@ -327,15 +337,15 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           cardId: "card_…",
           dailyLimitMinor: "50000",
           monthlyLimitMinor: "500000",
-          allowOnline: true,
-          allowAtm: false,
+          onlineEnabled: true,
+          atmEnabled: false,
         },
         response: {
           controls: {
             dailyLimitMinor: "50000",
             monthlyLimitMinor: "500000",
-            allowOnline: true,
-            allowAtm: false,
+            onlineEnabled: true,
+            atmEnabled: false,
           },
         },
       },
@@ -344,7 +354,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         path: "/v1/cards/pin",
         auth: sessionAuth,
         purpose: "Set a card PIN block.",
-        request: { userId: "usr_…", cardId: "card_…", pin: "1234" },
+        request: { userId: "usr_…", cardId: "card_…", pinBlock: "1234" },
         response: { ok: true },
       },
       {
@@ -393,15 +403,16 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         auth: keyAuth,
         purpose: "Quote a sandbox conversion.",
         request: {
-          pair: "USDT_GHS",
+          pair: "USDT/GHS",
           side: "sell",
           amountMinor: "100000000",
         },
         response: {
-          pair: "USDT_GHS",
+          pair: "USDT/GHS",
           side: "sell",
           amountMinor: "100000000",
-          rateScaled: "1532000000",
+          rateScaled: "1600000000",
+          rateProvider: "mock-crypto",
           expiresAt: "2026-12-16T08:00:30.000Z",
           sandbox: true,
           note: "Indicative sandbox quote",
@@ -411,17 +422,17 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/convert/quote",
         auth: sessionAuth,
-        purpose: "Create a quote.",
+        purpose: "Create a quote. Pair format is BASE/QUOTE. Requires KYC L1.",
         request: {
           userId: "usr_…",
-          pair: "USDT_GHS",
+          pair: "USDT/GHS",
           side: "sell",
           fromAmountMinor: "100000000",
         },
         response: {
           quote: {
             id: "qt_…",
-            pair: "USDT_GHS",
+            pair: "USDT/GHS",
             side: "sell",
             fromAmountMinor: "100000000",
             toAmountMinor: "1532000",
@@ -435,7 +446,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/convert/accept",
         auth: sessionAuth,
-        purpose: "Accept a quote.",
+        purpose: "Accept a quote. Requires KYC L1 and available balance. PIN is required for fiat FX.",
         request: {
           userId: "usr_…",
           quoteId: "qt_…",
@@ -454,13 +465,14 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/payments/crypto-withdraw",
         auth: sessionAuth,
-        purpose: "Start a crypto withdrawal.",
+        purpose: "Start a crypto withdrawal. Requires KYC L1, a 6-digit PIN, and available balance.",
         request: {
           userId: "usr_…",
           assetCode: "USDT",
           network: "TRC20",
-          address: "TXyz…",
+          destinationAddress: "TXyz…",
           amountMinor: "50000000",
+          pin: "123456",
           idempotencyKey: "crypto-out-1",
         },
         response: {
@@ -491,9 +503,9 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           countryCode: "GH",
           billers: [
             {
-              billerId: "mtn-airtime",
-              name: "MTN Airtime",
-              category: "AIRTIME",
+              billerId: "gh-mtn-airtime",
+              name: "MTN Ghana Airtime",
+              category: "airtime",
               assetCode: "GHS",
             },
           ],
@@ -507,12 +519,15 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         request: null,
         response: {
           countryCode: "GH",
+          homeFiat: "GHS",
           billers: [
             {
-              billerId: "mtn-airtime",
-              name: "MTN Airtime",
-              category: "AIRTIME",
+              billerId: "gh-mtn-airtime",
+              name: "MTN Ghana Airtime",
+              category: "airtime",
               assetCode: "GHS",
+              minAmountMinor: "100",
+              maxAmountMinor: "50000",
             },
           ],
         },
@@ -521,10 +536,10 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/bills/pay",
         auth: sessionAuth,
-        purpose: "Pay a bill.",
+        purpose: "Pay a bill. Requires KYC L1 and available balance.",
         request: {
           userId: "usr_…",
-          billerId: "mtn-airtime",
+          billerId: "gh-mtn-airtime",
           customerRef: "0244123456",
           amountMinor: "1000",
           idempotencyKey: "bill-1",
@@ -549,7 +564,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           items: [
             {
               id: "bill_…",
-              billerId: "mtn-airtime",
+              billerId: "gh-mtn-airtime",
               status: "SETTLED",
               amountMinor: "1000",
               createdAt: "2026-12-16T08:00:00.000Z",
@@ -650,7 +665,8 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         method: "POST",
         path: "/v1/checkout/pay",
         auth: sessionAuth,
-        purpose: "Pay a checkout session.",
+        purpose:
+          "Pay a checkout session. The payer must be a different signed-in user with available balance.",
         request: {
           sessionId: "cks_…",
           payerUserId: "usr_…",
@@ -678,11 +694,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         purpose: "Browser embed script for plugins and custom sites.",
         request: null,
         response: {
-          globals: {
-            "SawaCheckout.mount": "(selector, sessionId) => void",
-            "SawaCheckout.createSession": "(input) => Promise<session>",
-            "SawaCheckout.open": "(sessionId) => void",
-          },
+          note: "Returns application/javascript and defines SawaCheckout.mount, SawaCheckout.createSession, and SawaCheckout.open.",
         },
       },
       {
@@ -699,6 +711,7 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
         response: {
           session: { id: "cks_…", status: "OPEN", amountMinor: "1999", assetCode: "USD" },
           widgetUrl: "/checkout/cks_…",
+          duplicate: false,
         },
       },
       {

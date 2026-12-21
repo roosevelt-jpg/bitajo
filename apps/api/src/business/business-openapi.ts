@@ -124,7 +124,7 @@ export function businessOpenApiDocument() {
                   type: "object",
                   required: ["pair", "side", "amountMinor"],
                   properties: {
-                    pair: { type: "string", example: "USDT_GHS" },
+                    pair: { type: "string", example: "USDT/GHS" },
                     side: { type: "string", enum: ["buy", "sell"] },
                     amountMinor: { type: "string", example: "100000000" },
                   },

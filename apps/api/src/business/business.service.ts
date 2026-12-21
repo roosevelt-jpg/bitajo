@@ -29,6 +29,7 @@ import {
   b2bSandboxOnly,
   hashBusinessApiKey,
   isBusinessOrgCountry,
+  parseBusinessApiKey,
 } from "../domain/business-api";
 import { LedgerService } from "../ledger/ledger.service";
 import { buildPayoutLegs } from "../domain/money-rails";
@@ -246,6 +247,22 @@ export class BusinessService {
         createdAt: e.createdAt,
       })),
     };
+  }
+
+  /** Live B2B payout. Sandbox keys must use /business/sandbox/payouts. */
+  async livePayout(input: {
+    apiKey: string;
+    amountMinor: string;
+    bankCode: string;
+    accountNumber: string;
+    accountName: string;
+    idempotencyKey: string;
+  }) {
+    const parsed = parseBusinessApiKey(input.apiKey);
+    if (!parsed.ok || parsed.sandbox) {
+      throw new UnauthorizedException("Live payouts require a live API key");
+    }
+    return this.sandboxPayout(input);
   }
 
   /** Sandbox B2B payout via API key auth */
@@ -580,22 +597,21 @@ export class BusinessService {
     const org = await this.authenticateApiKey(input.apiKey);
     const amount = BigInt(input.amountMinor);
     if (amount <= 0n) throw new BadRequestException("Invalid amount");
+    const pair = input.pair.trim().toUpperCase().replace("_", "/");
     const quotes = createCryptoQuoteAdapter(process.env.CRYPTO_QUOTE_ADAPTER_MODE);
-    let rateScaled = 1_650_00000000n;
-    let provider = "mock-crypto";
+    let rateScaled: bigint;
+    let provider: string;
     try {
-      const quote = await quotes.getRate(input.pair as never);
+      const quote = await quotes.getRate(pair as never);
       rateScaled = quote.rateScaled;
       provider = quote.provider;
     } catch (err) {
-      if (!org.sandbox) {
-        throw new BadRequestException(
-          err instanceof Error ? err.message : "Live crypto quote unavailable",
-        );
-      }
+      throw new BadRequestException(
+        err instanceof Error ? err.message : "Crypto quote unavailable",
+      );
     }
     return {
-      pair: input.pair,
+      pair,
       side: input.side,
       amountMinor: amount.toString(),
       rateScaled: rateScaled.toString(),

@@ -42,7 +42,11 @@ export class CheckoutService {
     });
     const dedupe = resourceDedupeStatus(existing);
     if (dedupe.duplicate && existing) {
-      return { session: this.serialize(existing), duplicate: true };
+      return {
+        session: this.serialize(existing),
+        widgetUrl: `/checkout/${existing.id}`,
+        duplicate: true,
+      };
     }
 
     const amountMinor = BigInt(input.amountMinor);

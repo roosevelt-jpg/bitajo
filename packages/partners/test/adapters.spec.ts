@@ -15,6 +15,7 @@ import {
   MockGiftCardProcessor,
   MockCardProgramAdapter,
   MockCryptoQuoteAdapter,
+  MockCustodianAdapter,
   MockFxRateAdapter,
   MockKycVendorAdapter,
   mapUsdWebhookPayload,
@@ -341,5 +342,28 @@ describe("mock card program issue/freeze/top-up/controls", () => {
     });
     assert.equal(controls.dailyLimitMinor, 200_00n);
     assert.deepEqual(controls.mccBlocks, ["7995", "5816"]);
+  });
+
+  it("mock custodian returns network-shaped deposit addresses", async () => {
+    const custodian = new MockCustodianAdapter();
+    const tron = await custodian.createDepositAddress({
+      userId: "usr_docs",
+      assetCode: "USDT",
+      network: "TRC20",
+    });
+    const eth = await custodian.createDepositAddress({
+      userId: "usr_docs",
+      assetCode: "USDT",
+      network: "ethereum",
+    });
+    const btc = await custodian.createDepositAddress({
+      userId: "usr_docs",
+      assetCode: "BTC",
+      network: "bitcoin",
+    });
+    assert.equal(tron.address.startsWith("T"), true);
+    assert.equal(tron.address.length, 34);
+    assert.equal(eth.address.startsWith("0x"), true);
+    assert.equal(btc.address.startsWith("bc1"), true);
   });
 });

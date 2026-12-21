@@ -8,16 +8,38 @@ import type {
   VerifyCustodianWebhookInput,
 } from "../custodian/types.js";
 
+const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+function base58(bytes: Buffer, length: number): string {
+  let out = "";
+  for (let i = 0; i < length; i += 1) {
+    const byte = bytes[i % bytes.length] ?? 0;
+    out += BASE58[byte % BASE58.length] ?? "1";
+  }
+  return out;
+}
+
+function mockDepositAddress(network: string, digest: Buffer): string {
+  if (network.includes("trc") || network.includes("tron") || network === "trx") {
+    return `T${base58(digest, 33)}`;
+  }
+  if (network.includes("btc") || network.includes("bitcoin")) {
+    return `bc1${digest.toString("hex").slice(0, 38)}`;
+  }
+  return `0x${digest.toString("hex").slice(0, 40)}`;
+}
+
 /** Omnibus custodian mock — no real keys, addresses are deterministic fixtures. */
 export class MockCustodianAdapter implements CustodianAdapter {
   readonly provider = "mock-omnibus-custodian";
 
   async createDepositAddress(input: CreateDepositAddressInput): Promise<DepositAddressResult> {
     const slug = `${input.assetCode}-${input.network}-${input.userId}`.toLowerCase();
-    const hash = createHmac("sha256", "bitajo-mock").update(slug).digest("hex").slice(0, 40);
+    const digest = createHmac("sha256", "bitajo-mock").update(slug).digest();
+    const network = input.network.trim().toLowerCase();
     return {
       provider: this.provider,
-      address: `0x${hash}`,
+      address: mockDepositAddress(network, digest),
       network: input.network,
       memo: input.assetCode === "USDT" ? undefined : undefined,
       providerRef: `addr-${slug}`,
