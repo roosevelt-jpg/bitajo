@@ -10,7 +10,7 @@ import { StatusMessage, SuccessMark } from "@/components/ui";
 import { CurrencyPairMark } from "@/components/ui/AssetMark";
 import { currencySymbol } from "@/lib/currency-display";
 
-type Mode = "crypto" | "fiat";
+type Mode = "crypto" | "fiat" | "usd";
 
 export default function ConvertPage() {
   const router = useRouter();
@@ -39,6 +39,7 @@ export default function ConvertPage() {
   const [pending, setPending] = useState(false);
 
   const pair = useMemo(() => {
+    if (mode === "usd") return `USD/${homeFiat}`;
     if (mode === "crypto") return `${cryptoAsset}/${homeFiat}`;
     if (fiatDirection === "home_to_foreign") return `${homeFiat}/${foreignFiat}`;
     return `${foreignFiat}/${homeFiat}`;
@@ -96,11 +97,13 @@ export default function ConvertPage() {
     setReceipt(null);
     setPending(true);
     const sellAsset =
-      mode === "crypto"
-        ? cryptoAsset
-        : fiatDirection === "home_to_foreign"
-          ? homeFiat
-          : foreignFiat;
+      mode === "usd"
+        ? "USD"
+        : mode === "crypto"
+          ? cryptoAsset
+          : fiatDirection === "home_to_foreign"
+            ? homeFiat
+            : foreignFiat;
     const scale = ASSET_SCALE[sellAsset as AssetCode];
     const fromAmountMinor = BigInt(Math.round(Number(amount) * 10 ** scale)).toString();
     try {
@@ -155,13 +158,15 @@ export default function ConvertPage() {
   }
 
   const sellLabel =
-    mode === "crypto"
-      ? cryptoAsset
-      : fiatDirection === "home_to_foreign"
-        ? homeFiat
-        : foreignFiat;
+    mode === "usd"
+      ? "USD"
+      : mode === "crypto"
+        ? cryptoAsset
+        : fiatDirection === "home_to_foreign"
+          ? homeFiat
+          : foreignFiat;
   const receiveHint =
-    mode === "crypto"
+    mode === "crypto" || mode === "usd"
       ? homeFiat
       : fiatDirection === "home_to_foreign"
         ? foreignFiat
@@ -175,7 +180,7 @@ export default function ConvertPage() {
             <h1 style={{ fontSize: 32 }}>WorldWallet</h1>
             <p>
               Cross-border FX with a locked quote — no surprise mid-market drift after you confirm.
-              Convert crypto to {currencySymbol(homeFiat)}, or move between {currencySymbol(homeFiat)} and{" "}
+              Convert dollars or crypto to {currencySymbol(homeFiat)}, or move between {currencySymbol(homeFiat)} and{" "}
               {currencySymbol(foreignFiat)} once that wallet is on.
             </p>
           </div>
@@ -202,6 +207,17 @@ export default function ConvertPage() {
             }}
           >
             Crypto → {currencySymbol(homeFiat)}
+          </button>
+          <button
+            type="button"
+            className={mode === "usd" ? "on" : undefined}
+            onClick={() => {
+              setMode("usd");
+              setQuoteId(null);
+              setReceipt(null);
+            }}
+          >
+            USD → {currencySymbol(homeFiat)}
           </button>
           <button
             type="button"
@@ -263,7 +279,11 @@ export default function ConvertPage() {
               </span>
             </div>
 
-            {mode === "fiat" ? (
+            {mode === "usd" ? (
+              <p className="muted" style={{ margin: 0 }}>
+                Sell dollars from client payments and receive {homeFiat}. Then cash out to your local bank.
+              </p>
+            ) : mode === "fiat" ? (
               <label className="f">
                 Direction
                 <select

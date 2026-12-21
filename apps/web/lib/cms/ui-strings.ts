@@ -480,6 +480,7 @@ const STRINGS: Record<string, { value: string; description?: string }> = {
   "mobile.more.svc.savings": { value: "Savings" },
   "mobile.more.svc.paylinks": { value: "Pay links" },
   "mobile.more.svc.markets": { value: "Markets" },
+  "mobile.more.svc.getPaid": { value: "Get paid" },
   "mobile.more.svc.usd": { value: "USD account" },
   "mobile.more.svc.rewards": { value: "Rewards" },
   "mobile.more.svc.history": { value: "History" },

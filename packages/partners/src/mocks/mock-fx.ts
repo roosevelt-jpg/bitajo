@@ -1,25 +1,41 @@
-import type { FxPair, FxRateAdapter, FxRateQuote } from "../fx/types.js";
+import type { FxPair, FxRateAdapter, FxRateQuote, UsdRateTable } from "../fx/types.js";
+import { rateScaledFromUsdTable } from "../fx/types.js";
 
 /**
- * Mock NGN↔GHS FX — derived from Sawa mock USDT books (1650 NGN / 16 GHS per USDT)
- * ⇒ 1 GHS ≈ 103.125 NGN; 1 NGN ≈ 0.009697 GHS.
+ * Mock FX books for tests. USD notionals follow the mock USDT books
+ * (1650 NGN / 16 GHS). Other invoice currencies are test fixtures only.
  */
-const MOCK_RATES: Record<FxPair, bigint> = {
-  "GHS/NGN": 10_312_500_000n, // 103.125 NGN per GHS * 1e8
-  "NGN/GHS": 969_697n, // ≈ 0.00969697 GHS per NGN * 1e8
+const MOCK_USD_RATES: Record<string, number> = {
+  USD: 1,
+  NGN: 1650,
+  GHS: 16,
+  EUR: 0.92,
+  GBP: 0.79,
+  CAD: 1.36,
+  AUD: 1.52,
+  AED: 3.67,
+  KES: 129,
+  ZAR: 18.2,
+  JPY: 149,
+  INR: 83.4,
 };
 
 export class MockFxRateAdapter implements FxRateAdapter {
   readonly provider = "mock-fx";
 
   async getRate(pair: FxPair): Promise<FxRateQuote> {
-    const rateScaled = MOCK_RATES[pair];
-    if (!rateScaled) {
-      throw new Error(`Unsupported FX pair: ${pair}`);
-    }
     return {
       pair,
-      rateScaled,
+      rateScaled: rateScaledFromUsdTable(pair, MOCK_USD_RATES),
+      provider: this.provider,
+      asOf: new Date().toISOString(),
+    };
+  }
+
+  async getUsdRates(): Promise<UsdRateTable> {
+    return {
+      base: "USD",
+      rates: { ...MOCK_USD_RATES },
       provider: this.provider,
       asOf: new Date().toISOString(),
     };

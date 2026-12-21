@@ -1,4 +1,10 @@
-import type { FxPair, FxRateAdapter, FxRateQuote } from "../fx/types.js";
+import {
+  rateScaledFromUsdTable,
+  type FxPair,
+  type FxRateAdapter,
+  type FxRateQuote,
+  type UsdRateTable,
+} from "../fx/types.js";
 import { partnerFetchJson, requireEnv } from "./http.js";
 
 type OxrLatest = {
@@ -9,8 +15,6 @@ type OxrLatest = {
   message?: string;
   description?: string;
 };
-
-const SCALE = 100_000_000n; // 1e8 — same as crypto convert / MockFxRateAdapter
 
 /**
  * Primary live FX: Open Exchange Rates (https://openexchangerates.org).
@@ -36,10 +40,17 @@ export class OpenExchangeRatesFxAdapter implements FxRateAdapter {
   }
 
   async getRate(pair: FxPair): Promise<FxRateQuote> {
-    const qs = new URLSearchParams({
-      app_id: this.appId,
-      symbols: "NGN,GHS",
-    });
+    const table = await this.getUsdRates();
+    return {
+      pair,
+      rateScaled: rateScaledFromUsdTable(pair, table.rates),
+      provider: this.provider,
+      asOf: table.asOf,
+    };
+  }
+
+  async getUsdRates(): Promise<UsdRateTable> {
+    const qs = new URLSearchParams({ app_id: this.appId });
     const body = await partnerFetchJson<OxrLatest>(
       `${this.baseUrl}/latest.json?${qs}`,
       {
@@ -53,22 +64,14 @@ export class OpenExchangeRatesFxAdapter implements FxRateAdapter {
     if (body.error) {
       throw new Error(body.description || body.message || "OXR error");
     }
-    const ngn = body.rates?.NGN;
-    const ghs = body.rates?.GHS;
-    if (!ngn || !ghs || ngn <= 0 || ghs <= 0) {
+    const rates = { ...(body.rates ?? {}) };
+    if (!rates.USD) rates.USD = 1;
+    if (!rates.NGN || !rates.GHS) {
       throw new Error("OXR missing NGN/GHS rates");
     }
-    // rates are units of currency per 1 USD → cross: 1 GHS = NGN/GHS NGN
-    const ghsPerNgn = ghs / ngn;
-    const ngnPerGhs = ngn / ghs;
-    const major = pair === "GHS/NGN" ? ngnPerGhs : ghsPerNgn;
-    const rateScaled = BigInt(Math.round(major * Number(SCALE)));
-    if (rateScaled <= 0n) {
-      throw new Error("OXR produced non-positive cross rate");
-    }
     return {
-      pair,
-      rateScaled,
+      base: "USD",
+      rates,
       provider: this.provider,
       asOf: body.timestamp
         ? new Date(body.timestamp * 1000).toISOString()
@@ -111,13 +114,19 @@ export class FixerStyleFxRateAdapter implements FxRateAdapter {
   }
 
   async getRate(pair: FxPair): Promise<FxRateQuote> {
+    const table = await this.getUsdRates();
+    return {
+      pair,
+      rateScaled: rateScaledFromUsdTable(pair, table.rates),
+      provider: this.provider,
+      asOf: table.asOf,
+    };
+  }
+
+  async getUsdRates(): Promise<UsdRateTable> {
     const named = (process.env.FX_PROVIDER ?? "fixer").trim().toLowerCase();
     const path = named === "currencylayer" ? "/live" : "/latest";
-    const qs = new URLSearchParams({
-      access_key: this.accessKey,
-      currencies: "NGN,GHS",
-      symbols: "NGN,GHS",
-    });
+    const qs = new URLSearchParams({ access_key: this.accessKey });
     const body = await partnerFetchJson<FixerLatest>(`${this.baseUrl}${path}?${qs}`, {
       method: "GET",
       headers: { Accept: "application/json" },
@@ -125,21 +134,22 @@ export class FixerStyleFxRateAdapter implements FxRateAdapter {
     if (body.success === false) {
       throw new Error(body.error?.info || body.error?.type || "Fixer/CurrencyLayer error");
     }
-    // CurrencyLayer prefixes quotes as USDN GN etc. when source=USD
-    const rates = normalizeFixerRates(body.rates ?? {});
-    const ngn = rates.NGN;
-    const ghs = rates.GHS;
-    if (!ngn || !ghs || ngn <= 0 || ghs <= 0) {
+    const raw = normalizeFixerRates(body.rates ?? {});
+    const base = (body.base || (named === "currencylayer" ? "USD" : "EUR")).toUpperCase();
+    const usdPerBase = base === "USD" ? 1 : raw.USD;
+    if (!usdPerBase || usdPerBase <= 0) {
+      throw new Error("FX feed missing USD rate");
+    }
+    const rates: Record<string, number> = { USD: 1 };
+    for (const [code, value] of Object.entries(raw)) {
+      if (code.length === 3 && value > 0) rates[code] = value / usdPerBase;
+    }
+    if (!rates.NGN || !rates.GHS) {
       throw new Error("FX feed missing NGN/GHS rates");
     }
-    const major = pair === "GHS/NGN" ? ngn / ghs : ghs / ngn;
-    const rateScaled = BigInt(Math.round(major * Number(SCALE)));
-    if (rateScaled <= 0n) {
-      throw new Error("FX feed produced non-positive cross rate");
-    }
     return {
-      pair,
-      rateScaled,
+      base: "USD",
+      rates,
       provider: this.provider,
       asOf: body.timestamp
         ? new Date(body.timestamp * 1000).toISOString()
@@ -153,6 +163,7 @@ function normalizeFixerRates(rates: Record<string, number>): Record<string, numb
   for (const [k, v] of Object.entries(rates)) {
     if (k.endsWith("NGN") && !out.NGN) out.NGN = v;
     if (k.endsWith("GHS") && !out.GHS) out.GHS = v;
+    if (k.length === 6 && k.startsWith("USD") && !out[k.slice(3)]) out[k.slice(3)] = v;
   }
   return out;
 }

@@ -458,6 +458,7 @@ export const DEFAULT_STRINGS: Record<string, string> = {
   "mobile.more.svc.savings": "Savings",
   "mobile.more.svc.paylinks": "Pay links",
   "mobile.more.svc.markets": "Markets",
+  "mobile.more.svc.getPaid": "Get paid",
   "mobile.more.svc.usd": "USD account",
   "mobile.more.svc.rewards": "Rewards",
   "mobile.more.svc.history": "History",

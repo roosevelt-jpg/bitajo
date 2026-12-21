@@ -14,15 +14,18 @@ import {
   isCryptoConvertPair,
   isExpansionConvertPair,
   isFiatFxPair,
+  isFxQuotedPair,
+  isUsdLocalPair,
+  usdLocalHomeFiat,
   type AssetCode,
   type ExpansionFiatAsset,
-  type FiatFxPair,
   type LaunchCountry,
 } from "@bitajo/shared";
 import {
   createCryptoQuoteAdapter,
   createFxRateAdapter,
   type CryptoQuotePair,
+  type FxPair,
 } from "@bitajo/partners";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeatureFlagsService } from "../common/feature-flags/feature-flags.service";
@@ -64,15 +67,13 @@ export class ConvertService {
     rateScaled: bigint;
     provider: string;
   }> {
-    if (isFiatFxPair(pair)) {
+    if (isFxQuotedPair(pair)) {
       try {
         const fx = createFxRateAdapter(process.env.FX_ADAPTER_MODE);
-        const quote = await fx.getRate(pair as FiatFxPair);
+        const quote = await fx.getRate(pair as FxPair);
         return { rateScaled: quote.rateScaled, provider: quote.provider };
-      } catch (err) {
-        throw new ServiceUnavailableException(
-          err instanceof Error ? err.message : "FX quote unavailable",
-        );
+      } catch {
+        throw new ServiceUnavailableException("FX quote unavailable");
       }
     }
     try {
@@ -135,13 +136,23 @@ export class ConvertService {
       await this.flags.assertEnabled(CORRIDOR_FLAG[expansionCountry]);
       await this.wallets.ensureCryptoLiability(input.userId, base);
       await this.wallets.ensureAssetLiability(input.userId, expansionFiat, user.email);
+    } else if (isUsdLocalPair(pair)) {
+      const local = usdLocalHomeFiat(pair);
+      if (!local || local !== homeFiat) {
+        throw new BadRequestException(
+          `USD convert pair must use home fiat ${homeFiat} for this user`,
+        );
+      }
+      await this.flags.assertEnabled("convert.usd_local", country);
+      await this.wallets.ensureAssetLiability(input.userId, "USD", user.email);
+      await this.wallets.ensureAssetLiability(input.userId, local, user.email);
     }
 
     const fromAmountMinor = BigInt(input.fromAmountMinor);
     if (fromAmountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
     const quoted = await this.resolveRate(pair);
-    const spreadPct = isFiatFxPair(pair)
+    const spreadPct = isFxQuotedPair(pair)
       ? fxSpreadForPair(pair, input.side)
       : cryptoSpreadForAsset(pair.split("/")[0] ?? "", input.side);
     const rateScaled = applyRateSpread(quoted.rateScaled, spreadPct, input.side);
@@ -197,7 +208,7 @@ export class ConvertService {
     return {
       ...this.serializeQuote(quoteRow),
       rateProvider: provider,
-      requiresPin: isFiatFxPair(pair),
+      requiresPin: isFxQuotedPair(pair),
       feeBps: fromAsset === toAsset ? 0 : feeBps,
       grossToAmountMinor: toAmountMinor.toString(),
     };
@@ -221,7 +232,7 @@ export class ConvertService {
       throw new BadRequestException(`Quote status is ${quote.status}`);
     }
 
-    const fiatFx = isFiatFxPair(quote.pair);
+    const fiatFx = isFxQuotedPair(quote.pair);
     if (fiatFx) {
       await this.pin.assertPin(input.userId, input.pin);
     }
@@ -357,6 +368,21 @@ export class ConvertService {
     return this.serializeQuote(accepted);
   }
 
+  async listUsdRates() {
+    try {
+      const fx = createFxRateAdapter(process.env.FX_ADAPTER_MODE);
+      const table = await fx.getUsdRates();
+      return {
+        source: "live" as const,
+        base: "USD" as const,
+        asOf: table.asOf,
+        rates: table.rates,
+      };
+    } catch {
+      throw new ServiceUnavailableException("Live rates are unavailable right now.");
+    }
+  }
+
   private houseAccountCode(asset: AssetCode): string {
     if (
       asset === "NGN" ||
@@ -409,7 +435,7 @@ export class ConvertService {
       createdAt: quote.createdAt,
       ttlSeconds: QUOTE_TTL_SECONDS,
       expired: isQuoteExpired(quote.expiresAt),
-      requiresPin: isFiatFxPair(quote.pair),
+      requiresPin: isFxQuotedPair(quote.pair),
     };
   }
 }

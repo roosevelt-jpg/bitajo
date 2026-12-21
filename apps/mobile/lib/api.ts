@@ -362,6 +362,14 @@ export const mobileApi = {
       body: JSON.stringify(input),
     }),
 
+  fxRates: () =>
+    request<{
+      source: "live";
+      base: "USD";
+      asOf: string;
+      rates: Record<string, number>;
+    }>("/convert/fx-rates"),
+
   acceptQuote: (
     userId: string,
     quoteId: string,

@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, Get, Post } from "@nestjs/common";
 import { IsIn, IsOptional, IsString, Length } from "class-validator";
 import { ConvertService } from "./convert.service";
 
@@ -33,6 +33,11 @@ class AcceptQuoteDto {
 @Controller("convert")
 export class ConvertController {
   constructor(private readonly convert: ConvertService) {}
+
+  @Get("fx-rates")
+  fxRates() {
+    return this.convert.listUsdRates();
+  }
 
   @Post("quote")
   quote(@Body() body: QuoteDto) {

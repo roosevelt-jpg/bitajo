@@ -48,7 +48,7 @@ export default function UsdPage() {
           <h1>USD account</h1>
           <p>Receive payments from the US and 30+ platforms.</p>
         </div>
-        <Link href="/convert" className="btn btn-primary">
+        <Link href="/get-paid" className="btn btn-primary">
           Convert to local
         </Link>
       </div>
