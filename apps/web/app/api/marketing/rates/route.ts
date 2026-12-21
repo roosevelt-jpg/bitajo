@@ -138,7 +138,7 @@ function withMarkups(mid: {
   }
 
   return {
-    source: "coingecko",
+    source: "live",
     updatedAt: new Date().toISOString(),
     usdNgn: usdNgnMid,
     usdGhs: usdGhsMid,
@@ -160,7 +160,7 @@ export async function GET() {
     cache &&
     now - cache.at < CACHE_MS &&
     cache.pricingAt === pricing.updatedAt &&
-    cache.body.source === "coingecko"
+    cache.body.source === "live"
   ) {
     return NextResponse.json(cache.body, {
       headers: {
@@ -184,11 +184,9 @@ export async function GET() {
         ...CORS,
       },
     });
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Live rates unavailable";
+  } catch {
     return NextResponse.json(
-      unavailableMarketingRates(`Live rates unavailable: ${message}`),
+      unavailableMarketingRates("Live rates are unavailable right now."),
       {
         status: 503,
         headers: {

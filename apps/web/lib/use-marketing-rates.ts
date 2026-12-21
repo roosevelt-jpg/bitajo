@@ -26,7 +26,7 @@ export function useMarketingRates(): MarketingRatesPayload {
         if (cancelled) return;
         if (
           res.ok &&
-          body.source === "coingecko" &&
+          (body.source === "live" || body.source === "coingecko") &&
           Array.isArray(body.assets) &&
           body.assets.length > 0
         ) {

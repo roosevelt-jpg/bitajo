@@ -38,7 +38,7 @@ export type CorridorQuote = {
 };
 
 export type MarketingRatesPayload = {
-  source: "coingecko" | "unavailable";
+  source: "live" | "coingecko" | "unavailable";
   updatedAt: string;
   usdNgn: number;
   usdGhs: number;
@@ -54,7 +54,7 @@ export type MarketingRatesPayload = {
 };
 
 export function ratesAreLive(rates: MarketingRatesPayload): boolean {
-  return rates.source === "coingecko" && rates.assets.length > 0;
+  return (rates.source === "live" || rates.source === "coingecko") && rates.assets.length > 0;
 }
 
 /** Empty payload — never invent sample prices. */

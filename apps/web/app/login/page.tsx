@@ -87,7 +87,7 @@ function LoginForm() {
       const cred = await signInWithPassword({ email, password });
       const idToken = await cred.user.getIdToken();
       if (!idToken) {
-        throw new Error("No Firebase ID token returned — confirm your email if required");
+        throw new Error("Confirm your email, then sign in");
       }
       if (!cred.user.emailVerified) {
         try {

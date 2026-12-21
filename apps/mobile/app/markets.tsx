@@ -75,7 +75,7 @@ export default function MarketsScreen() {
       <Muted>
         {board
           ? t("mobile.markets.note")
-          : "Live market prices unavailable. CoinGecko did not return quotes."}
+          : "Live market prices are unavailable right now."}
       </Muted>
       <Field
         value={q}

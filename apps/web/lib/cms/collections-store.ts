@@ -126,7 +126,7 @@ function defaults(): CollectionsFile {
         id: "hc_1",
         slug: "account",
         title: "Account and verification",
-        subtitle: "KYC tiers, BVN, limits",
+        subtitle: "Identity, limits",
         iconKey: "user",
         order: 10,
       },
