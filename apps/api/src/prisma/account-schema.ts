@@ -60,7 +60,7 @@ CREATE TABLE "UsdReceiveAccount" (
 CREATE TABLE "GiftCardOrder" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
-    "countryCode" "CountryCode" NOT NULL,
+    "countryCode" TEXT NOT NULL,
     "brand" TEXT NOT NULL,
     "faceValueMinor" BIGINT NOT NULL,
     "faceCurrency" "AssetCode" NOT NULL DEFAULT 'USD',
@@ -84,7 +84,7 @@ CREATE TABLE "GiftCardOrder" (
 CREATE TABLE "BillPayment" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
-    "countryCode" "CountryCode" NOT NULL,
+    "countryCode" TEXT NOT NULL,
     "billerId" TEXT NOT NULL,
     "billerName" TEXT NOT NULL,
     "category" TEXT NOT NULL,
@@ -107,7 +107,7 @@ CREATE TABLE "BillPayment" (
 CREATE TABLE "VirtualCard" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
-    "countryCode" "CountryCode" NOT NULL,
+    "countryCode" TEXT NOT NULL,
     "provider" TEXT NOT NULL,
     "providerCardId" TEXT NOT NULL,
     "last4" TEXT NOT NULL,
@@ -254,7 +254,7 @@ CREATE TABLE "ReferralReward" (
 CREATE TABLE "Organization" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
-    "countryCode" "CountryCode" NOT NULL,
+    "countryCode" TEXT NOT NULL,
     "sandbox" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -277,7 +277,7 @@ CREATE TABLE "OrgMember" (
 CREATE TABLE "KybCase" (
     "id" TEXT NOT NULL,
     "organizationId" TEXT NOT NULL,
-    "countryCode" "CountryCode" NOT NULL,
+    "countryCode" TEXT NOT NULL,
     "status" "KybStatus" NOT NULL DEFAULT 'NOT_STARTED',
     "companyName" TEXT,
     "registrationNo" TEXT,
