@@ -31,11 +31,21 @@ function heroPhotoClass(tone: HeroTone): string {
   return `band-hero-photo tone-${tone}`;
 }
 
-function heroPhotoStyle(src: string, tone: HeroTone, bg?: string): CSSProperties {
+function heroPhotoStyle(
+  src: string,
+  tone: HeroTone,
+  bg?: string,
+  position = "center",
+): CSSProperties {
   const base = bandStyle(bg) ?? {};
+  const backgroundColor =
+    typeof base.background === "string" ? base.background : undefined;
   return {
-    ...base,
+    backgroundColor,
     backgroundImage: `url(${src})`,
+    backgroundSize: "cover",
+    backgroundPosition: position,
+    backgroundRepeat: "no-repeat",
     color: tone === "dark" ? "#fff" : "#0b0d17",
   };
 }
@@ -64,7 +74,11 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
           ]
             .filter(Boolean)
             .join(" ")}
-          style={heroBg ? heroPhotoStyle(heroBg.src, heroBg.tone, bg) : bandStyle(bg)}
+          style={
+            heroBg
+              ? heroPhotoStyle(heroBg.src, heroBg.tone, bg, heroBg.position)
+              : bandStyle(bg)
+          }
         >
           <div className="wrap in" style={d.media ? undefined : { gridTemplateColumns: "1fr" }}>
             <div className="rise-in">
@@ -438,9 +452,16 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
           className={["band", heroBg ? heroPhotoClass(heroBg.tone) : ""]
             .filter(Boolean)
             .join(" ")}
-          style={heroBg ? heroPhotoStyle(heroBg.src, heroBg.tone, bg) : bandStyle(bg)}
+          style={
+            heroBg
+              ? heroPhotoStyle(heroBg.src, heroBg.tone, bg, heroBg.position)
+              : bandStyle(bg)
+          }
         >
-          <div className="wrap grid2" style={{ alignItems: "center", gap: 48 }}>
+          <div
+            className="wrap grid2"
+            style={{ alignItems: heroBg ? "end" : "center", gap: 48 }}
+          >
             {reverse ? (
               <>
                 {visual}
@@ -598,7 +619,11 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
           ]
             .filter(Boolean)
             .join(" ")}
-          style={heroBg ? heroPhotoStyle(heroBg.src, heroBg.tone, bg) : bandStyle(bg)}
+          style={
+            heroBg
+              ? heroPhotoStyle(heroBg.src, heroBg.tone, bg, heroBg.position)
+              : bandStyle(bg)
+          }
         >
           <div
             className="wrap"

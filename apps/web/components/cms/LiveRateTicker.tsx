@@ -30,7 +30,7 @@ export function LiveRateTicker({
         <div className="track">
           <span className="tick-item">
             <b>Live rates unavailable</b>
-            <span className="num">{rates.message ?? "Waiting for CoinGecko"}</span>
+            <span className="num">Waiting for live rates</span>
           </span>
         </div>
       </div>
@@ -61,7 +61,7 @@ export function LiveRateTicker({
     <div
       className="ticker"
       aria-label="Live corridor rates"
-      data-rates-source={rates.source}
+      data-rates-source={ratesAreLive(rates) ? "live" : "unavailable"}
       title={`Updated ${new Date(rates.updatedAt).toLocaleTimeString()}`}
     >
       <div className="track">{ticks}</div>

@@ -124,7 +124,7 @@ export function LiveRatesTable({
       </div>
       {!live ? (
         <p className="muted" role="status">
-          {rates.message ?? "Live rates unavailable. CoinGecko did not return quotes."}
+          {rates.message && !/coingecko/i.test(rates.message) ? rates.message : "Live rates are unavailable right now."}
         </p>
       ) : null}
       <div className="tablewrap rise-in">
@@ -179,8 +179,7 @@ export function LiveRatesTable({
       </div>
         <p className="small muted rates-pairs-source">
           {corridorMeta?.country ? `${corridorMeta.country} · ` : ""}
-          {corridorMeta?.label ?? activeFiat} · {live ? rates.source : "unavailable"} ·{" "}
-          {new Date(rates.updatedAt).toLocaleTimeString()}
+          {corridorMeta?.label ?? activeFiat} · {live ? "Live" : "Unavailable"}
         </p>
       </div>
       {calculator ? (

@@ -118,7 +118,7 @@ export default function BillsPage() {
 
       {!loading && billers.length === 0 ? (
         <StatusMessage kind="error">
-          {error ?? "Billers unavailable. Live Flutterwave catalog did not load."}
+          {error ?? "Billers are unavailable right now."}
         </StatusMessage>
       ) : null}
 

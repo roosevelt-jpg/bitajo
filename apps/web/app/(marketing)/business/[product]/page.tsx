@@ -60,6 +60,9 @@ export default async function BusinessProductPage({
           className="band band-hero-photo tone-dark pagehead"
           style={{
             backgroundImage: "url(/cms-media/seed/hero-business.jpg)",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
             color: "#fff",
           }}
         >

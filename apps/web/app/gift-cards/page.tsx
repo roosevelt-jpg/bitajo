@@ -113,7 +113,7 @@ export default function GiftCardsPage() {
         return;
       }
       setBuyMsg(
-        `${res.status ?? "ok"} · ${res.provider ?? ""} · ${res.totalAmount ?? ""} ${res.currencyCode ?? ""}` +
+        `${res.status ?? "ok"} · ${res.totalAmount ?? ""} ${res.currencyCode ?? ""}` +
           (res.message ? ` · ${res.message}` : ""),
       );
     } catch (err) {
