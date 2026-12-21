@@ -1,5 +1,6 @@
 import { listFaqs, listHelpCategories } from "./collections-store";
 import { hydratePageSections } from "./hydrate-sections";
+import { rewriteDeveloperDocsCopy } from "./rewrite-developer-docs";
 import type { CmsPage } from "./types";
 
 /** Server-only: resolve collection-backed sections before render. */
@@ -15,5 +16,5 @@ export function preparePageForRender(page: CmsPage): CmsPage {
     subtitle: c.subtitle,
     slug: c.slug,
   }));
-  return hydratePageSections(page, { faqs, help });
+  return rewriteDeveloperDocsCopy(hydratePageSections(page, { faqs, help }));
 }

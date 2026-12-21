@@ -22,6 +22,7 @@ const RESERVED = new Set([
   "onboarding",
   "auth",
   "ops",
+  "developers",
 ]);
 
 export async function GET(req: Request) {

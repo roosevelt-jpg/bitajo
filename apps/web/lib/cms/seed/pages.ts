@@ -151,9 +151,9 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           background: "surface",
           pill: null,
           heading: "Built for developers.",
-          body: "REST API with JSON request/response fields, idempotency keys, signed webhooks, sandbox wallets, checkout embed, and OpenAPI.",
+          body: "REST API with JSON request and response fields, idempotency keys, signed webhooks, sandbox wallets, and a checkout embed.",
           ctas: [
-            { label: "Browse endpoints JSON", href: "/api/developers/endpoints" },
+            { label: "Browse API docs", href: "/developers" },
             { label: "Talk to sales", href: "/contact" },
           ],
           language: "bash",

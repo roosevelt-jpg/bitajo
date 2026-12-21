@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteCtaBand, SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { EndpointDocCard } from "@/components/developers/ApiDocs";
 import { BUSINESS_PRODUCTS, businessProduct } from "@/lib/business-api-docs";
-import { JsonCopyBlock } from "@/components/business/JsonCopyBlock";
-import { loadGlobals } from "@/lib/cms/load";
+import { loadGlobalsLive } from "@/lib/cms/load";
 
 export function generateStaticParams() {
   return BUSINESS_PRODUCTS.map((product) => ({ product: product.slug }));
@@ -25,10 +25,6 @@ export async function generateMetadata({
   };
 }
 
-function JsonBlock({ label, value }: { label: string; value: unknown }) {
-  return <JsonCopyBlock label={label} value={value} />;
-}
-
 export default async function BusinessProductPage({
   params,
 }: {
@@ -37,27 +33,14 @@ export default async function BusinessProductPage({
   const { product } = await params;
   const doc = businessProduct(product);
   if (!doc) notFound();
-  const globals = loadGlobals();
-  const catalog = {
-    product: doc.slug,
-    title: doc.title,
-    baseUrl: "https://api.sawamoney.com",
-    endpoints: doc.endpoints.map((endpoint) => ({
-      method: endpoint.method,
-      path: endpoint.path,
-      auth: endpoint.auth,
-      purpose: endpoint.purpose,
-      request: endpoint.request,
-      response: endpoint.response,
-    })),
-  };
+  const globals = await loadGlobalsLive();
 
   return (
     <>
       <SiteHeader globals={globals} />
-      <main>
+      <main className="api-docs">
         <div
-          className="band band-hero-photo tone-dark pagehead"
+          className="band band-hero-photo tone-dark pagehead api-docs-product-hero"
           style={{
             backgroundImage: "url(/cms-media/seed/hero-business.jpg)",
             backgroundSize: "cover",
@@ -74,78 +57,30 @@ export default async function BusinessProductPage({
             >
               All products
             </Link>
-            <h1 style={{ marginTop: 16, color: "#fff" }}>{doc.title}</h1>
-            <p style={{ marginTop: 12, maxWidth: "62ch", color: "rgb(255 255 255 / .88)" }}>
+            <h1 style={{ marginTop: 12, color: "#fff" }}>{doc.title}</h1>
+            <p style={{ marginTop: 10, maxWidth: "62ch", color: "rgb(255 255 255 / .88)" }}>
               {doc.summary}
             </p>
-            <p style={{ marginTop: 16 }}>
+            <p style={{ marginTop: 12, fontSize: 13 }}>
               Base URL <code>https://api.sawamoney.com</code>. Create keys in the{" "}
-              <Link href="/portal">merchant dashboard</Link>. Full catalog JSON:{" "}
-              <Link href="/api/developers/endpoints">/api/developers/endpoints</Link>.
+              <Link href="/portal">merchant dashboard</Link>. Full reference:{" "}
+              <Link href={`/developers/${doc.slug}`}>/developers/{doc.slug}</Link>.
             </p>
           </div>
         </div>
 
         <div className="band" style={{ background: "var(--surface)" }}>
           <div className="wrap" style={{ maxWidth: 920 }}>
-            <h2>Endpoints (JSON)</h2>
-            <p className="muted" style={{ marginTop: 8, maxWidth: "60ch" }}>
-              Every route below includes request and response JSON fields you can copy into your
-              integration.
+            <h2>Endpoints</h2>
+            <p className="muted" style={{ marginTop: 8, maxWidth: "60ch", fontSize: 13 }}>
+              Each route lists method, path, auth, purpose, and request and response examples.
             </p>
-            <JsonBlock label="Product catalog" value={catalog} />
-          </div>
-        </div>
-
-        <div className="band">
-          <div className="wrap" style={{ maxWidth: 920 }}>
-            <h2>Per-endpoint fields</h2>
-            <div style={{ display: "grid", gap: 18, marginTop: 20 }}>
+            <div className="api-endpoint-list" style={{ marginTop: 14 }}>
               {doc.endpoints.map((endpoint) => (
-                <article
-                  key={`${endpoint.method} ${endpoint.path}`}
-                  className="card"
-                  style={{ padding: 18 }}
-                >
-                  <p style={{ fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
-                    <span
-                      style={{
-                        display: "inline-block",
-                        minWidth: 52,
-                        marginRight: 8,
-                        color: "var(--brand)",
-                      }}
-                    >
-                      {endpoint.method}
-                    </span>
-                    <code>{endpoint.path}</code>
-                  </p>
-                  <p className="muted" style={{ marginTop: 8 }}>
-                    {endpoint.auth}
-                  </p>
-                  <p style={{ marginTop: 8 }}>{endpoint.purpose}</p>
-                  <JsonBlock
-                    label="Request JSON"
-                    value={
-                      endpoint.request === null
-                        ? { note: "No body — path/query only" }
-                        : endpoint.request
-                    }
-                  />
-                  <JsonBlock label="Response JSON" value={endpoint.response} />
-                  <JsonBlock
-                    label="curl"
-                    value={{
-                      method: endpoint.method,
-                      url: `https://api.sawamoney.com${endpoint.path}`,
-                      headers: {
-                        Authorization: "Bearer bj_test_…",
-                        "Content-Type": "application/json",
-                      },
-                      body: endpoint.request,
-                    }}
-                  />
-                </article>
+                <EndpointDocCard
+                  key={`${endpoint.method} ${endpoint.path} ${endpoint.purpose}`}
+                  endpoint={endpoint}
+                />
               ))}
             </div>
           </div>

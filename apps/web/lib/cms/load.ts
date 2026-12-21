@@ -9,6 +9,7 @@ import { getStoredGlobals, getStoredPage, listStoredPages, saveStoredGlobals } f
 import { prismaGetGlobals } from "./prisma-extras";
 import { repoGetPage, repoListPages } from "./repository";
 import { DEFAULT_HERO_BACKGROUNDS } from "./hero-backgrounds";
+import { rewriteDeveloperDocsCopy } from "./rewrite-developer-docs";
 import { LEGAL_DOCS, SEED_PAGES } from "./seed/pages";
 import type { CmsGlobals, CmsPage } from "./types";
 
@@ -135,11 +136,13 @@ export async function loadPageLive(slug: string): Promise<CmsPage | null> {
   const fromDb = await repoGetPage(slug);
   if (fromDb) {
     const seed = SEED_PAGES[slug];
-    return publishablePage(
+    const page = publishablePage(
       withHeroBackgroundDefaults(withMissingSeedSections(clonePage(fromDb), seed)),
     );
+    return page ? rewriteDeveloperDocsCopy(page) : null;
   }
-  return loadPage(slug);
+  const page = loadPage(slug);
+  return page ? rewriteDeveloperDocsCopy(page) : null;
 }
 
 export async function loadPageForEditLive(slug: string): Promise<CmsPage | null> {
@@ -167,8 +170,8 @@ export async function listAllCmsPagesLive(): Promise<Array<{ slug: string; title
 
 export function loadGlobals(): CmsGlobals {
   const stored = getStoredGlobals();
-  if (!stored) return structuredClone(DEFAULT_GLOBALS);
-  return {
+  if (!stored) return rewriteDeveloperDocsCopy(structuredClone(DEFAULT_GLOBALS));
+  return rewriteDeveloperDocsCopy({
     ...DEFAULT_GLOBALS,
     ...stored,
     header: { ...DEFAULT_GLOBALS.header, ...stored.header },
@@ -188,7 +191,7 @@ export function loadGlobals(): CmsGlobals {
     footer: { ...DEFAULT_GLOBALS.footer, ...stored.footer },
     ctaBand: { ...DEFAULT_GLOBALS.ctaBand, ...stored.ctaBand },
     contact: { ...DEFAULT_GLOBALS.contact, ...stored.contact },
-  };
+  });
 }
 
 /** Menu and site chrome for public pages, including production database saves. */

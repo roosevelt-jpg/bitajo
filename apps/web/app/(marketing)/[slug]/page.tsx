@@ -6,7 +6,7 @@ import { preparePageForRender } from "@/lib/cms/prepare-page";
 
 export const dynamic = "force-dynamic";
 
-const RESERVED = new Set(["api", "admin", "app", "onboarding", "auth", "preview"]);
+const RESERVED = new Set(["api", "admin", "app", "onboarding", "auth", "preview", "developers"]);
 
 export function generateStaticParams() {
   return listPublishedPages()

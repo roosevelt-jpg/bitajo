@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BUSINESS_PRODUCTS } from "@/lib/business-api-docs";
 import { listLegal, listPublishedPages } from "@/lib/cms/load";
 import { PRODUCTION_SITE_URL, resolvePublicSiteUrl } from "@/lib/site-url";
 
@@ -23,5 +24,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.4,
   }));
 
-  return [...pages, ...legal];
+  const docs = [
+    {
+      url: `${SITE}/developers`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    ...BUSINESS_PRODUCTS.flatMap((product) => [
+      {
+        url: `${SITE}/developers/${product.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+      },
+      {
+        url: `${SITE}/business/${product.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+      },
+    ]),
+  ];
+
+  return [...pages, ...docs, ...legal];
 }

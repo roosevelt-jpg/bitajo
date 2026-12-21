@@ -87,7 +87,6 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           accountName: "ADA OKAFOR",
           bankCode: "058",
           accountNumber: "0123456789",
-          provider: "mock-fiat",
         },
       },
       {
@@ -215,7 +214,6 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           network: "TRC20",
           assetCode: "USDT",
           memo: null,
-          provider: "custodian",
         },
       },
       {
@@ -256,7 +254,6 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
               last4: "2041",
               status: "ACTIVE",
               currency: "USD",
-              provider: "sandbox",
             },
           ],
         },
@@ -405,7 +402,6 @@ export const BUSINESS_PRODUCTS: BusinessProductDoc[] = [
           side: "sell",
           amountMinor: "100000000",
           rateScaled: "1532000000",
-          rateProvider: "mock-crypto",
           expiresAt: "2026-12-16T08:00:30.000Z",
           sandbox: true,
           note: "Indicative sandbox quote",
