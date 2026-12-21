@@ -1,26 +1,16 @@
 "use client";
 
 import { BjCard } from "@/components/ui/BjCard";
+import { LivePhoneFeed } from "./LivePhoneMotion";
+import { PhoneDevice } from "./PhoneDevice";
 import { ScaledAppViewport } from "./ScaledAppFrame";
 
 export function PhoneMockup() {
   return (
-    <div
-      className="hero-device"
-      role="img"
-      aria-label="Sawa home screen open on a phone, with the bottom menu"
-    >
-      <span className="hero-device-key hero-device-silent" aria-hidden />
-      <span className="hero-device-key hero-device-volup" aria-hidden />
-      <span className="hero-device-key hero-device-voldown" aria-hidden />
-      <span className="hero-device-key hero-device-power" aria-hidden />
-      <div className="hero-device-rail">
-        <div className="hero-device-screen">
-          <ScaledAppViewport src="/home?preview=screens" title="Sawa home" loading="eager" />
-          <span className="hero-device-island" aria-hidden />
-        </div>
-      </div>
-    </div>
+    <PhoneDevice label="Sawa home screen open on a phone, with the bottom menu">
+      <ScaledAppViewport src="/home?preview=screens" title="Sawa home" loading="eager" />
+      <LivePhoneFeed />
+    </PhoneDevice>
   );
 }
 

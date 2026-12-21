@@ -1,13 +1,46 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LIVE_TX_LINES } from "./LivePhoneMotion";
 import { ScaledAppFrame } from "./ScaledAppFrame";
 
 const SCREENS = [
-  { src: "/signup?preview=screens", title: "Create account", body: "Email, phone and a verified device." },
-  { src: "/home?preview=screens", title: "Home wallet", body: "USD, crypto and local cash in one view." },
-  { src: "/send?preview=screens", title: "Send money", body: "Live transfer status as it settles." },
-  { src: "/cards?preview=screens", title: "Cards", body: "Virtual colours and a physical multi-currency card." },
+  {
+    src: "/signup?preview=screens",
+    title: "Create account",
+    body: "Email, phone and a verified device.",
+    motion: [
+      "Verify your phone, then bind this device.",
+      "Email and phone stay on this device.",
+      "Continue when the code arrives.",
+    ],
+  },
+  {
+    src: "/home?preview=screens",
+    title: "Home wallet",
+    body: "USD, crypto and local cash in one view.",
+    motion: LIVE_TX_LINES,
+  },
+  {
+    src: "/send?preview=screens",
+    title: "Send money",
+    body: "Live transfer status as it settles.",
+    motion: [
+      "Sending to Ama · GHS · just now",
+      "Transfer settling · MTN MoMo",
+      "Delivered · ₵250.00 received",
+    ],
+  },
+  {
+    src: "/cards?preview=screens",
+    title: "Cards",
+    body: "Virtual colours and a physical multi-currency card.",
+    motion: [
+      "Netflix · Today · USD card",
+      "Apple.com · Yesterday · USD card",
+      "Card ready · Freeze, top up, or view details",
+    ],
+  },
 ];
 
 function ScreenLinks() {
@@ -18,7 +51,7 @@ function ScreenLinks() {
     if (!root) return;
 
     const draw = () => {
-      const phones = [...root.querySelectorAll<HTMLElement>(".app-screen-phone")];
+      const phones = [...root.querySelectorAll<HTMLElement>(".app-screen-device")];
       const box = root.getBoundingClientRect();
       const next: string[] = [];
       for (let i = 0; i < phones.length - 1; i += 1) {
@@ -83,7 +116,7 @@ export function AppScreensBand({
           <ScreenLinks />
           {SCREENS.map((screen) => (
             <figure key={screen.src}>
-              <ScaledAppFrame src={screen.src} title={screen.title} />
+              <ScaledAppFrame src={screen.src} title={screen.title} motion={screen.motion} />
               <figcaption>
                 <b>{screen.title}</b>
                 <span>{screen.body}</span>

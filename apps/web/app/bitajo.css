@@ -231,7 +231,12 @@ tbody tr:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .phone .scr{height:100%;border-radius:36px;background:var(--bg);color:var(--ink);overflow:hidden;display:flex;flex-direction:column;font-size:13px}
 .phone .sb{display:flex;justify-content:space-between;padding:12px 22px 4px;font-weight:600;font-size:12px}
 .phone .notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:20px;background:#0b0d17}
-.floatcard{position:absolute;border-radius:18px;background:#fff;color:#0b0d17;padding:12px 14px;box-shadow:0 20px 40px rgb(0 0 20/.25);font-size:13px;display:flex;gap:10px;align-items:center;z-index:4;max-width:min(220px,46%);animation:float-y 4.5s ease-in-out infinite}
+.floatcard{position:absolute;border-radius:12px;background:#fff;color:#0b0d17;padding:6px 8px;box-shadow:0 12px 24px rgb(0 0 20/.2);font-size:11px;line-height:1.25;display:flex;gap:6px;align-items:center;z-index:5;max-width:min(196px,46%);animation:float-y 4.5s ease-in-out infinite}
+.stage .floatcard:nth-of-type(2){max-width:min(158px,40%)}
+.stage .floatcard b{font-size:12px;line-height:1.2;white-space:nowrap}
+.stage .floatcard .small,.stage .floatcard .muted,.stage .floatcard .up{font-size:10px;line-height:1.25;white-space:nowrap}
+.stage .floatcard .stamp{width:22px!important;height:22px!important}
+.stage .floatcard .coin,.stage .floatcard .coin-logo{width:18px;height:18px}
 .floatcard:nth-of-type(2){animation-delay:1.1s}
 @keyframes float-y{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .stage{position:relative;padding-block:28px 48px;overflow:visible}
@@ -564,6 +569,17 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .hero-device-voldown{left:-3px;top:31.2%;height:7%}
 .hero-device-power{right:-3px;top:24%;height:10.5%}
 @media(max-width:900px){.hero-device{height:min(500px,64svh)}}
+.app-screens .hero-device,.app-screen-device{height:auto;width:min(228px,100%);filter:drop-shadow(0 16px 24px rgb(0 0 20 / .2))}
+.app-screens .hero-device-key{width:2px}
+.phone-live-motion{position:absolute;left:7%;right:7%;bottom:12%;z-index:3;pointer-events:none;overflow:hidden;padding:5px 8px;border-radius:999px;background:#fff;color:#0b0d17;box-shadow:0 8px 16px rgb(0 0 20 / .2);font-size:10px;font-weight:800}
+.phone-live-line{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;animation:phone-tx-in .45s ease}
+.phone-live-feed{position:absolute;left:8%;right:8%;bottom:13%;z-index:3;pointer-events:none;display:grid}
+.phone-live-feed .hero-tx{background:#fff;color:#0b0d17;border-radius:10px;padding:6px 8px;font-size:10px;line-height:1.25;box-shadow:0 8px 16px rgb(0 0 20 / .18);animation:hero-tx-in .4s ease}
+.phone-live-feed .hero-tx b{display:block;font-size:11px;color:#0b0d17}
+.phone-live-feed .hero-tx .muted{font-size:10px}
+@keyframes phone-tx-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.phone-live-line,.phone-live-feed .hero-tx{animation:none}}
+@media(max-width:900px){.app-screens .hero-device,.app-screen-device{width:min(200px,100%)}}
 .hero-slider-mockups .vcard .pan{font-size:14px;letter-spacing:.08em;white-space:nowrap}
 .hero-slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .7s ease;pointer-events:none}
 .hero-slide.on{opacity:1;transform:scale(1);z-index:1;pointer-events:auto}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LivePhoneMotion } from "./LivePhoneMotion";
+import { PhoneDevice } from "./PhoneDevice";
 
 export function ScaledAppViewport({
   src,
@@ -40,10 +42,19 @@ export function ScaledAppViewport({
   );
 }
 
-export function ScaledAppFrame({ src, title }: { src: string; title: string }) {
+export function ScaledAppFrame({
+  src,
+  title,
+  motion,
+}: {
+  src: string;
+  title: string;
+  motion?: string[];
+}) {
   return (
-    <div className="app-screen-phone">
+    <PhoneDevice className="app-screen-device" label={`${title} on a phone`}>
       <ScaledAppViewport src={src} title={title} />
-    </div>
+      {motion?.length ? <LivePhoneMotion lines={motion} /> : null}
+    </PhoneDevice>
   );
 }

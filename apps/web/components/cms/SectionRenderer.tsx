@@ -143,7 +143,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 {Array.isArray(d.floatingCards) ? (
                   <>
                     <div className="floatcard" style={{ left: "-18%", top: "16%" }}>
-                      <span className="stamp" style={{ width: 36, height: 36 }}>
+                      <span className="stamp" style={{ width: 22, height: 22 }}>
                         <Icon name="check" />
                       </span>
                       <div>
@@ -171,7 +171,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                 {Array.isArray(d.floatingCards) ? (
                   <>
                     <div className="floatcard" style={{ left: "-18%", top: "16%" }}>
-                      <span className="stamp" style={{ width: 36, height: 36 }}>
+                      <span className="stamp" style={{ width: 22, height: 22 }}>
                         <Icon name="check" />
                       </span>
                       <div>
