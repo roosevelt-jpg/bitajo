@@ -24,6 +24,7 @@ import { firebaseUserExists, generateFirebaseActionLink } from "./firebase-actio
 import { NotifyService } from "../common/notify/notify.service";
 import { PhoneOtpService } from "./phone-otp.service";
 import type { LoginTelemetry } from "./login-telemetry";
+import { ensureStaffPrivileges } from "../common/staff-bootstrap";
 
 const AUTH_ACTION = {
   url: "https://sawamoney.com/auth/callback",
@@ -266,6 +267,7 @@ export class FirebaseAuthService {
         metadata: { countryCode: country, firebaseUid: claims.sub },
       });
     } else {
+      await ensureStaffPrivileges(this.prisma, user.id);
       let device = user.devices.find(
         (d) => d.fingerprint === input.deviceFingerprint && !d.revokedAt,
       );

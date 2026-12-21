@@ -6,7 +6,7 @@ import { repoListPages, storageMode } from "@/lib/cms/repository";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
-  const gate = requireCmsCapability(req, "read");
+  const gate = await requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
 
   const fromRepo = await repoListPages();

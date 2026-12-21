@@ -3,7 +3,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import { LogoMark } from "@/components/ui/Icon";
 
-export type BjCardTheme = "cobalt" | "metal" | "lime" | "aurora" | "pearl" | "terminated";
+export type BjCardTheme = "cobalt" | "metal" | "ink" | "lime" | "aurora" | "pearl" | "terminated";
 
 export type BjCardWallet = { assetCode: string; available: number };
 

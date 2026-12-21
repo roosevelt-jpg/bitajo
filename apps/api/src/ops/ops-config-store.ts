@@ -12,7 +12,16 @@ export type OpsRatesConfig = {
     sellSpreadPct: number;
     live: boolean;
   }>;
-  fx: Array<{ pair: string; buy: number; sell: number }>;
+  fx: Array<{
+    pair: string;
+    buy: number;
+    sell: number;
+    /** Customer-facing profit spread. Clamped to maxSpreadPct. */
+    buySpreadPct: number;
+    sellSpreadPct: number;
+    /** Hard cap so a published spread cannot exceed this profit ceiling. */
+    maxSpreadPct: number;
+  }>;
   giftCards: Array<{
     card: string;
     country: string;
@@ -40,6 +49,10 @@ export type OpsRatesConfig = {
     cardCreationUsdMinor: number;
     cardMonthlyUsdMinor: number;
     cardFundingPct: number;
+    /** Extra convert/FX fee in basis points, applied on top of spreads. */
+    convertFeeBps: number;
+    /** Bill-pay profit percent charged on top of the bill amount. */
+    billFeePct: number;
   };
   updatedAt: string;
 };
@@ -174,6 +187,87 @@ type OpsConfigFile = {
 const DATA_DIR = path.join(process.cwd(), ".data", "ops");
 const STORE_PATH = path.join(DATA_DIR, "config.json");
 
+let memory: OpsConfigFile | null = null;
+
+export type OpsConfigDb = {
+  $executeRawUnsafe: (query: string, ...values: unknown[]) => Promise<unknown>;
+  $queryRaw: (query: TemplateStringsArray, ...values: unknown[]) => Promise<unknown>;
+};
+
+function clampSpread(spread: number, cap: number): number {
+  const safeCap = Number.isFinite(cap) && cap >= 0 ? cap : 2.5;
+  const safeSpread = Number.isFinite(spread) && spread >= 0 ? spread : 0;
+  return Math.min(safeSpread, safeCap);
+}
+
+export function normalizeFxRows(
+  rows: Array<Partial<OpsRatesConfig["fx"][number]> & { pair: string; buy: number; sell: number }> | undefined,
+  fallback: OpsRatesConfig["fx"],
+): OpsRatesConfig["fx"] {
+  const source = rows?.length ? rows : fallback;
+  return source.map((row, index) => {
+    const base = fallback[index] ?? fallback[0]!;
+    return {
+      pair: row.pair,
+      buy: Number(row.buy),
+      sell: Number(row.sell),
+      buySpreadPct: Number.isFinite(Number(row.buySpreadPct)) ? Number(row.buySpreadPct) : base.buySpreadPct,
+      sellSpreadPct: Number.isFinite(Number(row.sellSpreadPct)) ? Number(row.sellSpreadPct) : base.sellSpreadPct,
+      maxSpreadPct: Number.isFinite(Number(row.maxSpreadPct)) ? Number(row.maxSpreadPct) : base.maxSpreadPct,
+    };
+  });
+}
+
+function fxKey(pair: string): string {
+  return pair.replace(/\s+/g, "").toUpperCase();
+}
+
+export function fxSpreadForPair(
+  pair: string,
+  side: "buy" | "sell",
+  rates: Pick<OpsRatesConfig, "fx"> = readOpsConfig().rates,
+): number {
+  const key = fxKey(pair);
+  const row =
+    rates.fx.find((item) => fxKey(item.pair) === key) ??
+    rates.fx.find((item) => {
+      const [a, b] = key.split("/");
+      return a && b && fxKey(item.pair) === `${b}/${a}`;
+    });
+  if (!row) return clampSpread(side === "buy" ? 0.8 : 0.9, 2.5);
+  return clampSpread(side === "buy" ? row.buySpreadPct : row.sellSpreadPct, row.maxSpreadPct);
+}
+
+export function cryptoSpreadForAsset(
+  asset: string,
+  side: "buy" | "sell",
+  rates: OpsRatesConfig = readOpsConfig().rates,
+): number {
+  const row = rates.crypto.find((item) => item.asset.toUpperCase() === asset.toUpperCase());
+  if (!row) return side === "buy" ? 0.7 : 0.8;
+  return side === "buy" ? row.buySpreadPct : row.sellSpreadPct;
+}
+
+/** Worsen the customer rate by the admin profit spread. */
+export function applyRateSpread(rateScaled: bigint, spreadPct: number, side: "buy" | "sell"): bigint {
+  const bps = BigInt(Math.max(0, Math.round(spreadPct * 100)));
+  if (bps === 0n) return rateScaled;
+  if (side === "buy") return (rateScaled * (10000n + bps)) / 10000n;
+  const next = (rateScaled * (10000n - bps)) / 10000n;
+  return next > 0n ? next : 1n;
+}
+
+export function convertFeeBps(rates: OpsRatesConfig = readOpsConfig().rates): number {
+  const value = Number(rates.fees.convertFeeBps);
+  return Number.isFinite(value) && value >= 0 ? Math.round(value) : 50;
+}
+
+export function billFeeMinor(amountMinor: bigint, rates: OpsRatesConfig = readOpsConfig().rates): bigint {
+  const pct = Number(rates.fees.billFeePct);
+  if (!Number.isFinite(pct) || pct <= 0) return 0n;
+  return BigInt(Math.round(Number(amountMinor) * (pct / 100)));
+}
+
 function defaults(): OpsConfigFile {
   const now = new Date().toISOString();
   return {
@@ -189,8 +283,9 @@ function defaults(): OpsConfigFile {
         { asset: "SOL", marketUsd: 178, buySpreadPct: 1.0, sellSpreadPct: 1.1, live: true },
       ],
       fx: [
-        { pair: "USD / NGN", buy: 1611, sell: 1590 },
-        { pair: "USD / GHS", buy: 15.62, sell: 15.21 },
+        { pair: "USD / NGN", buy: 1611, sell: 1590, buySpreadPct: 0.8, sellSpreadPct: 0.9, maxSpreadPct: 2.5 },
+        { pair: "USD / GHS", buy: 15.62, sell: 15.21, buySpreadPct: 0.8, sellSpreadPct: 0.9, maxSpreadPct: 2.5 },
+        { pair: "NGN / GHS", buy: 0.0098, sell: 0.0094, buySpreadPct: 0.7, sellSpreadPct: 0.8, maxSpreadPct: 2.5 },
       ],
       giftCards: [
         { card: "Amazon", country: "USA", type: "E-code", rateNgnPerUsd: 1180, active: true },
@@ -205,6 +300,8 @@ function defaults(): OpsConfigFile {
         cardCreationUsdMinor: 200,
         cardMonthlyUsdMinor: 100,
         cardFundingPct: 1,
+        convertFeeBps: 50,
+        billFeePct: 1,
       },
       updatedAt: now,
     },
@@ -280,12 +377,10 @@ function defaults(): OpsConfigFile {
   };
 }
 
-export function readOpsConfig(): OpsConfigFile {
-  try {
-    if (!existsSync(STORE_PATH)) return defaults();
-    const parsed = JSON.parse(readFileSync(STORE_PATH, "utf8")) as Partial<OpsConfigFile>;
-    const base = defaults();
-    return {
+function mergeConfig(parsed: Partial<OpsConfigFile> | null): OpsConfigFile {
+  const base = defaults();
+  if (!parsed) return base;
+  return {
       rates: {
         ...base.rates,
         ...(parsed.rates ?? {}),
@@ -296,7 +391,7 @@ export function readOpsConfig(): OpsConfigFile {
         giftCards: parsed.rates?.giftCards ?? base.rates.giftCards,
         fees: { ...base.rates.fees, ...(parsed.rates?.fees ?? {}) },
         crypto: parsed.rates?.crypto ?? base.rates.crypto,
-        fx: parsed.rates?.fx ?? base.rates.fx,
+        fx: normalizeFxRows(parsed.rates?.fx, base.rates.fx),
       },
       promos: {
         ...base.promos,
@@ -319,12 +414,54 @@ export function readOpsConfig(): OpsConfigFile {
         security: { ...base.platform.security, ...(parsed.platform?.security ?? {}) },
       },
     };
+}
+
+export function readOpsConfig(): OpsConfigFile {
+  if (memory) return memory;
+  try {
+    if (!existsSync(STORE_PATH)) {
+      memory = defaults();
+      return memory;
+    }
+    const parsed = JSON.parse(readFileSync(STORE_PATH, "utf8")) as Partial<OpsConfigFile>;
+    memory = mergeConfig(parsed);
+    return memory;
   } catch {
-    return defaults();
+    memory = defaults();
+    return memory;
   }
 }
 
 export function writeOpsConfig(config: OpsConfigFile) {
-  mkdirSync(DATA_DIR, { recursive: true });
-  writeFileSync(STORE_PATH, JSON.stringify(config, null, 2), "utf8");
+  memory = config;
+  try {
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(STORE_PATH, JSON.stringify(config, null, 2), "utf8");
+  } catch {
+    // Vercel and other read-only hosts keep the in-memory copy; Postgres persist is separate.
+  }
+}
+
+export async function hydrateOpsConfig(db: OpsConfigDb): Promise<void> {
+  try {
+    const rows = (await db.$queryRaw`
+      SELECT payload FROM "OpsConfig" WHERE id = 'default' LIMIT 1
+    `) as Array<{ payload: unknown }>;
+    const payload = rows[0]?.payload;
+    if (!payload) return;
+    const parsed = (typeof payload === "string" ? JSON.parse(payload) : payload) as Partial<OpsConfigFile>;
+    memory = mergeConfig(parsed);
+  } catch {
+    // Table may not exist yet on first boot.
+  }
+}
+
+export async function persistOpsConfig(db: OpsConfigDb): Promise<void> {
+  const payload = JSON.stringify(readOpsConfig());
+  await db.$executeRawUnsafe(
+    `INSERT INTO "OpsConfig" ("id", "payload", "updatedAt")
+     VALUES ('default', $1::jsonb, NOW())
+     ON CONFLICT ("id") DO UPDATE SET "payload" = EXCLUDED."payload", "updatedAt" = NOW()`,
+    payload,
+  );
 }

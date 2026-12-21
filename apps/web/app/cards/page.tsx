@@ -344,13 +344,12 @@ export default function CardsPage() {
             <div className="cardrail">
               {cards.map((c, i) => {
                 const fromBin = networkFromBinHint(c.last4);
-                const themes = ["cobalt", "metal", "lime", "aurora", "pearl"] as const;
                 const theme =
-                  c.color === "metal"
+                  c.color === "metal" || c.product === "metal"
                     ? "metal"
-                    : c.form === "PHYSICAL"
-                      ? "aurora"
-                      : themes[i % themes.length];
+                    : c.color === "ink" || c.form === "PHYSICAL" || c.product === "physical"
+                      ? "ink"
+                      : "cobalt";
                 return (
                   <button
                     key={c.id}

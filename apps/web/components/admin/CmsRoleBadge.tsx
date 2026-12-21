@@ -48,7 +48,7 @@ export function CmsRoleBadge() {
   if (error) {
     return (
       <p className="grp" style={{ fontSize: 11, color: "#f59e0b", padding: "4px 12px" }}>
-        Set ops key on /ops
+        Staff sign-in required
       </p>
     );
   }

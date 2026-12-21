@@ -53,7 +53,7 @@ export default function HomePage() {
         }> })),
         api.profile(userId).catch(() => null),
       ]);
-      setIsStaff(Boolean(profile?.staffRole));
+      setIsStaff(Boolean(profile?.staffRole) || profile?.kycTier === "L2");
       setCountry((data.countryCode as "NG" | "GH") || loadCountry() || "GH");
       setBalances(data.balances);
       setCrossHold(data.crossHoldEnabled);

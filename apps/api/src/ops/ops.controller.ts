@@ -144,7 +144,14 @@ class SaveRatesDto {
   }>;
 
   @IsOptional()
-  fx?: Array<{ pair: string; buy: number; sell: number }>;
+  fx?: Array<{
+    pair: string;
+    buy: number;
+    sell: number;
+    buySpreadPct?: number;
+    sellSpreadPct?: number;
+    maxSpreadPct?: number;
+  }>;
 
   @IsOptional()
   giftCards?: Array<{
@@ -170,6 +177,8 @@ class SaveRatesDto {
     cardCreationUsdMinor?: number;
     cardMonthlyUsdMinor?: number;
     cardFundingPct?: number;
+    convertFeeBps?: number;
+    billFeePct?: number;
   };
 }
 

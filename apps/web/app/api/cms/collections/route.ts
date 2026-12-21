@@ -24,7 +24,7 @@ function collectionsFileExists() {
 }
 
 export async function GET(req: Request) {
-  const gate = requireCmsCapability(req, "read");
+  const gate = await requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
 
   if (!collectionsFileExists()) {
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const gate = requireCmsCapability(req, "edit_draft");
+  const gate = await requireCmsCapability(req, "edit_draft");
   if ("error" in gate) return gate.error;
   const { actor } = gate;
 
