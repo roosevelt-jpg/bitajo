@@ -9,7 +9,11 @@ import {
 } from "@/lib/cms/hero-backgrounds";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsSection } from "@/lib/cms/types";
-import { LiveRateHighlights } from "./LiveRateHighlights";
+import {
+  DEFAULT_RATE_HIGHLIGHT_ROWS,
+  LiveRateHighlights,
+  type RateHighlightRow,
+} from "./LiveRateHighlights";
 import { LiveRateTicker } from "./LiveRateTicker";
 import { LiveRatesTable } from "./LiveRatesTable";
 import { PhoneMockup, VirtualCardsVisual } from "./PhoneMockup";
@@ -216,44 +220,42 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
     case "rateCalculator":
       return (
         <div className="band" style={bandStyle(bg)}>
-          <div className="wrap grid2" style={{ alignItems: "center", gap: 28 }}>
-            <div>
+          <div className="wrap home-rates" style={{ alignItems: "start", gap: 28 }}>
+            <div className="home-rates-copy">
               <h2>{String(d.heading)}</h2>
               <p className="muted" style={{ marginTop: 10, fontSize: 15, lineHeight: 1.5, maxWidth: "42ch" }}>
                 {String(d.body)}
               </p>
-              {Array.isArray(d.highlightRows) ? (
-                <LiveRateHighlights
-                  rows={
-                    d.highlightRows as Array<{
-                      symbol: string;
-                      label: string;
-                      sublabel: string;
-                    }>
-                  }
-                />
-              ) : null}
+              <LiveRateHighlights
+                rows={
+                  Array.isArray(d.highlightRows) && (d.highlightRows as RateHighlightRow[]).length
+                    ? (d.highlightRows as RateHighlightRow[])
+                    : DEFAULT_RATE_HIGHLIGHT_ROWS
+                }
+              />
               {d.note ? (
                 <p className="note" style={{ marginTop: 10 }}>
                   {String(d.note)}
                 </p>
               ) : null}
             </div>
-            <RateCalculator
-              fromAssets={
-                Array.isArray(d.fromAssets) && (d.fromAssets as string[]).length
-                  ? (d.fromAssets as string[])
-                  : undefined
-              }
-              toCurrencies={
-                Array.isArray(d.toCurrencies) && (d.toCurrencies as string[]).length
-                  ? (d.toCurrencies as string[])
-                  : undefined
-              }
-              defaultAmount={d.defaultAmount != null ? String(d.defaultAmount) : undefined}
-              ctaLabel={String(d.ctaLabel)}
-              ctaHref={String(d.ctaHref)}
-            />
+            <div className="home-rates-calc">
+              <RateCalculator
+                fromAssets={
+                  Array.isArray(d.fromAssets) && (d.fromAssets as string[]).length
+                    ? (d.fromAssets as string[])
+                    : undefined
+                }
+                toCurrencies={
+                  Array.isArray(d.toCurrencies) && (d.toCurrencies as string[]).length
+                    ? (d.toCurrencies as string[])
+                    : undefined
+                }
+                defaultAmount={d.defaultAmount != null ? String(d.defaultAmount) : undefined}
+                ctaLabel={String(d.ctaLabel)}
+                ctaHref={String(d.ctaHref)}
+              />
+            </div>
           </div>
         </div>
       );

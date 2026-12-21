@@ -37,13 +37,15 @@ export function useMarketingRates(): MarketingRatesPayload {
           });
           return;
         }
-        setData(
-          unavailableMarketingRates(
-            body.message ?? "Live rates unavailable",
-          ),
+        setData((prev) =>
+          ratesAreLive(prev)
+            ? prev
+            : unavailableMarketingRates(body.message ?? "Live rates unavailable"),
         );
       } catch {
-        if (!cancelled) setData(unavailableMarketingRates());
+        if (!cancelled) {
+          setData((prev) => (ratesAreLive(prev) ? prev : unavailableMarketingRates()));
+        }
       }
     }
 
