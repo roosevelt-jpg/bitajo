@@ -150,6 +150,7 @@ export const FEATURE_FLAGS = [
   "convert.crypto_ngn",
   "convert.crypto_ghs",
   "convert.ngn_ghs",
+  "convert.usd_local",
   "wallets.cross_hold",
   "giftcards.sell",
   "giftcards.buy",
@@ -258,11 +259,31 @@ export type CryptoConvertPair = (typeof CRYPTO_CONVERT_PAIRS)[number];
 export const FIAT_FX_PAIRS = ["NGN/GHS", "GHS/NGN"] as const;
 export type FiatFxPair = (typeof FIAT_FX_PAIRS)[number];
 
-export const CONVERT_PAIRS = [...CRYPTO_CONVERT_PAIRS, ...FIAT_FX_PAIRS] as const;
+/** USD ↔ home fiat. Lets a received dollar balance become cedis or naira. */
+export const USD_LOCAL_PAIRS = ["USD/NGN", "USD/GHS", "NGN/USD", "GHS/USD"] as const;
+export type UsdLocalPair = (typeof USD_LOCAL_PAIRS)[number];
+
+export const CONVERT_PAIRS = [...CRYPTO_CONVERT_PAIRS, ...FIAT_FX_PAIRS, ...USD_LOCAL_PAIRS] as const;
 export type ConvertPair = (typeof CONVERT_PAIRS)[number];
 
 export function isFiatFxPair(pair: string): pair is FiatFxPair {
   return (FIAT_FX_PAIRS as readonly string[]).includes(pair);
+}
+
+export function isUsdLocalPair(pair: string): pair is UsdLocalPair {
+  return (USD_LOCAL_PAIRS as readonly string[]).includes(pair);
+}
+
+/** Fiat pairs priced by the FX adapter, including USD to local cash-out. */
+export function isFxQuotedPair(pair: string): pair is FiatFxPair | UsdLocalPair {
+  return isFiatFxPair(pair) || isUsdLocalPair(pair);
+}
+
+/** Home fiat on a USD local pair, or null when the pair is not USD/local. */
+export function usdLocalHomeFiat(pair: string): "NGN" | "GHS" | null {
+  if (pair === "USD/NGN" || pair === "NGN/USD") return "NGN";
+  if (pair === "USD/GHS" || pair === "GHS/USD") return "GHS";
+  return null;
 }
 
 export function isCryptoConvertPair(pair: string): pair is CryptoConvertPair {
@@ -293,6 +314,7 @@ export type ExpansionConvertPair = (typeof EXPANSION_CONVERT_PAIRS)[number];
 export const ALL_CONVERT_PAIRS = [
   ...CRYPTO_CONVERT_PAIRS,
   ...FIAT_FX_PAIRS,
+  ...USD_LOCAL_PAIRS,
   ...EXPANSION_CONVERT_PAIRS,
 ] as const;
 export type AnyConvertPair = (typeof ALL_CONVERT_PAIRS)[number];

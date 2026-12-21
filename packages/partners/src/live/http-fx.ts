@@ -1,4 +1,4 @@
-import type { FxPair, FxRateAdapter, FxRateQuote } from "../fx/types.js";
+import type { FxPair, FxRateAdapter, FxRateQuote, UsdRateTable } from "../fx/types.js";
 import { partnerFetchJson, requireEnv } from "./http.js";
 
 /**
@@ -36,6 +36,31 @@ export class HttpFxRateAdapter implements FxRateAdapter {
     return {
       pair,
       rateScaled,
+      provider: this.provider,
+      asOf: body.asOf ?? new Date().toISOString(),
+    };
+  }
+
+  async getUsdRates(): Promise<UsdRateTable> {
+    const body = await partnerFetchJson<{
+      rates?: Record<string, number>;
+      asOf?: string;
+      base?: string;
+    }>(`${this.baseUrl}/v1/usd-rates`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        Accept: "application/json",
+      },
+    });
+    const rates = { ...(body.rates ?? {}) };
+    if (!rates.USD) rates.USD = 1;
+    if (!rates.NGN || !rates.GHS) {
+      throw new Error("FX provider returned no NGN/GHS rates");
+    }
+    return {
+      base: "USD",
+      rates,
       provider: this.provider,
       asOf: body.asOf ?? new Date().toISOString(),
     };

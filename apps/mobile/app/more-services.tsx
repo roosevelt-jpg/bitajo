@@ -17,6 +17,7 @@ const ITEMS: Array<{ href: string; labelKey: string; icon: IconName }> = [
   { href: "/savings", labelKey: "mobile.more.svc.savings", icon: "piggy" },
   { href: "/paylinks", labelKey: "mobile.more.svc.paylinks", icon: "link" },
   { href: "/markets", labelKey: "mobile.more.svc.markets", icon: "trend" },
+  { href: "/get-paid", labelKey: "mobile.more.svc.getPaid", icon: "receive" },
   { href: "/usd", labelKey: "mobile.more.svc.usd", icon: "building" },
   { href: "/referrals", labelKey: "mobile.more.svc.rewards", icon: "star" },
   { href: "/history", labelKey: "mobile.more.svc.history", icon: "list" },

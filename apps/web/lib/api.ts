@@ -348,6 +348,14 @@ export const api = {
       rateProvider?: string;
     }>("/convert/quote", { method: "POST", body: JSON.stringify(input) }),
 
+  fxRates: () =>
+    request<{
+      source: "live";
+      base: "USD";
+      asOf: string;
+      rates: Record<string, number>;
+    }>("/convert/fx-rates"),
+
   acceptQuote: (input: { userId: string; quoteId: string; pin?: string }) =>
     request<{
       id: string;

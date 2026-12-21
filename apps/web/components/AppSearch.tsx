@@ -14,6 +14,7 @@ const PAGES: Hit[] = [
   { href: "/convert", title: "WorldWallet", detail: "Buy, sell and convert currencies", kind: "Page" },
   { href: "/p2p", title: "P2P market", detail: "Escrow exchange between members", kind: "Page" },
   { href: "/send", title: "People", detail: "Send, request, split, recurring", kind: "Page" },
+  { href: "/get-paid", title: "Get paid", detail: "Receive client payments and cash out locally", kind: "Page" },
   { href: "/salary", title: "Salary in", detail: "Get paid into Sawa", kind: "Page" },
   { href: "/history", title: "Transactions", detail: "Receipts and statements", kind: "Page" },
   { href: "/cards", title: "Cards", detail: "Limits, freeze, merchant blocks", kind: "Page" },

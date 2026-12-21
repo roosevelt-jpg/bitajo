@@ -136,7 +136,8 @@ export {
   partnerUnavailableMessage,
 } from "./unavailable.js";
 
-export type { FxPair, FxRateAdapter, FxRateQuote } from "./fx/types.js";
+export type { FxPair, FxRateAdapter, FxRateQuote, UsdRateTable } from "./fx/types.js";
+export { rateScaledFromUsdTable } from "./fx/types.js";
 export { MockFxRateAdapter } from "./mocks/mock-fx.js";
 export { MockCryptoQuoteAdapter } from "./mocks/mock-crypto-quotes.js";
 export type {

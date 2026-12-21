@@ -22,7 +22,7 @@ const RAIL: Array<
   { type: "link", href: "/p2p", label: "P2P market", icon: "swap" },
   { type: "link", href: "/send", label: "People", icon: "send" },
   { type: "link", href: "/deposit", label: "Receive", icon: "receive" },
-  { type: "link", href: "/salary", label: "Salary in", icon: "receive" },
+  { type: "link", href: "/get-paid", label: "Get paid", icon: "receive" },
   { type: "link", href: "/history", label: "Transactions", icon: "list" },
   { type: "grp", label: "Money tools" },
   { type: "link", href: "/usd", label: "USD account", icon: "building" },
