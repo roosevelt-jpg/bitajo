@@ -553,6 +553,9 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .hero-slider-mockups .hero-slide{display:grid;place-items:center;align-content:start;padding:4px 0 56px}
 .hero-slider-mockups .hero-product-phone{width:min(280px,78%);margin:0 auto}
 .hero-slider-mockups .hero-product-phone .scr{overflow:hidden}
+.hero-app-phone{width:min(300px,78%);aspect-ratio:390/844}
+.hero-app-phone .scr{padding:0}
+.hero-app-phone .app-screen-viewport{flex:1;min-height:0;border-radius:36px}
 .hero-slider-mockups .vcard .pan{font-size:14px;letter-spacing:.08em;white-space:nowrap}
 .hero-slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .7s ease;pointer-events:none}
 .hero-slide.on{opacity:1;transform:scale(1);z-index:1;pointer-events:auto}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { ScaledAppFrame } from "./ScaledAppFrame";
 
 const SCREENS = [
   { src: "/signup?preview=screens", title: "Create account", body: "Email, phone and a verified device." },
@@ -8,38 +9,6 @@ const SCREENS = [
   { src: "/send?preview=screens", title: "Send money", body: "Live transfer status as it settles." },
   { src: "/cards?preview=screens", title: "Cards", body: "Virtual colours and a physical multi-currency card." },
 ];
-
-function ScaledAppFrame({ src, title }: { src: string; title: string }) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const [frame, setFrame] = useState({ scale: 0.55, height: 844 });
-
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const update = () => {
-      const scale = viewport.clientWidth / 390;
-      setFrame({ scale, height: Math.max(640, Math.round(viewport.clientHeight / scale)) });
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div className="app-screen-phone">
-      <div className="app-screen-viewport" ref={viewportRef}>
-        <iframe
-          src={src}
-          title={title}
-          tabIndex={-1}
-          loading="lazy"
-          style={{ height: frame.height, transform: `scale(${frame.scale})` }}
-        />
-      </div>
-    </div>
-  );
-}
 
 function ScreenLinks() {
   const [paths, setPaths] = useState<string[]>([]);

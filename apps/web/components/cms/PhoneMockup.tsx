@@ -1,8 +1,20 @@
-import { HeroProductPhone } from "./HeroProductScreens";
+"use client";
+
 import { BjCard } from "@/components/ui/BjCard";
+import { ScaledAppViewport } from "./ScaledAppFrame";
 
 export function PhoneMockup() {
-  return <HeroProductPhone kind="wallet" />;
+  return (
+    <div
+      className="phone hero-product-phone hero-app-phone"
+      role="img"
+      aria-label="Sawa home screen with the bottom menu"
+    >
+      <div className="scr">
+        <ScaledAppViewport src="/home?preview=screens" title="Sawa home" loading="eager" />
+      </div>
+    </div>
+  );
 }
 
 const DECK = [
