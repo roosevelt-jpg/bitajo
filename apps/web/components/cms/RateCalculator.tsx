@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CountryFlag, flagEmoji, resolveCountryIso } from "@/components/ui/CountryFlag";
+import { CountryFlag } from "@/components/ui/CountryFlag";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import { fmtFiat, ratesAreLive } from "@/lib/marketing-rates";
 import {
@@ -18,13 +18,7 @@ function currencyOptionLabel(
   labels: Record<string, string>,
 ) {
   const meta = corridors.find((c) => c.code === code);
-  const iso =
-    resolveCountryIso(meta?.countryCode) ??
-    resolveCountryIso(meta?.country) ??
-    resolveCountryIso(code);
-  const flag = iso ? flagEmoji(iso) : "";
-  const name = meta?.label ?? labels[code] ?? code;
-  return flag ? `${flag} ${name}` : name;
+  return meta?.label ?? labels[code] ?? code;
 }
 
 export function RateCalculator({
@@ -154,7 +148,7 @@ export function RateCalculator({
               <select
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                className="calc-select"
+                className="calc-select calc-select-quote"
                 aria-label="Receive currency"
               >
                 {toList.map((a) => (

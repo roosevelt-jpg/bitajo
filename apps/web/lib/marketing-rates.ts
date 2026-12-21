@@ -86,7 +86,9 @@ export function fmtFiat(
   if (!Number.isFinite(n) || n <= 0) return "—";
   const fromCorridor = corridors?.find((c) => c.code === currency)?.symbol;
   const symbols = display?.currencySymbols ?? defaultRatesDisplay().currencySymbols;
-  const prefix = fromCorridor ?? symbols[currency] ?? `${currency} `;
+  const rawPrefix = fromCorridor ?? symbols[currency] ?? `${currency} `;
+  // Arabic currency marks reverse in LTR rows and clip. Use the ISO code instead.
+  const prefix = /[\u0590-\u08FF]/.test(rawPrefix) ? `${currency} ` : rawPrefix;
   const digits = currency === "USD" && n < 2 ? 4 : 2;
   return `${prefix}${n.toLocaleString("en-US", {
     maximumFractionDigits: digits,
