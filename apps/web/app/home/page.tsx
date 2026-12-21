@@ -12,6 +12,7 @@ import { CurrencyCardsRail, type CurrencyCardStat } from "@/components/CurrencyC
 import { AssetMark } from "@/components/ui/AssetMark";
 import { assetTitle, currencySymbol } from "@/lib/currency-display";
 import { t } from "@/lib/cms/ui-strings";
+import { isAppScreenPreview, markAppScreenEmbed } from "@/lib/app-screen-preview";
 
 type Balance = {
   assetCode: string;
@@ -36,6 +37,27 @@ export default function HomePage() {
   const [isStaff, setIsStaff] = useState(false);
 
   const refresh = useCallback(async () => {
+    if (isAppScreenPreview()) {
+      markAppScreenEmbed();
+      setCountry("GH");
+      setIsStaff(true);
+      setBalances([
+        { assetCode: "GHS", availableMinor: "321000", available: 3210, isHomeFiat: true },
+        { assetCode: "USD", availableMinor: "39156", available: 391.56, isHomeFiat: false },
+        { assetCode: "USDT", availableMinor: "2140000000", available: 2140, isHomeFiat: false },
+        { assetCode: "BTC", availableMinor: "1820000", available: 0.0182, isHomeFiat: false },
+      ]);
+      setFlows({
+        GHS: { inMinor: 82000, outMinor: 14000 },
+        USD: { inMinor: 12000, outMinor: 4000 },
+        USDT: { inMinor: 50000, outMinor: 12000 },
+        BTC: { inMinor: 200000, outMinor: 0 },
+      });
+      setRateLine("1 USD = 15.32 GHS");
+      setLoading(false);
+      setError(null);
+      return;
+    }
     const userId = loadUserId();
     if (!userId) {
       router.replace("/login");

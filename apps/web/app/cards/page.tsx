@@ -9,6 +9,7 @@ import { networkFromBinHint } from "@/components/ui/CardNetworkLogo";
 import { BjCard } from "@/components/ui/BjCard";
 import { Icon } from "@/components/ui/Icon";
 import { LoadingBlock, StatusMessage, SuccessMark } from "@/components/ui";
+import { isAppScreenPreview, markAppScreenEmbed } from "@/lib/app-screen-preview";
 
 type Card = {
   id: string;
@@ -81,6 +82,40 @@ export default function CardsPage() {
   }, [card?.id]);
 
   const refresh = useCallback(async () => {
+    if (isAppScreenPreview()) {
+      markAppScreenEmbed();
+      setCountry("GH");
+      setProducts([
+        { product: "cobalt", label: "Cobalt virtual", eligible: true, minTier: "L1", feeMinor: "0", form: "VIRTUAL", color: "cobalt" },
+        { product: "metal", label: "Metal virtual", eligible: true, minTier: "L2", feeMinor: "0", form: "VIRTUAL", color: "metal" },
+        { product: "physical", label: "Physical multi-currency", eligible: true, minTier: "L2", feeMinor: "1500", form: "PHYSICAL", color: "ink" },
+      ]);
+      setCards([
+        {
+          id: "preview-card",
+          last4: "2041",
+          status: "ACTIVE",
+          expMonth: 8,
+          expYear: 2028,
+          dailyLimitMinor: "50000",
+          monthlyLimitMinor: "200000",
+          pinSet: true,
+          onlineEnabled: true,
+          atmEnabled: false,
+          product: "cobalt",
+          form: "VIRTUAL",
+          color: "cobalt",
+        },
+      ]);
+      setWallets([
+        { assetCode: "USD", available: 842.5 },
+        { assetCode: "GHS", available: 3210 },
+      ]);
+      setSelectedId("preview-card");
+      setLoading(false);
+      setError(null);
+      return;
+    }
     const userId = loadUserId();
     if (!userId) {
       router.replace("/login");
