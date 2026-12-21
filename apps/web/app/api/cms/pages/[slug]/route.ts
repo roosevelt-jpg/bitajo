@@ -38,7 +38,7 @@ export async function GET(
   req: Request,
   ctx: { params: Promise<{ slug: string }> },
 ) {
-  const gate = requireCmsCapability(req, "read");
+  const gate = await requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
 
   const { slug } = await ctx.params;
@@ -62,7 +62,7 @@ export async function PUT(
 
   const need =
     action === "publish" || action === "schedule" ? "publish" : "edit_draft";
-  const gate = requireCmsCapability(req, need);
+  const gate = await requireCmsCapability(req, need);
   if ("error" in gate) return gate.error;
   const { actor } = gate;
 

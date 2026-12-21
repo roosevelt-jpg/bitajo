@@ -32,6 +32,7 @@ function KycInner() {
   const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [loading, setLoading] = useState(true);
   const [tier, setTier] = useState("L0");
+  const [staffExempt, setStaffExempt] = useState(false);
   const [docs, setDocs] = useState<string[]>([]);
   const [caseId, setCaseId] = useState<string | null>(null);
   const [caseStatus, setCaseStatus] = useState<string | null>(null);
@@ -51,9 +52,13 @@ function KycInner() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.kycStatus(userId);
+      const [res, profile] = await Promise.all([
+        api.kycStatus(userId),
+        api.profile(userId).catch(() => null),
+      ]);
       setCountry((res.countryCode as "NG" | "GH") || loadCountry() || "GH");
-      setTier(res.kycTier);
+      setStaffExempt(Boolean(res.staffExempt || profile?.staffRole));
+      setTier(res.staffExempt || profile?.staffRole ? "L2" : res.kycTier);
       setDocs(res.requiredDocs);
       setCaseStatus(res.latestCase?.status ?? null);
       setCaseId(res.latestCase?.id ?? null);
@@ -152,7 +157,19 @@ function KycInner() {
 
       {loading ? <LoadingBlock label="Loading verification status…" /> : null}
 
-      {!loading ? (
+      {!loading && staffExempt ? (
+        <div className="card stackv">
+          <SuccessMark label="Staff account" />
+          <p className="muted" style={{ margin: 0 }}>
+            Staff accounts already have full limits. Identity checks are not required.
+          </p>
+          <Link href="/home" className="btn btn-primary">
+            Back to home
+          </Link>
+        </div>
+      ) : null}
+
+      {!loading && !staffExempt ? (
         <>
           <div className="list card">
             <div className="li">

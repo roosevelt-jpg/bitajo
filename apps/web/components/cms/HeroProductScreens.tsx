@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { VirtualCardFace } from "@/components/ui/VirtualCardFace";
+import { BjCard } from "@/components/ui/BjCard";
 import { CoinBadge } from "@/components/ui/CoinBadge";
 import { giftCardArtForBrand } from "@/lib/gift-card-art";
 
@@ -47,6 +47,14 @@ function PhoneChrome({ children }: { children: ReactNode }) {
   );
 }
 
+function MotionText({ children }: { children: string }) {
+  return (
+    <span className="screen-motion">
+      <span>{children}</span>
+    </span>
+  );
+}
+
 function StatusRow({ name, initials }: { name: string; initials: string }) {
   return (
     <div className="row between">
@@ -54,7 +62,9 @@ function StatusRow({ name, initials }: { name: string; initials: string }) {
         <span className="avatar" style={{ width: 30, height: 30, fontSize: 11 }}>
           {initials}
         </span>
-        <b>Hi, {name}</b>
+        <b>
+          <MotionText>{`Hi, ${name}`}</MotionText>
+        </b>
       </div>
       <Icon name="bell" />
     </div>
@@ -71,12 +81,14 @@ export function WalletScreen() {
   }, []);
   const current = TX_FEED[tx]!;
   return (
-    <div style={{ padding: "14px 16px", display: "grid", gap: 12, position: "relative" }}>
+      <div style={{ padding: "8px 8px", display: "grid", gap: 8, position: "relative" }}>
       <StatusRow name="Julian" initials="JH" />
       <div className="balance" style={{ padding: 16, borderRadius: 20 }}>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>Total balance</div>
-        <div style={{ font: "800 28px/1.1 var(--display)" }}>$4,286.40</div>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>≈ ₵66,440 · ₦6,849,667</div>
+        <div style={{ fontSize: 9, opacity: 0.8 }}>Total balance</div>
+        <div style={{ font: "800 16px/1.1 var(--display)" }}>$4,286.40</div>
+        <div style={{ fontSize: 8, opacity: 0.8 }}>
+          <MotionText>≈ ₵66,440 · ₦6,849,667</MotionText>
+        </div>
       </div>
       <div
         style={{
@@ -117,24 +129,24 @@ export function WalletScreen() {
         <div className="li" style={{ padding: "7px 0" }}>
           <CoinBadge symbol="USDT" />
           <div className="grow">
-            <div className="t">USDT</div>
-            <div className="s">2,140.00</div>
+            <div className="t"><MotionText>USDT</MotionText></div>
+            <div className="s"><MotionText>2,140.00 available</MotionText></div>
           </div>
           <b className="num">$2,140.00</b>
         </div>
         <div className="li" style={{ padding: "7px 0" }}>
           <CoinBadge symbol="BTC" />
           <div className="grow">
-            <div className="t">Bitcoin</div>
-            <div className="s">0.0182</div>
+            <div className="t"><MotionText>Bitcoin</MotionText></div>
+            <div className="s"><MotionText>0.0182 BTC</MotionText></div>
           </div>
           <b className="num">$1,754.84</b>
         </div>
         <div className="li" style={{ padding: "7px 0" }}>
           <span className="coin sm c-usd"><span className="coin-glyph">$</span></span>
           <div className="grow">
-            <div className="t">USD account</div>
-            <div className="s">Virtual account</div>
+            <div className="t"><MotionText>USD account</MotionText></div>
+            <div className="s"><MotionText>Virtual account</MotionText></div>
           </div>
           <b className="num">$391.56</b>
         </div>
@@ -143,8 +155,8 @@ export function WalletScreen() {
             <span className="coin-glyph">₵</span>
           </span>
           <div className="grow">
-            <div className="t">Cedis</div>
-            <div className="s">GHS wallet</div>
+            <div className="t"><MotionText>Cedis</MotionText></div>
+            <div className="s"><MotionText>GHS wallet</MotionText></div>
           </div>
           <b className="num">₵3,210.00</b>
         </div>
@@ -160,11 +172,23 @@ export function WalletScreen() {
 }
 
 export function SignupScreen() {
+  const [line, setLine] = useState(0);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const id = window.setInterval(() => setLine((n) => (n + 1) % 3), 2000);
+    return () => window.clearInterval(id);
+  }, []);
+  const lines = [
+    "Verify your phone, then bind this device.",
+    "Email and phone stay on this device.",
+    "Continue when the code arrives.",
+  ];
   return (
-    <div style={{ padding: "18px 16px", display: "grid", gap: 10 }}>
-      <b style={{ font: "800 18px/1.1 var(--display)" }}>Create account</b>
-      <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-        Verify your phone, then bind this device.
+    <div style={{ padding: "12px 10px", display: "grid", gap: 8 }}>
+      <b style={{ font: "800 13px/1.1 var(--display)" }}>Create account</b>
+      <p className="muted" style={{ fontSize: 9, margin: 0 }}>
+        <MotionText>{lines[line]!}</MotionText>
       </p>
       <label className="f">
         Email
@@ -189,15 +213,15 @@ export function SendScreen() {
   }, []);
   const labels = ["Preparing", "Sending", "Delivered"];
   return (
-    <div style={{ padding: "18px 16px", display: "grid", gap: 12 }}>
-      <b style={{ font: "800 18px/1.1 var(--display)" }}>Send</b>
-      <div className="card soft" style={{ padding: 12 }}>
-        <div className="small muted">To MTN MoMo</div>
-        <div className="num" style={{ font: "800 22px/1.1 var(--display)" }}>
+    <div style={{ padding: "12px 10px", display: "grid", gap: 8 }}>
+      <b style={{ font: "800 13px/1.1 var(--display)" }}>Send</b>
+      <div className="card soft" style={{ padding: 8 }}>
+        <div className="small muted"><MotionText>To MTN MoMo</MotionText></div>
+        <div className="num" style={{ font: "800 16px/1.1 var(--display)" }}>
           GH₵7,700
         </div>
       </div>
-      <div className="pill up">{labels[step]}</div>
+      <div className="pill up"><MotionText>{labels[step]!}</MotionText></div>
     </div>
   );
 }
@@ -291,30 +315,24 @@ export function RatesScreen() {
 
 export function CardScreen() {
   return (
-    <div style={{ padding: "12px 12px", display: "grid", gap: 10 }}>
+    <div style={{ padding: "8px 8px", display: "grid", gap: 8 }}>
       <div className="row between">
-        <b style={{ font: "800 16px/1.1 var(--display)" }}>Cards</b>
-        <span className="pill lime" style={{ fontSize: 10 }}>
-          Premium
+        <b style={{ font: "800 12px/1.1 var(--display)" }}>Cards</b>
+        <span className="pill lime" style={{ fontSize: 8 }}>
+          Virtual
         </span>
       </div>
-      <VirtualCardFace
-        variant="premium"
-        network="visa"
-        pan="4111 •••• •••• 2041"
-        holder="JULIAN H."
-        expiry="08/28"
-        tier="Virtual"
-        chipId="heroCardChip"
-        style={{
-          width: "100%",
-          maxWidth: "100%",
-          transform: "none",
-          margin: 0,
-          minHeight: 128,
-        }}
+      <BjCard
+        theme="cobalt"
+        label="Virtual"
+        pan="5399 8812 4410 2041"
+        name="JULIAN H."
+        exp="08/28"
+        bal="$842.50"
+        flipped={false}
+        style={{ width: "100%", maxWidth: "100%" }}
       />
-      <div className="row between" style={{ fontSize: 11 }}>
+      <div className="row between" style={{ fontSize: 8 }}>
         <span className="muted">Available</span>
         <b className="num">$842.50</b>
       </div>
@@ -322,9 +340,9 @@ export function CardScreen() {
         style={{
           display: "grid",
           gridTemplateColumns: "1fr 1fr 1fr",
-          gap: 6,
+          gap: 4,
           textAlign: "center",
-          fontSize: 10,
+          fontSize: 8,
           fontWeight: 600,
         }}
       >
@@ -332,8 +350,8 @@ export function CardScreen() {
           <div
             key={label}
             style={{
-              padding: "8px 4px",
-              borderRadius: 10,
+              padding: "5px 2px",
+              borderRadius: 8,
               background: "var(--surface)",
             }}
           >
@@ -341,24 +359,24 @@ export function CardScreen() {
           </div>
         ))}
       </div>
-      <div className="list" style={{ fontSize: 12 }}>
-        <div className="li" style={{ padding: "8px 0" }}>
-          <span className="stamp" style={{ width: 32, height: 32, fontSize: 12 }}>
+      <div className="list" style={{ fontSize: 8 }}>
+        <div className="li" style={{ padding: "5px 0" }}>
+          <span className="stamp" style={{ width: 18, height: 18, fontSize: 8 }}>
             N
           </span>
           <div className="grow">
-            <div className="t">Netflix</div>
-            <div className="s">Today · USD</div>
+            <div className="t"><MotionText>Netflix</MotionText></div>
+            <div className="s"><MotionText>Today · USD card</MotionText></div>
           </div>
           <b className="num">-$15.99</b>
         </div>
-        <div className="li" style={{ padding: "8px 0" }}>
-          <span className="stamp" style={{ width: 32, height: 32, fontSize: 12 }}>
+        <div className="li" style={{ padding: "5px 0" }}>
+          <span className="stamp" style={{ width: 18, height: 18, fontSize: 8 }}>
             A
           </span>
           <div className="grow">
-            <div className="t">Apple.com</div>
-            <div className="s">Yesterday · USD</div>
+            <div className="t"><MotionText>Apple.com</MotionText></div>
+            <div className="s"><MotionText>Yesterday · USD card</MotionText></div>
           </div>
           <b className="num">-$29.00</b>
         </div>

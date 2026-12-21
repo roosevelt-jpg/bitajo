@@ -5,7 +5,7 @@ import { listCmsAudit } from "@/lib/cms/cms-audit";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
-  const gate = requireCmsCapability(req, "read");
+  const gate = await requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
   return NextResponse.json({ items: listCmsAudit(100) });
 }

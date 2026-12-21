@@ -15,7 +15,9 @@ import { isStaffRole, type StaffRoleName } from "./ops-roles";
 import {
   readOpsConfig,
   writeOpsConfig,
+  persistOpsConfig,
   normalizeGiftCardMargins,
+  normalizeFxRows,
   type OpsRatesConfig,
   type OpsPromoConfig,
   type OpsBillsRouting,
@@ -707,7 +709,7 @@ export class OpsService {
         BTC_USD: config.btcUsd,
         USDT_USD: config.usdtUsd,
       },
-      note: "Spreads persist in .data/ops/config.json until a market feed is wired.",
+      note: "Profit spreads and FX caps persist in Postgres and apply to live convert, card, and bill quotes.",
     };
   }
 
@@ -717,7 +719,7 @@ export class OpsService {
     btcUsd?: number;
     usdtUsd?: number;
     crypto?: OpsRatesConfig["crypto"];
-    fx?: OpsRatesConfig["fx"];
+    fx?: Array<Partial<OpsRatesConfig["fx"][number]> & { pair: string; buy: number; sell: number }>;
     giftCards?: OpsRatesConfig["giftCards"];
     giftCardMargins?: Partial<OpsRatesConfig["giftCardMargins"]>;
     fees?: Partial<OpsRatesConfig["fees"]>;
@@ -731,7 +733,7 @@ export class OpsService {
       ...(patch.btcUsd != null ? { btcUsd: patch.btcUsd } : {}),
       ...(patch.usdtUsd != null ? { usdtUsd: patch.usdtUsd } : {}),
       crypto: patch.crypto ?? store.rates.crypto,
-      fx: patch.fx ?? store.rates.fx,
+      fx: patch.fx ? normalizeFxRows(patch.fx, store.rates.fx) : store.rates.fx,
       giftCards: patch.giftCards ?? store.rates.giftCards,
       giftCardMargins: patch.giftCardMargins
         ? normalizeGiftCardMargins({
@@ -743,6 +745,7 @@ export class OpsService {
       updatedAt: new Date().toISOString(),
     };
     writeOpsConfig(store);
+    await persistOpsConfig(this.prisma);
     await this.prisma.auditEvent.create({
       data: {
         actorId: actorId.startsWith("ops:") ? null : actorId,
@@ -920,6 +923,7 @@ export class OpsService {
       updatedAt: new Date().toISOString(),
     };
     writeOpsConfig(store);
+    await persistOpsConfig(this.prisma);
     await this.prisma.auditEvent.create({
       data: {
         actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
@@ -963,6 +967,7 @@ export class OpsService {
     if (input.codes) store.promos.codes = input.codes;
     store.promos.updatedAt = new Date().toISOString();
     writeOpsConfig(store);
+    await persistOpsConfig(this.prisma);
     await this.prisma.auditEvent.create({
       data: {
         actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
@@ -997,6 +1002,7 @@ export class OpsService {
     store.promos.broadcasts = [item, ...store.promos.broadcasts].slice(0, 50);
     store.promos.updatedAt = new Date().toISOString();
     writeOpsConfig(store);
+    await persistOpsConfig(this.prisma);
     await this.prisma.auditEvent.create({
       data: {
         actorId: input.actorId.startsWith("ops:") ? null : input.actorId,
@@ -1081,6 +1087,7 @@ export class OpsService {
       updatedAt: new Date().toISOString(),
     };
     writeOpsConfig(store);
+    await persistOpsConfig(this.prisma);
 
     if (input.syncFlags !== false) {
       const pairs: Array<[keyof OpsPlatformSettings["switches"], FeatureFlagKey]> = [

@@ -14,6 +14,7 @@ import {
   resourceDedupeStatus,
 } from "../domain/money-rails";
 import { PinService } from "../auth/pin.service";
+import { readOpsConfig } from "../ops/ops-config-store";
 
 export const CARD_PRODUCTS = {
   cobalt: {
@@ -80,7 +81,11 @@ export class CardsService {
         minTier: p.minTier,
         dailyLimitMinor: p.dailyLimitMinor.toString(),
         monthlyLimitMinor: p.monthlyLimitMinor.toString(),
-        feeMinor: p.feeMinor.toString(),
+        feeMinor: (
+          p.form === "PHYSICAL"
+            ? p.feeMinor
+            : BigInt(readOpsConfig().rates.fees.cardCreationUsdMinor)
+        ).toString(),
         eligible:
           Boolean(user.staffRole) || tierRank(user.kycTier) >= tierRank(p.minTier),
       })),
@@ -130,35 +135,39 @@ export class CardsService {
     });
     if (existing) return { card: this.serialize(existing), duplicate: true };
 
-    if (product.feeMinor > 0n) {
+    const issueFeeMinor =
+      product.form === "PHYSICAL"
+        ? product.feeMinor
+        : BigInt(Math.max(0, Math.round(readOpsConfig().rates.fees.cardCreationUsdMinor)));
+    if (issueFeeMinor > 0n) {
       const wallet = await this.prisma.wallet.findUnique({
         where: { userId_assetCode: { userId: input.userId, assetCode: "USD" } },
       });
-      if (!wallet || wallet.availableMinor < product.feeMinor) {
-        throw new BadRequestException("Insufficient USD balance for the physical card fee");
+      if (!wallet || wallet.availableMinor < issueFeeMinor) {
+        throw new BadRequestException("Insufficient USD balance for the card fee");
       }
       await this.ledger.ensureSystemAccounts();
       const userAccount = await this.ledger.requireUserLiability(input.userId, "USD");
       const fees = await this.ledger.requireSystemAccount("house:fees:USD");
       await this.ledger.postJournal({
         idempotencyKey: `card-fee:${input.userId}:${product.product}:${Date.now()}`,
-        memo: `Physical card fee`,
+        memo: `Card fee`,
         referenceType: "card_fee",
         actorId: input.userId,
         lines: [
           {
             ledgerAccountId: userAccount.id,
-            amountMinor: product.feeMinor,
+            amountMinor: issueFeeMinor,
             assetCode: "USD",
           },
           {
             ledgerAccountId: fees.id,
-            amountMinor: -product.feeMinor,
+            amountMinor: -issueFeeMinor,
             assetCode: "USD",
           },
         ],
         walletDeltas: [
-          { userId: input.userId, assetCode: "USD", deltaAvailable: -product.feeMinor },
+          { userId: input.userId, assetCode: "USD", deltaAvailable: -issueFeeMinor },
         ],
       });
     }
@@ -285,7 +294,13 @@ export class CardsService {
     const wallet = await this.prisma.wallet.findUnique({
       where: { userId_assetCode: { userId: input.userId, assetCode: "USD" } },
     });
-    if (!wallet || wallet.availableMinor < amountMinor) {
+    const fundingPct = Number(readOpsConfig().rates.fees.cardFundingPct);
+    const feeMinor =
+      Number.isFinite(fundingPct) && fundingPct > 0
+        ? BigInt(Math.round(Number(amountMinor) * (fundingPct / 100)))
+        : 0n;
+    const debitMinor = amountMinor + feeMinor;
+    if (!wallet || wallet.availableMinor < debitMinor) {
       throw new BadRequestException("Insufficient USD balance");
     }
 
@@ -294,11 +309,28 @@ export class CardsService {
     const cardClearing = await this.ledger.requireSystemAccount(
       "house:card-clearing:USD",
     );
-    const lines = buildCardTopUpLegs({
-      userLiabilityAccountId: userAccount.id,
-      cardClearingAccountId: cardClearing.id,
-      amountMinor,
-    });
+    const feeAccount = await this.ledger.requireSystemAccount("house:fees:USD");
+    const lines = [
+      ...buildCardTopUpLegs({
+        userLiabilityAccountId: userAccount.id,
+        cardClearingAccountId: cardClearing.id,
+        amountMinor,
+      }),
+      ...(feeMinor > 0n
+        ? [
+            {
+              ledgerAccountId: userAccount.id,
+              amountMinor: feeMinor,
+              assetCode: "USD" as const,
+            },
+            {
+              ledgerAccountId: feeAccount.id,
+              amountMinor: -feeMinor,
+              assetCode: "USD" as const,
+            },
+          ]
+        : []),
+    ];
 
     const topUpRow = await this.prisma.cardTopUp.create({
       data: {
@@ -320,7 +352,7 @@ export class CardsService {
       actorId: input.userId,
       lines,
       walletDeltas: [
-        { userId: input.userId, assetCode: "USD", deltaAvailable: -amountMinor },
+        { userId: input.userId, assetCode: "USD", deltaAvailable: -debitMinor },
       ],
     });
 
@@ -613,6 +645,8 @@ export class CardsService {
   }
 
   private async requireUser(userId: string) {
+    const { ensureStaffPrivileges } = await import("../common/staff-bootstrap");
+    await ensureStaffPrivileges(this.prisma, userId);
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException("User not found");
     return user;

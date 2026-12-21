@@ -8,10 +8,10 @@ import {
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
-  const actor = resolveCmsActor(req);
+  const actor = await resolveCmsActor(req);
   if (!actor) {
     return NextResponse.json(
-      { error: "CMS staff key required", authConfigured: opsAuthConfigured() },
+      { error: "Sign in with a staff account, or send a CMS staff key", authConfigured: opsAuthConfigured() },
       { status: 401 },
     );
   }

@@ -10,6 +10,7 @@ import { PaymentsService } from "../payments/payments.service";
 import { SupportService } from "../support/support.service";
 import { NotifyService } from "../common/notify/notify.service";
 import { AuditService } from "../common/audit/audit.service";
+import { ensureStaffPrivileges } from "../common/staff-bootstrap";
 
 const MAX_AVATAR_CHARS = 400_000;
 
@@ -38,23 +39,10 @@ export class AccountService {
       },
     });
     if (!user) throw new NotFoundException("Account not found");
-    // Staff accounts are never held at consumer L0/L1 limits.
-    if (user.staffRole && user.kycTier !== "L2") {
-      user = await this.prisma.user.update({
-        where: { id: userId },
-        data: { kycTier: "L2" },
-        select: {
-          id: true,
-          email: true,
-          avatarData: true,
-          staffRole: true,
-          handle: true,
-          phone: true,
-          countryCode: true,
-          kycTier: true,
-        },
-      });
-    }
+    const staff = await ensureStaffPrivileges(this.prisma, userId);
+    const staffRole = (staff?.staffRole ?? user.staffRole) as typeof user.staffRole;
+    const kycTier = (staff?.kycTier ?? user.kycTier) as typeof user.kycTier;
+    user = { ...user, staffRole, kycTier };
     const openChange = await this.prisma.countryChangeRequest.findFirst({
       where: {
         userId,

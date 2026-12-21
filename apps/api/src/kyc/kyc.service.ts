@@ -8,6 +8,7 @@ import {
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit/audit.service";
 import { runMockScreening, screeningCleared } from "../domain/screening";
+import { ensureStaffPrivileges } from "../common/staff-bootstrap";
 
 /** Country-aware KYC — Youverify by default; mock only when mode is explicitly mock. */
 @Injectable()
@@ -539,11 +540,15 @@ export class KycService {
       orderBy: { createdAt: "desc" },
       include: { documents: true, hits: true },
     });
+    const staff = await ensureStaffPrivileges(this.prisma, userId);
+    const staffRole = staff?.staffRole ?? user.staffRole;
     return {
-      kycTier: user.kycTier,
+      kycTier: staff?.kycTier ?? user.kycTier,
       countryCode: user.countryCode,
       requiredDocs: this.requiredDocs(user.countryCode, "L1"),
       latestCase: latest,
+      staffRole,
+      staffExempt: Boolean(staffRole),
     };
   }
 

@@ -51,12 +51,10 @@ export class OpsAuthGuard implements CanActivate {
       : undefined;
 
     if (!role && req.user?.userId) {
-      const user = await this.prisma.user.findUnique({
-        where: { id: req.user.userId },
-        select: { staffRole: true },
-      });
-      if (user?.staffRole && isStaffRole(user.staffRole)) {
-        role = user.staffRole;
+      const { ensureStaffPrivileges } = await import("../common/staff-bootstrap");
+      const staff = await ensureStaffPrivileges(this.prisma, req.user.userId);
+      if (staff?.staffRole && isStaffRole(staff.staffRole)) {
+        role = staff.staffRole;
         via = "user_role";
       }
     }

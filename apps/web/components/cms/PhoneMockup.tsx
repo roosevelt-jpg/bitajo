@@ -25,7 +25,7 @@ export function VirtualCardsVisual() {
         style={{ maxWidth: 320 }}
       />
       <BjCard
-        theme="aurora"
+        theme="ink"
         label="Physical multi-currency"
         pan="5399 8812 4410 4419"
         bal="$2,400.00"
