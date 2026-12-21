@@ -6,12 +6,19 @@ import { ScaledAppViewport } from "./ScaledAppFrame";
 export function PhoneMockup() {
   return (
     <div
-      className="phone hero-product-phone hero-app-phone"
+      className="hero-device"
       role="img"
-      aria-label="Sawa home screen with the bottom menu"
+      aria-label="Sawa home screen open on a phone, with the bottom menu"
     >
-      <div className="scr">
-        <ScaledAppViewport src="/home?preview=screens" title="Sawa home" loading="eager" />
+      <span className="hero-device-key hero-device-silent" aria-hidden />
+      <span className="hero-device-key hero-device-volup" aria-hidden />
+      <span className="hero-device-key hero-device-voldown" aria-hidden />
+      <span className="hero-device-key hero-device-power" aria-hidden />
+      <div className="hero-device-rail">
+        <div className="hero-device-screen">
+          <ScaledAppViewport src="/home?preview=screens" title="Sawa home" loading="eager" />
+          <span className="hero-device-island" aria-hidden />
+        </div>
       </div>
     </div>
   );
