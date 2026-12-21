@@ -104,7 +104,7 @@ export function AppScreensBand({
   return (
     <div className="band" style={{ background: "var(--surface)" }}>
       <div className="wrap">
-        <h2>{heading ?? "The app, screen by screen"}</h2>
+        <h2>{heading ?? "The app"}</h2>
         {body ? (
           <p className="muted" style={{ marginTop: 8, maxWidth: "52ch" }}>
             {body}
@@ -112,9 +112,8 @@ export function AppScreensBand({
         ) : null}
         <div className="app-screens" id="app-screens">
           <ScreenLinks />
-          {SCREENS.map((screen, index) => (
-            <figure key={screen.src} data-step={index + 1}>
-              <span className="app-screens-step">{index + 1}</span>
+          {SCREENS.map((screen) => (
+            <figure key={screen.src}>
               <ScaledAppFrame src={screen.src} title={screen.title} />
               <figcaption>
                 <b>{screen.title}</b>

@@ -13,7 +13,7 @@ export default function CheckoutMerchantPage() {
   const [country, setCountry] = useState<"NG" | "GH">("GH");
   const [amount, setAmount] = useState("25");
   const [asset, setAsset] = useState("USD");
-  const [description, setDescription] = useState("Demo purchase");
+  const [description, setDescription] = useState("Purchase");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [widgetUrl, setWidgetUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

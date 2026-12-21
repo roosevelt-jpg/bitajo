@@ -144,7 +144,7 @@ export default function HomePage() {
       setCrossHold(data.crossHoldEnabled);
       setForeignFiat(data.foreignFiat);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Cross-hold failed");
+      setError(err instanceof Error ? err.message : "Could not add that currency");
     } finally {
       setPending(false);
     }
@@ -275,7 +275,7 @@ export default function HomePage() {
                             {b.isHomeFiat
                               ? "Home currency"
                               : b.isForeignFiat
-                                ? "Cross-hold"
+                                ? "Other currency"
                                 : "Wallet"}
                           </div>
                         </div>
@@ -315,7 +315,7 @@ export default function HomePage() {
                   <div className="card">
                     <h3>Hold NGN and GHS</h3>
                     <p className="muted" style={{ marginTop: 6 }}>
-                      Opt in to hold both currencies. Local deposits stay in your home currency.
+                      Hold both currencies. Local deposits stay in your home currency.
                     </p>
                     <button
                       className="btn btn-ghost"
@@ -324,7 +324,7 @@ export default function HomePage() {
                       disabled={pending}
                       onClick={() => void enableCrossHold()}
                     >
-                      {pending ? "Enabling…" : `Enable ${foreignFiat} cross-hold`}
+                      {pending ? "Enabling…" : `Hold ${foreignFiat} too`}
                     </button>
                   </div>
                 ) : null}

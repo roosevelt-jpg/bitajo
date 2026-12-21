@@ -328,7 +328,6 @@ export function CardScreen() {
         pan="5399 8812 4410 2041"
         name="JULIAN H."
         exp="08/28"
-        bal="$842.50"
         flipped={false}
         style={{ width: "100%", maxWidth: "100%" }}
       />

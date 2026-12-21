@@ -158,7 +158,7 @@ async function request<T>(path: string, init?: RequestInit, retried = false): Pr
     });
   } catch {
     throw new ApiError(
-      "Cannot reach Sawa API. Is it running on port 3001?",
+      "Could not reach Sawa. Check your connection and try again.",
       0,
     );
   }

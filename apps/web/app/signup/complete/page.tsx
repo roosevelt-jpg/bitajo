@@ -127,7 +127,9 @@ export default function CompleteSignupPage() {
           >
             Send OTP
           </button>
-          {otpPreview ? <span className="small muted">Dev OTP {otpPreview}</span> : null}
+          {otpPreview && process.env.NODE_ENV !== "production" ? (
+            <span className="small muted">Code {otpPreview}</span>
+          ) : null}
         </div>
         <label className="f">
           Phone OTP
