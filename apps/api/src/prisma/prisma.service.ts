@@ -13,7 +13,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       await ensureAccountSchema(this);
     } catch (err) {
       this.logger.warn(
-        `Postgres unavailable at boot (dev/CI may push schema later): ${(err as Error).message}`,
+        `Postgres schema ensure skipped at boot: ${(err as Error).message}`,
       );
     }
   }
