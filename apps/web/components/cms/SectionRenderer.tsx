@@ -153,7 +153,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                         </div>
                       </div>
                     </div>
-                    <div className="floatcard" style={{ right: "-2%", bottom: "10%" }}>
+                    <div className="floatcard" style={{ right: "-2%", bottom: "18%" }}>
                       <CoinBadge symbol="USDT" />
                       <div>
                         <b className="num">{(d.floatingCards as Array<{ title: string }>)[1]?.title}</b>
@@ -181,7 +181,7 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                         </div>
                       </div>
                     </div>
-                    <div className="floatcard" style={{ right: "-2%", bottom: "10%" }}>
+                    <div className="floatcard" style={{ right: "-2%", bottom: "18%" }}>
                       <CoinBadge symbol="USDT" />
                       <div>
                         <b className="num">{(d.floatingCards as Array<{ title: string }>)[1]?.title}</b>
