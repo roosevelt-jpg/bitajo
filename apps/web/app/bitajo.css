@@ -573,12 +573,12 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .app-screens .hero-device-key{width:2px}
 .phone-live-motion{position:absolute;left:7%;right:7%;bottom:12%;z-index:3;pointer-events:none;overflow:hidden;padding:5px 8px;border-radius:999px;background:#fff;color:#0b0d17;box-shadow:0 8px 16px rgb(0 0 20 / .2);font-size:10px;font-weight:800}
 .phone-live-line{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;animation:phone-tx-in .45s ease}
-.phone-live-feed{position:absolute;left:8%;right:8%;bottom:13%;z-index:3;pointer-events:none;display:grid}
-.phone-live-feed .hero-tx{background:#fff;color:#0b0d17;border-radius:10px;padding:6px 8px;font-size:10px;line-height:1.25;box-shadow:0 8px 16px rgb(0 0 20 / .18);animation:hero-tx-in .4s ease}
-.phone-live-feed .hero-tx b{display:block;font-size:11px;color:#0b0d17}
-.phone-live-feed .hero-tx .muted{font-size:10px}
+.home-live-tx .hero-tx{background:#fff;color:#0b0d17;border-radius:10px;padding:6px 8px;font-size:10px;line-height:1.25;box-shadow:0 8px 16px rgb(0 0 20 / .18);animation:hero-tx-in .4s ease}
+.home-live-tx .hero-tx b{display:block;font-size:11px;color:#0b0d17}
+.home-live-tx .hero-tx .muted{font-size:10px}
+.home-live-tx{flex:none;padding:6px 10px 4px;background:var(--bg)}
 @keyframes phone-tx-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.phone-live-line,.phone-live-feed .hero-tx{animation:none}}
+@media(prefers-reduced-motion:reduce){.phone-live-line,.home-live-tx .hero-tx{animation:none}}
 @media(max-width:900px){.app-screens .hero-device,.app-screen-device{width:min(200px,100%)}}
 .hero-slider-mockups .vcard .pan{font-size:14px;letter-spacing:.08em;white-space:nowrap}
 .hero-slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .7s ease;pointer-events:none}
@@ -800,7 +800,9 @@ html[data-app-embed="1"],
 html[data-app-embed="1"] body{height:100%;overflow:hidden}
 html[data-app-embed="1"] .shell{height:100%;min-height:100%;max-height:100%;overflow:hidden}
 html[data-app-embed="1"] .main{height:100%;min-height:0;overflow:hidden}
-html[data-app-embed="1"] .content{flex:1;min-height:0;overflow:auto}
+html[data-app-embed="1"] .content{flex:1;min-height:0;overflow:auto;padding-bottom:8px}
+html[data-app-embed="1"] .authwrap{min-height:100%}
+html[data-app-embed="1"] .authmain{padding-bottom:58px}
 html[data-app-embed="1"] .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;bottom:auto;margin-top:auto;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px}
 html[data-app-embed="1"] .tabbar a{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 0;min-height:44px}
 html[data-app-embed="1"] .tabbar a.on{color:var(--brand)}

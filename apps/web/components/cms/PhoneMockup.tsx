@@ -1,7 +1,6 @@
 "use client";
 
 import { BjCard } from "@/components/ui/BjCard";
-import { LivePhoneFeed } from "./LivePhoneMotion";
 import { PhoneDevice } from "./PhoneDevice";
 import { ScaledAppViewport } from "./ScaledAppFrame";
 
@@ -9,7 +8,6 @@ export function PhoneMockup() {
   return (
     <PhoneDevice label="Sawa home screen open on a phone, with the bottom menu">
       <ScaledAppViewport src="/home?preview=screens" title="Sawa home" loading="eager" />
-      <LivePhoneFeed />
     </PhoneDevice>
   );
 }

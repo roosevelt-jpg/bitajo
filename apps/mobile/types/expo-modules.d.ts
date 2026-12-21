@@ -102,6 +102,9 @@ declare module "react-native-svg" {
   export const Path: ComponentType<Record<string, unknown>>;
   export const Rect: ComponentType<Record<string, unknown>>;
   export const Circle: ComponentType<Record<string, unknown>>;
+  export const Defs: ComponentType<{ children?: ReactNode }>;
+  export const LinearGradient: ComponentType<Record<string, unknown>>;
+  export const Stop: ComponentType<Record<string, unknown>>;
 }
 
 declare module "react-native-mmkv" {

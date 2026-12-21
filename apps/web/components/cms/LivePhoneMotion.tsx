@@ -2,13 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-export const LIVE_TX_LINES = [
-  "GH₵7,700 sent · MTN MoMo · just now",
-  "$120.00 received · USD account · 1 min ago",
-  "0.012 ETH bought · Market · 2 min ago",
-  "₦48,200 paid · DSTV · 3 min ago",
-];
-
 export const LIVE_TX_FEED = [
   { title: "GH₵7,700 sent", sub: "MTN MoMo · just now" },
   { title: "$120.00 received", sub: "USD account · 1 min ago" },
@@ -42,12 +35,12 @@ export function LivePhoneMotion({ lines }: { lines: string[] }) {
   );
 }
 
-export function LivePhoneFeed() {
+export function LiveHomeTicker() {
   const index = useMotionIndex(LIVE_TX_FEED.length, 2200);
   const current = LIVE_TX_FEED[index] ?? LIVE_TX_FEED[0]!;
 
   return (
-    <div className="phone-live-feed" aria-hidden>
+    <div className="home-live-tx" aria-live="polite">
       <div className="hero-tx" key={current.title}>
         <b>{current.title}</b>
         <div className="muted">{current.sub}</div>

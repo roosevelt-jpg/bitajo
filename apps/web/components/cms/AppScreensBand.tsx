@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LIVE_TX_LINES } from "./LivePhoneMotion";
 import { ScaledAppFrame } from "./ScaledAppFrame";
 
 const SCREENS = [
@@ -10,25 +9,24 @@ const SCREENS = [
     title: "Create account",
     body: "Email, phone and a verified device.",
     motion: [
-      "Verify your phone, then bind this device.",
-      "Email and phone stay on this device.",
-      "Continue when the code arrives.",
+      "Verify phone, then bind",
+      "Email stays on this phone",
+      "Continue when code arrives",
     ],
   },
   {
     src: "/home?preview=screens",
     title: "Home wallet",
     body: "USD, crypto and local cash in one view.",
-    motion: LIVE_TX_LINES,
   },
   {
     src: "/send?preview=screens",
     title: "Send money",
     body: "Live transfer status as it settles.",
     motion: [
-      "Sending to Ama · GHS · just now",
-      "Transfer settling · MTN MoMo",
-      "Delivered · ₵250.00 received",
+      "Sending to Ama · now",
+      "Settling · MTN MoMo",
+      "Delivered · ₵250",
     ],
   },
   {
@@ -36,9 +34,9 @@ const SCREENS = [
     title: "Cards",
     body: "Virtual colours and a physical multi-currency card.",
     motion: [
-      "Netflix · Today · USD card",
-      "Apple.com · Yesterday · USD card",
-      "Card ready · Freeze, top up, or view details",
+      "Netflix · Today · USD",
+      "Apple.com · Yesterday",
+      "Card ready to use",
     ],
   },
 ];

@@ -121,7 +121,7 @@ export default function GetPaidScreen() {
         <Muted>
           Invoice in the client currency, collect dollars, convert to {homeFiat}, then withdraw to your local bank.
         </Muted>
-        <Text style={{ fontFamily: fonts.medium, color: colors.ink }}>Client currency</Text>
+        <Text style={{ fontFamily: fonts.textMed, color: colors.ink }}>Client currency</Text>
         <TextInput
           value={currency}
           autoCapitalize="characters"
@@ -129,7 +129,7 @@ export default function GetPaidScreen() {
           onChangeText={(value) => setCurrency(value.toUpperCase())}
           style={field}
         />
-        <Text style={{ fontFamily: fonts.medium, color: colors.ink }}>Amount</Text>
+        <Text style={{ fontFamily: fonts.textMed, color: colors.ink }}>Amount</Text>
         <TextInput value={amount} keyboardType="decimal-pad" onChangeText={setAmount} style={field} />
         <PrimaryButton label="Show live value" onPress={() => void quoteInvoice()} />
         {usdDue ? <Text style={{ color: colors.ink }}>Collect {usdDue}</Text> : null}
@@ -138,7 +138,7 @@ export default function GetPaidScreen() {
         {usdAccount ? <Muted>{usdAccount}</Muted> : null}
       </Panel>
       <Panel style={{ gap: spacing.md, marginTop: spacing.md }}>
-        <Text style={{ fontFamily: fonts.medium, color: colors.ink }}>Convert USD to {homeFiat}</Text>
+        <Text style={{ fontFamily: fonts.textMed, color: colors.ink }}>Convert USD to {homeFiat}</Text>
         <TextInput
           value={convertAmount}
           keyboardType="decimal-pad"
@@ -164,7 +164,7 @@ export default function GetPaidScreen() {
       </Panel>
       <View style={{ gap: 10, marginTop: spacing.md }}>
         <Pressable onPress={() => router.push("/withdraw")}>
-          <Text style={{ color: colors.brand, fontFamily: fonts.medium }}>Withdraw to bank</Text>
+          <Text style={{ color: colors.brand, fontFamily: fonts.textMed }}>Withdraw to bank</Text>
         </Pressable>
       </View>
     </Screen>
