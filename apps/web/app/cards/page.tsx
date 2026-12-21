@@ -42,11 +42,9 @@ export default function CardsPage() {
   const [atmEnabled, setAtmEnabled] = useState(false);
   const [mccBlocks, setMccBlocks] = useState<string[]>(["7995"]);
   const [message, setMessage] = useState<string | null>(null);
-  const [challengeId, setChallengeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
-  const [wallets, setWallets] = useState<Array<{ assetCode: string; available: number }>>([]);
   const [products, setProducts] = useState<
     Array<{
       product: string;
@@ -107,10 +105,6 @@ export default function CardsPage() {
           color: "cobalt",
         },
       ]);
-      setWallets([
-        { assetCode: "USD", available: 842.5 },
-        { assetCode: "GHS", available: 3210 },
-      ]);
       setSelectedId("preview-card");
       setLoading(false);
       setError(null);
@@ -123,26 +117,12 @@ export default function CardsPage() {
     }
     setLoading(true);
     try {
-      const [data, balances, catalog] = await Promise.all([
+      const [data, catalog] = await Promise.all([
         api.listCards(userId),
-        api.getBalances(userId).catch(() => null),
         api.cardProducts(userId).catch(() => null),
       ]);
       if (catalog?.items) setProducts(catalog.items);
       setCards(data.items);
-      if (balances?.balances) {
-        const ordered = [...balances.balances].sort((a, b) => {
-          if (a.isHomeFiat) return -1;
-          if (b.isHomeFiat) return 1;
-          return b.available - a.available;
-        });
-        setWallets(
-          ordered.map((b) => ({
-            assetCode: b.assetCode,
-            available: b.available,
-          })),
-        );
-      }
       const first = data.items[0];
       if (first) {
         setOnlineEnabled(first.onlineEnabled);
@@ -279,47 +259,12 @@ export default function CardsPage() {
     );
   }
 
-  async function start3ds() {
-    const userId = loadUserId();
-    if (!userId || !card) return;
-    setBusy(true);
-    try {
-      const res = await api.create3ds({
-        userId,
-        cardId: card.id,
-        amountMinor: "1299",
-        merchantName: "Mock Merchant",
-      });
-      setChallengeId(res.challengeId);
-      setMessage(`3DS pending · ${res.challengeId}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "3DS failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function resolve3ds(approve: boolean) {
-    const userId = loadUserId();
-    if (!userId || !challengeId) return;
-    setBusy(true);
-    try {
-      const res = await api.resolve3ds({ userId, challengeId, approve });
-      setMessage(`3DS ${res.status}`);
-      setChallengeId(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "3DS resolve failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <AppShell country={country} title="Cards">
       <div className="pagettl">
         <div>
           <h1>Cards</h1>
-          <p>Spend anywhere online. Freeze, set limits, and block merchant categories.</p>
+          <p>Freeze, set limits, and block merchant categories.</p>
         </div>
         {cards.length > 0 ? (
           <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void issue()}>
@@ -334,7 +279,7 @@ export default function CardsPage() {
         <div className="card stackv">
           <h3>Choose a card</h3>
           <p className="muted" style={{ margin: 0 }}>
-            KYC level sets the colour and limits. Physical multi-currency cards ship for $15.
+            Physical cards ship for $15.
           </p>
           <div className="grid3">
             {products.map((p) => (
@@ -347,7 +292,7 @@ export default function CardsPage() {
                 style={{ textAlign: "left" }}
               >
                 <b>{p.label}</b>
-                <div className="small">{p.eligible ? p.form : `Needs ${p.minTier}`}</div>
+                <div className="small">{p.eligible ? p.form : "Verify your identity"}</div>
               </button>
             ))}
           </div>
@@ -398,9 +343,9 @@ export default function CardsPage() {
                   >
                     <BjCard
                       theme={theme}
-                      label={c.form === "PHYSICAL" ? "Physical" : c.product ?? "Virtual"}
+                      label={c.form === "PHYSICAL" ? "Physical" : c.product === "metal" ? "Metal" : "Cobalt"}
                       last4={c.last4}
-                      wallets={wallets}
+                      name="Cardholder"
                       frozen={c.status !== "ACTIVE"}
                       flipped={c.id === card.id ? flipped : false}
                       exp={`${String(c.expMonth).padStart(2, "0")}/${String(c.expYear).slice(-2)}`}
@@ -429,21 +374,6 @@ export default function CardsPage() {
                 Top up
               </button>
             </div>
-            <div className="row">
-              <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => void start3ds()}>
-                Mock 3DS
-              </button>
-            </div>
-            {challengeId ? (
-              <div className="row">
-                <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void resolve3ds(true)}>
-                  Approve 3DS
-                </button>
-                <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => void resolve3ds(false)}>
-                  Deny
-                </button>
-              </div>
-            ) : null}
           </div>
 
           <div className="stackv">
@@ -532,8 +462,7 @@ export default function CardsPage() {
             <div className="card soft stackv">
               <h3>Physical + wallet pay</h3>
               <p className="muted" style={{ margin: 0 }}>
-                Metal physical cards and Apple Pay / Google Pay provisioning are on the roadmap.
-                Your virtual card works for online checkout today — freeze it anytime from this screen.
+                Your virtual card works for online checkout. Freeze it anytime from this screen.
               </p>
               <button type="button" className="btn btn-ghost" disabled>
                 Join physical card waitlist

@@ -320,8 +320,11 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 
 /* ===== auth ===== */
 .authwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
-.authside{background:var(--brand);color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.authside{background:linear-gradient(180deg,rgb(36 51 255/.62),rgb(18 28 150/.72)),url("/auth/side-panel.jpg") center/cover no-repeat;color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:visible}
 .authside-content{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;flex:1;min-height:100%;gap:16px}
+.authside .card-deck-wrap{padding:0}
+.authside .card-deck{width:min(320px,92%)}
+.authside .bjcard .lbl{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .authmain{display:flex;flex-direction:column;padding:20px max(5vw,16px)}
 .authmain .formbox{width:min(400px,100%);margin:auto;display:grid;gap:12px;padding-block:16px}
 @media(max-width:900px){.authwrap{grid-template-columns:minmax(0,1fr)}.authside{display:none}}
@@ -545,42 +548,21 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
 
 /* realistic virtual card faces from the Dec 14 zip */
-.bjcard{container-type:inline-size;width:100%;max-width:400px;aspect-ratio:1.586;perspective:1400px;position:relative;flex:none}
+.bjcard{container-type:inline-size;width:100%;max-width:268px;aspect-ratio:1.586;perspective:1400px;position:relative;flex:none}
 .walletcard{max-width:300px;width:100%}
 .walletcard .walletrows,.bjcard .walletrows{position:relative;z-index:1;display:grid;gap:1.4cqw;margin-top:1cqw;flex:1;overflow:auto}
 .gc img{pointer-events:none}
 .walletcard .walletrows div,.bjcard .walletrows div{display:flex;justify-content:space-between;gap:3cqw;font:600 3.6cqw/1.2 var(--text)}
 .walletcard .walletrows b,.bjcard .walletrows b{font-variant-numeric:tabular-nums}
-.currencyrail{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;padding:2px 0 6px;width:100%}
-.currencycard{width:100%;border-radius:14px;padding:10px 11px 9px;color:#fff;display:grid;gap:7px;box-shadow:0 6px 18px -12px rgb(10 14 40/.4);position:relative;overflow:hidden;min-height:0}
-.currencycard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.12) 48%,transparent 62%);pointer-events:none}
-.currencycard>*{position:relative;z-index:1}
-.currencycard[data-theme=cobalt]{color:#0b0d17;background:radial-gradient(120% 140% at 0% 0%,#9db4ff 0%,#4d7cff 36%,#1f5ae0 100%)}
-.currencycard[data-theme=cobalt] .currencycard-net,.currencycard[data-theme=metal] .currencycard-net,.currencycard[data-theme=cobalt] .currencycard-actions a,.currencycard[data-theme=metal] .currencycard-actions a{background:rgb(11 13 23/.08)}
-.currencycard[data-theme=cobalt] .currencycard-bar,.currencycard[data-theme=metal] .currencycard-bar{background:rgb(11 13 23/.12)}
-.currencycard[data-theme=aurora]{background:radial-gradient(90% 120% at 100% 0%,#d6ff3c 0%,transparent 45%),linear-gradient(135deg,#2433ff,#0c127a)}
-.currencycard[data-theme=metal]{color:#0b0d17;background:linear-gradient(160deg,#f7f8fb,#c9ced8 28%,#eef1f6 52%,#9aa3b2 78%,#e4e8ef)}
-.currencycard[data-theme=lime]{color:#0b0d17;background:radial-gradient(120% 150% at 10% 0%,#f1ff9e,#d6ff3c 40%,#83a90c)}
-.currencycard[data-theme=pearl]{color:#0b0d17;background:radial-gradient(120% 140% at 0% 0%,#fff,#eef0f8 50%,#d7dbea)}
-.currencycard-top{display:flex;align-items:center;gap:7px}
-.currencycard-code{font:800 13px/1.1 var(--display);letter-spacing:-.02em}
-.currencycard-sub{font-size:10px;opacity:.7;font-weight:600}
-.currencycard-net{font:700 10px/1 var(--text);padding:3px 6px;border-radius:999px;background:rgb(255 255 255/.18);margin-left:auto;white-space:nowrap}
-.currencycard[data-theme=lime] .currencycard-net,.currencycard[data-theme=pearl] .currencycard-net{background:rgb(11 13 23/.08)}
-.currencycard-net.up{color:inherit}
+.currencyrail{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:2px 0 6px;width:100%}
+.currencycard{width:100%;border-radius:12px;padding:8px 9px 8px;color:inherit;background:transparent;border:1px solid var(--line);display:grid;gap:6px;box-shadow:none;position:relative;overflow:hidden;min-height:0}
+.currencycard-top{display:flex;align-items:center;gap:6px}
+.currencycard-code{font:700 11px/1.1 var(--display);letter-spacing:-.02em}
 .currencycard-bal{display:grid;gap:1px}
-.currencycard-bal small{font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
-.currencycard-bal b{font:800 17px/1.1 var(--display);font-variant-numeric:tabular-nums}
-.currencycard-bar{height:4px;border-radius:999px;background:rgb(255 255 255/.22);overflow:hidden}
-.currencycard[data-theme=lime] .currencycard-bar,.currencycard[data-theme=pearl] .currencycard-bar{background:rgb(11 13 23/.12)}
-.currencycard-bar i{display:block;height:100%;background:currentColor;opacity:.85;border-radius:inherit}
-.currencycard-stats{display:flex;justify-content:space-between;gap:6px;font:600 10px/1.2 var(--text);margin-top:4px;font-variant-numeric:tabular-nums}
-.currencycard-stats .up{opacity:.95}
-.currencycard-stats .down{opacity:.8}
-.currencycard-actions{display:flex;gap:5px}
-.currencycard-actions a{flex:1;text-align:center;font:700 10px/1 var(--text);padding:5px 0;border-radius:999px;background:rgb(255 255 255/.16);color:inherit;text-decoration:none}
-.currencycard[data-theme=lime] .currencycard-actions a,.currencycard[data-theme=pearl] .currencycard-actions a{background:rgb(11 13 23/.08)}
-.currencycard-actions a:hover{background:rgb(255 255 255/.28)}
+.currencycard-bal b{font:700 13px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.currencycard-actions{display:flex;gap:4px}
+.currencycard-actions a{flex:1;text-align:center;font:700 9px/1 var(--text);padding:5px 0;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:inherit;text-decoration:none}
+.currencycard-actions a:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 @media(max-width:640px){.currencyrail{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 @media(max-width:380px){.currencyrail{grid-template-columns:minmax(0,1fr)}}
 .assistfab{position:fixed;right:16px;bottom:78px;z-index:45}
@@ -629,7 +611,7 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .bjcard.frozen .frost{display:grid}
 .cardrail{display:flex;flex:none;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:8px 4px 26px;scrollbar-width:none}
 .cardrail::-webkit-scrollbar{display:none}
-.cardrail>*{scroll-snap-align:center;flex:0 0 min(360px,82%)}
+.cardrail>*{scroll-snap-align:center;flex:0 0 min(248px,72%)}
 .cardrail .addcard{aspect-ratio:1.586;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;color:var(--muted);font-weight:600;background:var(--surface);cursor:pointer;text-align:center;gap:6px;align-content:center}
 .ractions{display:flex;justify-content:center;gap:clamp(14px,4vw,28px);flex-wrap:wrap}
 .ractions button,.ractions a{display:grid;justify-items:center;gap:8px;background:none;border:0;color:var(--ink);font:600 13px var(--text);cursor:pointer;text-decoration:none}
@@ -761,7 +743,6 @@ a.feature:hover{outline:2px solid var(--brand);outline-offset:2px}
 .app-screens-link path{fill:none;stroke:#2433ff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:7 8;animation:screen-link 8s linear infinite}
 @keyframes screen-link{to{stroke-dashoffset:-120}}
 .app-screens figure{position:relative;z-index:1;margin:0;display:grid;gap:8px;justify-items:center}
-.app-screens-step{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2433ff;color:#fff;font:800 11px/1 var(--display);box-shadow:0 0 0 4px var(--surface)}
 .app-screens figcaption{display:grid;gap:2px;text-align:center;font-size:12px}
 .app-screen-phone{width:min(228px,100%);aspect-ratio:390/844;height:auto;border-radius:32px;padding:8px;background:#0b0d17;box-shadow:0 24px 48px rgb(0 0 20/.22),inset 0 0 0 2px #2a2f45;position:relative;margin-inline:auto}
 .app-screen-viewport{width:100%;height:100%;border-radius:24px;overflow:hidden;background:#fff;position:relative}

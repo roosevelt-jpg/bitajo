@@ -7,10 +7,14 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import {
   getAuth,
+  browserLocalPersistence,
+  setPersistence,
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   applyActionCode,
   onAuthStateChanged,
@@ -48,7 +52,7 @@ export function isFirebaseAuthEnabled(): boolean {
 }
 
 export function firebaseAuthConfigError(): string {
-  return "Firebase Auth is not configured (set NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID, and NEXT_PUBLIC_FIREBASE_APP_ID)";
+  return "Sign-in is temporarily unavailable. Try again shortly.";
 }
 
 export function getFirebaseApp(): FirebaseApp {
@@ -74,6 +78,7 @@ export function getFirebaseApp(): FirebaseApp {
 export function getFirebaseAuth(): Auth {
   if (auth) return auth;
   auth = getAuth(getFirebaseApp());
+  void setPersistence(auth, browserLocalPersistence).catch(() => undefined);
   return auth;
 }
 
@@ -100,10 +105,54 @@ export async function signInWithPassword(input: {
   );
 }
 
-export async function signInWithGoogle(): Promise<UserCredential> {
+function googleProvider() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  return signInWithPopup(getFirebaseAuth(), provider);
+  provider.addScope("email");
+  provider.addScope("profile");
+  return provider;
+}
+
+export function googleSignInError(err: unknown): string {
+  const code = typeof err === "object" && err && "code" in err ? String((err as { code?: string }).code) : "";
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+    return "Google sign-in was closed before it finished.";
+  }
+  if (code === "auth/popup-blocked") {
+    return "The browser blocked the Google window. Allow pop-ups for this site and try again.";
+  }
+  if (code === "auth/unauthorized-domain") {
+    return "Google sign-in is not allowed on this domain yet.";
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "Google sign-in is not enabled for this app yet.";
+  }
+  if (code === "auth/account-exists-with-different-credential") {
+    return "This email already uses a password. Log in with email and password.";
+  }
+  if (err instanceof Error && err.message && !err.message.startsWith("Firebase:")) {
+    return err.message;
+  }
+  return "Google sign-in failed. Try again.";
+}
+
+export async function signInWithGoogle(): Promise<UserCredential> {
+  const firebaseAuth = getFirebaseAuth();
+  try {
+    return await signInWithPopup(firebaseAuth, googleProvider());
+  } catch (err) {
+    const code = typeof err === "object" && err && "code" in err ? String((err as { code?: string }).code) : "";
+    if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+      await signInWithRedirect(firebaseAuth, googleProvider());
+      throw new Error("Redirecting to Google…");
+    }
+    throw err;
+  }
+}
+
+export async function finishGoogleRedirect(): Promise<UserCredential | null> {
+  if (!isFirebaseAuthEnabled()) return null;
+  return getRedirectResult(getFirebaseAuth());
 }
 
 export async function sendFirebasePasswordReset(email: string): Promise<void> {

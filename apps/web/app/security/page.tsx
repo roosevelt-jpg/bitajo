@@ -428,8 +428,8 @@ function SecurityInner() {
                 {!countryChange.checks.phone ? (
                   <label className="f">
                     Phone OTP
-                    {phoneOtpPreview ? (
-                      <span className="hint">Dev preview: {phoneOtpPreview}</span>
+                    {phoneOtpPreview && process.env.NODE_ENV !== "production" ? (
+                      <span className="hint">Code {phoneOtpPreview}</span>
                     ) : null}
                     <div className="row" style={{ gap: 8 }}>
                       <input

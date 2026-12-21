@@ -83,7 +83,7 @@ export default function ConvertPage() {
       setForeignFiat(data.foreignFiat as "NGN" | "GHS");
       setMode("fiat");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Cross-hold failed");
+      setError(err instanceof Error ? err.message : "Could not add that currency");
     } finally {
       setPending(false);
     }
@@ -176,7 +176,7 @@ export default function ConvertPage() {
             <p>
               Cross-border FX with a locked quote — no surprise mid-market drift after you confirm.
               Convert crypto to {currencySymbol(homeFiat)}, or move between {currencySymbol(homeFiat)} and{" "}
-              {currencySymbol(foreignFiat)} after cross-hold.
+              {currencySymbol(foreignFiat)} once that wallet is on.
             </p>
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function ConvertPage() {
               disabled={pending}
               onClick={() => void enableCrossHold()}
             >
-              {pending ? "Enabling…" : `Enable ${currencySymbol(foreignFiat)} cross-hold`}
+              {pending ? "Enabling…" : `Hold ${currencySymbol(foreignFiat)} too`}
             </button>
           </div>
         ) : null}

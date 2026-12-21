@@ -56,7 +56,7 @@ export default function CryptoWithdrawPage() {
       <section className="rise stack">
         <PageHeader
           title="Crypto withdraw"
-          subtitle="Send BTC/ETH/USDT/USDC to an external address via custodian."
+          subtitle="Send BTC, ETH, USDT, or USDC to an external address."
           country={country}
         />
         {receipt ? (

@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DEFAULT_COUNTRY, saveCountry, type CountryChoice } from "@/lib/country";
 import { api, saveTokens, saveUserId } from "@/lib/api";
 import {
   firebaseAuthConfigError,
   isFirebaseAuthEnabled,
-  signInWithGoogle,
   signUpWithPassword,
 } from "@/lib/firebase";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { GoogleContinue } from "@/components/auth/GoogleContinue";
 import { QrAuthGate } from "@/components/auth/QrAuthGate";
 import { collectDeviceTelemetry } from "@/lib/device-telemetry";
 import { PhoneCountrySelect } from "@/components/auth/PhoneCountrySelect";
@@ -151,10 +151,58 @@ function SignupForm() {
     }
   }
 
+  const onGoogle = useCallback(
+    async (idToken: string, refreshToken: string) => {
+      setPending(true);
+      setError(null);
+      try {
+        if (!firebaseOn) throw new Error(firebaseAuthConfigError());
+        try {
+          const linked = await api.ensureFirebaseUser({
+            idToken,
+            ...collectDeviceTelemetry(),
+            platform: "web",
+          });
+          saveUserId(linked.userId);
+          saveTokens(idToken, refreshToken, true);
+          router.push("/home");
+          return;
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "";
+          if (!/phone and countryCode/i.test(message)) throw err;
+        }
+        window.sessionStorage.setItem("sawa_google_id_token", idToken);
+        window.sessionStorage.setItem("sawa_google_refresh", refreshToken);
+        router.push("/signup/complete");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Google sign-in failed");
+      } finally {
+        setPending(false);
+      }
+    },
+    [firebaseOn, router],
+  );
+
+  const onGoogleError = useCallback((message: string) => {
+    setPending(false);
+    setError(message);
+  }, []);
+
   if (!browser) {
     return (
       <AuthShell>
-        <QrAuthGate purpose="signup" onBrowser={() => setBrowser(true)} />
+        <QrAuthGate
+          purpose="signup"
+          onBrowser={() => setBrowser(true)}
+          onGoogle={onGoogle}
+          onGoogleError={onGoogleError}
+          googlePending={pending}
+        />
+        {error ? (
+          <div className="formbox">
+            <StatusMessage kind="error">{error}</StatusMessage>
+          </div>
+        ) : null}
       </AuthShell>
     );
   }
@@ -237,7 +285,9 @@ function SignupForm() {
           >
             Send phone OTP
           </button>
-          {otpPreview ? <span className="small muted">Dev {otpPreview}</span> : null}
+          {otpPreview && process.env.NODE_ENV !== "production" ? (
+            <span className="small muted">Code {otpPreview}</span>
+          ) : null}
         </div>
         <label className="f">
           Phone OTP
@@ -321,32 +371,7 @@ function SignupForm() {
           <span className="small muted">or</span>
           <div className="divider" style={{ flex: 1, margin: 0 }} />
         </div>
-        <button
-          type="button"
-          className="btn btn-ghost btn-block"
-          disabled={pending}
-          onClick={() => {
-            setPending(true);
-            setError(null);
-            void (async () => {
-              try {
-                if (!firebaseOn) throw new Error(firebaseAuthConfigError());
-                const cred = await signInWithGoogle();
-                const idToken = await cred.user.getIdToken();
-                if (!idToken) throw new Error("Google sign-in did not return a token");
-                window.sessionStorage.setItem("sawa_google_id_token", idToken);
-                window.sessionStorage.setItem("sawa_google_refresh", cred.user.refreshToken);
-                router.push("/signup/complete");
-              } catch (err) {
-                setError(err instanceof Error ? err.message : "Google sign-in failed");
-              } finally {
-                setPending(false);
-              }
-            })();
-          }}
-        >
-          Continue with Google
-        </button>
+        <GoogleContinue disabled={pending} onCredential={onGoogle} onError={onGoogleError} />
         <p className="small muted" style={{ textAlign: "center" }}>
           {t("auth.signup.haveAccount")} <Link href="/login">{t("auth.signup.login")}</Link>
         </p>

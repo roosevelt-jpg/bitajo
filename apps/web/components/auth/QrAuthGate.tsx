@@ -5,13 +5,20 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { api, saveTokens, saveUserId } from "@/lib/api";
 import { StatusMessage } from "@/components/ui";
+import { GoogleContinue } from "@/components/auth/GoogleContinue";
 
 export function QrAuthGate({
   purpose,
   onBrowser,
+  onGoogle,
+  onGoogleError,
+  googlePending,
 }: {
   purpose: "signup" | "login";
   onBrowser: () => void;
+  onGoogle: (idToken: string, refreshToken: string) => Promise<void>;
+  onGoogleError: (message: string) => void;
+  googlePending?: boolean;
 }) {
   const [qr, setQr] = useState<string | null>(null);
   const [pair, setPair] = useState<{ id: string; secret: string } | null>(null);
@@ -78,6 +85,11 @@ export function QrAuthGate({
       <button type="button" className="btn btn-ghost" onClick={onBrowser}>
         Continue in this browser
       </button>
+      <GoogleContinue
+        disabled={googlePending}
+        onCredential={onGoogle}
+        onError={onGoogleError}
+      />
       <p className="small muted" style={{ textAlign: "center" }}>
         {purpose === "signup" ? (
           <>

@@ -8,28 +8,25 @@ export function PhoneMockup() {
 const DECK = [
   {
     theme: "cobalt" as const,
-    label: "Cobalt · KYC L1",
+    label: "Cobalt",
     pan: "5399 8812 4410 2041",
-    bal: "$248.10",
   },
   {
     theme: "ink" as const,
-    label: "Physical multi-currency",
+    label: "Physical",
     pan: "5399 8812 4410 4419",
-    bal: "$2,400.00",
   },
   {
     theme: "metal" as const,
-    label: "Metal · KYC L2",
+    label: "Metal",
     pan: "5399 8812 4410 8821",
-    bal: "$1,040.00",
   },
 ];
 
-export function VirtualCardsVisual() {
+export function VirtualCardsVisual({ actions = true }: { actions?: boolean }) {
   return (
     <div className="card-deck-wrap">
-      <div className="card-deck" role="img" aria-label="Sawa Cobalt, physical, and Metal USD cards stacked">
+      <div className="card-deck" role="img" aria-label="Sawa Cobalt, physical, and Metal cards stacked">
         <div className="card-deck-sizer" aria-hidden />
         {DECK.map((card, index) => (
           <div key={card.theme} className={`card-deck-slot card-deck-slot-${index + 1}`}>
@@ -37,13 +34,13 @@ export function VirtualCardsVisual() {
               theme={card.theme}
               label={card.label}
               pan={card.pan}
-              bal={card.bal}
               name="AMA MENSAH"
               flipped={false}
             />
           </div>
         ))}
       </div>
+      {actions ? (
       <div className="ractions card-deck-actions">
         <span>
           <span className="rb">Details</span>
@@ -55,6 +52,7 @@ export function VirtualCardsVisual() {
           <span className="rb">Top up</span>
         </span>
       </div>
+      ) : null}
     </div>
   );
 }

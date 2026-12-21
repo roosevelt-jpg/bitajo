@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { api, saveTokens, saveUserId } from "@/lib/api";
 import {
   firebaseAuthConfigError,
+  googleSignInError,
   isFirebaseAuthEnabled,
-  signInWithGoogle,
   signInWithPassword,
 } from "@/lib/firebase";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { GoogleContinue } from "@/components/auth/GoogleContinue";
 import { QrAuthGate } from "@/components/auth/QrAuthGate";
 import { StatusMessage } from "@/components/ui";
 import { t } from "@/lib/cms/ui-strings";
@@ -35,7 +36,7 @@ function LoginForm() {
   const firebaseOn = isFirebaseAuthEnabled();
   const [browser, setBrowser] = useState(false);
 
-  async function finishEnsure(idToken: string, refreshToken: string) {
+  const finishEnsure = useCallback(async (idToken: string, refreshToken: string) => {
     try {
       const linked = await api.ensureFirebaseUser({
         idToken,
@@ -69,7 +70,7 @@ function LoginForm() {
       }
       throw err;
     }
-  }
+  }, [challengeCode, remember, router, totp]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -108,26 +109,42 @@ function LoginForm() {
     }
   }
 
-  async function onGoogle() {
-    setPending(true);
-    setError(null);
-    try {
-      if (!firebaseOn) throw new Error(firebaseAuthConfigError());
-      const cred = await signInWithGoogle();
-      const idToken = await cred.user.getIdToken();
-      if (!idToken) throw new Error("Google sign-in did not return a token");
-      await finishEnsure(idToken, cred.user.refreshToken);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-in failed");
-    } finally {
-      setPending(false);
-    }
-  }
+  const onGoogle = useCallback(
+    async (idToken: string, refreshToken: string) => {
+      setPending(true);
+      setError(null);
+      try {
+        if (!firebaseOn) throw new Error(firebaseAuthConfigError());
+        await finishEnsure(idToken, refreshToken);
+      } catch (err) {
+        setError(googleSignInError(err));
+      } finally {
+        setPending(false);
+      }
+    },
+    [firebaseOn, finishEnsure],
+  );
+
+  const onGoogleError = useCallback((message: string) => {
+    setPending(false);
+    setError(message);
+  }, []);
 
   if (!browser) {
     return (
       <AuthShell>
-        <QrAuthGate purpose="login" onBrowser={() => setBrowser(true)} />
+        <QrAuthGate
+          purpose="login"
+          onBrowser={() => setBrowser(true)}
+          onGoogle={onGoogle}
+          onGoogleError={onGoogleError}
+          googlePending={pending}
+        />
+        {error ? (
+          <div className="formbox">
+            <StatusMessage kind="error">{error}</StatusMessage>
+          </div>
+        ) : null}
       </AuthShell>
     );
   }
@@ -226,9 +243,7 @@ function LoginForm() {
               <span className="small muted">or</span>
               <div className="divider" style={{ flex: 1, margin: 0 }} />
             </div>
-            <button type="button" className="btn btn-ghost btn-block" disabled={pending} onClick={() => void onGoogle()}>
-              Continue with Google
-            </button>
+            <GoogleContinue disabled={pending} onCredential={onGoogle} onError={onGoogleError} />
             <p className="small muted" style={{ textAlign: "center" }}>
               {t("auth.login.new")}{" "}
               <Link href="/signup">{t("auth.login.create")}</Link>
