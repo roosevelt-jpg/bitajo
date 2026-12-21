@@ -15,8 +15,49 @@ import {
 } from "../domain/money-rails";
 import { PinService } from "../auth/pin.service";
 
-const DEFAULT_DAILY_LIMIT = 500_00n; // $500
-const DEFAULT_MONTHLY_LIMIT = 5_000_00n; // $5,000
+export const CARD_PRODUCTS = {
+  cobalt: {
+    product: "cobalt",
+    form: "VIRTUAL",
+    color: "cobalt",
+    minTier: "L1" as const,
+    dailyLimitMinor: 500_00n,
+    monthlyLimitMinor: 5_000_00n,
+    atmEnabled: false,
+    feeMinor: 0n,
+    label: "Cobalt virtual",
+  },
+  metal: {
+    product: "metal",
+    form: "VIRTUAL",
+    color: "metal",
+    minTier: "L2" as const,
+    dailyLimitMinor: 2_000_00n,
+    monthlyLimitMinor: 20_000_00n,
+    atmEnabled: true,
+    feeMinor: 0n,
+    label: "Metal virtual",
+  },
+  physical: {
+    product: "physical",
+    form: "PHYSICAL",
+    color: "ink",
+    minTier: "L2" as const,
+    dailyLimitMinor: 5_000_00n,
+    monthlyLimitMinor: 50_000_00n,
+    atmEnabled: true,
+    feeMinor: 15_00n,
+    label: "Physical multi-currency",
+  },
+} as const;
+
+export type CardProductId = keyof typeof CARD_PRODUCTS;
+
+function tierRank(tier: string) {
+  if (tier === "L2") return 2;
+  if (tier === "L1") return 1;
+  return 0;
+}
 
 @Injectable()
 export class CardsService {
@@ -28,21 +69,99 @@ export class CardsService {
     private readonly pin: PinService,
   ) {}
 
-  async issue(input: { userId: string; displayName?: string }) {
+  products(userId: string) {
+    return this.requireUser(userId).then((user) => ({
+      kycTier: user.kycTier,
+      items: Object.values(CARD_PRODUCTS).map((p) => ({
+        product: p.product,
+        form: p.form,
+        color: p.color,
+        label: p.label,
+        minTier: p.minTier,
+        dailyLimitMinor: p.dailyLimitMinor.toString(),
+        monthlyLimitMinor: p.monthlyLimitMinor.toString(),
+        feeMinor: p.feeMinor.toString(),
+        eligible:
+          Boolean(user.staffRole) || tierRank(user.kycTier) >= tierRank(p.minTier),
+      })),
+    }));
+  }
+
+  async issue(input: {
+    userId: string;
+    displayName?: string;
+    product?: string;
+    shippingAddress?: {
+      name: string;
+      line1: string;
+      city: string;
+      country: string;
+      postalCode?: string;
+    };
+  }) {
     const user = await this.requireUser(input.userId);
     const country = user.countryCode as LaunchCountry;
     await this.flags.assertEnabled("cards.issue", country);
 
-    if (user.kycTier === "L0" && !user.staffRole) {
-      throw new BadRequestException("KYC L1+ required to issue a virtual card");
+    const productId = (input.product ?? "cobalt") as CardProductId;
+    const product = CARD_PRODUCTS[productId];
+    if (!product) throw new BadRequestException("Unknown card product");
+
+    if (!user.staffRole && tierRank(user.kycTier) < tierRank(product.minTier)) {
+      throw new BadRequestException(
+        `${product.label} requires KYC ${product.minTier}+`,
+      );
+    }
+    if (product.form === "PHYSICAL") {
+      const ship = input.shippingAddress;
+      if (!ship?.name || !ship.line1 || !ship.city || !ship.country) {
+        throw new BadRequestException("Shipping address required for a physical card");
+      }
     }
 
     await this.ensureUsdLiability(input.userId, user.email);
 
     const existing = await this.prisma.virtualCard.findFirst({
-      where: { userId: input.userId, status: { in: ["ACTIVE", "FROZEN"] } },
+      where: {
+        userId: input.userId,
+        product: product.product,
+        status: { in: ["ACTIVE", "FROZEN"] },
+      },
     });
     if (existing) return { card: this.serialize(existing), duplicate: true };
+
+    if (product.feeMinor > 0n) {
+      const wallet = await this.prisma.wallet.findUnique({
+        where: { userId_assetCode: { userId: input.userId, assetCode: "USD" } },
+      });
+      if (!wallet || wallet.availableMinor < product.feeMinor) {
+        throw new BadRequestException("Insufficient USD balance for the physical card fee");
+      }
+      await this.ledger.ensureSystemAccounts();
+      const userAccount = await this.ledger.requireUserLiability(input.userId, "USD");
+      const fees = await this.ledger.requireSystemAccount("house:fees:USD");
+      await this.ledger.postJournal({
+        idempotencyKey: `card-fee:${input.userId}:${product.product}:${Date.now()}`,
+        memo: `Physical card fee`,
+        referenceType: "card_fee",
+        actorId: input.userId,
+        lines: [
+          {
+            ledgerAccountId: userAccount.id,
+            amountMinor: product.feeMinor,
+            assetCode: "USD",
+          },
+          {
+            ledgerAccountId: fees.id,
+            amountMinor: -product.feeMinor,
+            assetCode: "USD",
+          },
+        ],
+        walletDeltas: [
+          { userId: input.userId, assetCode: "USD", deltaAvailable: -product.feeMinor },
+        ],
+      });
+    }
 
     const adapter = createCardProgramAdapter(
       process.env.CARD_ADAPTER_MODE,
@@ -51,9 +170,9 @@ export class CardsService {
       userId: input.userId,
       countryCode: country,
       currency: "USD",
-      displayName: input.displayName ?? "Sawa USD",
-      dailyLimitMinor: DEFAULT_DAILY_LIMIT,
-      monthlyLimitMinor: DEFAULT_MONTHLY_LIMIT,
+      displayName: input.displayName ?? `Sawa ${product.label}`,
+      dailyLimitMinor: product.dailyLimitMinor,
+      monthlyLimitMinor: product.monthlyLimitMinor,
     });
 
     const card = await this.prisma.virtualCard.create({
@@ -68,12 +187,17 @@ export class CardsService {
         expYear: issued.expYear,
         status: issued.status === "frozen" ? "FROZEN" : "ACTIVE",
         currency: "USD",
-        dailyLimitMinor: DEFAULT_DAILY_LIMIT,
-        monthlyLimitMinor: DEFAULT_MONTHLY_LIMIT,
+        dailyLimitMinor: product.dailyLimitMinor,
+        monthlyLimitMinor: product.monthlyLimitMinor,
         mccBlocks: ["7995"],
         onlineEnabled: true,
-        atmEnabled: false,
+        atmEnabled: product.atmEnabled,
         pinSet: false,
+        product: product.product,
+        form: product.form,
+        color: product.color,
+        shippingStatus: product.form === "PHYSICAL" ? "PENDING" : null,
+        shippingAddress: input.shippingAddress ?? undefined,
       },
     });
 
@@ -82,7 +206,12 @@ export class CardsService {
       action: "cards.issue",
       entityType: "virtual_card",
       entityId: card.id,
-      metadata: { last4: card.last4, providerCardId: card.providerCardId },
+      metadata: {
+        last4: card.last4,
+        providerCardId: card.providerCardId,
+        product: product.product,
+        form: product.form,
+      },
     });
 
     return { card: this.serialize(card), duplicate: false };
@@ -420,6 +549,11 @@ export class CardsService {
     onlineEnabled: boolean;
     atmEnabled: boolean;
     pinSet: boolean;
+    product: string;
+    form: string;
+    color: string;
+    shippingStatus: string | null;
+    shippingAddress: unknown;
     panToken: string;
     providerCardId: string;
     createdAt: Date;
@@ -437,6 +571,11 @@ export class CardsService {
       onlineEnabled: c.onlineEnabled,
       atmEnabled: c.atmEnabled,
       pinSet: c.pinSet,
+      product: c.product,
+      form: c.form,
+      color: c.color,
+      shippingStatus: c.shippingStatus,
+      shippingAddress: c.shippingAddress,
       /** Tokenized — never full PAN */
       panToken: c.panToken,
       providerCardId: c.providerCardId,

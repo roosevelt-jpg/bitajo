@@ -395,7 +395,7 @@ export function CollectionsEditor() {
                 </select>
               </label>
             </div>
-            <p className="note">Placeholder outlines until counsel replaces the text.</p>
+            <p className="note">Edit published legal copy here. Changes go live after you save.</p>
             {doc.sections.map((s, idx) => (
               <div key={idx} className="stackv" style={{ gap: 8 }}>
                 <label className="f">

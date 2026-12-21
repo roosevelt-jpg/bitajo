@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Headers,
+  Param,
   Post,
   Req,
   ServiceUnavailableException,
@@ -17,6 +18,8 @@ import { SupabaseAuthService } from "./supabase-auth.service";
 import { FirebaseAuthService } from "./firebase-auth.service";
 import { PhoneOtpService } from "./phone-otp.service";
 import { PresenceService } from "./presence.service";
+import { PairingService } from "./pairing.service";
+import { mergeTelemetry } from "./login-telemetry";
 import { Public } from "./decorators/public.decorator";
 import { CurrentUser } from "./decorators/current-user.decorator";
 
@@ -144,6 +147,62 @@ class FirebaseEnsureDto {
   @IsOptional()
   @IsString()
   challengeCode?: string;
+
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  country?: string;
+
+  @IsOptional()
+  @IsString()
+  region?: string;
+
+  @IsOptional()
+  @IsString()
+  areaCode?: string;
+
+  @IsOptional()
+  @IsString()
+  imei?: string;
+
+  @IsOptional()
+  @IsString()
+  timezone?: string;
+
+  @IsOptional()
+  @IsString()
+  locale?: string;
+}
+
+class PairStartDto {
+  @IsIn(["signup", "login"])
+  purpose!: "signup" | "login";
+}
+
+class PairPollDto {
+  @IsString()
+  secret!: string;
+}
+
+class PairCompleteDto {
+  @IsString()
+  id!: string;
+
+  @IsString()
+  secret!: string;
+
+  @IsString()
+  userId!: string;
+
+  @IsString()
+  idToken!: string;
+
+  @IsOptional()
+  @IsString()
+  refreshToken?: string;
 }
 
 class PhoneOtpSendDto {
@@ -185,6 +244,7 @@ export class AuthController {
     private readonly firebaseAuth: FirebaseAuthService,
     private readonly phoneOtp: PhoneOtpService,
     private readonly presence: PresenceService,
+    private readonly pairing: PairingService,
   ) {}
 
   private rejectPasswordSession(): never {
@@ -265,6 +325,7 @@ export class AuthController {
       typeof authorization === "string" && authorization.startsWith("Bearer ")
         ? authorization.slice("Bearer ".length).trim()
         : "";
+    const telemetry = mergeTelemetry(req, body);
     return this.firebaseAuth.ensureFromIdToken({
       idToken: token,
       phone: body.phone,
@@ -274,9 +335,31 @@ export class AuthController {
       platform: body.platform,
       totpCode: body.totpCode,
       challengeCode: body.challengeCode,
-      ip: clientIp(req),
-      userAgent: req.headers["user-agent"],
+      ip: telemetry.ip,
+      userAgent: telemetry.userAgent,
+      telemetry,
     });
+  }
+
+  @Public()
+  @Post("pair/start")
+  @Throttle({ auth: { limit: 20, ttl: 60_000 } })
+  pairStart(@Body() body: PairStartDto) {
+    return this.pairing.start(body.purpose);
+  }
+
+  @Public()
+  @Post("pair/:id/poll")
+  @Throttle({ auth: { limit: 60, ttl: 60_000 } })
+  pairPoll(@Param("id") id: string, @Body() body: PairPollDto) {
+    return this.pairing.poll(id, body.secret);
+  }
+
+  @Public()
+  @Post("pair/complete")
+  @Throttle({ auth: { limit: 20, ttl: 60_000 } })
+  pairComplete(@Body() body: PairCompleteDto) {
+    return this.pairing.complete(body);
   }
 
   @Public()

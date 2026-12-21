@@ -17,6 +17,7 @@ import { enableBiometricUnlock, biometricsAvailable } from "@/lib/biometrics";
 import { registerForPushNotificationsAsync } from "@/lib/push";
 import { getDeviceFingerprint } from "@/lib/device";
 import { t } from "@/lib/content";
+import { takePairIntent } from "@/lib/pair-intent";
 import {
   BrandTitle,
   ErrorText,
@@ -49,6 +50,16 @@ export default function LoginScreen() {
       refreshToken,
       userId: linked.userId,
     });
+    const pair = takePairIntent();
+    if (pair) {
+      await mobileApi.completePairing({
+        id: pair.id,
+        secret: pair.secret,
+        userId: linked.userId,
+        idToken,
+        refreshToken,
+      });
+    }
     const bio = await biometricsAvailable();
     if (bio.hardware && bio.enrolled) await enableBiometricUnlock();
     const push = await registerForPushNotificationsAsync();

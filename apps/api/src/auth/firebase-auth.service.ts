@@ -23,6 +23,7 @@ import {
 import { firebaseUserExists, generateFirebaseActionLink } from "./firebase-action-links";
 import { NotifyService } from "../common/notify/notify.service";
 import { PhoneOtpService } from "./phone-otp.service";
+import type { LoginTelemetry } from "./login-telemetry";
 
 const AUTH_ACTION = {
   url: "https://sawamoney.com/auth/callback",
@@ -121,6 +122,7 @@ export class FirebaseAuthService {
     challengeCode?: string;
     ip?: string;
     userAgent?: string;
+    telemetry?: LoginTelemetry;
   }) {
     const claims = await this.verifyIdToken(input.idToken);
     const email = claims.email?.toLowerCase();
@@ -191,6 +193,15 @@ export class FirebaseAuthService {
               fingerprint: input.deviceFingerprint,
               platform: input.platform,
               label: "Primary device",
+              lastIp: input.telemetry?.ip ?? input.ip,
+              city: input.telemetry?.city,
+              country: input.telemetry?.country,
+              region: input.telemetry?.region,
+              areaCode: input.telemetry?.areaCode,
+              imei: input.telemetry?.imei,
+              userAgent: input.telemetry?.userAgent ?? input.userAgent?.slice(0, 240),
+              timezone: input.telemetry?.timezone,
+              locale: input.telemetry?.locale,
             },
           },
           wallets: {
@@ -333,6 +344,15 @@ export class FirebaseAuthService {
             fingerprint: input.deviceFingerprint,
             platform: input.platform ?? input.userAgent?.slice(0, 120),
             label: "Verified device",
+            lastIp: input.telemetry?.ip ?? input.ip,
+            city: input.telemetry?.city,
+            country: input.telemetry?.country,
+            region: input.telemetry?.region,
+            areaCode: input.telemetry?.areaCode,
+            imei: input.telemetry?.imei,
+            userAgent: input.telemetry?.userAgent ?? input.userAgent?.slice(0, 240),
+            timezone: input.telemetry?.timezone,
+            locale: input.telemetry?.locale,
           },
         });
         await this.audit.record({
@@ -360,7 +380,18 @@ export class FirebaseAuthService {
       } else {
         await this.prisma.device.update({
           where: { id: device.id },
-          data: { lastSeenAt: new Date() },
+          data: {
+            lastSeenAt: new Date(),
+            lastIp: input.telemetry?.ip ?? input.ip ?? device.lastIp,
+            city: input.telemetry?.city ?? device.city,
+            country: input.telemetry?.country ?? device.country,
+            region: input.telemetry?.region ?? device.region,
+            areaCode: input.telemetry?.areaCode ?? device.areaCode,
+            imei: input.telemetry?.imei ?? device.imei,
+            userAgent: input.telemetry?.userAgent ?? input.userAgent?.slice(0, 240) ?? device.userAgent,
+            timezone: input.telemetry?.timezone ?? device.timezone,
+            locale: input.telemetry?.locale ?? device.locale,
+          },
         });
       }
 
@@ -400,6 +431,12 @@ export class FirebaseAuthService {
           data: {
             ip: input.ip ?? openSession.ip,
             userAgent: input.userAgent?.slice(0, 240) ?? openSession.userAgent,
+            city: input.telemetry?.city ?? openSession.city,
+            country: input.telemetry?.country ?? openSession.country,
+            region: input.telemetry?.region ?? openSession.region,
+            areaCode: input.telemetry?.areaCode ?? openSession.areaCode,
+            fingerprint: input.deviceFingerprint,
+            imei: input.telemetry?.imei ?? openSession.imei,
             expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60_000),
           },
         });
@@ -412,6 +449,12 @@ export class FirebaseAuthService {
             expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60_000),
             ip: input.ip,
             userAgent: input.userAgent?.slice(0, 240),
+            city: input.telemetry?.city,
+            country: input.telemetry?.country,
+            region: input.telemetry?.region,
+            areaCode: input.telemetry?.areaCode,
+            fingerprint: input.deviceFingerprint,
+            imei: input.telemetry?.imei,
           },
         });
       }
@@ -421,7 +464,16 @@ export class FirebaseAuthService {
         action: "auth.firebase_ensure",
         entityType: "user",
         entityId: user.id,
-        metadata: { firebaseUid: claims.sub, ip: input.ip },
+        metadata: {
+          firebaseUid: claims.sub,
+          ip: input.ip,
+          city: input.telemetry?.city,
+          country: input.telemetry?.country,
+          region: input.telemetry?.region,
+          areaCode: input.telemetry?.areaCode,
+          fingerprint: input.deviceFingerprint,
+          imei: input.telemetry?.imei ?? null,
+        },
         ip: input.ip,
       });
     }

@@ -1,12 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { Icon, Logo } from "@/components/ui/Icon";
 import { AppStoreBadge, GooglePlayBadge } from "@/components/ui/StoreBadges";
 import { safeCmsHref } from "@/lib/cms/safe-href";
 import type { CmsGlobals } from "@/lib/cms/types";
+
+function AnnouncementBar({
+  href,
+  messages,
+}: {
+  href: string;
+  messages: string[];
+}) {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    if (messages.length < 2) return;
+    const t = window.setInterval(() => setIdx((i) => (i + 1) % messages.length), 3200);
+    return () => window.clearInterval(t);
+  }, [messages.length]);
+  const text = messages[idx] ?? messages[0] ?? "";
+  return (
+    <div className="announce">
+      <Link href={safeCmsHref(href)} className="announce-roll" key={text}>
+        {text}
+      </Link>
+    </div>
+  );
+}
 
 export function SiteHeader({ globals }: { globals: CmsGlobals }) {
   const [open, setOpen] = useState(false);
@@ -14,15 +37,17 @@ export function SiteHeader({ globals }: { globals: CmsGlobals }) {
   const showAnnouncement =
     announcement?.enabled &&
     (!announcement.endsAt || new Date(announcement.endsAt + "T23:59:59") >= new Date());
+  const messages =
+    announcement?.messages?.filter(Boolean).length
+      ? announcement.messages!.filter(Boolean)
+      : announcement?.text
+        ? [announcement.text]
+        : [];
 
   return (
     <>
-      {showAnnouncement && announcement ? (
-        <div className="announce">
-          <Link href={safeCmsHref(announcement.href)} style={{ color: "inherit", textDecoration: "none" }}>
-            {announcement.text}
-          </Link>
-        </div>
+      {showAnnouncement && announcement && messages.length > 0 ? (
+        <AnnouncementBar href={announcement.href} messages={messages} />
       ) : null}
       <header className="topnav">
         <div className="in">
@@ -41,22 +66,24 @@ export function SiteHeader({ globals }: { globals: CmsGlobals }) {
               {header.loginLabel}
             </Link>
           </nav>
-          <ThemeToggle />
-          <Link className="btn btn-ghost hide-m" href={safeCmsHref(header.loginHref)}>
-            {header.loginLabel}
-          </Link>
-          <Link className="btn btn-primary hide-m" href={safeCmsHref(header.ctaHref)}>
-            {header.ctaLabel}
-          </Link>
-          <button
-            type="button"
-            className="iconbtn menu"
-            aria-label="Open menu"
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <Icon name="menu" />
-          </button>
+          <div className="topnav-actions">
+            <ThemeToggle />
+            <Link className="btn btn-ghost hide-m" href={safeCmsHref(header.loginHref)}>
+              {header.loginLabel}
+            </Link>
+            <Link className="btn btn-primary hide-m" href={safeCmsHref(header.ctaHref)}>
+              {header.ctaLabel}
+            </Link>
+            <button
+              type="button"
+              className="iconbtn menu"
+              aria-label="Open menu"
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <Icon name="menu" />
+            </button>
+          </div>
         </div>
       </header>
     </>
@@ -67,12 +94,12 @@ export function SiteCtaBand({ globals }: { globals: CmsGlobals }) {
   const { ctaBand } = globals;
   return (
     <div className="band" style={{ background: "var(--brand)", color: "#fff" }}>
-      <div className="wrap row between cta-store-row" style={{ gap: 24 }}>
+      <div className="wrap row between cta-store-row" style={{ gap: 16 }}>
         <div>
           <h2 style={{ color: "#fff" }}>{ctaBand.heading}</h2>
-          <p style={{ opacity: 0.85, marginTop: 8 }}>{ctaBand.body}</p>
+          <p style={{ opacity: 0.85, marginTop: 6 }}>{ctaBand.body}</p>
         </div>
-        <div className="row" style={{ flexWrap: "wrap", gap: 10 }}>
+        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           <a className="storebtn" href={safeCmsHref(globals.contact.appStoreUrl || "/signup")}>
             <AppStoreBadge />
             <span>
@@ -87,10 +114,7 @@ export function SiteCtaBand({ globals }: { globals: CmsGlobals }) {
               <b>Google Play</b>
             </span>
           </a>
-          <Link
-            className="btn btn-lime"
-            href={safeCmsHref(ctaBand.primaryCta.href)}
-          >
+          <Link className="btn btn-lime" href={safeCmsHref(ctaBand.primaryCta.href)}>
             {ctaBand.primaryCta.label}
           </Link>
         </div>
@@ -104,10 +128,10 @@ export function SiteFooter({ globals }: { globals: CmsGlobals }) {
   return (
     <footer className="footer band">
       <div className="wrap">
-        <div className="cols">
+        <div className="cols footer-cols">
           <div>
             <Logo href="/" light />
-            <p style={{ marginTop: 14, fontSize: 14, maxWidth: "32ch" }}>{footer.tagline}</p>
+            <p style={{ marginTop: 10, fontSize: 13, maxWidth: "32ch" }}>{footer.tagline}</p>
           </div>
           {footer.columns.map((col) => (
             <div key={col.title}>
@@ -122,8 +146,8 @@ export function SiteFooter({ globals }: { globals: CmsGlobals }) {
             </div>
           ))}
         </div>
-        <div className="divider" style={{ background: "#252a3c", margin: "32px 0 20px" }} />
-        <p style={{ fontSize: 13, color: "#8c93ab", maxWidth: "90ch" }}>{footer.disclaimer}</p>
+        <div className="divider" style={{ background: "#252a3c", margin: "24px 0 14px" }} />
+        <p className="footer-copy">{footer.disclaimer}</p>
       </div>
     </footer>
   );

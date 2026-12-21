@@ -1,8 +1,19 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { VirtualCardFace } from "@/components/ui/VirtualCardFace";
+import { CoinBadge } from "@/components/ui/CoinBadge";
+import { giftCardArtForBrand } from "@/lib/gift-card-art";
 
-export type HeroMockupKind = "wallet" | "rates" | "card" | "giftcards" | "crypto";
+export type HeroMockupKind =
+  | "wallet"
+  | "rates"
+  | "card"
+  | "giftcards"
+  | "crypto"
+  | "signup"
+  | "send";
 
 export const HERO_MOCKUP_KINDS: HeroMockupKind[] = [
   "wallet",
@@ -10,6 +21,15 @@ export const HERO_MOCKUP_KINDS: HeroMockupKind[] = [
   "card",
   "giftcards",
   "crypto",
+  "signup",
+  "send",
+];
+
+const TX_FEED = [
+  { title: "GH₵7,700 sent", sub: "MTN MoMo · just now" },
+  { title: "$120.00 received", sub: "USD account · 1 min ago" },
+  { title: "0.012 ETH bought", sub: "Market · 2 min ago" },
+  { title: "₦48,200 paid", sub: "DSTV · 3 min ago" },
 ];
 
 function PhoneChrome({ children }: { children: ReactNode }) {
@@ -42,8 +62,16 @@ function StatusRow({ name, initials }: { name: string; initials: string }) {
 }
 
 export function WalletScreen() {
+  const [tx, setTx] = useState(0);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const id = window.setInterval(() => setTx((i) => (i + 1) % TX_FEED.length), 2200);
+    return () => window.clearInterval(id);
+  }, []);
+  const current = TX_FEED[tx]!;
   return (
-    <div style={{ padding: "14px 16px", display: "grid", gap: 12 }}>
+    <div style={{ padding: "14px 16px", display: "grid", gap: 12, position: "relative" }}>
       <StatusRow name="Julian" initials="JH" />
       <div className="balance" style={{ padding: 16, borderRadius: 20 }}>
         <div style={{ fontSize: 12, opacity: 0.8 }}>Total balance</div>
@@ -87,7 +115,7 @@ export function WalletScreen() {
       <div style={{ fontWeight: 700 }}>Assets</div>
       <div className="list" style={{ fontSize: 12 }}>
         <div className="li" style={{ padding: "7px 0" }}>
-          <span className="coin sm c-usdt"><span className="coin-glyph">T</span></span>
+          <CoinBadge symbol="USDT" />
           <div className="grow">
             <div className="t">USDT</div>
             <div className="s">2,140.00</div>
@@ -95,7 +123,7 @@ export function WalletScreen() {
           <b className="num">$2,140.00</b>
         </div>
         <div className="li" style={{ padding: "7px 0" }}>
-          <span className="coin sm c-btc"><span className="coin-glyph">₿</span></span>
+          <CoinBadge symbol="BTC" />
           <div className="grow">
             <div className="t">Bitcoin</div>
             <div className="s">0.0182</div>
@@ -121,6 +149,55 @@ export function WalletScreen() {
           <b className="num">₵3,210.00</b>
         </div>
       </div>
+      <div className="hero-tx-feed">
+        <div className="hero-tx" key={current.title}>
+          <b>{current.title}</b>
+          <div className="muted">{current.sub}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SignupScreen() {
+  return (
+    <div style={{ padding: "18px 16px", display: "grid", gap: 10 }}>
+      <b style={{ font: "800 18px/1.1 var(--display)" }}>Create account</b>
+      <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+        Verify your phone, then bind this device.
+      </p>
+      <label className="f">
+        Email
+        <input readOnly value="ama@email.com" />
+      </label>
+      <label className="f">
+        Phone
+        <input readOnly value="+233 24 000 1122" />
+      </label>
+      <div className="btn btn-primary" style={{ width: "100%" }}>
+        Continue
+      </div>
+    </div>
+  );
+}
+
+export function SendScreen() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setStep((s) => (s + 1) % 3), 1800);
+    return () => window.clearInterval(id);
+  }, []);
+  const labels = ["Preparing", "Sending", "Delivered"];
+  return (
+    <div style={{ padding: "18px 16px", display: "grid", gap: 12 }}>
+      <b style={{ font: "800 18px/1.1 var(--display)" }}>Send</b>
+      <div className="card soft" style={{ padding: 12 }}>
+        <div className="small muted">To MTN MoMo</div>
+        <div className="num" style={{ font: "800 22px/1.1 var(--display)" }}>
+          GH₵7,700
+        </div>
+      </div>
+      <div className="pill up">{labels[step]}</div>
     </div>
   );
 }
@@ -144,7 +221,7 @@ export function RatesScreen() {
             500
           </b>
           <span className="row" style={{ gap: 6, fontWeight: 700 }}>
-            <span className="coin sm c-usdt"><span className="coin-glyph">T</span></span> USDT
+            <CoinBadge symbol="USDT" /> USDT
           </span>
         </div>
       </div>
@@ -214,10 +291,10 @@ export function RatesScreen() {
 
 export function CardScreen() {
   return (
-    <div style={{ padding: "14px 16px", display: "grid", gap: 14 }}>
+    <div style={{ padding: "12px 12px", display: "grid", gap: 10 }}>
       <div className="row between">
-        <b style={{ font: "800 18px/1.1 var(--display)" }}>Cards</b>
-        <span className="pill lime" style={{ fontSize: 11 }}>
+        <b style={{ font: "800 16px/1.1 var(--display)" }}>Cards</b>
+        <span className="pill lime" style={{ fontSize: 10 }}>
           Premium
         </span>
       </div>
@@ -234,10 +311,10 @@ export function CardScreen() {
           maxWidth: "100%",
           transform: "none",
           margin: 0,
-          minHeight: 168,
+          minHeight: 128,
         }}
       />
-      <div className="row between" style={{ fontSize: 12 }}>
+      <div className="row between" style={{ fontSize: 11 }}>
         <span className="muted">Available</span>
         <b className="num">$842.50</b>
       </div>
@@ -245,9 +322,9 @@ export function CardScreen() {
         style={{
           display: "grid",
           gridTemplateColumns: "1fr 1fr 1fr",
-          gap: 8,
+          gap: 6,
           textAlign: "center",
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: 600,
         }}
       >
@@ -255,8 +332,8 @@ export function CardScreen() {
           <div
             key={label}
             style={{
-              padding: "10px 6px",
-              borderRadius: 12,
+              padding: "8px 4px",
+              borderRadius: 10,
               background: "var(--surface)",
             }}
           >
@@ -305,27 +382,31 @@ export function GiftCardsScreen() {
         }}
       >
         {[
-          { name: "Amazon", amt: "$100", tone: "#ff9900" },
-          { name: "Apple", amt: "$50", tone: "#111111" },
-          { name: "Steam", amt: "$25", tone: "#1b2838" },
-          { name: "Google", amt: "$40", tone: "#4285f4" },
-        ].map((g) => (
-          <div
-            key={g.name}
-            style={{
-              borderRadius: 16,
-              padding: 12,
-              background: g.tone,
-              color: "#fff",
-              minHeight: 78,
-              display: "grid",
-              alignContent: "space-between",
-            }}
-          >
-            <b style={{ fontSize: 13 }}>{g.name}</b>
-            <span style={{ fontSize: 12, opacity: 0.9 }}>{g.amt} · sell</span>
-          </div>
-        ))}
+          { name: "Amazon", amt: "$100" },
+          { name: "Apple", amt: "$50" },
+          { name: "Steam", amt: "$25" },
+          { name: "Google Play", amt: "$40" },
+        ].map((g) => {
+          const art = giftCardArtForBrand(g.name);
+          return (
+            <div
+              key={g.name}
+              style={{
+                borderRadius: 12,
+                padding: 10,
+                background: art.accent,
+                color: "#fff",
+                minHeight: 72,
+                display: "grid",
+                alignContent: "space-between",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={art.src} alt="" width={22} height={22} style={{ filter: "brightness(0) invert(1)" }} />
+              <span style={{ fontSize: 12, opacity: 0.9 }}>{g.amt} · sell</span>
+            </div>
+          );
+        })}
       </div>
       <div style={{ fontWeight: 700, marginTop: 4 }}>Pay bills</div>
       <div className="list" style={{ fontSize: 12 }}>
@@ -382,7 +463,7 @@ export function CryptoScreen() {
           { sym: "BNB", glyph: "B", cls: "c-bnb", name: "BNB", px: "$612.10", ch: "-0.4%" },
         ].map((a) => (
           <div key={a.sym} className="li" style={{ padding: "9px 0" }}>
-            <span className={`coin sm ${a.cls}`}>{a.glyph}</span>
+            <CoinBadge symbol={a.sym} />
             <div className="grow">
               <div className="t">{a.name}</div>
               <div className="s">{a.sym}</div>
@@ -421,6 +502,10 @@ export function HeroMockupScreen({ kind }: { kind: HeroMockupKind }) {
       return <GiftCardsScreen />;
     case "crypto":
       return <CryptoScreen />;
+    case "signup":
+      return <SignupScreen />;
+    case "send":
+      return <SendScreen />;
     case "wallet":
     default:
       return <WalletScreen />;

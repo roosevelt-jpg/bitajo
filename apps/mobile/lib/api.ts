@@ -122,6 +122,9 @@ export const mobileApi = {
     countryCode?: string;
     phoneClaimToken?: string;
     platform?: string;
+    timezone?: string;
+    locale?: string;
+    imei?: string;
   }) =>
     request<{
       userId: string;
@@ -138,7 +141,22 @@ export const mobileApi = {
         countryCode: input.countryCode,
         phoneClaimToken: input.phoneClaimToken,
         platform: input.platform ?? "expo",
+        timezone: input.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+        locale: input.locale,
+        imei: input.imei,
       }),
+    }),
+
+  completePairing: (input: {
+    id: string;
+    secret: string;
+    userId: string;
+    idToken: string;
+    refreshToken?: string;
+  }) =>
+    request<{ ok: boolean }>("/auth/pair/complete", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 
   sendPhoneOtp: (input: { phone: string; email?: string }) =>

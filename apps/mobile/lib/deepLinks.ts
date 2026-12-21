@@ -18,6 +18,12 @@ export function routeFromDeepLink(url: string): string | null {
     if (path.startsWith("asset/")) return `/${path}`;
     if (path.startsWith("receive/")) return `/${path}`;
     if (path.startsWith("invite/")) return "/referrals";
+    if (path === "pair" || path.startsWith("pair")) {
+      const id = String(parsed.queryParams?.id ?? "");
+      const s = String(parsed.queryParams?.s ?? "");
+      const p = String(parsed.queryParams?.p ?? "login");
+      return `/pair?id=${encodeURIComponent(id)}&s=${encodeURIComponent(s)}&p=${encodeURIComponent(p)}`;
+    }
 
     if (path.startsWith("giftcards/")) return `/${path}`;
 

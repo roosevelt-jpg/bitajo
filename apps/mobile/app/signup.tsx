@@ -14,6 +14,7 @@ import {
   useGoogleAuthRequest,
 } from "@/lib/google-auth";
 import { getDeviceFingerprint } from "@/lib/device";
+import { takePairIntent } from "@/lib/pair-intent";
 import { saveCountry, type LaunchCountry } from "@/lib/country";
 import { t } from "@/lib/content";
 import {
@@ -93,6 +94,16 @@ export default function SignupScreen() {
       refreshToken,
       userId: linked.userId,
     });
+    const pair = takePairIntent();
+    if (pair) {
+      await mobileApi.completePairing({
+        id: pair.id,
+        secret: pair.secret,
+        userId: linked.userId,
+        idToken,
+        refreshToken,
+      });
+    }
     return linked;
   }
 

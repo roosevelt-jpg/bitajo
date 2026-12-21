@@ -143,6 +143,116 @@ export default function AdminUserDetailPage() {
           </div>
 
           <div className="card">
+            <h3>Devices and logins</h3>
+            <div className="tablewrap" style={{ marginTop: 10 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Device</th>
+                    <th>Location</th>
+                    <th>IP</th>
+                    <th>IMEI</th>
+                    <th>Last seen</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(user.devices ?? []).map((d) => (
+                    <tr key={d.id}>
+                      <td>
+                        {d.platform ?? "device"}
+                        <div className="small muted">{d.fingerprint}</div>
+                      </td>
+                      <td>
+                        {[d.city, d.region, d.country].filter(Boolean).join(", ") || "—"}
+                        {d.areaCode ? ` · +${d.areaCode}` : ""}
+                      </td>
+                      <td>{d.lastIp ?? "—"}</td>
+                      <td>{d.imei ?? "—"}</td>
+                      <td>{new Date(d.lastSeenAt).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {(user.devices ?? []).length === 0 ? <p className="muted">No devices recorded.</p> : null}
+            </div>
+            <div className="list" style={{ marginTop: 10 }}>
+              {(user.sessions ?? []).map((s) => (
+                <div key={s.id} className="li">
+                  <div className="grow">
+                    <div className="t">
+                      {[s.city, s.country].filter(Boolean).join(", ") || s.ip || "Session"}
+                    </div>
+                    <div className="s">
+                      {s.fingerprint ?? "—"} · {s.userAgent ?? ""} · {new Date(s.createdAt).toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="card">
+            <h3>Cards</h3>
+            <div className="list" style={{ marginTop: 8 }}>
+              {(user.virtualCards ?? []).map((c) => (
+                <div key={c.id} className="li">
+                  <div className="grow">
+                    <div className="t">
+                      ****{c.last4} · {c.product} · {c.form}
+                    </div>
+                    <div className="s">
+                      {c.status}
+                      {c.shippingStatus ? ` · ship ${c.shippingStatus}` : ""}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {(user.virtualCards ?? []).length === 0 ? <p className="muted">No cards.</p> : null}
+            </div>
+          </div>
+
+          <div className="card">
+            <h3>Activity</h3>
+            <div className="list" style={{ marginTop: 8 }}>
+              {(user.auditEvents ?? []).map((e) => (
+                <div key={e.id} className="li">
+                  <div className="grow">
+                    <div className="t">{e.action}</div>
+                    <div className="s">
+                      {e.entityType}
+                      {e.ip ? ` · ${e.ip}` : ""} · {new Date(e.createdAt).toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {(user.deposits ?? []).map((d) => (
+                <div key={d.id} className="li">
+                  <div className="grow">
+                    <div className="t">
+                      Deposit {d.assetCode} {d.amountMinor}
+                    </div>
+                    <div className="s">
+                      {d.status} · {new Date(d.createdAt).toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {(user.payouts ?? []).map((p) => (
+                <div key={p.id} className="li">
+                  <div className="grow">
+                    <div className="t">
+                      Payout {p.assetCode} {p.amountMinor}
+                    </div>
+                    <div className="s">
+                      {p.status} · {new Date(p.createdAt).toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="card">
             <h3>KYC cases</h3>
             <div className="list" style={{ marginTop: 8 }}>
               {user.kycCases.map((c) => (

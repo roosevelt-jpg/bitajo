@@ -111,7 +111,9 @@ export function RateCalculator({
     <form className="calc rise-in" onSubmit={(e) => e.preventDefault()}>
       <div className="row between">
         <h3>{compact ? "Convert" : "Rate calculator"}</h3>
-        <span className={`pill ${live ? "up live-pill" : ""}`}>{live ? "Live" : "Unavailable"}</span>
+        <span className={`pill ${live ? "up live-pill" : ""}`}>
+          {live ? `Live · ${new Date(rates.updatedAt ?? Date.now()).toLocaleTimeString()}` : "Unavailable"}
+        </span>
       </div>
       <div className="stackv" style={{ marginTop: 12 }}>
         <label className="f">

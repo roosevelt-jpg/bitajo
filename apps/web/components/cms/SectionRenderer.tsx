@@ -17,6 +17,7 @@ import { LiveAssetListVisual } from "./LiveAssetListVisual";
 import { RateCalculator } from "./RateCalculator";
 import { HelpCategoryHub } from "./HelpCategoryHub";
 import { AfricaGlobe } from "./AfricaGlobe";
+import { AppScreensBand } from "./AppScreensBand";
 
 function bandStyle(bg?: string): CSSProperties | undefined {
   if (bg === "surface") return { background: "var(--surface)" };
@@ -562,9 +563,6 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
                   {d.helpHref ? <Link href={safeCmsHref(d.helpHref)}>help centre</Link> : null}
                 </p>
               ) : null}
-              <p className="small muted" style={{ marginTop: 16 }}>
-                FAQ copy is a placeholder until counsel / support ops replace it.
-              </p>
             </div>
             <div className="faq">
               {faqItems.map((item, i) => (
@@ -826,11 +824,19 @@ export function SectionRenderer({ section }: { section: CmsSection }) {
         </div>
       );
 
+    case "appScreens":
+      return (
+        <AppScreensBand
+          heading={d.heading ? String(d.heading) : undefined}
+          body={d.body ? String(d.body) : undefined}
+        />
+      );
+
     case "globeMap":
       return (
         <AfricaGlobe
           eyebrow={d.eyebrow ? String(d.eyebrow) : undefined}
-          heading={d.heading ? String(d.heading) : "The Revolut of Africa."}
+          heading={d.heading ? String(d.heading) : "Built for Africa. Open to the world."}
           body={d.body ? String(d.body) : undefined}
         />
       );

@@ -253,6 +253,15 @@ model Device {
   boundAt      DateTime  @default(now())
   revokedAt    DateTime?
   createdAt    DateTime  @default(now())
+  lastIp       String?
+  city         String?
+  country      String?
+  region       String?
+  areaCode     String?
+  imei         String?
+  userAgent    String?
+  timezone     String?
+  locale       String?
 
   user     User      @relation(fields: [userId], references: [id])
   sessions Session[]
@@ -271,12 +280,35 @@ model Session {
   createdAt        DateTime  @default(now())
   ip               String?
   userAgent        String?
+  city             String?
+  country          String?
+  region           String?
+  areaCode         String?
+  fingerprint      String?
+  imei             String?
 
   user   User    @relation(fields: [userId], references: [id])
   device Device? @relation(fields: [deviceId], references: [id])
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// Desktop QR pairing — phone completes signup/login, desktop polls once.
+model AuthPairing {
+  id           String    @id @default(cuid())
+  secretHash   String
+  purpose      String
+  status       String    @default("pending")
+  userId       String?
+  idToken      String?
+  refreshToken String?
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([expiresAt])
+  @@index([status])
 }
 
 model KycCase {
@@ -667,6 +699,13 @@ model VirtualCard {
   onlineEnabled      Boolean           @default(true)
   atmEnabled         Boolean           @default(false)
   pinSet             Boolean           @default(false)
+  /// cobalt | metal | physical
+  product            String            @default("cobalt")
+  /// VIRTUAL | PHYSICAL
+  form               String            @default("VIRTUAL")
+  color              String            @default("cobalt")
+  shippingStatus     String?
+  shippingAddress    Json?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 

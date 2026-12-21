@@ -40,6 +40,7 @@ export type CmsGlobals = {
     text: string;
     href: string;
     endsAt?: string;
+    messages?: string[];
   };
   footer: {
     tagline: string;

@@ -22,6 +22,9 @@ type Card = {
   onlineEnabled: boolean;
   atmEnabled: boolean;
   mccBlocks?: string[];
+  product?: string;
+  form?: string;
+  color?: string;
 };
 
 export default function CardsPage() {
@@ -43,6 +46,21 @@ export default function CardsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [wallets, setWallets] = useState<Array<{ assetCode: string; available: number }>>([]);
+  const [products, setProducts] = useState<
+    Array<{
+      product: string;
+      label: string;
+      eligible: boolean;
+      minTier: string;
+      feeMinor: string;
+      form: string;
+      color: string;
+    }>
+  >([]);
+  const [product, setProduct] = useState("cobalt");
+  const [shipName, setShipName] = useState("");
+  const [shipLine, setShipLine] = useState("");
+  const [shipCity, setShipCity] = useState("");
 
   const MCC_OPTIONS = [
     { code: "7995", label: "Gambling" },
@@ -70,10 +88,12 @@ export default function CardsPage() {
     }
     setLoading(true);
     try {
-      const [data, balances] = await Promise.all([
+      const [data, balances, catalog] = await Promise.all([
         api.listCards(userId),
         api.getBalances(userId).catch(() => null),
+        api.cardProducts(userId).catch(() => null),
       ]);
+      if (catalog?.items) setProducts(catalog.items);
       setCards(data.items);
       if (balances?.balances) {
         const ordered = [...balances.balances].sort((a, b) => {
@@ -114,7 +134,19 @@ export default function CardsPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.issueCard(userId);
+      const res = await api.issueCard(
+        userId,
+        undefined,
+        product,
+        product === "physical"
+          ? {
+              name: shipName,
+              line1: shipLine,
+              city: shipCity,
+              country,
+            }
+          : undefined,
+      );
       setMessage(`Card ****${res.card.last4} · ${res.card.status}`);
       await refresh();
     } catch (err) {
@@ -254,7 +286,7 @@ export default function CardsPage() {
           <h1>Cards</h1>
           <p>Spend anywhere online. Freeze, set limits, and block merchant categories.</p>
         </div>
-        {!card ? (
+        {cards.length > 0 ? (
           <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void issue()}>
             New card
           </button>
@@ -263,13 +295,45 @@ export default function CardsPage() {
 
       {loading ? <LoadingBlock label="Loading cards…" /> : null}
 
-      {!loading && !card ? (
-        <div className="card soft stackv">
+      {!loading ? (
+        <div className="card stackv">
+          <h3>Choose a card</h3>
           <p className="muted" style={{ margin: 0 }}>
-            Verify your identity before you issue a card. The full card number is never shown.
+            KYC level sets the colour and limits. Physical multi-currency cards ship for $15.
           </p>
+          <div className="grid3">
+            {products.map((p) => (
+              <button
+                key={p.product}
+                type="button"
+                className={`card ${product === p.product ? "brand" : "soft"}`}
+                disabled={!p.eligible}
+                onClick={() => setProduct(p.product)}
+                style={{ textAlign: "left" }}
+              >
+                <b>{p.label}</b>
+                <div className="small">{p.eligible ? p.form : `Needs ${p.minTier}`}</div>
+              </button>
+            ))}
+          </div>
+          {product === "physical" ? (
+            <div className="grid2">
+              <label className="f">
+                Recipient
+                <input value={shipName} onChange={(e) => setShipName(e.target.value)} />
+              </label>
+              <label className="f">
+                Address
+                <input value={shipLine} onChange={(e) => setShipLine(e.target.value)} />
+              </label>
+              <label className="f">
+                City
+                <input value={shipCity} onChange={(e) => setShipCity(e.target.value)} />
+              </label>
+            </div>
+          ) : null}
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void issue()}>
-            Issue USD card
+            Issue selected card
           </button>
         </div>
       ) : null}
@@ -281,6 +345,12 @@ export default function CardsPage() {
               {cards.map((c, i) => {
                 const fromBin = networkFromBinHint(c.last4);
                 const themes = ["cobalt", "metal", "lime", "aurora", "pearl"] as const;
+                const theme =
+                  c.color === "metal"
+                    ? "metal"
+                    : c.form === "PHYSICAL"
+                      ? "aurora"
+                      : themes[i % themes.length];
                 return (
                   <button
                     key={c.id}
@@ -293,8 +363,8 @@ export default function CardsPage() {
                     }}
                   >
                     <BjCard
-                      theme={themes[i % themes.length]}
-                      label="Virtual"
+                      theme={theme}
+                      label={c.form === "PHYSICAL" ? "Physical" : c.product ?? "Virtual"}
                       last4={c.last4}
                       wallets={wallets}
                       frozen={c.status !== "ACTIVE"}

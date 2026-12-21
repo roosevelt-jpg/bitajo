@@ -169,7 +169,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
     "rates",
     "Rates",
     "Sawa rates — today's buy and sell prices",
-    "Buy and sell prices across your corridors, updated every 30 seconds.",
+    "Buy and sell prices across your corridors, refreshed as the market moves.",
     [
       {
         key: "rates.header",
@@ -181,7 +181,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           backgroundImage: "/cms-media/seed/hero-rates.jpg",
           heroTone: "dark",
           heading: "Today's rates",
-          body: "Buy and sell prices across active corridors, updated every 30 seconds. Our fee is included in the rate.",
+          body: "Buy and sell prices across active corridors, refreshed as the market moves. Our fee is included in the rate.",
         },
       },
       {
@@ -223,7 +223,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
           backgroundImage: "/cms-media/seed/hero-card.jpg",
           heroTone: "dark",
           heading: "The USD card for online payments.",
-          body: "Create a premium card in seconds. Fund it from crypto, USD, cedis or naira. Spend anywhere Visa and Mastercard are accepted online.",
+          body: "Choose a virtual card colour after verification, or order a physical multi-currency card delivered to you. Fund it from crypto, USD, cedis or naira.",
           ctas: [{ label: "Get your card", href: "/signup" }],
           visual: "virtualCards",
           reverse: false,
@@ -244,6 +244,7 @@ export const SEED_PAGES: Record<string, CmsPage> = {
             { service: "Funding the card", fee: "1% (min $0.50)", notes: "" },
             { service: "Declined transaction", fee: "$0.30", notes: "" },
             { service: "Spending limit", fee: "$10,000 / month", notes: "" },
+            { service: "Physical multi-currency card", fee: "$15.00", notes: "Delivery after KYC L2" },
           ],
           note: "Indicative fees. Set live amounts in admin pricing.",
         },
@@ -452,43 +453,118 @@ export const LEGAL_DOCS: Record<
     slug: "terms",
     title: "Terms of use",
     sections: [
-      { heading: "1. Who we are", body: "Company name, registration number, registered address and regulators. Placeholder for counsel." },
-      { heading: "2. Eligibility", body: "Age, residency and verification requirements." },
-      { heading: "3. Services", body: "Wallets, trading, USD accounts, cards, gift cards, bills." },
-      { heading: "4. Fees and limits", body: "Reference to the pricing page and tier limits." },
-      { heading: "5. Prohibited use", body: "Fraud, sanctioned parties, illegal goods." },
-      { heading: "6. Liability and disputes", body: "Governing law and how complaints are handled." },
+      {
+        heading: "1. Who we are",
+        body: "Sawa is operated by the Sawa group for customers in Africa and worldwide. Wallets, crypto convert, USD receiving, cards, gift cards, bills and peer transfers are delivered through licensed banking, custody, card issuing and payout partners. Support: support@sawamoney.com. Product availability depends on your country and verification tier.",
+      },
+      {
+        heading: "2. Eligibility and accounts",
+        body: "You must be 18 or older, provide accurate identity and contact details, and keep them current. One person may hold one primary personal account unless we agree otherwise. Business accounts need valid company documents and authorised signatories. We may refuse, suspend or close an account where eligibility, sanctions, fraud or AML checks fail.",
+      },
+      {
+        heading: "3. Services",
+        body: "Sawa provides multi-currency wallets, crypto buy/sell/swap, USD receiving details, virtual and physical cards, gift-card cash-out, airtime and bills, and @tag peer transfers. Features can differ by corridor. Partner banks and mobile-money operators settle local payouts; card networks settle card spend.",
+      },
+      {
+        heading: "4. Verification, fees and limits",
+        body: "Email and phone unlock basic use. Higher limits, withdrawals and cards require KYC. Cobalt virtual cards need Level 1. Metal virtual and physical multi-currency cards need Level 2. Physical cards carry a delivery fee shown at order. Live fees and limits appear in Pricing and in the app before you confirm.",
+      },
+      {
+        heading: "5. Security and devices",
+        body: "You must protect passwords, OTPs and devices. We bind trusted devices, record login location and device fingerprints, and may require step-up checks for new devices or unusual activity. Freeze lost cards in the app immediately.",
+      },
+      {
+        heading: "6. Prohibited use",
+        body: "You may not use Sawa for fraud, sanctions evasion, money laundering, terrorist financing, illegal goods or services, or to abuse promotions. We may reverse transfers, freeze balances and report activity to competent authorities.",
+      },
+      {
+        heading: "7. Liability and disputes",
+        body: "Partner rails can delay or decline a transfer. Crypto prices move; confirmed market orders settle at the locked rate shown. Raise complaints in Help or by email. Governing law follows the customer terms published for your market.",
+      },
     ],
   },
   privacy: {
     slug: "privacy",
     title: "Privacy policy",
     sections: [
-      { heading: "Data we collect", body: "Identity, device, transaction and support data." },
-      { heading: "How we use it", body: "To verify you, prevent fraud and provide the service." },
-      { heading: "Your rights", body: "Access, correction and deletion under NDPA and applicable law." },
+      {
+        heading: "1. Who controls your data",
+        body: "Sawa is the controller for personal data collected through sawamoney.com, the Sawa apps and related APIs. Licensed banking, card, KYC and payout partners act as processors or independent controllers for settlement and compliance. Contact privacy questions at support@sawamoney.com.",
+      },
+      {
+        heading: "2. Data we collect",
+        body: "Account data: name, email, phone, country, @tag and profile photo. Verification data: government ID images, selfie, date of birth, address and screening results. Money data: balances, deposits, converts, payouts, card authorisations, gift-card submissions and support tickets. Security data: IP address, approximate city, region, country, timezone, locale, user agent, device fingerprint and area code from your phone number. We store an IMEI only when the client platform actually supplies a valid 14–16 digit value; browsers do not expose IMEI and we do not invent one.",
+      },
+      {
+        heading: "3. How we use data",
+        body: "We use personal data to open and operate your account, authenticate logins (including QR device pairing), meet KYC and AML duties, set card product eligibility and spend limits, detect unusual devices or locations, process payments, send service messages, and improve reliability. Marketing messages need a separate opt-in where required by law.",
+      },
+      {
+        heading: "4. Sharing",
+        body: "We share data with identity vendors, card issuers, banking and mobile-money partners, cloud hosts and, when required, regulators or law enforcement. We do not sell personal data. International transfers use contractual safeguards appropriate to the destination.",
+      },
+      {
+        heading: "5. Retention",
+        body: "Active account data is kept while you use Sawa. KYC files, transaction records and security logs are retained for the period required by applicable AML and financial-services law after closure, then deleted or anonymised where the law allows.",
+      },
+      {
+        heading: "6. Your rights",
+        body: "Depending on your country, you may request access, correction, deletion, restriction or portability, and you may object to certain processing. Rights under the Nigeria Data Protection Act, Ghana’s Data Protection Act and similar laws apply, subject to legal record-keeping duties. You can also close your account in Settings or through support.",
+      },
+      {
+        heading: "7. Security measures",
+        body: "We use encrypted transport, hashed secrets for QR pairing, device binding, session controls, staff access controls and monitoring for unusual login patterns. No method is perfect; report suspected compromise immediately so we can freeze cards and rotate sessions.",
+      },
     ],
   },
   aml: {
     slug: "aml",
     title: "AML and KYC policy",
     sections: [
-      { heading: "Customer due diligence", body: "Tiered KYC, sanctions and PEP screening." },
-      { heading: "Monitoring", body: "Transaction monitoring and suspicious activity reporting." },
+      {
+        heading: "Customer due diligence",
+        body: "Accounts start with email and phone checks. Level 1 unlocks higher daily limits and cobalt virtual cards after basic identity checks. Level 2 requires government ID, a selfie, address evidence where required, and sanctions and PEP screening before metal virtual cards, physical cards and larger withdrawals.",
+      },
+      {
+        heading: "Ongoing monitoring",
+        body: "We monitor transactions, corridors and login telemetry for unusual patterns. We may delay a payout, request more information, freeze an account, or file a suspicious activity report with the competent authority.",
+      },
+      {
+        heading: "Record keeping and partners",
+        body: "KYC files and transaction records are retained for the period required by applicable AML law after the account closes. Licensed partners may run additional checks before issuing cards or settling local payouts.",
+      },
     ],
   },
   cookies: {
     slug: "cookies",
     title: "Cookies",
     sections: [
-      { heading: "Cookies we use", body: "Essential, analytics and preference cookies." },
+      {
+        heading: "Cookies we use",
+        body: "Essential cookies keep you signed in, remember trusted devices and store security settings needed for fraud checks. Preference cookies store theme and language. Analytics cookies help us understand which marketing pages are used so we can improve them.",
+      },
+      {
+        heading: "Control",
+        body: "You can block non-essential cookies in your browser. Essential cookies are required for login, QR device pairing, device binding and fraud checks. Clearing cookies signs you out of remembered sessions on that browser.",
+      },
     ],
   },
   risk: {
     slug: "risk",
     title: "Risk disclosure",
     sections: [
-      { heading: "Crypto risk", body: "Prices can fall as well as rise. Crypto is not legal tender and may not be protected by deposit insurance." },
+      {
+        heading: "Crypto risk",
+        body: "Crypto prices can fall as well as rise. Crypto is not legal tender and is not protected by deposit insurance. You can lose some or all of the value you hold. Network fees and confirmation times vary by chain.",
+      },
+      {
+        heading: "Operational risk",
+        body: "Payouts depend on partner banks, mobile-money operators and card networks. A transfer can be delayed, reversed or declined if compliance checks fail or a rail is unavailable. Live rates move with the market until you lock a quote.",
+      },
+      {
+        heading: "Card and device risk",
+        body: "Card spend is capped by your verification tier and product limits. Physical cards can be lost or stolen—freeze the card in the app and contact support immediately. New devices may need a fresh login or QR pairing before full access is restored.",
+      },
     ],
   },
 };

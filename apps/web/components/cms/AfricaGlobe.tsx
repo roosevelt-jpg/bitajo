@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 
 const HOTSPOTS = [
-  { code: "NG", label: "Nigeria", x: 48, y: 42 },
-  { code: "GH", label: "Ghana", x: 42, y: 44 },
-  { code: "KE", label: "Kenya", x: 62, y: 52 },
-  { code: "ZA", label: "South Africa", x: 54, y: 78 },
-  { code: "UG", label: "Uganda", x: 60, y: 48 },
-  { code: "RW", label: "Rwanda", x: 58, y: 50 },
+  { code: "NG", label: "Nigeria", x: 42, y: 46 },
+  { code: "GH", label: "Ghana", x: 36, y: 48 },
+  { code: "KE", label: "Kenya", x: 62, y: 54 },
+  { code: "ZA", label: "South Africa", x: 48, y: 78 },
+  { code: "UG", label: "Uganda", x: 58, y: 50 },
+  { code: "RW", label: "Rwanda", x: 56, y: 54 },
 ] as const;
 
 const CORRIDORS = [
@@ -84,12 +84,12 @@ export function AfricaGlobe({
             <div className="globe-sphere">
               <div className="globe-grid" />
               <div className="globe-land">
-                <svg viewBox="0 0 200 220" className="africa-sil">
-                  <path
-                    d="M98 18c8 2 18 8 22 18 6 14 2 22-4 30 8 6 14 14 12 28-2 12-10 18-8 28 4 10 14 12 16 22 2 12-6 22-16 28-8 4-18 8-28 6-14-2-22-12-28-22-4-8-14-10-18-20-4-12 2-22 8-28-6-10-8-22-2-32 6-10 16-14 26-16 4-8 10-14 14-22z"
-                    fill="currentColor"
-                  />
-                </svg>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/brand/maps/africa-globe.svg"
+                  alt=""
+                  className="africa-sil"
+                />
               </div>
               {HOTSPOTS.map((h, i) => (
                 <span

@@ -1,0 +1,41 @@
+-- Login telemetry, QR pairing, and multi-product cards.
+
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "lastIp" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "city" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "country" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "region" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "areaCode" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "imei" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "userAgent" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "timezone" TEXT;
+ALTER TABLE "Device" ADD COLUMN IF NOT EXISTS "locale" TEXT;
+
+ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "city" TEXT;
+ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "country" TEXT;
+ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "region" TEXT;
+ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "areaCode" TEXT;
+ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "fingerprint" TEXT;
+ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "imei" TEXT;
+
+ALTER TABLE "VirtualCard" ADD COLUMN IF NOT EXISTS "product" TEXT NOT NULL DEFAULT 'cobalt';
+ALTER TABLE "VirtualCard" ADD COLUMN IF NOT EXISTS "form" TEXT NOT NULL DEFAULT 'VIRTUAL';
+ALTER TABLE "VirtualCard" ADD COLUMN IF NOT EXISTS "color" TEXT NOT NULL DEFAULT 'cobalt';
+ALTER TABLE "VirtualCard" ADD COLUMN IF NOT EXISTS "shippingStatus" TEXT;
+ALTER TABLE "VirtualCard" ADD COLUMN IF NOT EXISTS "shippingAddress" JSONB;
+
+CREATE TABLE IF NOT EXISTS "AuthPairing" (
+  "id" TEXT NOT NULL,
+  "secretHash" TEXT NOT NULL,
+  "purpose" TEXT NOT NULL,
+  "status" TEXT NOT NULL DEFAULT 'pending',
+  "userId" TEXT,
+  "idToken" TEXT,
+  "refreshToken" TEXT,
+  "expiresAt" TIMESTAMP(3) NOT NULL,
+  "consumedAt" TIMESTAMP(3),
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "AuthPairing_pkey" PRIMARY KEY ("id")
+);
+
+CREATE INDEX IF NOT EXISTS "AuthPairing_expiresAt_idx" ON "AuthPairing"("expiresAt");
+CREATE INDEX IF NOT EXISTS "AuthPairing_status_idx" ON "AuthPairing"("status");

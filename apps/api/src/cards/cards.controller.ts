@@ -6,8 +6,28 @@ import {
   IsString,
   Length,
   MinLength,
+  ValidateNested,
 } from "class-validator";
+import { Type } from "class-transformer";
 import { CardsService } from "./cards.service";
+
+class ShippingDto {
+  @IsString()
+  name!: string;
+
+  @IsString()
+  line1!: string;
+
+  @IsString()
+  city!: string;
+
+  @IsString()
+  country!: string;
+
+  @IsOptional()
+  @IsString()
+  postalCode?: string;
+}
 
 class IssueDto {
   @IsString()
@@ -16,6 +36,15 @@ class IssueDto {
   @IsOptional()
   @IsString()
   displayName?: string;
+
+  @IsOptional()
+  @IsString()
+  product?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ShippingDto)
+  shippingAddress?: ShippingDto;
 }
 
 class FreezeDto {
@@ -119,6 +148,11 @@ export class CardsController {
   @Post("issue")
   issue(@Body() body: IssueDto) {
     return this.cards.issue(body);
+  }
+
+  @Get("products/:userId")
+  products(@Param("userId") userId: string) {
+    return this.cards.products(userId);
   }
 
   @Get(":userId")
