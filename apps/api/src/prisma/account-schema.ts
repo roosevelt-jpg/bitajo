@@ -617,6 +617,12 @@ export async function ensureAccountSchema(prisma: PrismaClient): Promise<void> {
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT "AuthPairing_pkey" PRIMARY KEY ("id")
     )`,
+    `CREATE TABLE IF NOT EXISTS "OpsConfig" (
+      "id" TEXT NOT NULL,
+      "payload" JSONB NOT NULL,
+      "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "OpsConfig_pkey" PRIMARY KEY ("id")
+    )`,
   ]) {
     try {
       await prisma.$executeRawUnsafe(statement);

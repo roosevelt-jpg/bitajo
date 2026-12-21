@@ -37,9 +37,12 @@ import { NotifyService } from "../common/notify/notify.service";
 import { assertKycAtLeast } from "../common/kyc-gate";
 import { PinService } from "../auth/pin.service";
 import { WalletsService } from "../wallets/wallets.service";
-
-/** Cross-currency convert / FX fee (basis points of receive amount). Same-asset is free. */
-const CONVERT_FEE_BPS = 50;
+import {
+  applyRateSpread,
+  convertFeeBps,
+  cryptoSpreadForAsset,
+  fxSpreadForPair,
+} from "../ops/ops-config-store";
 
 @Injectable()
 export class ConvertService {
@@ -137,7 +140,12 @@ export class ConvertService {
     const fromAmountMinor = BigInt(input.fromAmountMinor);
     if (fromAmountMinor <= 0n) throw new BadRequestException("Invalid amount");
 
-    const { rateScaled, provider } = await this.resolveRate(pair);
+    const quoted = await this.resolveRate(pair);
+    const spreadPct = isFiatFxPair(pair)
+      ? fxSpreadForPair(pair, input.side)
+      : cryptoSpreadForAsset(pair.split("/")[0] ?? "", input.side);
+    const rateScaled = applyRateSpread(quoted.rateScaled, spreadPct, input.side);
+    const provider = quoted.provider;
     const toAmountMinor =
       input.side === "buy"
         ? (fromAmountMinor * 100_000_000n) / rateScaled
@@ -151,10 +159,11 @@ export class ConvertService {
     const toAsset = input.side === "buy" ? base : quoteAsset;
 
     // Same-currency moves are free; cross-currency convert attracts a platform fee.
+    const feeBps = convertFeeBps();
     const feeMinor =
       fromAsset === toAsset
         ? 0n
-        : (toAmountMinor * BigInt(CONVERT_FEE_BPS)) / 10000n;
+        : (toAmountMinor * BigInt(feeBps)) / 10000n;
     const netToAmountMinor = toAmountMinor - feeMinor;
     if (netToAmountMinor <= 0n) {
       throw new BadRequestException("Amount too small after convert fee");
@@ -189,7 +198,7 @@ export class ConvertService {
       ...this.serializeQuote(quoteRow),
       rateProvider: provider,
       requiresPin: isFiatFxPair(pair),
-      feeBps: fromAsset === toAsset ? 0 : CONVERT_FEE_BPS,
+      feeBps: fromAsset === toAsset ? 0 : feeBps,
       grossToAmountMinor: toAmountMinor.toString(),
     };
   }

@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const gate = requireCmsCapability(req, "read");
+  const gate = await requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
   return NextResponse.json({
     config: readAiConfig(),
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const gate = requireCmsCapability(req, "edit_draft");
+  const gate = await requireCmsCapability(req, "edit_draft");
   if ("error" in gate) return gate.error;
   const { actor } = gate;
   const body = (await req.json().catch(() => ({}))) as Partial<{

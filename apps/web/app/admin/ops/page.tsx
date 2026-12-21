@@ -23,7 +23,7 @@ const SECTIONS: Array<{
       { href: "/admin/ops/cards", title: "Cards", body: "Issued virtual cards — freeze or unfreeze." },
       { href: "/admin/ops/bills", title: "Bills", body: "Provider routing and recent payments." },
       { href: "/admin/ops/treasury", title: "Treasury", body: "Hot/cold balances and reserves." },
-      { href: "/admin/ops/rates", title: "Rates", body: "Spreads, FX, gift-card rates, fees." },
+      { href: "/admin/ops/rates", title: "Rates", body: "Profit caps, FX spreads, gift cards, and fees." },
     ],
   },
   {

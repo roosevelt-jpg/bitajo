@@ -4,8 +4,7 @@
  * - ANALYST → content editor (drafts, media, strings, globals, collections drafts)
  * - ADMIN   → publisher (publish/schedule + legal publish + everything)
  *
- * Auth: x-ops-key / x-cms-key via OPS_STAFF_KEYS or OPS_API_KEY.
- * Always required — no open ADMIN fallback on any host.
+ * Auth: signed-in staff JWT (ADMIN/ANALYST/VIEWER) or x-ops-key / x-cms-key.
  */
 
 export type StaffRoleName = "VIEWER" | "ANALYST" | "ADMIN";
@@ -73,37 +72,66 @@ export function cmsRoleLabel(role: StaffRoleName): string {
 
 export type CmsActor = {
   role: StaffRoleName;
-  via: "staff_key";
+  via: "staff_key" | "staff_session";
   capabilities: CmsCapability[];
 };
 
-export function resolveCmsActor(req: Request): CmsActor | null {
-  if (!opsAuthConfigured()) return null;
+function apiBase(): string {
+  return (
+    process.env.API_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_URL?.trim() ||
+    "http://localhost:3001"
+  );
+}
+
+async function roleFromSession(req: Request): Promise<StaffRoleName | null> {
+  const header = req.headers.get("authorization")?.trim();
+  if (!header?.toLowerCase().startsWith("bearer ")) return null;
+  try {
+    const res = await fetch(`${apiBase()}/v1/ops/me`, {
+      headers: { authorization: header },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { role?: unknown };
+    return isStaffRole(body.role) ? body.role : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function resolveCmsActor(req: Request): Promise<CmsActor | null> {
   const key =
     req.headers.get("x-ops-key")?.trim() ||
     req.headers.get("x-cms-key")?.trim() ||
     undefined;
-  const role = resolveRoleFromKey(key);
-  if (!role) return null;
+  const keyRole = resolveRoleFromKey(key);
+  if (keyRole) {
+    return {
+      role: keyRole,
+      via: "staff_key",
+      capabilities: [...capabilitiesFor(keyRole)],
+    };
+  }
+  const sessionRole = await roleFromSession(req);
+  if (!sessionRole) return null;
   return {
-    role,
-    via: "staff_key",
-    capabilities: [...capabilitiesFor(role)],
+    role: sessionRole,
+    via: "staff_session",
+    capabilities: [...capabilitiesFor(sessionRole)],
   };
 }
 
-export function requireCmsCapability(
+export async function requireCmsCapability(
   req: Request,
   need: CmsCapability,
-): { actor: CmsActor } | { error: Response } {
-  const actor = resolveCmsActor(req);
+): Promise<{ actor: CmsActor } | { error: Response }> {
+  const actor = await resolveCmsActor(req);
   if (!actor) {
     return {
       error: new Response(
         JSON.stringify({
-          error: opsAuthConfigured()
-            ? "CMS staff key required"
-            : "CMS ops keys not configured (set OPS_API_KEY or OPS_STAFF_KEYS)",
+          error: "Sign in with a staff account, or send a CMS staff key",
         }),
         {
           status: 401,

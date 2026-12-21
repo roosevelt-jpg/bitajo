@@ -16,7 +16,7 @@ export async function GET(
   req: Request,
   ctx: { params: Promise<{ key: string }> },
 ) {
-  const gate = requireCmsCapability(req, "read");
+  const gate = await requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
 
   const { key: raw } = await ctx.params;
@@ -38,7 +38,7 @@ export async function POST(
   req: Request,
   ctx: { params: Promise<{ key: string }> },
 ) {
-  const gate = requireCmsCapability(req, "manage_media");
+  const gate = await requireCmsCapability(req, "manage_media");
   if ("error" in gate) return gate.error;
   const { actor } = gate;
 

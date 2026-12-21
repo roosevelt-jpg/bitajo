@@ -27,7 +27,7 @@ const GROUPS: Array<{ label: string; links: Array<{ href: string; label: string 
       { href: "/admin/ops/cards", label: "Cards" },
       { href: "/admin/ops/bills", label: "Bills" },
       { href: "/admin/ops/treasury", label: "Treasury" },
-      { href: "/admin/ops/rates", label: "Rates" },
+      { href: "/admin/ops/rates", label: "Rates & profit" },
     ],
   },
   {

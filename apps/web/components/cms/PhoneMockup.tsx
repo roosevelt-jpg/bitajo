@@ -13,7 +13,7 @@ const DECK = [
     bal: "$248.10",
   },
   {
-    theme: "aurora" as const,
+    theme: "ink" as const,
     label: "Physical multi-currency",
     pan: "5399 8812 4410 4419",
     bal: "$2,400.00",

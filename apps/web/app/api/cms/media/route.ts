@@ -28,7 +28,7 @@ async function maybeHydrateFromPrisma() {
 }
 
 export async function GET(req: Request) {
-  const gate = requireCmsCapability(req, "read");
+  const gate = await requireCmsCapability(req, "read");
   if ("error" in gate) return gate.error;
 
   await maybeHydrateFromPrisma();
@@ -54,7 +54,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const gate = requireCmsCapability(req, "manage_media");
+  const gate = await requireCmsCapability(req, "manage_media");
   if ("error" in gate) return gate.error;
   const { actor } = gate;
 
@@ -88,7 +88,7 @@ export async function PUT(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const gate = requireCmsCapability(req, "manage_media");
+  const gate = await requireCmsCapability(req, "manage_media");
   if ("error" in gate) return gate.error;
   const { actor } = gate;
 

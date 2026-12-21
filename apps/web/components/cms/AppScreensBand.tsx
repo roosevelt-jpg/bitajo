@@ -25,9 +25,13 @@ export function AppScreensBand({
             {body}
           </p>
         ) : null}
-        <div className="app-screens">
-          {SCREENS.map((screen) => (
-            <figure key={screen.kind}>
+        <div className="app-screens" id="app-screens">
+          <svg className="app-screens-link" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden>
+            <path d="M70 58 C 220 58, 250 22, 370 22 S 560 62, 640 48 S 820 14, 930 18" />
+          </svg>
+          {SCREENS.map((screen, index) => (
+            <figure key={screen.kind} data-step={index + 1}>
+              <span className="app-screens-step">{index + 1}</span>
               <HeroProductPhone kind={screen.kind} />
               <figcaption>
                 <b>{screen.title}</b>

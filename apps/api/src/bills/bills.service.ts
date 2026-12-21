@@ -14,6 +14,7 @@ import {
   resourceDedupeStatus,
 } from "../domain/money-rails";
 import { assertKycAtLeast } from "../common/kyc-gate";
+import { billFeeMinor } from "../ops/ops-config-store";
 
 @Injectable()
 export class BillsService {
@@ -82,11 +83,10 @@ export class BillsService {
     const wallet = await this.prisma.wallet.findUnique({
       where: { userId_assetCode: { userId: input.userId, assetCode } },
     });
-    if (!wallet || wallet.availableMinor < amountMinor) {
+    const feeMinor = billFeeMinor(amountMinor);
+    if (!wallet || wallet.availableMinor < amountMinor + feeMinor) {
       throw new BadRequestException("Insufficient balance");
     }
-
-    const feeMinor = 0n;
     await this.ledger.ensureSystemAccounts();
     const userAccount = await this.ledger.requireUserLiability(input.userId, assetCode);
     const clearing = await this.ledger.requireSystemAccount(`house:clearing:${assetCode}`);
@@ -124,7 +124,7 @@ export class BillsService {
       actorId: input.userId,
       lines,
       walletDeltas: [
-        { userId: input.userId, assetCode, deltaAvailable: -amountMinor },
+        { userId: input.userId, assetCode, deltaAvailable: -(amountMinor + feeMinor) },
       ],
     });
 

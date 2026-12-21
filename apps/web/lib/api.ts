@@ -85,6 +85,10 @@ function isAuthExpiredMessage(message: string): boolean {
   );
 }
 
+export async function loadFreshAccessToken(forceRefresh = false): Promise<string | null> {
+  return resolveBearerToken(forceRefresh);
+}
+
 async function resolveBearerToken(forceRefresh = false): Promise<string | null> {
   if (typeof window !== "undefined") {
     try {
@@ -374,6 +378,7 @@ export const api = {
       email: string;
       avatarData: string | null;
       staffRole: string | null;
+      kycTier?: string;
       handle: string | null;
       phone: string;
       countryCode?: string;
@@ -705,6 +710,8 @@ export const api = {
     request<{
       kycTier: string;
       countryCode: string;
+      staffRole?: string | null;
+      staffExempt?: boolean;
       requiredDocs: string[];
       latestCase: {
         id: string;
@@ -1663,7 +1670,14 @@ export const api = {
           sellSpreadPct: number;
           live: boolean;
         }>;
-        fx: Array<{ pair: string; buy: number; sell: number }>;
+        fx: Array<{
+          pair: string;
+          buy: number;
+          sell: number;
+          buySpreadPct?: number;
+          sellSpreadPct?: number;
+          maxSpreadPct?: number;
+        }>;
         giftCards: Array<{
           card: string;
           country: string;
@@ -1683,6 +1697,8 @@ export const api = {
           cardCreationUsdMinor: number;
           cardMonthlyUsdMinor: number;
           cardFundingPct: number;
+          convertFeeBps?: number;
+          billFeePct?: number;
         };
         updatedAt: string;
       };

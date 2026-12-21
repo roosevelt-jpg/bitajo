@@ -13,7 +13,14 @@ type CryptoRow = {
   live: boolean;
 };
 
-type FxRow = { pair: string; buy: number; sell: number };
+type FxRow = {
+  pair: string;
+  buy: number;
+  sell: number;
+  buySpreadPct: number;
+  sellSpreadPct: number;
+  maxSpreadPct: number;
+};
 
 type GcRow = {
   card: string;
@@ -30,6 +37,8 @@ type Fees = {
   cardCreationUsdMinor: number;
   cardMonthlyUsdMinor: number;
   cardFundingPct: number;
+  convertFeeBps: number;
+  billFeePct: number;
 };
 
 type GiftCardMargins = {
@@ -51,7 +60,7 @@ type Quote = {
 };
 
 export default function AdminRatesPage() {
-  const [tab, setTab] = useState<"crypto" | "fx" | "gc" | "fees">("crypto");
+  const [tab, setTab] = useState<"profit" | "crypto" | "fx" | "gc" | "fees">("profit");
   const [usdNgnBase, setUsdNgnBase] = useState(1598);
   const [crypto, setCrypto] = useState<CryptoRow[]>([]);
   const [fx, setFx] = useState<FxRow[]>([]);
@@ -75,7 +84,14 @@ export default function AdminRatesPage() {
       .then((r) => {
         setUsdNgnBase(r.config.usdNgnBase);
         setCrypto(r.config.crypto);
-        setFx(r.config.fx);
+        setFx(
+          r.config.fx.map((row) => ({
+            ...row,
+            buySpreadPct: row.buySpreadPct ?? 0.8,
+            sellSpreadPct: row.sellSpreadPct ?? 0.9,
+            maxSpreadPct: row.maxSpreadPct ?? 2.5,
+          })),
+        );
         setGiftCards(r.config.giftCards);
         setGiftCardMargins(
           r.config.giftCardMargins ?? {
@@ -84,7 +100,11 @@ export default function AdminRatesPage() {
             buyMarkupPct: 2,
           },
         );
-        setFees(r.config.fees);
+        setFees({
+          ...r.config.fees,
+          convertFeeBps: r.config.fees.convertFeeBps ?? 50,
+          billFeePct: r.config.fees.billFeePct ?? 1,
+        });
         setQuotes(r.quotes);
         setNote(r.note);
         setError(null);
@@ -119,7 +139,7 @@ export default function AdminRatesPage() {
   return (
     <AdminChrome
       title="Rates and fees"
-      subtitle="Base prices from the market feed. You set the spread."
+      subtitle="Profit caps live on the Profit tab. Spreads apply to live convert, cards, bills, and gift cards."
       active="/admin/ops/rates"
     >
       {toast ? <StatusMessage kind="ok">{toast}</StatusMessage> : null}
@@ -146,6 +166,7 @@ export default function AdminRatesPage() {
             <div className="seg">
               {(
                 [
+                  ["profit", "Profit"],
                   ["crypto", "Crypto"],
                   ["fx", "Fiat (FX)"],
                   ["gc", "Gift cards"],
@@ -162,6 +183,160 @@ export default function AdminRatesPage() {
                 </button>
               ))}
             </div>
+
+            {tab === "profit" && fees ? (
+              <div className="stackv" style={{ paddingTop: 14, gap: 14 }}>
+                <p className="small muted" style={{ margin: 0 }}>
+                  Set the profit Sawa keeps on each product. FX and crypto spreads are capped by the
+                  max column, then the convert fee is added. Publish to apply them to live quotes.
+                </p>
+                <div className="grid3">
+                  <label className="f">
+                    Convert fee (bps)
+                    <input
+                      type="number"
+                      min={0}
+                      value={fees.convertFeeBps}
+                      onChange={(e) => setFees({ ...fees, convertFeeBps: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="f">
+                    Bill profit %
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.1"
+                      value={fees.billFeePct}
+                      onChange={(e) => setFees({ ...fees, billFeePct: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="f">
+                    Gift card sell markup %
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.1"
+                      value={giftCardMargins.sellMarkupPct}
+                      onChange={(e) =>
+                        setGiftCardMargins({ ...giftCardMargins, sellMarkupPct: Number(e.target.value) })
+                      }
+                    />
+                  </label>
+                  <label className="f">
+                    Gift card buy margin %
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.1"
+                      value={giftCardMargins.buyMarkupPct}
+                      onChange={(e) =>
+                        setGiftCardMargins({ ...giftCardMargins, buyMarkupPct: Number(e.target.value) })
+                      }
+                    />
+                  </label>
+                  <label className="f">
+                    Card creation (¢)
+                    <input
+                      type="number"
+                      min={0}
+                      value={fees.cardCreationUsdMinor}
+                      onChange={(e) => setFees({ ...fees, cardCreationUsdMinor: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="f">
+                    Card funding %
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.1"
+                      value={fees.cardFundingPct}
+                      onChange={(e) => setFees({ ...fees, cardFundingPct: Number(e.target.value) })}
+                    />
+                  </label>
+                </div>
+                <div className="tablewrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>FX pair</th>
+                        <th className="n">Buy spread %</th>
+                        <th className="n">Sell spread %</th>
+                        <th className="n">Max cap %</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fx.map((row, idx) => (
+                        <tr key={row.pair}>
+                          <td>{row.pair}</td>
+                          {(["buySpreadPct", "sellSpreadPct", "maxSpreadPct"] as const).map((field) => (
+                            <td className="n" key={field}>
+                              <input
+                                type="number"
+                                step="0.1"
+                                min={0}
+                                style={{ width: 80, textAlign: "right" }}
+                                value={row[field]}
+                                onChange={(e) => {
+                                  const next = [...fx];
+                                  next[idx] = { ...row, [field]: Number(e.target.value) };
+                                  setFx(next);
+                                }}
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="tablewrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Crypto</th>
+                        <th className="n">Buy spread %</th>
+                        <th className="n">Sell spread %</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {crypto.map((row, idx) => (
+                        <tr key={row.asset}>
+                          <td>{row.asset}</td>
+                          <td className="n">
+                            <input
+                              type="number"
+                              step="0.1"
+                              min={0}
+                              style={{ width: 80, textAlign: "right" }}
+                              value={row.buySpreadPct}
+                              onChange={(e) => {
+                                const next = [...crypto];
+                                next[idx] = { ...row, buySpreadPct: Number(e.target.value) };
+                                setCrypto(next);
+                              }}
+                            />
+                          </td>
+                          <td className="n">
+                            <input
+                              type="number"
+                              step="0.1"
+                              min={0}
+                              style={{ width: 80, textAlign: "right" }}
+                              value={row.sellSpreadPct}
+                              onChange={(e) => {
+                                const next = [...crypto];
+                                next[idx] = { ...row, sellSpreadPct: Number(e.target.value) };
+                                setCrypto(next);
+                              }}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : null}
 
             {tab === "crypto" ? (
               <div style={{ paddingTop: 14 }}>
@@ -268,6 +443,9 @@ export default function AdminRatesPage() {
                       <th>Pair</th>
                       <th className="n">Buy</th>
                       <th className="n">Sell</th>
+                      <th className="n">Buy spread %</th>
+                      <th className="n">Sell spread %</th>
+                      <th className="n">Cap %</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -300,6 +478,22 @@ export default function AdminRatesPage() {
                             }}
                           />
                         </td>
+                        {(["buySpreadPct", "sellSpreadPct", "maxSpreadPct"] as const).map((field) => (
+                          <td className="n" key={field}>
+                            <input
+                              type="number"
+                              step="0.1"
+                              min={0}
+                              style={{ width: 80, textAlign: "right" }}
+                              value={row[field]}
+                              onChange={(e) => {
+                                const next = [...fx];
+                                next[idx] = { ...row, [field]: Number(e.target.value) };
+                                setFx(next);
+                              }}
+                            />
+                          </td>
+                        ))}
                       </tr>
                     ))}
                   </tbody>
